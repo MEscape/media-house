@@ -1,0 +1,205 @@
+{
+ "note": "model-free measurements only (scripts/layer5/reference_metrics.py); no frames, no media. v0 = owner's v6 render. Channel: main = @seltixx, plus = @seltixplus (lj0DVKaZGx4, 3-7n-E2B5kQ).",
+ "videos": {
+  "-EA31gcy1Js": {
+   "duration_s": 993.53542,
+   "lufs": -16.9,
+   "true_peak_dbtp": 0.6,
+   "lra": 7.4,
+   "cuts_per_min": 10.1,
+   "soft_events_per_min": 18.6,
+   "shot_length_s": {
+    "mean": 6.02,
+    "p10_p50_p90": [
+     1.23,
+     4.47,
+     12.31
+    ],
+    "longest": 53.3,
+    "share_under_1s": 0.08,
+    "share_over_6s": 0.35
+   },
+   "longest_without_any_event_s": 16.6
+  },
+  "3-7n-E2B5kQ": {
+   "duration_s": 1073.365624,
+   "lufs": -16.3,
+   "true_peak_dbtp": 2.1,
+   "lra": 9.6,
+   "cuts_per_min": 3.9,
+   "soft_events_per_min": 25.9,
+   "shot_length_s": {
+    "mean": 15.12,
+    "p10_p50_p90": [
+     1.24,
+     5.0,
+     47.6
+    ],
+    "longest": 101.5,
+    "share_under_1s": 0.07,
+    "share_over_6s": 0.46
+   },
+   "longest_without_any_event_s": 18.2
+  },
+  "MOc1yMnR3VU": {
+   "duration_s": 1495.759819,
+   "lufs": -17.2,
+   "true_peak_dbtp": 2.0,
+   "lra": 7.1,
+   "cuts_per_min": 14.0,
+   "soft_events_per_min": 30.2,
+   "shot_length_s": {
+    "mean": 4.31,
+    "p10_p50_p90": [
+     0.8,
+     2.52,
+     10.61
+    ],
+    "longest": 45.2,
+    "share_under_1s": 0.15,
+    "share_over_6s": 0.19
+   },
+   "longest_without_any_event_s": 16.4
+  },
+  "SP8u6lz5KgY": {
+   "duration_s": 1825.970794,
+   "lufs": -18.3,
+   "true_peak_dbtp": 3.1,
+   "lra": 9.3,
+   "cuts_per_min": 11.8,
+   "soft_events_per_min": 19.6,
+   "shot_length_s": {
+    "mean": 5.07,
+    "p10_p50_p90": [
+     0.96,
+     3.04,
+     11.06
+    ],
+    "longest": 42.7,
+    "share_under_1s": 0.11,
+    "share_over_6s": 0.23
+   },
+   "longest_without_any_event_s": 26.5
+  },
+  "Ud5vQUyObwM": {
+   "duration_s": 1942.093787,
+   "lufs": -23.5,
+   "true_peak_dbtp": 0.0,
+   "lra": 9.5,
+   "cuts_per_min": 8.1,
+   "soft_events_per_min": 40.0,
+   "shot_length_s": {
+    "mean": 7.53,
+    "p10_p50_p90": [
+     0.52,
+     3.0,
+     18.89
+    ],
+    "longest": 69.9,
+    "share_under_1s": 0.12,
+    "share_over_6s": 0.32
+   },
+   "longest_without_any_event_s": 19.1
+  },
+  "_Y1Q-XZFoQ8": {
+   "duration_s": 1473.538322,
+   "lufs": -24.2,
+   "true_peak_dbtp": 0.6,
+   "lra": 9.0,
+   "cuts_per_min": 13.9,
+   "soft_events_per_min": 26.5,
+   "shot_length_s": {
+    "mean": 4.36,
+    "p10_p50_p90": [
+     0.82,
+     2.34,
+     8.67
+    ],
+    "longest": 46.9,
+    "share_under_1s": 0.11,
+    "share_over_6s": 0.22
+   },
+   "longest_without_any_event_s": 8.9
+  },
+  "lj0DVKaZGx4": {
+   "duration_s": 1348.568526,
+   "lufs": -23.3,
+   "true_peak_dbtp": 3.8,
+   "lra": 11.0,
+   "cuts_per_min": 4.0,
+   "soft_events_per_min": 20.2,
+   "shot_length_s": {
+    "mean": 14.98,
+    "p10_p50_p90": [
+     0.83,
+     5.29,
+     42.13
+    ],
+    "longest": 170.4,
+    "share_under_1s": 0.13,
+    "share_over_6s": 0.44
+   },
+   "longest_without_any_event_s": 15.3
+  },
+  "pc0G_daQVGo": {
+   "duration_s": 1533.863764,
+   "lufs": -20.9,
+   "true_peak_dbtp": -1.4,
+   "lra": 6.6,
+   "cuts_per_min": 11.9,
+   "soft_events_per_min": 21.9,
+   "shot_length_s": {
+    "mean": 5.11,
+    "p10_p50_p90": [
+     1.0,
+     2.97,
+     11.9
+    ],
+    "longest": 39.8,
+    "share_under_1s": 0.1,
+    "share_over_6s": 0.28
+   },
+   "longest_without_any_event_s": 19.6
+  },
+  "sHdS5FPh2bA": {
+   "duration_s": 1391.177143,
+   "lufs": -20.6,
+   "true_peak_dbtp": 1.0,
+   "lra": 12.1,
+   "cuts_per_min": 10.2,
+   "soft_events_per_min": 24.0,
+   "shot_length_s": {
+    "mean": 6.05,
+    "p10_p50_p90": [
+     0.93,
+     2.77,
+     15.13
+    ],
+    "longest": 57.1,
+    "share_under_1s": 0.1,
+    "share_over_6s": 0.3
+   },
+   "longest_without_any_event_s": 30.1
+  },
+  "v0": {
+   "duration_s": 494.805333,
+   "lufs": -12.1,
+   "true_peak_dbtp": 0.4,
+   "lra": 2.9,
+   "cuts_per_min": 4.5,
+   "soft_events_per_min": 12.7,
+   "shot_length_s": {
+    "mean": 13.37,
+    "p10_p50_p90": [
+     0.9,
+     4.97,
+     23.3
+    ],
+    "longest": 197.9,
+    "share_under_1s": 0.14,
+    "share_over_6s": 0.32
+   },
+   "longest_without_any_event_s": 17.9
+  }
+ }
+}

@@ -101,3 +101,39 @@ Reading it honestly:
   minute, so a window of +-0.5 s around any time holds one (chance level 97 %); the measured
   share within 2 frames (31 %) is not above chance (41 %). Sync stays a plan-level property
   (`sfx` cue lands 40 % into the graphic's entry); only a stem of the effects alone could prove it.
+
+## Second pass (2026-11-13): seven main videos, two SELTIX+ controls, v0
+
+Same model-free analyzer, numbers only in `seltix-evidence.json`. Main channel: `_Y1Q-XZFoQ8`,
+`MOc1yMnR3VU`, `sHdS5FPh2bA`, `-EA31gcy1Js`, `pc0G_daQVGo`, `SP8u6lz5KgY`, `Ud5vQUyObwM`; control:
+`lj0DVKaZGx4`, `3-7n-E2B5kQ` (SELTIX+).
+
+| metric (observed) | SELTIX main (7) | SELTIX+ (2) | v0 (owner's v6) |
+| --- | --- | --- | --- |
+| cuts / min | 8.1 - 14.0 (median 11.8) | 3.9 - 4.0 | **4.5** |
+| soft picture events / min | 18.6 - 40.0 | 20.2 - 25.9 | 12.7 |
+| shot length median (s) | 2.3 - 4.5 | 5.0 - 5.3 | **5.0** |
+| shot length p90 (s) | 8.7 - 18.9 | 42 - 48 | **23.3** |
+| longest single shot (s) | 40 - 70 | 102 - 170 | **198** |
+| longest stretch without any event (s) | 8.9 - 30.1 | 15.3 - 18.2 | 17.9 |
+| quiet stretches >= 12 s | 0 - 11 | 3 - 6 | 2 |
+
+Reading (observed, medium confidence; 9 videos, survivorship bias, no retention data):
+
+1. **The cut-rate and shot-length gap is real and large**: v0 sits at the SELTIX+ "low-budget"
+   level (about 4 cuts/min, 100+ s single shots), the main channel cuts about 2.5x as often and never
+   holds one shot longer than about 70 s.
+2. **Graphics are not where the main channel's density comes from.** Contact sheets of two videos
+   (full length, one frame per 10-12 s): real footage in many places and angles, B-roll, a map opener,
+   big kinetic text over black, a scrapbook map, and **one consistent card template** per list item
+   (phone mock, name, rating, photo; "Startkapital" counter). Graphics are sparse, designed, consistent.
+3. **Quiet stretches are not a discriminator** (main channel up to 30 s without a measurable event).
+4. So "crazy amounts of motion graphics" is **not supported by the measurement** as a rate; what is
+   supported: footage variety, frequent cuts, consistency of one card grammar, designed type moments.
+   Motion quality inside a graphic (easing, overshoot, layers) was not measured on the references
+   (needs frame-rate forensics of hit windows; planned, see `iteration-log.md`).
+
+Target bands for a talking-head + cover-footage format (proposed): cuts/min 8-12, shot median
+<= 4 s, shot p90 <= 15 s, longest shot <= 60 s. Our single-camera shoot can only reach them with
+covers (packshots, screen recordings, archive, background plates) and punch-ins: a decision for the
+editor (`editing_intelligence`), not for the graphics.
