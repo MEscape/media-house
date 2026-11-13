@@ -3,7 +3,11 @@
 from media_house.modules.spoken_truth.application.contracts import BuildSpokenTruthCommand
 from media_house.modules.spoken_truth.domain.build import RawWord, build_spoken_truth
 from media_house.modules.spoken_truth.domain.model import SpokenTruth
-from media_house.modules.spoken_truth.domain.script import parse_facts, parse_script
+from media_house.modules.spoken_truth.domain.script import (
+    parse_directions,
+    parse_facts,
+    parse_script,
+)
 
 
 class BuildSpokenTruth:
@@ -19,5 +23,6 @@ class BuildSpokenTruth:
             scenes=scenes,
             script_tokens=tokens,
             facts=facts,
+            directions=parse_directions(command.script_text),
             cut_pause=command.cut_pause,
         )

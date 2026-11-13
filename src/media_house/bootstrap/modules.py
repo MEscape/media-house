@@ -23,6 +23,7 @@ from media_house.modules.media_library.module import MediaLibraryModule
 from media_house.modules.media_pipeline.module import MediaPipelineModule
 from media_house.modules.motion_graphics_engine.module import MotionGraphicsEngineModule
 from media_house.modules.music_and_sound_design.module import MusicAndSoundDesignModule
+from media_house.modules.opportunity_engine.module import OpportunityEngineModule
 from media_house.modules.pacing_intelligence.module import PacingIntelligenceModule
 from media_house.modules.production_project.module import ProductionProjectModule
 from media_house.modules.proxy_manager.module import ProxyManagerModule
@@ -69,6 +70,7 @@ def installed_modules() -> Sequence[ApplicationModule]:
         StyleMemoryModule(),
         ProductionProjectModule(),
         VariantRunnerModule(),
+        OpportunityEngineModule(),
         PacingIntelligenceModule(),
         BrollIntelligenceModule(),
         ContinuityIntelligenceModule(),

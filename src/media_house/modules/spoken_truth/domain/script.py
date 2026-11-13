@@ -11,7 +11,12 @@ import re
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from media_house.modules.spoken_truth.domain.model import Fact, ScriptScene, ScriptToken
+from media_house.modules.spoken_truth.domain.model import (
+    Direction,
+    Fact,
+    ScriptScene,
+    ScriptToken,
+)
 from media_house.modules.spoken_truth.domain.numbers import extract_mentions
 
 _HEADING = re.compile(r"^##\s+(S\d+)\b(.*)$")
@@ -181,9 +186,57 @@ def parse_facts(text: str) -> tuple[Fact, ...]:
                 if m.unit in ("date", "time"):
                     continue
                 label = f"{row_label} {col}" if two_d else row_label
-                facts.append(Fact(label=label, value=m.value, unit=m.unit))
+                facts.append(
+                    Fact(
+                        label=label,
+                        value=m.value,
+                        unit=m.unit,
+                        entity=row_label if two_d else "",
+                        attribute=col if two_d else row_label,
+                    )
+                )
     return tuple(facts)
 
 
 def fact_values(facts: tuple[Fact, ...]) -> dict[Decimal, str]:
     return {f.value: f.label for f in facts}
+
+
+_NOT_DIRECTIONS = ("OPTIONAL", "/OPTIONAL", "NUR_MIT_LIDL_FREIGABE", "/NUR_MIT_LIDL_FREIGABE")
+
+
+def parse_directions(text: str) -> tuple[Direction, ...]:
+    """Stage directions inside the spoken text, with the number of spoken tokens before each."""
+    out: list[Direction] = []
+    cur: str | None = None
+    in_speech = False
+    count = 0
+    for line in text.splitlines():
+        h = _HEADING.match(line)
+        if h:
+            cur, in_speech = h[1], False
+            continue
+        if line.startswith("## ") or line.strip() == "---":
+            cur, in_speech = None, False
+            continue
+        s = line.strip()
+        if cur is None:
+            continue
+        if s.startswith("SPRECHTEXT"):
+            in_speech = True
+            continue
+        if not in_speech or not s or s in _BLOCKS or s in _BLOCKS.values():
+            continue
+        pos = 0
+        for m in _DIRECTION.finditer(s):
+            count += len(_clean_spoken(s[pos : m.start()], False)[0])
+            body = m.group(0)[1:-1].strip()
+            if (
+                body
+                and not body.startswith(("FALLBACK", "PLATZHALTER"))
+                and body not in _NOT_DIRECTIONS
+            ):
+                out.append(Direction(scene_id=cur, text=body, at_token=count))
+            pos = m.end()
+        count += len(_clean_spoken(s[pos:], False)[0])
+    return tuple(out)

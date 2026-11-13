@@ -1,0 +1,24 @@
+{
+  "brief": "lidl_kw46",
+  "note": "Seeded from the KW46 edit plan and the brief (pipeline-context.md). Hard = legal/sponsor/brand; the profile (catalog/profiles) holds the soft settings. The prompt names a .yaml file; JSON is used because the project declares no YAML dependency.",
+  "forbidden_flags": [
+    "third_party_brand", "fake_official_record", "burned_in_subtitles",
+    "misrepresent_product", "tone_mismatch", "goes_stale"
+  ],
+  "flag_constraints": {
+    "platform_lookalike": "generic_ui:no logo, layout, colours or typeface of a real platform",
+    "symbolbild_needed": "tag:Symbolbild",
+    "estimate_footnote": "footnote:≈ rechnerischer Durchschnitt",
+    "claim_label": "tag:LAUT LIDL",
+    "label_effektmenge": "label:Effektmenge, never Kaliber",
+    "hold_time_3s": "hold:at least 3 s",
+    "logo_as_supplied": "logo:as supplied, nothing redrawn",
+    "disclosure": "label:Werbung for the whole duration",
+    "paper_content_only": "style:paper only for paper content"
+  },
+  "hold_min_s": {"hold_time_3s": 3.0},
+  "transition_allow": [
+    "trn_zoom_tunnel", "trn_pixel_dissolve", "trn_corner_badge", "trn_sticker_burst", "trn_slide_push"
+  ],
+  "block_unverified_numbers": true
+}

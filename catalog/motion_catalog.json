@@ -803,9 +803,7 @@
       ],
       "implementation_tier": "L3",
       "style_risk": "medium",
-      "compliance_flags": [
-        "paper_content_only"
-      ],
+      "compliance_flags": [],
       "implemented": null
     },
     {

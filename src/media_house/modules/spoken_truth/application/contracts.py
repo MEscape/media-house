@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from media_house.modules.spoken_truth.domain.model import (
+    DirectionAnchor,
     Divergence,
     DivergenceKind,
     Fact,
@@ -20,6 +21,7 @@ from media_house.modules.spoken_truth.domain.model import (
     SpokenWord,
 )
 from media_house.modules.spoken_truth.domain.report import divergence_report
+from media_house.modules.spoken_truth.domain.script import parse_facts, parse_script
 from media_house.modules.spoken_truth.domain.serialization import from_json, to_json
 
 
@@ -47,6 +49,7 @@ class SpokenTruthBuilder(Protocol):
 
 __all__ = [
     "BuildSpokenTruthCommand",
+    "DirectionAnchor",
     "Divergence",
     "DivergenceKind",
     "Fact",
@@ -61,5 +64,7 @@ __all__ = [
     "WordIn",
     "divergence_report",
     "from_json",
+    "parse_facts",
+    "parse_script",
     "to_json",
 ]

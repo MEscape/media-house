@@ -16,6 +16,8 @@ from itertools import pairwise
 
 from media_house.modules.spoken_truth.domain.align import Op, Step, Unit, align, to_units
 from media_house.modules.spoken_truth.domain.model import (
+    Direction,
+    DirectionAnchor,
     Divergence,
     DivergenceKind,
     Fact,
@@ -62,6 +64,7 @@ def build_spoken_truth(
     scenes: Sequence[ScriptScene] = (),
     script_tokens: Sequence[ScriptToken] = (),
     facts: Sequence[Fact] = (),
+    directions: Sequence[Direction] = (),
     cut_pause: float = 0.5,
 ) -> SpokenTruth:
     words = tuple(
@@ -96,6 +99,7 @@ def build_spoken_truth(
         steps,
         mentions,
         facts,
+        directions,
     )
 
 
@@ -171,6 +175,7 @@ def _assemble(
     steps: list[Step],
     mentions: list[NumberMention],
     facts: Sequence[Fact],
+    directions: Sequence[Direction] = (),
 ) -> SpokenTruth:
     def scene_of_unit(si: int) -> str:
         return stoks[sunits[si].start].scene_id
@@ -182,15 +187,25 @@ def _assemble(
     matched_by_scene: dict[str, list[int]] = defaultdict(list)  # spoken unit indexes
     kept_by_scene: dict[str, int] = defaultdict(int)
     total_by_scene: dict[str, int] = defaultdict(int)
+    all_by_scene: dict[str, int] = defaultdict(int)
+    kept_all_by_scene: dict[str, int] = defaultdict(int)
     for si in range(len(sunits)):
+        all_by_scene[scene_of_unit(si)] += 1
         if not unit_optional(si):
             total_by_scene[scene_of_unit(si)] += 1
     for st in steps:
         if st.s is not None and st.a is not None and st.op in (Op.MATCH, Op.NEAR, Op.SUB):
             sc = scene_of_unit(st.s)
             matched_by_scene[sc].append(st.a)
-            if st.op != Op.SUB and not unit_optional(st.s):
-                kept_by_scene[sc] += 1
+            if st.op != Op.SUB:
+                kept_all_by_scene[sc] += 1
+                if not unit_optional(st.s):
+                    kept_by_scene[sc] += 1
+    # a scene that is optional as a whole counts every word once it is present
+    for sid, n_all in all_by_scene.items():
+        if total_by_scene.get(sid, 0) == 0:
+            total_by_scene[sid] = n_all
+            kept_by_scene[sid] = kept_all_by_scene[sid]
     info = {s.scene_id: s for s in scenes}
     spans: list[SceneSpan] = []
     absent: set[str] = set()
@@ -407,6 +422,7 @@ def _assemble(
     flush()
 
     numbers = _link_numbers(mentions, spans, words, stoks, sunits, conflicts)
+    anchors = _place_directions(directions, steps, stoks, sunits, aunits, words, absent)
     return SpokenTruth(
         source_id=source_id,
         words=words,
@@ -418,8 +434,34 @@ def _assemble(
         cut_points=cuts,
         speech_rate=_rate(words),
         script_present=True,
+        directions=anchors,
         notes=tuple(f"scene {sid} is not in this recording" for sid in sorted(absent)),
     )
+
+
+def _place_directions(
+    directions: Sequence[Direction],
+    steps: Sequence[Step],
+    stoks: Sequence[ScriptToken],
+    sunits: Sequence[Unit],
+    aunits: Sequence[Unit],
+    words: Sequence[SpokenWord],
+    absent: set[str],
+) -> tuple[DirectionAnchor, ...]:
+    """Put each direction right after the last script word that was really heard before it."""
+    heard: list[tuple[int, int]] = []  # (script token end index, last spoken word index)
+    for st in steps:
+        if st.s is not None and st.a is not None and st.op in (Op.MATCH, Op.NEAR):
+            heard.append((sunits[st.s].end, aunits[st.a].end - 1))
+    out: list[DirectionAnchor] = []
+    for d in directions:
+        if d.scene_id in absent:
+            continue
+        prior = [h for h in heard if h[0] <= d.at_token]
+        if prior:
+            w = words[prior[-1][1]]
+            out.append(DirectionAnchor(d.scene_id, d.text, w.id, w.end))
+    return tuple(out)
 
 
 def _split_optional(steps: Sequence[Step], optional: Callable[[int], bool]) -> list[Step]:

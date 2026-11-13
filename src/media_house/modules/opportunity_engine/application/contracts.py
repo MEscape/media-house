@@ -1,0 +1,54 @@
+"""The Opportunity Engine PUBLIC API for other modules (import this file only).
+
+``OpportunityPlanner.plan`` is pure and fast: it needs the spoken truth of the edit timeline
+(``spoken_truth`` contracts), the catalog and the brief's data, and what material exists. It
+returns every candidate, what was chosen (with word anchors, timing and rationale), what was
+rejected and why, the number ledger, the gaps (pickups, capabilities, components to build) and the
+coverage of the draft timeline.
+"""
+
+from typing import Protocol
+
+from media_house.modules.opportunity_engine.application.plan import (
+    Inventory,
+    PlanOpportunitiesCommand,
+    PlanOpportunitiesUseCase,
+    speech_from_truth,
+)
+from media_house.modules.opportunity_engine.domain.compliance import ComplianceRules
+from media_house.modules.opportunity_engine.domain.evaluate import EvalReport, GoldItem, evaluate
+from media_house.modules.opportunity_engine.domain.model import (
+    AssetInventory,
+    Catalog,
+    Chosen,
+    Gap,
+    OpportunityPlan,
+    Profile,
+    Reaction,
+    Rejected,
+)
+
+
+class OpportunityPlanner(Protocol):
+    def plan(self, cmd: PlanOpportunitiesCommand) -> OpportunityPlan: ...
+
+
+__all__ = [
+    "AssetInventory",
+    "Catalog",
+    "Chosen",
+    "ComplianceRules",
+    "EvalReport",
+    "Gap",
+    "GoldItem",
+    "Inventory",
+    "OpportunityPlan",
+    "OpportunityPlanner",
+    "PlanOpportunitiesCommand",
+    "PlanOpportunitiesUseCase",
+    "Profile",
+    "Reaction",
+    "Rejected",
+    "evaluate",
+    "speech_from_truth",
+]

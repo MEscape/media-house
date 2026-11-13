@@ -56,6 +56,26 @@ class SpokenWord:
 
 
 @dataclass(frozen=True, slots=True)
+class Direction:
+    """A stage direction of the script (``[Blick aufs Konto]``) and where it sits."""
+
+    scene_id: str
+    text: str
+    #: Number of spoken script tokens before it in the whole script.
+    at_token: int
+
+
+@dataclass(frozen=True, slots=True)
+class DirectionAnchor:
+    """A direction placed on the real speech: right after ``after_word_id``."""
+
+    scene_id: str
+    text: str
+    after_word_id: str | None
+    time: float
+
+
+@dataclass(frozen=True, slots=True)
 class ScriptToken:
     text: str
     scene_id: str
@@ -155,11 +175,14 @@ class SceneSpan:
 
 @dataclass(frozen=True, slots=True)
 class Fact:
-    """A verified number from the fact table (the number ledger's seed)."""
+    """A number from the fact table (the number ledger's seed)."""
 
     label: str
     value: Decimal
     unit: str = ""
+    #: The row (``Pure Impact``) and column (``Preis``) of a two-dimensional table.
+    entity: str = ""
+    attribute: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -176,6 +199,8 @@ class SpokenTruth:
     #: Words per second over the voiced stretches.
     speech_rate: float = 0.0
     script_present: bool = False
+    #: Script directions placed on the speech (reaction and gag cues).
+    directions: tuple[DirectionAnchor, ...] = ()
     version: int = 1
     notes: tuple[str, ...] = field(default=())
 

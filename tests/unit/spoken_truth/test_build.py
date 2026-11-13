@@ -135,3 +135,29 @@ def test_json_round_trip_and_report() -> None:
     assert again == t
     report = divergence_report(t)
     assert "Number conflicts" in report and "98,99" in report
+
+
+DIRECTED = """## S06 · ca. 1:58-2:18 · Regeln
+
+SPRECHTEXT:
+Maximal-Warenkorb? 2.474,75 Euro. Nein, ich bestell nicht 25. [Blick aufs Konto] Aber ich hab nachgerechnet.
+"""
+
+
+def test_a_direction_lands_after_the_word_that_precedes_it() -> None:
+    spoken = "Maximal-Warenkorb? 2.474,75 Euro. Nein, ich bestell nicht 25. Aber ich hab nachgerechnet."
+    t = BuildSpokenTruth().build(
+        BuildSpokenTruthCommand("take", _words(spoken), script_text=DIRECTED)
+    )
+    (d,) = t.directions
+    assert d.text == "Blick aufs Konto"
+    assert t.word(d.after_word_id or "") is not None
+    assert t.word(d.after_word_id or "").text == "25."  # type: ignore[union-attr]
+
+
+def test_fact_tables_keep_entity_and_attribute() -> None:
+    from media_house.modules.spoken_truth.domain.script import parse_facts
+
+    facts = parse_facts(SCRIPT)
+    pure = [f for f in facts if f.entity == "Pure Impact"]
+    assert {f.attribute for f in pure} == {"Preis", "Schuss"}
