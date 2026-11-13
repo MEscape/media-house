@@ -1,0 +1,1137 @@
+{
+  "schema": 1,
+  "brief": "lidl_kw46",
+  "hard_rules": [
+    "only Lidl and Nico (and Lidl Plus) as visible brands",
+    "no burned-in subtitles",
+    "allowed transition set: zoom_tunnel, pixel_dissolve, corner_badge, sticker-burst, slide",
+    "no fake official records",
+    "no imitation of real platform, bank, phone OS or social network"
+  ],
+  "source": "Motion Graphics Catalog (Nov 13, 2026), column 'Lidl x Nico fit'; Adapt and Avoid come from THIS brief, not universal bans",
+  "fit": {
+    "ui_search_bar_typing": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S02",
+        "S05"
+      ],
+      "reason": "generic field without Google or YouTube logo; typing \"Feuerwerk online vorbestellen\" in S02 or the URL in S05"
+    },
+    "ui_address_bar_url": {
+      "verdict": "Use",
+      "scenes": [
+        "S05"
+      ],
+      "reason": "lidl.de/feuerwerk-vorbestellung"
+    },
+    "ui_autocomplete_dropdown": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S02"
+      ],
+      "reason": "invented neutral suggestions such as \"gibt es Feuerwerk online?\"; no real engine look"
+    },
+    "ui_headline_cutout": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S04"
+      ],
+      "reason": "only Lidl's own flyers, scanned for other brands first"
+    },
+    "ui_social_popup": {
+      "verdict": "Avoid",
+      "scenes": [
+        "S15"
+      ],
+      "reason": "third-party platform brands; use a generic comment card for the S15 question"
+    },
+    "ui_chat_bubbles": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S01",
+        "S04"
+      ],
+      "reason": "neutral grey bubbles for a gag such as \"Bist du schon in der Schlange?\""
+    },
+    "ui_fake_order_confirmation": {
+      "verdict": "Avoid",
+      "scenes": [
+        "S17"
+      ],
+      "reason": "looks like a real Lidl record; \"Hab bestellt\" stays spoken and acted"
+    },
+    "ui_os_windows": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S06"
+      ],
+      "reason": "generic retro window for the S06 gag \"Kontostand wird geladen\""
+    },
+    "ui_fake_progress_bar": {
+      "verdict": "Use",
+      "scenes": [
+        "S06",
+        "S13"
+      ],
+      "reason": "S06 gag and the S13 savings bar"
+    },
+    "ui_screen_tilt_magnifier": {
+      "verdict": "Use",
+      "scenes": [
+        "S05"
+      ],
+      "reason": "S05 core move, lens on \"Neu\" and the prices"
+    },
+    "ui_cursor_click_ripple": {
+      "verdict": "Use",
+      "scenes": [
+        "S05"
+      ],
+      "reason": ""
+    },
+    "tx_zoom_lens_spotlight": {
+      "verdict": "Use",
+      "scenes": [
+        "S05",
+        "S13"
+      ],
+      "reason": "S05 URL, S13 \"79 €\""
+    },
+    "tx_toast_notification": {
+      "verdict": "Use",
+      "scenes": [
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ],
+      "reason": "\"+1 im Warenkorb\" each time a sticker lands in the counter"
+    },
+    "tx_cart_checkout": {
+      "verdict": "Use",
+      "scenes": [
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14"
+      ],
+      "reason": "the basket counter, S06-S14"
+    },
+    "tx_quantity_selector": {
+      "verdict": "Use",
+      "scenes": [
+        "S06"
+      ],
+      "reason": "S06 \"MAX. 5 PRO ARTIKEL\""
+    },
+    "tx_toggle_slider": {
+      "verdict": "Use",
+      "scenes": [
+        "S12"
+      ],
+      "reason": "TEPPICH <-> BOMBETTE slider in S12"
+    },
+    "tx_progress_step_counter": {
+      "verdict": "Use",
+      "scenes": [
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ],
+      "reason": "BATTERIE n/5 strip"
+    },
+    "tx_device_mockup_frame": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S05"
+      ],
+      "reason": "unbranded frame, rounded window as planned in S05"
+    },
+    "tx_video_call_window": {
+      "verdict": "Avoid",
+      "scenes": [],
+      "reason": "third-party brand, no fit"
+    },
+    "tx_pinned_comment_card": {
+      "verdict": "Avoid",
+      "scenes": [
+        "S15"
+      ],
+      "reason": "YouTube UI; build a generic speech card for S15"
+    },
+    "tx_kinetic_typography": {
+      "verdict": "Use",
+      "scenes": [],
+      "reason": "keyword hits on numbers and punchlines"
+    },
+    "tx_dynamic_layout_text": {
+      "verdict": "Use",
+      "scenes": [
+        "S01"
+      ],
+      "reason": "the stacked S01 title \"LIDL FEUERWERK / ONLINE VORBESTELLEN\""
+    },
+    "tx_scrolling_typography": {
+      "verdict": "Use",
+      "scenes": [
+        "S12",
+        "S14"
+      ],
+      "reason": "ticker line with the five prices"
+    },
+    "tx_fluid_typography": {
+      "verdict": "Use",
+      "scenes": [
+        "S12"
+      ],
+      "reason": "\"TEPPICH\" morphing into \"BOMBETTE\""
+    },
+    "tx_kinetic_word_pop": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S02",
+        "S08"
+      ],
+      "reason": "max 3 words, only on numbers and jokes"
+    },
+    "tx_text_behind_subject": {
+      "verdict": "Use",
+      "scenes": [
+        "S11",
+        "S16"
+      ],
+      "reason": "\"SEVEN KINGS\" in S11, \"22. NOVEMBER\" in S16"
+    },
+    "tx_video_through_text": {
+      "verdict": "Use",
+      "scenes": [
+        "S02"
+      ],
+      "reason": "\"FEUERWERK\" over background fireworks, tagged Symbolbild"
+    },
+    "tx_callout_leader_line": {
+      "verdict": "Use",
+      "scenes": [
+        "S05",
+        "S10"
+      ],
+      "reason": "on the screen recording, S10 height bars"
+    },
+    "tx_marker_highlight_swipe": {
+      "verdict": "Use",
+      "scenes": [
+        "S04",
+        "S13"
+      ],
+      "reason": "S04 flyer line, S13 \"nur einmal\""
+    },
+    "tx_handdrawn_circle_arrow": {
+      "verdict": "Use",
+      "scenes": [
+        "S05"
+      ],
+      "reason": "circle around \"Neu\""
+    },
+    "tx_lower_third": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S08",
+        "S10"
+      ],
+      "reason": "no guest to name, so reuse it as the \"LAUT LIDL: 4ER-VERBUND\" source tag"
+    },
+    "tx_source_tag_footnote": {
+      "verdict": "Use",
+      "scenes": [
+        "S02",
+        "S12"
+      ],
+      "reason": "\"OFFIZIELLE INFOS DIREKT VON LIDL\" in S02, the \"≈ rechnerisch\" footnote in S12"
+    },
+    "tx_rank_chapter_card": {
+      "verdict": "Use",
+      "scenes": [
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ],
+      "reason": "\"BATTERIE n/5\""
+    },
+    "tx_quote_card": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S02"
+      ],
+      "reason": "only for official Lidl statements"
+    },
+    "tx_typewriter_reveal": {
+      "verdict": "Use",
+      "scenes": [
+        "S01"
+      ],
+      "reason": "\"VOR LIDL, 04:30 UHR\" as a location stamp"
+    },
+    "tx_slide_up_mask_reveal": {
+      "verdict": "Use",
+      "scenes": [],
+      "reason": "default entrance for cards"
+    },
+    "cam_oversized_stacked_headline": {
+      "verdict": "Use",
+      "scenes": [
+        "S01",
+        "S11"
+      ],
+      "reason": ""
+    },
+    "cam_extruded_3d_text": {
+      "verdict": "Use",
+      "scenes": [
+        "S11"
+      ],
+      "reason": "gold \"SEVEN KINGS\" title"
+    },
+    "cam_glitch_rgb_text": {
+      "verdict": "Use",
+      "scenes": [
+        "S08"
+      ],
+      "reason": "once, on \"ESKALATION\""
+    },
+    "cam_animated_captions_karaoke": {
+      "verdict": "Avoid",
+      "scenes": [],
+      "reason": "burned-in subtitles are not allowed; upload an SRT as closed captions"
+    },
+    "cam_subscribe_bell": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S16"
+      ],
+      "reason": "own \"ABO\" chip, no YouTube button or logo"
+    },
+    "cam_url_cta_card": {
+      "verdict": "Use",
+      "scenes": [
+        "S16"
+      ],
+      "reason": "lidl.de/feuerwerk-vorbestellung"
+    },
+    "cam_disclosure_label": {
+      "verdict": "Use",
+      "scenes": [
+        "ALL"
+      ],
+      "reason": "mandatory, 0:00 to the last frame"
+    },
+    "cam_text_overlay_system": {
+      "verdict": "Use",
+      "scenes": [
+        "ALL"
+      ],
+      "reason": "rule set for all cards, minus the reinforcement job that would read as subtitles"
+    },
+    "cam_multiscreen_video_wall": {
+      "verdict": "Use",
+      "scenes": [
+        "S02",
+        "S12"
+      ],
+      "reason": "five packshot screens fly into Seven Kings"
+    },
+    "cam_parallax_photo": {
+      "verdict": "Use",
+      "scenes": [
+        "S04",
+        "S11"
+      ],
+      "reason": "Prospekt covers in S04, packshots in S11"
+    },
+    "cam_card_carousel_3d": {
+      "verdict": "Use",
+      "scenes": [
+        "S12"
+      ],
+      "reason": "the five batteries as a carousel at the start of S12"
+    },
+    "cam_infinite_zoom_tunnel": {
+      "verdict": "Use",
+      "scenes": [
+        "S04"
+      ],
+      "reason": "zoom_tunnel from the brief for the membership plug and the S04 lane switch"
+    },
+    "cam_zspace_floating": {
+      "verdict": "Use",
+      "scenes": [
+        "S12",
+        "S14"
+      ],
+      "reason": "price tags drifting behind the speaker"
+    },
+    "cam_digital_punch_in": {
+      "verdict": "Use",
+      "scenes": [
+        "ALL"
+      ],
+      "reason": "on every cut"
+    },
+    "cam_crash_zoom": {
+      "verdict": "Use",
+      "scenes": [
+        "S08",
+        "S17"
+      ],
+      "reason": ""
+    },
+    "cam_whip_pan": {
+      "verdict": "Adapt",
+      "scenes": [],
+      "reason": "only if in the allowed transition set, otherwise hard cut plus whoosh"
+    },
+    "cam_motion_tracking": {
+      "verdict": "Use",
+      "scenes": [
+        "S05",
+        "S10"
+      ],
+      "reason": "price tag stuck to his pointing hand"
+    },
+    "cam_rotoscope_cutout": {
+      "verdict": "Use",
+      "scenes": [
+        "ALL"
+      ],
+      "reason": "speaker in front of type, 6-8 times"
+    },
+    "cam_pseudo3d_product_turn": {
+      "verdict": "Adapt",
+      "scenes": [],
+      "reason": "no 3D models exist, so a card flip with shadow"
+    },
+    "cam_depth_of_field_rack_focus": {
+      "verdict": "Use",
+      "scenes": [
+        "S05"
+      ],
+      "reason": "blurred speaker behind the screen window"
+    },
+    "cam_pip_split_screen": {
+      "verdict": "Use",
+      "scenes": [
+        "S12"
+      ],
+      "reason": "DICHTE against WUCHT"
+    },
+    "cam_speed_ramp": {
+      "verdict": "Use",
+      "scenes": [
+        "S08",
+        "S09"
+      ],
+      "reason": "S08 counter at 10x, S09 slow bursts"
+    },
+    "cam_freeze_frame_text": {
+      "verdict": "Use",
+      "scenes": [
+        "S06"
+      ],
+      "reason": "\"Blick aufs Konto\""
+    },
+    "pap_camera_shake": {
+      "verdict": "Use",
+      "scenes": [
+        "S08",
+        "S11"
+      ],
+      "reason": ""
+    },
+    "pap_light_leaks": {
+      "verdict": "Use",
+      "scenes": [
+        "S11",
+        "S16"
+      ],
+      "reason": ""
+    },
+    "pap_ken_burns": {
+      "verdict": "Use",
+      "scenes": [
+        "S04"
+      ],
+      "reason": "old Prospekt covers"
+    },
+    "pap_contrast_cut": {
+      "verdict": "Use",
+      "scenes": [
+        "S01"
+      ],
+      "reason": "S01 queue at night against the creator on the sofa"
+    },
+    "pap_orbit_dolly_3d": {
+      "verdict": "Avoid",
+      "scenes": [],
+      "reason": "no 3D batteries available, a fake model would misrepresent the product"
+    },
+    "pap_desk_folder": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S04",
+        "S14"
+      ],
+      "reason": "a desk with Prospekt and a calculator, no \"classified\" tone"
+    },
+    "pap_torn_paper_tape": {
+      "verdict": "Use",
+      "scenes": [
+        "S02",
+        "S04"
+      ],
+      "reason": "packshot stickers and flyer flashes"
+    },
+    "pap_detective_corkboard": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S13"
+      ],
+      "reason": "only as a joke in S13 (\"Wer zahlt die Spedition?\")"
+    },
+    "pap_redaction_bars": {
+      "verdict": "Use",
+      "scenes": [
+        "S06",
+        "S13"
+      ],
+      "reason": "S06 hides the Spedition price, S13 removes the bar"
+    },
+    "pap_halftone_newspaper": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S04"
+      ],
+      "reason": "Prospekt flashes only"
+    },
+    "pap_polaroid_print": {
+      "verdict": "Use",
+      "scenes": [
+        "S02"
+      ],
+      "reason": "packshot as a taped print"
+    },
+    "pap_sticky_notes": {
+      "verdict": "Use",
+      "scenes": [
+        "S06"
+      ],
+      "reason": "\"MAX. 5\" and \"nachgerechnet\" notes"
+    },
+    "dat_grid_paper_background": {
+      "verdict": "Use",
+      "scenes": [
+        "S07",
+        "S12"
+      ],
+      "reason": "background for the S07 equation and the S12 matrix"
+    },
+    "dat_scrapbook_collage": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S02"
+      ],
+      "reason": "in Lidl and Nico colours as an opener look"
+    },
+    "dat_stepped_cutout_motion": {
+      "verdict": "Use",
+      "scenes": [
+        "S04"
+      ],
+      "reason": "lane BISHER stepped, DIESES JAHR smooth"
+    },
+    "dat_stamp_slam": {
+      "verdict": "Use",
+      "scenes": [
+        "S04",
+        "S06",
+        "S13"
+      ],
+      "reason": "\"MAX. 5\", \"PREMIERE\" (only if cleared), \"GESPART\""
+    },
+    "dat_handwriting_reveal": {
+      "verdict": "Use",
+      "scenes": [
+        "S06"
+      ],
+      "reason": "\"nachgerechnet\" scribble"
+    },
+    "dat_chalkboard_doodle": {
+      "verdict": "Use",
+      "scenes": [
+        "S13"
+      ],
+      "reason": "shipping logic as a quick doodle"
+    },
+    "dat_receipt_strip": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S14"
+      ],
+      "reason": "labelled \"Beispielrechnung\", never styled as an official Lidl receipt"
+    },
+    "dat_typewriter_case_file": {
+      "verdict": "Avoid",
+      "scenes": [],
+      "reason": "secret-file mood does not suit a promotional ad"
+    },
+    "dat_stat_counter": {
+      "verdict": "Use",
+      "scenes": [
+        "S06",
+        "S14"
+      ],
+      "reason": "basket counter, S06 gag to 2.474,75 € and S14 total"
+    },
+    "dat_animated_bar_chart": {
+      "verdict": "Use",
+      "scenes": [
+        "S10"
+      ],
+      "reason": "five height bars 30 / 40 / 40 / 50 / 50 m"
+    },
+    "dat_proportional_shapes": {
+      "verdict": "Use",
+      "scenes": [
+        "S09"
+      ],
+      "reason": "area circles 6,3 g against 18,4 g, labelled Effektmenge"
+    },
+    "dat_ranking_leaderboard": {
+      "verdict": "Use",
+      "scenes": [
+        "S12"
+      ],
+      "reason": "winner chips per category"
+    },
+    "dat_comparison_matrix_build": {
+      "verdict": "Use",
+      "scenes": [
+        "S12"
+      ],
+      "reason": "five batteries by six rows"
+    },
+    "dat_versus_split": {
+      "verdict": "Use",
+      "scenes": [
+        "S12",
+        "S15"
+      ],
+      "reason": "DICHTE against WUCHT, \"TEPPICH vs BOMBETTE\""
+    },
+    "dat_ghost_bar_delta": {
+      "verdict": "Use",
+      "scenes": [
+        "S07",
+        "S10",
+        "S11"
+      ],
+      "reason": "\"+20 m, +10 s\", \"+40 s\""
+    },
+    "dat_gauge_speedometer": {
+      "verdict": "Use",
+      "scenes": [
+        "S08"
+      ],
+      "reason": "\"2,6 / s\" against \"1,7\""
+    },
+    "dat_event_barcode": {
+      "verdict": "Use",
+      "scenes": [
+        "S07",
+        "S08",
+        "S09",
+        "S12"
+      ],
+      "reason": "shot barcode labelled \"Ø\""
+    },
+    "dat_2x2_scatter_map": {
+      "verdict": "Use",
+      "scenes": [
+        "S12"
+      ],
+      "reason": "grams per shot against shots per second"
+    },
+    "dat_waterfall_bridge": {
+      "verdict": "Use",
+      "scenes": [
+        "S14"
+      ],
+      "reason": "494,95 € + 199,75 € = 694,70 €"
+    },
+    "dat_pie_donut": {
+      "verdict": "Avoid",
+      "scenes": [],
+      "reason": "no part-to-whole story in the script"
+    },
+    "dat_line_chart_glow": {
+      "verdict": "Avoid",
+      "scenes": [],
+      "reason": "no time series, so nothing honest to plot"
+    },
+    "dat_product_teardown": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ],
+      "reason": "Verbund tubes (4er, 3er, 2er) as an exploded view, only \"laut Lidl\""
+    },
+    "dat_blueprint_schematic": {
+      "verdict": "Adapt",
+      "scenes": [],
+      "reason": "Verbund schematic, only if the Technik-Slots are filled"
+    },
+    "dat_venn_flowchart": {
+      "verdict": "Use",
+      "scenes": [
+        "S13"
+      ],
+      "reason": "\"gleiche Batterie -> 1x Spedition\" as a short flow"
+    },
+    "dat_equation_walkthrough": {
+      "verdict": "Use",
+      "scenes": [
+        "S07"
+      ],
+      "reason": "\"1.183 g ÷ 187 ≈ 6,3 g\""
+    },
+    "map_visual_metaphor": {
+      "verdict": "Use",
+      "scenes": [
+        "S07"
+      ],
+      "reason": "carpet weave for Teppich"
+    },
+    "map_checklist_ticks": {
+      "verdict": "Use",
+      "scenes": [
+        "S13"
+      ],
+      "reason": "five green checks above the 79 € line"
+    },
+    "map_strike_through_price": {
+      "verdict": "Use",
+      "scenes": [
+        "S13"
+      ],
+      "reason": "\"5,95 € ENTFÄLLT\""
+    },
+    "map_animated_pictograms": {
+      "verdict": "Use",
+      "scenes": [
+        "S02"
+      ],
+      "reason": "Aufbau, Effekt, Vergleich icons"
+    },
+    "map_animated_infographic": {
+      "verdict": "Use",
+      "scenes": [
+        "S04",
+        "S12"
+      ],
+      "reason": "S04 timeline and S12 matrix"
+    },
+    "map_scrubbing_timeline": {
+      "verdict": "Use",
+      "scenes": [
+        "S04"
+      ],
+      "reason": "09.11. -> 22.11. -> 29.-31.12."
+    },
+    "map_two_lane_before_after": {
+      "verdict": "Use",
+      "scenes": [
+        "S04"
+      ],
+      "reason": "BISHER against DIESES JAHR"
+    },
+    "map_countdown_calendar_flip": {
+      "verdict": "Use",
+      "scenes": [
+        "S02",
+        "S16"
+      ],
+      "reason": "22.11. chip"
+    },
+    "map_days_left_ticker": {
+      "verdict": "Adapt",
+      "scenes": [],
+      "reason": "compute from the publish date at export, otherwise it goes stale"
+    },
+    "map_calendar_page_tear": {
+      "verdict": "Use",
+      "scenes": [
+        "S04"
+      ],
+      "reason": "transition from 09.11. to 22.11."
+    },
+    "map_parcel_tracking_steps": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S04",
+        "S14"
+      ],
+      "reason": "generic steps without carrier logos"
+    },
+    "map_trim_path_route_line": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S14"
+      ],
+      "reason": "stylised line from a warehouse dot to a house icon"
+    },
+    "trn_map_flyover": {
+      "verdict": "Avoid",
+      "scenes": [],
+      "reason": "real map providers are third-party brands"
+    },
+    "trn_region_highlight": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S03"
+      ],
+      "reason": "Germany outline for \"regionale Highlights\", optional"
+    },
+    "trn_clock_alarm_motif": {
+      "verdict": "Use",
+      "scenes": [
+        "S01",
+        "S04",
+        "S11",
+        "S17"
+      ],
+      "reason": "04:30 and the 00:00 wind-forward"
+    },
+    "trn_match_cut_clocks": {
+      "verdict": "Use",
+      "scenes": [
+        "S11"
+      ],
+      "reason": "alarm clock -> midnight clock"
+    },
+    "trn_sticker_burst": {
+      "verdict": "Use",
+      "scenes": [],
+      "reason": "allowed set, packshot entrances"
+    },
+    "trn_slide_push": {
+      "verdict": "Use",
+      "scenes": [
+        "S04"
+      ],
+      "reason": "allowed set, S04 lane switch"
+    },
+    "trn_pixel_dissolve": {
+      "verdict": "Use",
+      "scenes": [
+        "S17"
+      ],
+      "reason": "allowed set, S17 into the endscreen"
+    },
+    "trn_zoom_tunnel": {
+      "verdict": "Use",
+      "scenes": [
+        "S03"
+      ],
+      "reason": "allowed set, membership plug"
+    },
+    "trn_corner_badge": {
+      "verdict": "Use",
+      "scenes": [
+        "S16"
+      ],
+      "reason": "allowed set, Lidl logo"
+    },
+    "trn_dynamic_swipes_wipes": {
+      "verdict": "Adapt",
+      "scenes": [],
+      "reason": "only if the profile allows them"
+    },
+    "trn_liquid_morph": {
+      "verdict": "Adapt",
+      "scenes": [],
+      "reason": "only if allowed; better as a graphic move inside a card"
+    },
+    "trn_shape_mask_wipe": {
+      "verdict": "Adapt",
+      "scenes": [],
+      "reason": "only if allowed"
+    },
+    "cre_film_burn_light_leak": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S11"
+      ],
+      "reason": "S11 title only, as a flash rather than a transition"
+    },
+    "cre_glitch_transition": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S08"
+      ],
+      "reason": "one hit, not as a transition style"
+    },
+    "cre_crt_vhs_look": {
+      "verdict": "Adapt",
+      "scenes": [
+        "S04"
+      ],
+      "reason": "for the BISHER lane as an old-footage look, otherwise avoid"
+    },
+    "cre_ink_wash_reveal": {
+      "verdict": "Avoid",
+      "scenes": [],
+      "reason": "tone fits documentaries, not this ad"
+    },
+    "cre_spotlight_vignette": {
+      "verdict": "Use",
+      "scenes": [
+        "S05",
+        "S11"
+      ],
+      "reason": "S05 on the screen window, S11 on the flagship"
+    },
+    "cre_selective_colour_pop": {
+      "verdict": "Use",
+      "scenes": [
+        "S04"
+      ],
+      "reason": "BISHER in grey, DIESES JAHR in colour"
+    },
+    "cre_flash_frame": {
+      "verdict": "Use",
+      "scenes": [
+        "S11"
+      ],
+      "reason": ""
+    },
+    "cre_dip_black_sound_drop": {
+      "verdict": "Use",
+      "scenes": [
+        "S01",
+        "S17"
+      ],
+      "reason": ""
+    },
+    "cre_record_scratch_stop": {
+      "verdict": "Use",
+      "scenes": [
+        "S01"
+      ],
+      "reason": ""
+    },
+    "cre_film_grain_overlay": {
+      "verdict": "Adapt",
+      "scenes": [],
+      "reason": "very light on the paper cards only"
+    },
+    "cre_animated_background_loops": {
+      "verdict": "Use",
+      "scenes": [],
+      "reason": "behind data cards and the endscreen"
+    },
+    "cre_star_wipes_spirals": {
+      "verdict": "Avoid",
+      "scenes": [],
+      "reason": "reads as amateur"
+    },
+    "cre_sticker_cutout_outline": {
+      "verdict": "Use",
+      "scenes": [
+        "S02",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15"
+      ],
+      "reason": "packshots"
+    },
+    "cre_meme_cutaway": {
+      "verdict": "Adapt",
+      "scenes": [],
+      "reason": "only self-shot reaction clips, no third-party characters or footage"
+    },
+    "cre_reaction_insert": {
+      "verdict": "Use",
+      "scenes": [
+        "S01",
+        "S04",
+        "S06",
+        "S08",
+        "S11",
+        "S13",
+        "S17"
+      ],
+      "reason": "from the gags file"
+    },
+    "cre_zoom_on_key_word": {
+      "verdict": "Use",
+      "scenes": [],
+      "reason": "sparingly, never twice in a row"
+    },
+    "cre_rgb_split_glitch": {
+      "verdict": "Use",
+      "scenes": [
+        "S08"
+      ],
+      "reason": "once"
+    },
+    "cre_screen_shake": {
+      "verdict": "Use",
+      "scenes": [
+        "S08",
+        "S11"
+      ],
+      "reason": ""
+    },
+    "cre_crash_zoom_interrupt": {
+      "verdict": "Use",
+      "scenes": [
+        "S06",
+        "S17"
+      ],
+      "reason": "S06 \"nicht 25\", S17"
+    },
+    "cre_pattern_interrupt": {
+      "verdict": "Use",
+      "scenes": [
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ],
+      "reason": "one per battery block"
+    },
+    "cre_freeze_frame_text": {
+      "verdict": "Use",
+      "scenes": [
+        "S06"
+      ],
+      "reason": "alias of cam_freeze_frame_text"
+    },
+    "cre_j_l_cut": {
+      "verdict": "Use",
+      "scenes": [
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ],
+      "reason": "voice leads into every battery block"
+    },
+    "cre_strategic_broll_insertion": {
+      "verdict": "Use",
+      "scenes": [
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ],
+      "reason": "reactions and background fireworks (Symbolbild)"
+    },
+    "cre_open_loop_hook": {
+      "verdict": "Use",
+      "scenes": [
+        "S01",
+        "S02"
+      ],
+      "reason": "S01 \"Hab ich eine Alternative\", S02 Spartrick teaser"
+    },
+    "cre_callback": {
+      "verdict": "Use",
+      "scenes": [
+        "S13",
+        "S17"
+      ],
+      "reason": "alarm in S17, redaction bar in S13"
+    },
+    "cre_hook_frame": {
+      "verdict": "Use",
+      "scenes": [
+        "S01"
+      ],
+      "reason": "first frame with the alarm and the title"
+    },
+    "cre_speech_thought_bubbles": {
+      "verdict": "Use",
+      "scenes": [
+        "S06"
+      ],
+      "reason": "inner thought \"Ich bestell nicht 25\""
+    },
+    "cre_animated_emoji_icons": {
+      "verdict": "Adapt",
+      "scenes": [],
+      "reason": "self-made icons only, no platform emoji sets"
+    },
+    "cre_animated_logo_bumper": {
+      "verdict": "Use",
+      "scenes": [
+        "S16"
+      ],
+      "reason": "Lidl corner_badge, supplied logos only"
+    },
+    "cre_sound_effect_pairing": {
+      "verdict": "Use",
+      "scenes": [
+        "ALL"
+      ],
+      "reason": "all graphics, see the sound section of the edit plan"
+    },
+    "cre_floating_tracked_sticker": {
+      "verdict": "Use",
+      "scenes": [
+        "S05"
+      ],
+      "reason": "price tag on his pointing hand"
+    },
+    "cre_animated_captions_opus": {
+      "verdict": "Avoid",
+      "scenes": [],
+      "reason": "burned-in subtitles are not allowed"
+    },
+    "cre_end_screen_layout": {
+      "verdict": "Use",
+      "scenes": [
+        "S17"
+      ],
+      "reason": "about 20 s"
+    },
+    "cre_retention_rule": {
+      "verdict": "Use",
+      "scenes": [
+        "ALL"
+      ],
+      "reason": "already beaten by the plan's 1-2 s rhythm"
+    }
+  }
+}

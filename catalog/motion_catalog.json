@@ -1,0 +1,3886 @@
+{
+  "schema": 1,
+  "note": "Universal catalog. Fit (Use/Adapt/Avoid) is per brief, see fit/*.json. Rows with origin extension_seed come from the coverage pass (prompt 14.4) and have no brief fit yet. Tiers: L0 primitives, L1 parametric, L2 data-driven, L3 footage-bound, L4 bespoke, EDIT edit move owned by the compiler, SFX sound, RULE a rule set.",
+  "groups": {
+    "ui": {
+      "title": "UI and digital screens",
+      "sound_pairing": "key click, UI tick, soft pop on state change",
+      "clean_treatment": "neutral surfaces, hairline strokes, invented content, no real platform look"
+    },
+    "text": {
+      "title": "Text and typography",
+      "sound_pairing": "short whoosh on entry, soft tick on settle",
+      "clean_treatment": "MEsc T2 geometric sans, one accent, expo-out entrance, at most 3 words as keyword hit"
+    },
+    "camera": {
+      "title": "Camera, 3D and depth",
+      "sound_pairing": "whoosh or low thud matched to the move",
+      "clean_treatment": "physically plausible depth, soft believable shadow, no wobble"
+    },
+    "paper": {
+      "title": "Paper, desk, collage and detective styles",
+      "sound_pairing": "paper flick, tape rip, stamp thud",
+      "clean_treatment": "only where the content is paper; precise edges, even outline, soft shadow, subtle tilt"
+    },
+    "data": {
+      "title": "Data, charts and diagrams",
+      "sound_pairing": "tick per data step, chime on result",
+      "clean_treatment": "editorial chart style: hairline axes, tabular figures, German number format, one accent"
+    },
+    "map": {
+      "title": "Maps and timelines",
+      "sound_pairing": "tick per node, soft whoosh on slide",
+      "clean_treatment": "strict grid, hairline rails, one accent per scene"
+    },
+    "transition": {
+      "title": "Transitions and stylised effects",
+      "sound_pairing": "whoosh or impact on the cut",
+      "clean_treatment": "allowed set only unless the profile flag is on"
+    },
+    "creator": {
+      "title": "Creator-style overlays, stickers and footage treatments",
+      "sound_pairing": "pop, hit or sting matched to the beat",
+      "clean_treatment": "use as accents; brand moments may keep the comic look, information graphics do not"
+    }
+  },
+  "signals": {
+    "query_typed": "a search query or question the viewer would type is spoken",
+    "website_procedure": "a described procedure on a website or app (open, choose, add to basket)",
+    "url_spoken": "a URL or web address is spoken or shown",
+    "cta_url": "call to action that names a link",
+    "cta_subscribe": "call to action to subscribe or follow",
+    "flyer_available": "a flyer, brochure or document asset exists",
+    "packshot_available": "a product cut-out asset exists",
+    "claim_sourced": "a claim attributed to a named source",
+    "viewer_question": "a question directed at the viewer or a quoted comment",
+    "joke_punchline": "a joke, gag or punchline",
+    "peak_punchline": "the single strongest punchline of a block",
+    "gag_beat": "a short beat that stops or flips the narration for effect",
+    "order_step": "an ordering or checkout step is mentioned",
+    "loading_gag": "a joke about waiting, loading or an account balance",
+    "savings_claim": "a saving or discount is stated",
+    "screen_recording_present": "a screen recording asset covers this stretch",
+    "key_number_on_screen": "a number visible in a recording that is being discussed",
+    "item_added": "an item is added to a basket, list or score",
+    "running_total": "a value that accumulates across scenes",
+    "price_stated": "a price is spoken",
+    "quantity_limit": "a maximum or minimum quantity is stated",
+    "two_state_contrast": "two opposite poles are named (A versus B)",
+    "repeated_block_item_intro": "an item introduced inside a block that repeats with the same structure",
+    "step_procedure": "an ordered procedure with named steps",
+    "number_stated": "a number with a unit is spoken",
+    "punchline": "a sentence that lands a point",
+    "emphasis_word": "a word the speaker stresses",
+    "scene_open": "first seconds of a scene or of the video",
+    "title_phrase": "a phrase that works as a title",
+    "price_list": "three or more prices spoken in sequence",
+    "list_enumeration": "three or more items enumerated",
+    "speaker_title_phrase_with_matte": "a title phrase while the speaker has a usable matte",
+    "footage_plus_title_word": "a title word while suitable background footage exists",
+    "object_named": "a concrete object, UI element or area is named",
+    "key_phrase_emphasis": "a phrase the viewer should read, not only hear",
+    "person_named": "a person or role is named",
+    "estimate_value": "an estimated or averaged number",
+    "quote_official": "an official statement that is quoted",
+    "location_time_stamp": "a place and time are set (for example 04:30 at the queue)",
+    "flagship_title": "the top item of a ranking is introduced",
+    "multi_attribute_items": "several items each described by the same attributes",
+    "versus_comparison": "two options compared head to head",
+    "superlative": "a superlative claim (most, longest, cheapest)",
+    "ranking": "items placed in an order",
+    "one_measure_per_item_list": "a list of items each with one measure",
+    "two_measures_per_item": "items each described by two measures that can be plotted against each other",
+    "ratio_derived": "a ratio or quotient derived from other numbers",
+    "equation_derived": "a sum, product or quotient the speaker walks through",
+    "parts_sum_total": "parts that add up to a total",
+    "delta_comparison": "a difference between two values is stated",
+    "rate_value": "a rate such as per second or per minute",
+    "events_over_time_rate": "a count of events spread over a duration",
+    "part_to_whole": "shares of a whole",
+    "time_series": "a value that changes over dated points",
+    "composition_claim": "what a product consists of",
+    "procedure_logic": "a rule or logic with a conditional (if X then Y)",
+    "condition_met": "a condition is satisfied for several items",
+    "price_strike": "an old price is cancelled by a new state",
+    "concept_list": "a short list of abstract concepts",
+    "structure_series": "a structure of lanes, steps or blocks",
+    "dates_sequence": "dates in sequence",
+    "date_deadline": "a deadline date",
+    "before_after": "old way versus new way",
+    "delivery_steps": "a delivery or fulfilment process",
+    "delivery_route": "goods travelling from A to B",
+    "region_named": "a region or country is named",
+    "clock_motif": "a time of day or clock is a recurring motif",
+    "callback_payoff": "a payoff of an earlier set-up",
+    "forward_reference": "a pointer to something that comes later",
+    "topic_shift": "the subject changes",
+    "scene_end": "end of a scene or video",
+    "scene_end_cta": "closing call-to-action stretch",
+    "brand_logo_moment": "a sponsor or brand is named with a logo asset",
+    "product_intro": "a product is introduced",
+    "abstract_idea_with_icon": "an abstract idea with a familiar picture",
+    "concept_visualisable": "a concept that has an obvious symbol",
+    "stylised_old_way": "the old way of doing something, to be shown as dated",
+    "focus_region": "the viewer should look at one region of a picture",
+    "impact": "a loud or large moment",
+    "climax": "the peak of a block",
+    "silence_gag": "silence used as a joke",
+    "still_image": "a still image is on screen",
+    "tempo_contrast": "fast against slow",
+    "pointing_gesture": "the speaker points in a known direction",
+    "reaction_clip_available": "a reaction clip exists",
+    "every_cut": "applies to every cut",
+    "block_boundary": "the border between two repeated blocks",
+    "idle_stretch": "a stretch without a visual change",
+    "rule_statement": "a rule or limit is stated",
+    "note_scribble": "a hand-written note fits (calculation, aside)",
+    "claim_stated": "a claim the viewer should keep",
+    "inner_thought": "the speaker voices a thought",
+    "disclosure_required": "sponsored content disclosure is required",
+    "any_text": "any text on screen",
+    "any_graphic": "any graphic",
+    "data_card_backdrop": "a data card needs a background",
+    "paper_card": "a card whose content is paper",
+    "emphasis": "general emphasis",
+    "none": "no trigger; entry exists to record that it is not wanted or is a rule"
+  },
+  "capabilities": [
+    "word_anchors",
+    "ui_kit",
+    "text_anim",
+    "chart_primitives",
+    "ledger",
+    "persistent_state",
+    "mask",
+    "matte",
+    "tracking",
+    "depth",
+    "3d",
+    "physics",
+    "ocr",
+    "screen_event_timeline",
+    "footage_asset",
+    "gesture_direction",
+    "sound",
+    "none"
+  ],
+  "tiers": [
+    "L0",
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "EDIT",
+    "SFX",
+    "RULE"
+  ],
+  "entries": [
+    {
+      "id": "ui_search_bar_typing",
+      "group": "ui",
+      "name": "Search bar typing",
+      "look": "Search field with blinking caret, typed query and results dropdown, often as a hook",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 2",
+      "triggers": [
+        "query_typed",
+        "website_procedure"
+      ],
+      "required_capabilities": [
+        "ui_kit",
+        "word_anchors"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "platform_lookalike"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "ui_address_bar_url",
+      "group": "ui",
+      "name": "Address bar URL typing",
+      "look": "Typed URL, page loads behind it",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 2",
+      "triggers": [
+        "url_spoken",
+        "cta_url",
+        "website_procedure"
+      ],
+      "required_capabilities": [
+        "ui_kit",
+        "word_anchors"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": "skin:url_card"
+    },
+    {
+      "id": "ui_autocomplete_dropdown",
+      "group": "ui",
+      "name": "Autocomplete dropdown",
+      "look": "Suggested questions drop below the field",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 2",
+      "triggers": [
+        "query_typed"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "platform_lookalike"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "ui_headline_cutout",
+      "group": "ui",
+      "name": "Article and headline cutout",
+      "look": "Headlines fly in, a yellow marker swipes key lines",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 2",
+      "triggers": [
+        "claim_sourced",
+        "flyer_available"
+      ],
+      "required_capabilities": [
+        "footage_asset",
+        "ocr"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "third_party_brand"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "ui_social_popup",
+      "group": "ui",
+      "name": "Social media pop-up",
+      "look": "Animated tweet, Reddit thread or Instagram post slides in",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 2",
+      "triggers": [
+        "viewer_question"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [
+        "platform_lookalike",
+        "third_party_brand"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "ui_chat_bubbles",
+      "group": "ui",
+      "name": "Chat and notification bubbles",
+      "look": "iMessage-style bubbles with typing dots and a ding",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 2",
+      "triggers": [
+        "joke_punchline",
+        "viewer_question"
+      ],
+      "required_capabilities": [
+        "ui_kit",
+        "word_anchors"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "platform_lookalike"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "ui_fake_order_confirmation",
+      "group": "ui",
+      "name": "Fake order confirmation",
+      "look": "Notification that an order went through",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 2",
+      "triggers": [
+        "order_step"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [
+        "fake_official_record"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "ui_os_windows",
+      "group": "ui",
+      "name": "Browser and OS windows",
+      "look": "Win95 or macOS windows stack, minimise, show loading bars",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 2",
+      "triggers": [
+        "joke_punchline",
+        "loading_gag"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "platform_lookalike"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "ui_fake_progress_bar",
+      "group": "ui",
+      "name": "Fake loading and progress bar",
+      "look": "Bar fills, stalls, jumps",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 2",
+      "triggers": [
+        "loading_gag",
+        "savings_claim"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ui_screen_tilt_magnifier",
+      "group": "ui",
+      "name": "Screen tilt and magnifier",
+      "look": "Flat recording angled in 3D with blurred background and a lens over text",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 2",
+      "triggers": [
+        "screen_recording_present",
+        "website_procedure"
+      ],
+      "required_capabilities": [
+        "screen_event_timeline",
+        "depth",
+        "mask"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ui_cursor_click_ripple",
+      "group": "ui",
+      "name": "Cursor highlight and click ripple",
+      "look": "Oversized cursor, ripple on each click",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 2",
+      "triggers": [
+        "screen_recording_present"
+      ],
+      "required_capabilities": [
+        "screen_event_timeline",
+        "tracking"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_zoom_lens_spotlight",
+      "group": "text",
+      "name": "Zoom lens or spotlight on screen text",
+      "look": "Region magnified or the rest dimmed",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 3",
+      "triggers": [
+        "screen_recording_present",
+        "key_number_on_screen"
+      ],
+      "required_capabilities": [
+        "screen_event_timeline",
+        "mask"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_toast_notification",
+      "group": "text",
+      "name": "Toast notification",
+      "look": "Small \"+1\" banner slides in",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 3",
+      "triggers": [
+        "item_added"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_cart_checkout",
+      "group": "text",
+      "name": "Cart and checkout animation",
+      "look": "Basket icon, item count, price total rolling",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 3",
+      "triggers": [
+        "running_total",
+        "price_stated"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "persistent_state"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": "skin:counter"
+    },
+    {
+      "id": "tx_quantity_selector",
+      "group": "text",
+      "name": "Quantity selector",
+      "look": "Plus and minus buttons, a stepper to 5",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 3",
+      "triggers": [
+        "quantity_limit"
+      ],
+      "required_capabilities": [
+        "ui_kit",
+        "word_anchors"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_toggle_slider",
+      "group": "text",
+      "name": "Toggle and slider UI",
+      "look": "A switch or slider that flips between two states",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 3",
+      "triggers": [
+        "two_state_contrast"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_progress_step_counter",
+      "group": "text",
+      "name": "Progress and step counter",
+      "look": "Step counters, countdowns or a thin progress bar show how far the viewer is",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 3",
+      "triggers": [
+        "repeated_block_item_intro",
+        "step_procedure"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_device_mockup_frame",
+      "group": "text",
+      "name": "Device mockup frame",
+      "look": "Phone or laptop frame around a recording",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 3",
+      "triggers": [
+        "screen_recording_present"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "platform_lookalike"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "tx_video_call_window",
+      "group": "text",
+      "name": "Video-call window",
+      "look": "Zoom-style grid of faces",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 3",
+      "triggers": [
+        "none"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [
+        "platform_lookalike",
+        "third_party_brand"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "tx_pinned_comment_card",
+      "group": "text",
+      "name": "Pinned comment card",
+      "look": "YouTube-style comment shown on screen",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 3",
+      "triggers": [
+        "viewer_question"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [
+        "platform_lookalike"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "tx_kinetic_typography",
+      "group": "text",
+      "name": "Kinetic typography",
+      "look": "Moving text that stresses key words and adds rhythm",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 3",
+      "triggers": [
+        "number_stated",
+        "punchline",
+        "emphasis_word"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "word_anchors"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_dynamic_layout_text",
+      "group": "text",
+      "name": "Dynamic layout text",
+      "look": "Words move relative to each other, flat or with 3D depth",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 3",
+      "triggers": [
+        "scene_open",
+        "title_phrase"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "word_anchors"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_scrolling_typography",
+      "group": "text",
+      "name": "Scrolling typography",
+      "look": "Text travels across or through the frame, sideways or into the screen",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 4",
+      "triggers": [
+        "price_list",
+        "list_enumeration"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "ledger"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_fluid_typography",
+      "group": "text",
+      "name": "Fluid typography",
+      "look": "Letterforms change without changing place",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 4",
+      "triggers": [
+        "two_state_contrast"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_kinetic_word_pop",
+      "group": "text",
+      "name": "Kinetic word pop",
+      "look": "Single words flash in the centre, synced to speech",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 4",
+      "triggers": [
+        "number_stated",
+        "punchline"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "word_anchors"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_text_behind_subject",
+      "group": "text",
+      "name": "Text behind subject",
+      "look": "Duplicate the clip, mask the person, put the title between the two layers",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 4",
+      "triggers": [
+        "speaker_title_phrase_with_matte"
+      ],
+      "required_capabilities": [
+        "matte",
+        "footage_asset"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_video_through_text",
+      "group": "text",
+      "name": "Video through text",
+      "look": "Footage shows only through the letters, via alpha or luma matte",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 4",
+      "triggers": [
+        "footage_plus_title_word"
+      ],
+      "required_capabilities": [
+        "matte",
+        "footage_asset"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "symbolbild_needed"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "tx_callout_leader_line",
+      "group": "text",
+      "name": "Text callout with leader line",
+      "look": "Label on a line that points at a detail",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 4",
+      "triggers": [
+        "object_named",
+        "screen_recording_present"
+      ],
+      "required_capabilities": [
+        "tracking",
+        "screen_event_timeline"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_marker_highlight_swipe",
+      "group": "text",
+      "name": "Marker highlight swipe",
+      "look": "Yellow or accent swipe over a key phrase",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 4",
+      "triggers": [
+        "key_phrase_emphasis"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "word_anchors"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_handdrawn_circle_arrow",
+      "group": "text",
+      "name": "Hand-drawn circle, underline, arrow",
+      "look": "Doodle drawn on as he speaks",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 4",
+      "triggers": [
+        "object_named",
+        "screen_recording_present"
+      ],
+      "required_capabilities": [
+        "tracking",
+        "word_anchors"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "paper_content_only"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "tx_lower_third",
+      "group": "text",
+      "name": "Lower third or chyron",
+      "look": "Name or title bar in the lower frame",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 4",
+      "triggers": [
+        "person_named",
+        "claim_sourced"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_source_tag_footnote",
+      "group": "text",
+      "name": "Source tag and footnote card",
+      "look": "Small card that credits where a claim comes from",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 4",
+      "triggers": [
+        "claim_sourced",
+        "estimate_value"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "ledger"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [
+        "claim_label"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "tx_rank_chapter_card",
+      "group": "text",
+      "name": "Rank or chapter card",
+      "look": "Numbered title that opens a section",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 4",
+      "triggers": [
+        "repeated_block_item_intro"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": "skin:rank_slam"
+    },
+    {
+      "id": "tx_quote_card",
+      "group": "text",
+      "name": "Quote card",
+      "look": "Pulled sentence in big type on a plain card",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 4",
+      "triggers": [
+        "quote_official"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_typewriter_reveal",
+      "group": "text",
+      "name": "Typewriter reveal",
+      "look": "Letters appear one by one with key clicks",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 4",
+      "triggers": [
+        "scene_open",
+        "location_time_stamp"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "word_anchors"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "tx_slide_up_mask_reveal",
+      "group": "text",
+      "name": "Slide-up mask reveal",
+      "look": "Line of text rises out of an invisible mask",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 4",
+      "triggers": [
+        "any_text"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L0",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_oversized_stacked_headline",
+      "group": "camera",
+      "name": "Oversized stacked headline",
+      "look": "Fills the frame in two or three heavy lines",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 5",
+      "triggers": [
+        "scene_open",
+        "title_phrase"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_extruded_3d_text",
+      "group": "camera",
+      "name": "3D extruded text",
+      "look": "Letters with depth, light and reflections",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 5",
+      "triggers": [
+        "flagship_title"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "3d"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_glitch_rgb_text",
+      "group": "camera",
+      "name": "Glitch or RGB-split text",
+      "look": "Text tears and splits colour channels",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 5",
+      "triggers": [
+        "peak_punchline"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_animated_captions_karaoke",
+      "group": "camera",
+      "name": "Animated captions (karaoke style)",
+      "look": "Every spoken word pops in, one highlighted",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 5",
+      "triggers": [
+        "none"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "word_anchors"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "high",
+      "compliance_flags": [
+        "burned_in_subtitles"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cam_subscribe_bell",
+      "group": "camera",
+      "name": "Subscribe, like and bell animation",
+      "look": "Animated call-to-action buttons",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 5",
+      "triggers": [
+        "cta_subscribe"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [
+        "platform_lookalike"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cam_url_cta_card",
+      "group": "camera",
+      "name": "Animated URL and CTA card",
+      "look": "Big link with an arrow or button",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 5",
+      "triggers": [
+        "cta_url"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [
+        "hold_time_3s"
+      ],
+      "implemented": "skin:url_card"
+    },
+    {
+      "id": "cam_disclosure_label",
+      "group": "camera",
+      "name": "Disclosure label",
+      "look": "Persistent \"Werbung\" tag",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 5",
+      "triggers": [
+        "disclosure_required"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [
+        "disclosure"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cam_text_overlay_system",
+      "group": "camera",
+      "name": "Text overlay system",
+      "look": "Four jobs for on-screen text: reinforcement, emphasis, extra information, reaction comment; keep 3-5 words",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 5",
+      "triggers": [
+        "any_text"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L0",
+      "style_risk": "low",
+      "compliance_flags": [
+        "burned_in_subtitles"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cam_multiscreen_video_wall",
+      "group": "camera",
+      "name": "Multi-screen video wall",
+      "look": "Dozens of floating screens, the camera flies into one",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 5",
+      "triggers": [
+        "list_enumeration",
+        "product_intro"
+      ],
+      "required_capabilities": [
+        "depth",
+        "footage_asset"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_parallax_photo",
+      "group": "camera",
+      "name": "2.5D parallax photo",
+      "look": "Subject cut from a photo and moved against the background, layers shifted at different speeds",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 6",
+      "triggers": [
+        "flyer_available",
+        "packshot_available"
+      ],
+      "required_capabilities": [
+        "depth",
+        "mask",
+        "footage_asset"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_card_carousel_3d",
+      "group": "camera",
+      "name": "3D card carousel",
+      "look": "Cards flip and slide past the camera like a Rolodex",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 6",
+      "triggers": [
+        "list_enumeration"
+      ],
+      "required_capabilities": [
+        "depth",
+        "ui_kit"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_infinite_zoom_tunnel",
+      "group": "camera",
+      "name": "Infinite tunnel or zoom",
+      "look": "Endless zoom from one frame into the next",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 6",
+      "triggers": [
+        "topic_shift",
+        "before_after"
+      ],
+      "required_capabilities": [
+        "depth"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_zspace_floating",
+      "group": "camera",
+      "name": "Z-space floating elements",
+      "look": "Icons, text and cutouts at different depths drift past",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 6",
+      "triggers": [
+        "price_list"
+      ],
+      "required_capabilities": [
+        "depth",
+        "matte"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_digital_punch_in",
+      "group": "camera",
+      "name": "Digital punch-in",
+      "look": "100 -> 112 -> 125 % crops alternate to fake several cameras",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 6",
+      "triggers": [
+        "every_cut"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_crash_zoom",
+      "group": "camera",
+      "name": "Crash zoom",
+      "look": "Fast jump to a face or object on a punchline",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 6",
+      "triggers": [
+        "punchline",
+        "peak_punchline"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_whip_pan",
+      "group": "camera",
+      "name": "Whip pan or swish",
+      "look": "Blur-smeared sideways move between shots",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 6",
+      "triggers": [
+        "topic_shift"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "transition_set"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cam_motion_tracking",
+      "group": "camera",
+      "name": "Motion tracking",
+      "look": "Graphics attached to a moving subject",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 6",
+      "triggers": [
+        "object_named",
+        "pointing_gesture"
+      ],
+      "required_capabilities": [
+        "tracking"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_rotoscope_cutout",
+      "group": "camera",
+      "name": "Rotoscoping and cut-out",
+      "look": "Subject isolated frame by frame, now often with AI masks",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 6",
+      "triggers": [
+        "speaker_title_phrase_with_matte"
+      ],
+      "required_capabilities": [
+        "matte"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_pseudo3d_product_turn",
+      "group": "camera",
+      "name": "Pseudo-3D product turn",
+      "look": "Packshot flips or rotates on a card",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 6",
+      "triggers": [
+        "product_intro"
+      ],
+      "required_capabilities": [
+        "depth",
+        "footage_asset"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "misrepresent_product"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cam_depth_of_field_rack_focus",
+      "group": "camera",
+      "name": "Depth of field and rack focus",
+      "look": "Background blurred, focus shifts",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 6",
+      "triggers": [
+        "screen_recording_present"
+      ],
+      "required_capabilities": [
+        "depth",
+        "mask"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_pip_split_screen",
+      "group": "camera",
+      "name": "Picture-in-picture and split screen",
+      "look": "Two images side by side",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 6",
+      "triggers": [
+        "versus_comparison"
+      ],
+      "required_capabilities": [
+        "footage_asset",
+        "matte"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cam_speed_ramp",
+      "group": "camera",
+      "name": "Speed ramp",
+      "look": "Slow down or speed up inside a clip",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 6",
+      "triggers": [
+        "tempo_contrast",
+        "rate_value"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [
+        "fps_support"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cam_freeze_frame_text",
+      "group": "camera",
+      "name": "Freeze frame with text",
+      "look": "Picture stops, a label or stamp lands",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 6",
+      "triggers": [
+        "punchline",
+        "gag_beat"
+      ],
+      "required_capabilities": [
+        "footage_asset",
+        "text_anim"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "pap_camera_shake",
+      "group": "paper",
+      "name": "Camera shake",
+      "look": "Handheld rumble on impact",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 7",
+      "triggers": [
+        "climax",
+        "impact"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "pap_light_leaks",
+      "group": "paper",
+      "name": "Light leaks and lens flares",
+      "look": "Warm glows swept across the cut",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 7",
+      "triggers": [
+        "flagship_title",
+        "scene_end_cta"
+      ],
+      "required_capabilities": [
+        "none"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "pap_ken_burns",
+      "group": "paper",
+      "name": "Ken Burns on stills",
+      "look": "Slow push or pan on a photo",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 7",
+      "triggers": [
+        "still_image"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "pap_contrast_cut",
+      "group": "paper",
+      "name": "Contrast cut",
+      "look": "Two opposite shots side by side",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 7",
+      "triggers": [
+        "before_after",
+        "joke_punchline"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "pap_orbit_dolly_3d",
+      "group": "paper",
+      "name": "Orbit or dolly-zoom on a 3D object",
+      "look": "Camera circles the product",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 7",
+      "triggers": [
+        "product_intro"
+      ],
+      "required_capabilities": [
+        "3d"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "high",
+      "compliance_flags": [
+        "misrepresent_product"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "pap_desk_folder",
+      "group": "paper",
+      "name": "Paper desk and folder",
+      "look": "Top-down desk, manila folders open and documents slide out",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 7",
+      "triggers": [
+        "flyer_available",
+        "parts_sum_total"
+      ],
+      "required_capabilities": [
+        "footage_asset",
+        "depth"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "paper_content_only"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "pap_torn_paper_tape",
+      "group": "paper",
+      "name": "Torn paper and tape reveals",
+      "look": "Ripped photo or text edges taped onto the screen",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 7",
+      "triggers": [
+        "product_intro",
+        "flyer_available"
+      ],
+      "required_capabilities": [
+        "mask"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [
+        "paper_content_only"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "pap_detective_corkboard",
+      "group": "paper",
+      "name": "Detective corkboard",
+      "look": "Pinned photos with red string between them",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 7",
+      "triggers": [
+        "joke_punchline"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "high",
+      "compliance_flags": [
+        "paper_content_only"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "pap_redaction_bars",
+      "group": "paper",
+      "name": "Redaction bars",
+      "look": "Black bars slide over secret words or numbers",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 7",
+      "triggers": [
+        "forward_reference",
+        "callback_payoff"
+      ],
+      "required_capabilities": [
+        "word_anchors",
+        "persistent_state"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "pap_halftone_newspaper",
+      "group": "paper",
+      "name": "Halftone and newspaper print",
+      "look": "Dot-matrix texture, ink-bleed edges, headline blocks",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 7",
+      "triggers": [
+        "flyer_available"
+      ],
+      "required_capabilities": [
+        "mask"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [
+        "paper_content_only"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "pap_polaroid_print",
+      "group": "paper",
+      "name": "Polaroid or photo print",
+      "look": "Photo with white border, tape, shadow",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 7",
+      "triggers": [
+        "product_intro"
+      ],
+      "required_capabilities": [
+        "mask"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "paper_content_only"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "pap_sticky_notes",
+      "group": "paper",
+      "name": "Sticky notes",
+      "look": "Coloured notes slapped on a surface",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 7",
+      "triggers": [
+        "rule_statement",
+        "note_scribble"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [
+        "paper_content_only"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "dat_grid_paper_background",
+      "group": "data",
+      "name": "Grid-paper or notebook background",
+      "look": "Math paper under cutouts",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 8",
+      "triggers": [
+        "equation_derived",
+        "multi_attribute_items"
+      ],
+      "required_capabilities": [
+        "none"
+      ],
+      "implementation_tier": "L0",
+      "style_risk": "low",
+      "compliance_flags": [
+        "paper_content_only"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "dat_scrapbook_collage",
+      "group": "data",
+      "name": "Scrapbook or zine collage",
+      "look": "Torn construction paper, cutouts, halftone newsprint, tape, registration marks, big editorial type",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 8",
+      "triggers": [
+        "scene_open"
+      ],
+      "required_capabilities": [
+        "mask",
+        "footage_asset"
+      ],
+      "implementation_tier": "L4",
+      "style_risk": "high",
+      "compliance_flags": [
+        "paper_content_only"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "dat_stepped_cutout_motion",
+      "group": "data",
+      "name": "Stepped paper-cutout motion",
+      "look": "Choppy 12-15 fps movement like stop-motion",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 8",
+      "triggers": [
+        "before_after",
+        "stylised_old_way"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "dat_stamp_slam",
+      "group": "data",
+      "name": "Stamp slam",
+      "look": "Rubber stamp thumps on with a shake",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 8",
+      "triggers": [
+        "rule_statement",
+        "claim_stated"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "physics"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [],
+      "implemented": "skin:strike_stamp"
+    },
+    {
+      "id": "dat_handwriting_reveal",
+      "group": "data",
+      "name": "Handwriting reveal",
+      "look": "Text writes itself in marker or pen",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 8",
+      "triggers": [
+        "note_scribble"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "word_anchors"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "paper_content_only"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "dat_chalkboard_doodle",
+      "group": "data",
+      "name": "Chalkboard or whiteboard doodle",
+      "look": "Stick figures and icons sketched on a board",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 8",
+      "triggers": [
+        "procedure_logic"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L4",
+      "style_risk": "high",
+      "compliance_flags": [
+        "paper_content_only"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "dat_receipt_strip",
+      "group": "data",
+      "name": "Receipt strip",
+      "look": "Itemised ticket prints line by line",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 8",
+      "triggers": [
+        "parts_sum_total"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "text_anim"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "fake_official_record"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "dat_typewriter_case_file",
+      "group": "data",
+      "name": "Typewriter case file",
+      "look": "Typed lines with brush highlights",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 8",
+      "triggers": [
+        "none"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [
+        "tone_mismatch"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "dat_stat_counter",
+      "group": "data",
+      "name": "Stat counter",
+      "look": "Big number rolls like an odometer",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 8",
+      "triggers": [
+        "number_stated",
+        "running_total"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "text_anim"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": "skin:counter"
+    },
+    {
+      "id": "dat_animated_bar_chart",
+      "group": "data",
+      "name": "Animated bar chart",
+      "look": "Bars grow from the baseline, values on the marks",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 8",
+      "triggers": [
+        "one_measure_per_item_list"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "dat_proportional_shapes",
+      "group": "data",
+      "name": "Proportional shapes",
+      "look": "Circle or square areas scale with the value",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "one_measure_per_item_list",
+        "ratio_derived"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [
+        "label_effektmenge"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "dat_ranking_leaderboard",
+      "group": "data",
+      "name": "Ranking bar or leaderboard",
+      "look": "Items sorted with a crown on the winner",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "superlative",
+        "ranking"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "dat_comparison_matrix_build",
+      "group": "data",
+      "name": "Comparison matrix build",
+      "look": "Table fills row by row in sync with speech",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "multi_attribute_items",
+        "versus_comparison"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "word_anchors"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": "skin:matrix_board"
+    },
+    {
+      "id": "dat_versus_split",
+      "group": "data",
+      "name": "Versus split",
+      "look": "Two options head to head",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "versus_comparison"
+      ],
+      "required_capabilities": [
+        "footage_asset",
+        "matte"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "dat_ghost_bar_delta",
+      "group": "data",
+      "name": "Ghost-bar delta",
+      "look": "Faint old bar behind the new one, difference tag",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "delta_comparison"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "dat_gauge_speedometer",
+      "group": "data",
+      "name": "Gauge or speedometer",
+      "look": "Dial or bar shows speed",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "rate_value"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": "skin:spec_instruments"
+    },
+    {
+      "id": "dat_event_barcode",
+      "group": "data",
+      "name": "Event barcode",
+      "look": "One tick per event along a time axis",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "events_over_time_rate"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives",
+        "sound"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [
+        "estimate_footnote"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "dat_2x2_scatter_map",
+      "group": "data",
+      "name": "2x2 scatter map",
+      "look": "Items placed on two axes with named zones",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "two_measures_per_item"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [
+        "estimate_footnote"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "dat_waterfall_bridge",
+      "group": "data",
+      "name": "Waterfall or bridge",
+      "look": "Steps add up to a total",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "parts_sum_total"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "dat_pie_donut",
+      "group": "data",
+      "name": "Pie or donut",
+      "look": "Parts of a whole",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "part_to_whole"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "dat_line_chart_glow",
+      "group": "data",
+      "name": "Line chart with glowing price tag",
+      "look": "Line draws across a grid, callout rides the end",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "time_series"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "dat_product_teardown",
+      "group": "data",
+      "name": "Product teardown",
+      "look": "Object splits into exploded parts with pointer lines",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "composition_claim"
+      ],
+      "required_capabilities": [
+        "footage_asset",
+        "mask"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "claim_label"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "dat_blueprint_schematic",
+      "group": "data",
+      "name": "Blueprint and schematic",
+      "look": "White line art draws itself on a dark grid",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "composition_claim"
+      ],
+      "required_capabilities": [
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "dat_venn_flowchart",
+      "group": "data",
+      "name": "Venn diagram and flowchart",
+      "look": "Overlapping circles, branching arrows",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "procedure_logic"
+      ],
+      "required_capabilities": [
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "dat_equation_walkthrough",
+      "group": "data",
+      "name": "Equation walk-through",
+      "look": "Numbers fly into a formula and resolve",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 9",
+      "triggers": [
+        "equation_derived",
+        "ratio_derived"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "text_anim"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [
+        "estimate_footnote"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "map_visual_metaphor",
+      "group": "map",
+      "name": "Visual metaphor",
+      "look": "Familiar picture stands for an abstract idea",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 10",
+      "triggers": [
+        "abstract_idea_with_icon"
+      ],
+      "required_capabilities": [
+        "chart_primitives"
+      ],
+      "implementation_tier": "L4",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "map_checklist_ticks",
+      "group": "map",
+      "name": "Checklist with ticks",
+      "look": "Items tick off in green",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 10",
+      "triggers": [
+        "condition_met"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "map_strike_through_price",
+      "group": "map",
+      "name": "Strike-through price",
+      "look": "Old price crossed out, new state beside it",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 10",
+      "triggers": [
+        "price_strike"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": "skin:strike_stamp"
+    },
+    {
+      "id": "map_animated_pictograms",
+      "group": "map",
+      "name": "Animated pictograms",
+      "look": "Small icons with their own motion",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 10",
+      "triggers": [
+        "concept_list",
+        "object_named"
+      ],
+      "required_capabilities": [
+        "chart_primitives"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "map_animated_infographic",
+      "group": "map",
+      "name": "Animated infographic",
+      "look": "Charts, lists and processes given movement",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 10",
+      "triggers": [
+        "structure_series"
+      ],
+      "required_capabilities": [
+        "chart_primitives",
+        "ledger"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": "skin:timeline_ribbon"
+    },
+    {
+      "id": "map_scrubbing_timeline",
+      "group": "map",
+      "name": "Scrubbing timeline",
+      "look": "Ruler slides while dates tick by and images pop up",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 10",
+      "triggers": [
+        "dates_sequence"
+      ],
+      "required_capabilities": [
+        "chart_primitives",
+        "word_anchors"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": "skin:timeline_ribbon"
+    },
+    {
+      "id": "map_two_lane_before_after",
+      "group": "map",
+      "name": "Two-lane before and after",
+      "look": "Two parallel tracks, camera slides from old to new",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 10",
+      "triggers": [
+        "before_after"
+      ],
+      "required_capabilities": [
+        "chart_primitives",
+        "depth"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": "skin:timeline_ribbon"
+    },
+    {
+      "id": "map_countdown_calendar_flip",
+      "group": "map",
+      "name": "Countdown or calendar flip",
+      "look": "Date tiles flip, days count down",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 10",
+      "triggers": [
+        "date_deadline"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "map_days_left_ticker",
+      "group": "map",
+      "name": "Days-left ticker",
+      "look": "Live-style \"noch X Tage\"",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 10",
+      "triggers": [
+        "date_deadline"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [
+        "goes_stale"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "map_calendar_page_tear",
+      "group": "map",
+      "name": "Calendar page tear",
+      "look": "Day sheets fly off to show time passing",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 10",
+      "triggers": [
+        "dates_sequence"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "physics"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "map_parcel_tracking_steps",
+      "group": "map",
+      "name": "Parcel-tracking steps",
+      "look": "Bestellt -> Unterwegs -> Geliefert with a progress line",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 10",
+      "triggers": [
+        "delivery_steps"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "platform_lookalike"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "map_trim_path_route_line",
+      "group": "map",
+      "name": "Trim-path route line",
+      "look": "Glowing line draws a route between points",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 10",
+      "triggers": [
+        "delivery_route"
+      ],
+      "required_capabilities": [
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "trn_map_flyover",
+      "group": "transition",
+      "name": "Map fly-over",
+      "look": "Satellite or vector map zooms between places",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 11",
+      "triggers": [
+        "none"
+      ],
+      "required_capabilities": [
+        "depth"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "high",
+      "compliance_flags": [
+        "third_party_brand"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "trn_region_highlight",
+      "group": "transition",
+      "name": "Region highlight",
+      "look": "Countries or regions light up",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 11",
+      "triggers": [
+        "region_named"
+      ],
+      "required_capabilities": [
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "trn_clock_alarm_motif",
+      "group": "transition",
+      "name": "Clock or alarm motif",
+      "look": "Digital clock as a running symbol",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 11",
+      "triggers": [
+        "clock_motif",
+        "callback_payoff"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "persistent_state"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "trn_match_cut_clocks",
+      "group": "transition",
+      "name": "Match cut between clocks",
+      "look": "One round object cuts to another",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 11",
+      "triggers": [
+        "callback_payoff"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "trn_sticker_burst",
+      "group": "transition",
+      "name": "Sticker-burst or stamp transition",
+      "look": "Branded sticker pops over the cut like a stamp",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 11",
+      "triggers": [
+        "product_intro"
+      ],
+      "required_capabilities": [
+        "mask"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": "skin:product_sticker"
+    },
+    {
+      "id": "trn_slide_push",
+      "group": "transition",
+      "name": "Slide and push",
+      "look": "Next scene pushes the old one off",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 11",
+      "triggers": [
+        "topic_shift"
+      ],
+      "required_capabilities": [
+        "none"
+      ],
+      "implementation_tier": "L0",
+      "style_risk": "low",
+      "compliance_flags": [
+        "transition_set"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "trn_pixel_dissolve",
+      "group": "transition",
+      "name": "Pixel dissolve",
+      "look": "Blocks of pixels break up into the next image",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 11",
+      "triggers": [
+        "scene_end"
+      ],
+      "required_capabilities": [
+        "none"
+      ],
+      "implementation_tier": "L0",
+      "style_risk": "low",
+      "compliance_flags": [
+        "transition_set"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "trn_zoom_tunnel",
+      "group": "transition",
+      "name": "Zoom tunnel",
+      "look": "Zoom into the frame leads into the next shot",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 11",
+      "triggers": [
+        "topic_shift"
+      ],
+      "required_capabilities": [
+        "depth"
+      ],
+      "implementation_tier": "L0",
+      "style_risk": "low",
+      "compliance_flags": [
+        "transition_set"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "trn_corner_badge",
+      "group": "transition",
+      "name": "Corner badge",
+      "look": "Logo slides into a corner",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 11",
+      "triggers": [
+        "brand_logo_moment"
+      ],
+      "required_capabilities": [
+        "mask"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [
+        "logo_as_supplied"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "trn_dynamic_swipes_wipes",
+      "group": "transition",
+      "name": "Dynamic swipes, zooms and wipes",
+      "look": "Moves between scenes",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 11",
+      "triggers": [
+        "topic_shift"
+      ],
+      "required_capabilities": [
+        "none"
+      ],
+      "implementation_tier": "L0",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "transition_set"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "trn_liquid_morph",
+      "group": "transition",
+      "name": "Liquid or morph transition",
+      "look": "Shapes flow or morph into the next image",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 11",
+      "triggers": [
+        "topic_shift"
+      ],
+      "required_capabilities": [
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "transition_set"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "trn_shape_mask_wipe",
+      "group": "transition",
+      "name": "Shape and mask wipe",
+      "look": "A shape grows and reveals the next clip",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 11",
+      "triggers": [
+        "topic_shift"
+      ],
+      "required_capabilities": [
+        "mask"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "transition_set"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cre_film_burn_light_leak",
+      "group": "creator",
+      "name": "Film burn and light-leak transition",
+      "look": "Warm flash sweeps across the cut",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 12",
+      "triggers": [
+        "flagship_title"
+      ],
+      "required_capabilities": [
+        "none"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "transition_set"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cre_glitch_transition",
+      "group": "creator",
+      "name": "Glitch transition",
+      "look": "Digital tear, scanlines, RGB split",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 12",
+      "triggers": [
+        "peak_punchline"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [
+        "transition_set"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cre_crt_vhs_look",
+      "group": "creator",
+      "name": "CRT and VHS look",
+      "look": "Scanlines, colour splits, static for retro or creepy topics",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 12",
+      "triggers": [
+        "stylised_old_way"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "high",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_ink_wash_reveal",
+      "group": "creator",
+      "name": "Ink wash and brush reveal",
+      "look": "Paint or ink spreads across the screen",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 12",
+      "triggers": [
+        "none"
+      ],
+      "required_capabilities": [
+        "mask"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "high",
+      "compliance_flags": [
+        "tone_mismatch"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cre_spotlight_vignette",
+      "group": "creator",
+      "name": "Spotlight and vignette",
+      "look": "Screen darkens except one circle or box",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 12",
+      "triggers": [
+        "focus_region",
+        "flagship_title"
+      ],
+      "required_capabilities": [
+        "mask"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_selective_colour_pop",
+      "group": "creator",
+      "name": "Selective colour pop",
+      "look": "Background goes grey, the subject stays coloured",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 12",
+      "triggers": [
+        "before_after"
+      ],
+      "required_capabilities": [
+        "mask"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_flash_frame",
+      "group": "creator",
+      "name": "Flash frame",
+      "look": "One or two white frames on impact",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 12",
+      "triggers": [
+        "impact",
+        "flagship_title"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_dip_black_sound_drop",
+      "group": "creator",
+      "name": "Dip to black with sound drop",
+      "look": "Picture and sound cut out together",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 12",
+      "triggers": [
+        "scene_end",
+        "silence_gag"
+      ],
+      "required_capabilities": [
+        "sound",
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_record_scratch_stop",
+      "group": "creator",
+      "name": "Record-scratch stop",
+      "look": "Picture freezes with a scratch",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 12",
+      "triggers": [
+        "gag_beat",
+        "scene_open"
+      ],
+      "required_capabilities": [
+        "sound",
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_film_grain_overlay",
+      "group": "creator",
+      "name": "Film grain and texture overlays",
+      "look": "Grain, dust and paper textures over the picture",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 12",
+      "triggers": [
+        "paper_card"
+      ],
+      "required_capabilities": [
+        "none"
+      ],
+      "implementation_tier": "L0",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "paper_content_only"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cre_animated_background_loops",
+      "group": "creator",
+      "name": "Animated background loops",
+      "look": "Seamless looping grids, particles, gradients",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 12",
+      "triggers": [
+        "data_card_backdrop",
+        "scene_end_cta"
+      ],
+      "required_capabilities": [
+        "chart_primitives"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_star_wipes_spirals",
+      "group": "creator",
+      "name": "Star wipes and spirals",
+      "look": "Old-fashioned novelty wipes",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 12",
+      "triggers": [
+        "none"
+      ],
+      "required_capabilities": [
+        "none"
+      ],
+      "implementation_tier": "L0",
+      "style_risk": "high",
+      "compliance_flags": [
+        "transition_set"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cre_sticker_cutout_outline",
+      "group": "creator",
+      "name": "Sticker cutout with outline",
+      "look": "Object cut out with a white border and shadow, pops in and out",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 13",
+      "triggers": [
+        "product_intro",
+        "packshot_available"
+      ],
+      "required_capabilities": [
+        "mask",
+        "physics"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": "skin:product_sticker"
+    },
+    {
+      "id": "cre_meme_cutaway",
+      "group": "creator",
+      "name": "Meme cutaway",
+      "look": "One-to-three-frame reaction every 3-5 s in that style",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 13",
+      "triggers": [
+        "joke_punchline",
+        "reaction_clip_available"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "medium",
+      "compliance_flags": [
+        "third_party_brand"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cre_reaction_insert",
+      "group": "creator",
+      "name": "Reaction insert",
+      "look": "Short clip of a face or gesture on the beat",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 13",
+      "triggers": [
+        "joke_punchline",
+        "reaction_clip_available"
+      ],
+      "required_capabilities": [
+        "footage_asset",
+        "gesture_direction"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_zoom_on_key_word",
+      "group": "creator",
+      "name": "Zoom on a key word",
+      "look": "Quick zoom, about one per five seconds in that style",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 13",
+      "triggers": [
+        "emphasis_word"
+      ],
+      "required_capabilities": [
+        "footage_asset",
+        "word_anchors"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_rgb_split_glitch",
+      "group": "creator",
+      "name": "RGB-split glitch",
+      "look": "Colour split on the most important punchline, used once",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 13",
+      "triggers": [
+        "peak_punchline"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_screen_shake",
+      "group": "creator",
+      "name": "Screen shake",
+      "look": "Shake on the climax",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 13",
+      "triggers": [
+        "climax",
+        "impact"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_crash_zoom_interrupt",
+      "group": "creator",
+      "name": "Crash zoom and visual interrupt",
+      "look": "Sudden 200 % crop on a face or element for 2-3 s",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 13",
+      "triggers": [
+        "punchline",
+        "peak_punchline"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_pattern_interrupt",
+      "group": "creator",
+      "name": "Pattern interrupt",
+      "look": "Visual, audio or pacing change that pulls drifting viewers back",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 13",
+      "triggers": [
+        "block_boundary",
+        "idle_stretch"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_freeze_frame_text",
+      "group": "creator",
+      "name": "Freeze frame with text",
+      "look": "Picture stops, a label lands",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 13",
+      "triggers": [
+        "punchline",
+        "gag_beat"
+      ],
+      "required_capabilities": [
+        "footage_asset",
+        "text_anim"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_j_l_cut",
+      "group": "creator",
+      "name": "J-cut and L-cut",
+      "look": "Audio carries over or leads the picture cut",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 13",
+      "triggers": [
+        "block_boundary"
+      ],
+      "required_capabilities": [
+        "sound",
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_strategic_broll_insertion",
+      "group": "creator",
+      "name": "Strategic B-roll insertion",
+      "look": "Supporting footage where viewers tend to drop off",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 13",
+      "triggers": [
+        "idle_stretch",
+        "topic_shift"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "EDIT",
+      "style_risk": "low",
+      "compliance_flags": [
+        "symbolbild_needed"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cre_open_loop_hook",
+      "group": "creator",
+      "name": "Open-loop hook",
+      "look": "Unanswered question opens the video",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 13",
+      "triggers": [
+        "scene_open",
+        "forward_reference"
+      ],
+      "required_capabilities": [
+        "word_anchors"
+      ],
+      "implementation_tier": "L4",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_callback",
+      "group": "creator",
+      "name": "Callback",
+      "look": "Return to an earlier moment for a payoff",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 13",
+      "triggers": [
+        "callback_payoff"
+      ],
+      "required_capabilities": [
+        "persistent_state"
+      ],
+      "implementation_tier": "L4",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_hook_frame",
+      "group": "creator",
+      "name": "Hook frame",
+      "look": "Most chaotic moment first, question caption, extreme face",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 13",
+      "triggers": [
+        "scene_open"
+      ],
+      "required_capabilities": [
+        "footage_asset"
+      ],
+      "implementation_tier": "L4",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_speech_thought_bubbles",
+      "group": "creator",
+      "name": "Speech and thought bubbles",
+      "look": "Comic bubbles near the speaker",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 14",
+      "triggers": [
+        "inner_thought"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "tracking"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_animated_emoji_icons",
+      "group": "creator",
+      "name": "Animated emoji and icons",
+      "look": "Small animated symbols for emphasis",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 14",
+      "triggers": [
+        "emphasis_word",
+        "object_named"
+      ],
+      "required_capabilities": [
+        "chart_primitives"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [
+        "platform_lookalike"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cre_animated_logo_bumper",
+      "group": "creator",
+      "name": "Animated logo or bumper",
+      "look": "Logo with movement for intros and outros",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 14",
+      "triggers": [
+        "brand_logo_moment"
+      ],
+      "required_capabilities": [
+        "mask"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [
+        "logo_as_supplied"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cre_sound_effect_pairing",
+      "group": "creator",
+      "name": "Sound-effect pairing",
+      "look": "Whoosh, pop, ding or impact under each graphic",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 14",
+      "triggers": [
+        "any_graphic"
+      ],
+      "required_capabilities": [
+        "sound"
+      ],
+      "implementation_tier": "SFX",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_floating_tracked_sticker",
+      "group": "creator",
+      "name": "Floating tracked sticker",
+      "look": "Sticker follows a hand or object",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 14",
+      "triggers": [
+        "object_named",
+        "pointing_gesture"
+      ],
+      "required_capabilities": [
+        "tracking",
+        "mask"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_animated_captions_opus",
+      "group": "creator",
+      "name": "Animated captions in the Opus style",
+      "look": "Word-by-word kinetic captions burned in",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 14",
+      "triggers": [
+        "none"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "word_anchors"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "high",
+      "compliance_flags": [
+        "burned_in_subtitles"
+      ],
+      "implemented": null
+    },
+    {
+      "id": "cre_end_screen_layout",
+      "group": "creator",
+      "name": "End-screen layout",
+      "look": "Reserved zones for video cards and subscribe element",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 14",
+      "triggers": [
+        "scene_end_cta"
+      ],
+      "required_capabilities": [
+        "ui_kit"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "cre_retention_rule",
+      "group": "creator",
+      "name": "Retention rule of thumb",
+      "look": "Change something visually every 3-7 s",
+      "variants": [],
+      "origin": "catalog",
+      "source": "Motion Graphics Catalog (Nov 13, 2026), page 14",
+      "triggers": [
+        "idle_stretch"
+      ],
+      "required_capabilities": [
+        "none"
+      ],
+      "implementation_tier": "RULE",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_split_flap_board",
+      "group": "data",
+      "name": "Split-flap or departure board",
+      "look": "Mechanical flip tiles for dates, prices and counts",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "dates_sequence",
+        "price_list",
+        "date_deadline"
+      ],
+      "required_capabilities": [
+        "text_anim",
+        "ledger",
+        "physics"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_checkout_scanner_ui",
+      "group": "ui",
+      "name": "Scanner or checkout-beep UI",
+      "look": "Scan line and beep as items register",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "item_added",
+        "running_total"
+      ],
+      "required_capabilities": [
+        "ui_kit",
+        "sound"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_hud_measurement_overlay",
+      "group": "data",
+      "name": "HUD scan and measurement overlay",
+      "look": "Dimension lines and readouts over a subject",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "number_stated",
+        "object_named"
+      ],
+      "required_capabilities": [
+        "tracking",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_isometric_diagram",
+      "group": "data",
+      "name": "Isometric diagram",
+      "look": "Isometric parts and flows",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "composition_claim",
+        "procedure_logic"
+      ],
+      "required_capabilities": [
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_bump_chart",
+      "group": "data",
+      "name": "Bump chart",
+      "look": "Rank changes across stages",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "ranking",
+        "multi_attribute_items"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_slope_chart",
+      "group": "data",
+      "name": "Slope chart",
+      "look": "Two values per item connected by a line",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "delta_comparison",
+        "before_after"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_dot_plot",
+      "group": "data",
+      "name": "Dot plot",
+      "look": "One dot per item on a shared axis",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "one_measure_per_item_list"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_bubble_chart",
+      "group": "data",
+      "name": "Bubble chart",
+      "look": "Dots sized by a third measure",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "two_measures_per_item",
+        "ratio_derived"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_sankey",
+      "group": "data",
+      "name": "Sankey diagram",
+      "look": "Flow widths show quantities",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "part_to_whole",
+        "parts_sum_total"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_treemap",
+      "group": "data",
+      "name": "Treemap",
+      "look": "Nested rectangles by share",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "part_to_whole"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_heatmap",
+      "group": "data",
+      "name": "Heatmap",
+      "look": "Colour grid by value",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "multi_attribute_items"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_small_multiples",
+      "group": "data",
+      "name": "Small multiples",
+      "look": "Repeated mini charts on one grid",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "repeated_block_item_intro",
+        "multi_attribute_items"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_sparkline_histogram",
+      "group": "data",
+      "name": "Sparklines and histograms",
+      "look": "Tiny trend lines and distributions",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "events_over_time_rate",
+        "time_series"
+      ],
+      "required_capabilities": [
+        "ledger",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_hotspot_product_callout",
+      "group": "camera",
+      "name": "Hotspot product callout",
+      "look": "Pulsing dots with labels on a product",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "composition_claim",
+        "object_named"
+      ],
+      "required_capabilities": [
+        "tracking",
+        "mask"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_text_on_path",
+      "group": "text",
+      "name": "Text on a path and text trails",
+      "look": "Text follows a curve or leaves a trail",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "title_phrase",
+        "emphasis_word"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_per_letter_variable_font",
+      "group": "text",
+      "name": "Per-letter variable-font animation",
+      "look": "Weight and width change per letter",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "title_phrase",
+        "two_state_contrast"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_line_art_draw_on",
+      "group": "map",
+      "name": "Line-art draw-on",
+      "look": "Outlines draw themselves",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "abstract_idea_with_icon",
+        "object_named"
+      ],
+      "required_capabilities": [
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_blob_morph",
+      "group": "map",
+      "name": "Liquid or blob morph inside a scene",
+      "look": "Shapes morph within a card, not as a transition",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "two_state_contrast"
+      ],
+      "required_capabilities": [
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_particle_light_accents",
+      "group": "creator",
+      "name": "Particle, dust, light-streak and bloom accents",
+      "look": "Subtle atmosphere on hits",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "impact",
+        "flagship_title"
+      ],
+      "required_capabilities": [
+        "physics"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "medium",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_camera_move_flat_world",
+      "group": "camera",
+      "name": "3D camera move over a flat world",
+      "look": "Dolly and rise through a laid-out scene",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "structure_series",
+        "parts_sum_total"
+      ],
+      "required_capabilities": [
+        "depth",
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_photo_to_3d_depth",
+      "group": "camera",
+      "name": "Depth-based photo-to-3D",
+      "look": "Parallax from a still with a depth map",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "still_image",
+        "flyer_available"
+      ],
+      "required_capabilities": [
+        "depth"
+      ],
+      "implementation_tier": "L3",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_frosted_panel",
+      "group": "ui",
+      "name": "Frosted or blur panel",
+      "look": "Translucent panel used with restraint",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "any_text"
+      ],
+      "required_capabilities": [
+        "ui_kit",
+        "depth"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "high",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_lower_third_family",
+      "group": "text",
+      "name": "Lower-third family",
+      "look": "Several matching name, title and source bars",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "person_named",
+        "claim_sourced"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_location_title_stamp",
+      "group": "text",
+      "name": "Location and title stamp",
+      "look": "Small stamped place and time label",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "location_time_stamp"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_route_trace",
+      "group": "map",
+      "name": "Route trace",
+      "look": "Line traces a path between points",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "delivery_route"
+      ],
+      "required_capabilities": [
+        "chart_primitives"
+      ],
+      "implementation_tier": "L2",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    },
+    {
+      "id": "ext_logo_sting",
+      "group": "creator",
+      "name": "Animated logo sting",
+      "look": "Short logo animation with sound",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "standard technique",
+      "triggers": [
+        "brand_logo_moment"
+      ],
+      "required_capabilities": [
+        "mask",
+        "sound"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": null
+    }
+  ]
+}

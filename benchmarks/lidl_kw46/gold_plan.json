@@ -1,0 +1,6513 @@
+{
+  "schema": 1,
+  "brief": "lidl_kw46",
+  "sources": {
+    "plan": "Lidl × Nico KW46 – Edit-Plan: Motion Graphics & B-Roll (13 pages, Nov 13, 2026); source_page = PDF page",
+    "catalog": "Motion Graphics Catalog for YouTube Edits (15 pages); catalog_page = PDF page; conditional when the brief fit is Adapt",
+    "catalog_new_idea": "the seven new ideas on catalog page 1; catalog_page is the page of the matching row"
+  },
+  "note": "window_s is the plan's scene range in seconds (a prior; re-derive from the real speech). Conversion done by hand from the PDF text; audit through source_page. 'ALL' = applies across scenes. The plan's rows are items the pipeline must be able to produce; the catalog rows add conditional ideas.",
+  "items": [
+    {
+      "id": "gp_001",
+      "scene": "ALL",
+      "type": "graphic",
+      "function": "legal",
+      "trigger": "0:00 to last frame",
+      "window_s": null,
+      "component": "werbung_label",
+      "catalog_id": "cam_disclosure_label",
+      "needs": [
+        "asset:none"
+      ],
+      "rules": "small, top-left, static, never animated away, stays through the endscreen; assumed not to count against the 3-overlay cap (open question)",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 3,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cam_disclosure_label"
+      ]
+    },
+    {
+      "id": "gp_002",
+      "scene": "ALL",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "S06 to S14, top-right",
+      "window_s": null,
+      "component": "basket_counter",
+      "catalog_id": "tx_cart_checkout",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "rolling digits with tick; 79,99 -> 169,98 -> 259,97 -> 359,96 -> 494,95 EUR; the only persistent element S06-S14",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 3,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_cart_checkout"
+      ]
+    },
+    {
+      "id": "gp_003",
+      "scene": "ALL",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "rank card, S12, S13, S14",
+      "window_s": null,
+      "component": "price_ladder",
+      "catalog_id": "dat_ranking_leaderboard",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "five rungs 79,99 / 89,99 / 89,99 / 99,99 / 134,99 EUR, current rung lit; 79 EUR line in S13",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 3,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_ranking_leaderboard"
+      ]
+    },
+    {
+      "id": "gp_004",
+      "scene": "ALL",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "2-8 s into each block",
+      "window_s": null,
+      "component": "data_card",
+      "catalog_id": "dat_stat_counter",
+      "needs": [
+        "ledger:specs",
+        "slots:kaliber",
+        "zerleger"
+      ],
+      "rules": "black card count-up Schuss, Höhe (ca.), Brenndauer, Kosten; Kaliber and Zerleger rows only if filled, otherwise the card collapses",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 4,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_stat_counter"
+      ]
+    },
+    {
+      "id": "gp_005",
+      "scene": "ALL",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "end of each block, full in S12",
+      "window_s": null,
+      "component": "spectrum",
+      "catalog_id": "dat_ranking_leaderboard",
+      "needs": [
+        "ledger:grams_per_shot"
+      ],
+      "rules": "horizontal TEPPICH-BOMBETTE axis 0-20 g per shot; stickers at 6,3 / 6,7 / 12,4 / 18,4 / 18,5 with a small bounce",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 4,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_ranking_leaderboard"
+      ]
+    },
+    {
+      "id": "gp_006",
+      "scene": "ALL",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "S07-S09, S12",
+      "window_s": null,
+      "component": "shot_barcode",
+      "catalog_id": "dat_event_barcode",
+      "needs": [
+        "ledger:shots",
+        "ledger:burn_time"
+      ],
+      "rules": "one tick per shot over the burn time (187 in 110 s, 180 in 70 s, 80 in 130 s); labelled Ø; ticks play as sound at the real rate",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 4,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_event_barcode"
+      ]
+    },
+    {
+      "id": "gp_007",
+      "scene": "ALL",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "anywhere on numbers and punchlines",
+      "window_s": null,
+      "component": "keyword_hit",
+      "catalog_id": "tx_kinetic_word_pop",
+      "needs": [
+        "word_anchors"
+      ],
+      "rules": "max 3 words, 0,6-1,2 s; never a running caption",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 4,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_kinetic_word_pop",
+        "cam_text_overlay_system"
+      ]
+    },
+    {
+      "id": "gp_008",
+      "scene": "ALL",
+      "type": "combined",
+      "function": "emphasise",
+      "trigger": "6-8 uses",
+      "window_s": null,
+      "component": "speaker_cutout",
+      "catalog_id": "cam_rotoscope_cutout",
+      "needs": [
+        "matte:speaker"
+      ],
+      "rules": "matte of the creator in front of oversized type or a graphic; needs rotoscoping",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 4,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cam_rotoscope_cutout"
+      ]
+    },
+    {
+      "id": "gp_009",
+      "scene": "ALL",
+      "type": "graphic",
+      "function": "legal",
+      "trigger": "legal, sources, CTA, tags",
+      "window_s": null,
+      "component": "text_card",
+      "catalog_id": "tx_source_tag_footnote",
+      "needs": [
+        "ledger:claims"
+      ],
+      "rules": "OFFIZIELLE INFOS DIREKT VON LIDL, LAUT LIDL tags, MAX. 5 PRO ARTIKEL, legal line, URL",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 4,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_source_tag_footnote"
+      ]
+    },
+    {
+      "id": "gp_010",
+      "scene": "ALL",
+      "type": "graphic",
+      "function": "brand",
+      "trigger": "S02, S07-S15",
+      "window_s": null,
+      "component": "packshot_sticker",
+      "catalog_id": "cre_sticker_cutout_outline",
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "cut-out with white outline and shadow, sticker-burst in, flies physically into the counter",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 4,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_sticker_cutout_outline"
+      ]
+    },
+    {
+      "id": "gp_011",
+      "scene": "ALL",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "every cut",
+      "window_s": null,
+      "component": "punch_in_rhythm",
+      "catalog_id": "cam_digital_punch_in",
+      "needs": [
+        "asset:talking_head"
+      ],
+      "rules": "alternate 100 / 112 / 125 percent crops; cap about 115 percent unless the source is 4K",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 4,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cam_digital_punch_in"
+      ]
+    },
+    {
+      "id": "gp_012",
+      "scene": "ALL",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "every cut event",
+      "window_s": null,
+      "component": "motion_language",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "three speeds: snap 4-6 frames on numbers, slide 10-12 frames on cards, settle small overshoot on totals and the flagship; graphics enter 2-3 frames before the keyword and hit on the consonant",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 4,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_013",
+      "scene": "ALL",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole video",
+      "window_s": null,
+      "component": "cut_rate_target",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "about 102 cut events in 7:55 (12,9 per minute) plus a graphic or sound hit every 2-3 s so something changes every 1-2 s",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 1,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_retention_rule"
+      ]
+    },
+    {
+      "id": "gp_014",
+      "scene": "ALL",
+      "type": "edit-move",
+      "function": "transition",
+      "trigger": "every transition",
+      "window_s": null,
+      "component": "allowed_transition_set",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "zoom_tunnel, pixel_dissolve, corner_badge, sticker-burst, slide; everything else is a hard cut with a whoosh",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 4,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_015",
+      "scene": "ALL",
+      "type": "edit-move",
+      "function": "brand",
+      "trigger": "cold open vs studio",
+      "window_s": null,
+      "component": "cold_grade",
+      "catalog_id": null,
+      "needs": [
+        "asset:talking_head"
+      ],
+      "rules": "cold open in a cold night grade, studio in the normal warm grade",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 4,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_016",
+      "scene": "ALL",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "every block",
+      "window_s": null,
+      "component": "voice_edit",
+      "catalog_id": null,
+      "needs": [
+        "spoken_truth"
+      ],
+      "rules": "cut the take at the 2 s pauses and breaths; drop slot sentences with empty values; re-time against the real take",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 13,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_017",
+      "scene": "ALL",
+      "type": "sound",
+      "function": "rhythm",
+      "trigger": "S02 after the scratch",
+      "window_s": null,
+      "component": "music_bed",
+      "catalog_id": null,
+      "needs": [
+        "asset:music"
+      ],
+      "rules": "vocal-free 100-110 BPM track; ad-use clause checked; music about 18-20 dB under the voice with ducking on every sentence",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 5,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_018",
+      "scene": "ALL",
+      "type": "sound",
+      "function": "rhythm",
+      "trigger": "S07-S11",
+      "window_s": null,
+      "component": "music_stems",
+      "catalog_id": null,
+      "needs": [
+        "asset:music_stems"
+      ],
+      "rules": "hi-hat stem S07-S08 (Teppich), sub-bass stem S09 and S11 (Bombette), both in S10 (Mitte)",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 5,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_019",
+      "scene": "ALL",
+      "type": "sound",
+      "function": "emphasise",
+      "trigger": "every graphic",
+      "window_s": null,
+      "component": "hit_set",
+      "catalog_id": "cre_sound_effect_pairing",
+      "needs": [
+        "asset:sfx"
+      ],
+      "rules": "whoosh on slides, pop on stickers, thud on price tags, coin/register sound at the basket, rising tone on 2.474,75, bass drop + 2-frame flash on the title, calculator blips and a green ding in S13",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 5,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_sound_effect_pairing"
+      ]
+    },
+    {
+      "id": "gp_020",
+      "scene": "ALL",
+      "type": "sound",
+      "function": "rhythm",
+      "trigger": "S07-S09",
+      "window_s": null,
+      "component": "tick_language",
+      "catalog_id": null,
+      "needs": [
+        "ledger:shot_rates"
+      ],
+      "rules": "counter ticks, barcode plays at the real rate (1,7 / 2,6 / 0,6 ticks per second), Dragon Fury counter races",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 5,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_021",
+      "scene": "ALL",
+      "type": "sound",
+      "function": "rhythm",
+      "trigger": "whole video",
+      "window_s": null,
+      "component": "mix_target",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "voice first, hits never cover consonants, about -14 LUFS for YouTube",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 5,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_022",
+      "scene": "ALL",
+      "type": "compliance",
+      "function": "legal",
+      "trigger": "every frame",
+      "window_s": null,
+      "component": "brand_allow_list",
+      "catalog_id": null,
+      "needs": [
+        "rules:brands"
+      ],
+      "rules": "only Lidl and Nico (and Lidl Plus); no other pyro brands anywhere incl. Prospekt covers, archive, wardrobe, room",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 3,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_023",
+      "scene": "ALL",
+      "type": "compliance",
+      "function": "legal",
+      "trigger": "background fireworks next to a product claim",
+      "window_s": null,
+      "component": "symbolbild_tag",
+      "catalog_id": null,
+      "needs": [
+        "rules:symbolbild"
+      ],
+      "rules": "show Symbolbild; legal fireworks only, no handling or ignition by people",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 3,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_024",
+      "scene": "ALL",
+      "type": "compliance",
+      "function": "legal",
+      "trigger": "averages",
+      "window_s": null,
+      "component": "estimate_footnote",
+      "catalog_id": null,
+      "needs": [
+        "rules:estimate"
+      ],
+      "rules": "grams per shot and shots per second carry ≈ and a footnote; size circles say Effektmenge, never Kaliber",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 2,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_025",
+      "scene": "ALL",
+      "type": "compliance",
+      "function": "legal",
+      "trigger": "whole video",
+      "window_s": null,
+      "component": "no_third_party_ui",
+      "catalog_id": null,
+      "needs": [
+        "rules:ui"
+      ],
+      "rules": "no real bank, phone or YouTube UI, logos or buttons; self-made generic icons for Blick aufs Konto and subscribe",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 3,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_026",
+      "scene": "ALL",
+      "type": "compliance",
+      "function": "legal",
+      "trigger": "whole video",
+      "window_s": null,
+      "component": "no_burned_in_subtitles",
+      "catalog_id": null,
+      "needs": [
+        "rules:subtitles"
+      ],
+      "rules": "burned-in subtitles are out; upload an SRT as closed captions",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 13,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_027",
+      "scene": "ALL",
+      "type": "compliance",
+      "function": "legal",
+      "trigger": "archive clips",
+      "window_s": null,
+      "component": "archive_face_mosaic",
+      "catalog_id": null,
+      "needs": [
+        "matte:faces",
+        "tracking"
+      ],
+      "rules": "pixelate every face with a tracked mosaic; scan old Prospekt covers for other pyro brands and crop or blur",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 12,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_028",
+      "scene": "ALL",
+      "type": "compliance",
+      "function": "legal",
+      "trigger": "S16",
+      "window_s": null,
+      "component": "legal_hold_times",
+      "catalog_id": null,
+      "needs": [
+        "rules:hold"
+      ],
+      "rules": "legal line and URL card each at least 3 s",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_029",
+      "scene": "ALL",
+      "type": "compliance",
+      "function": "legal",
+      "trigger": "every numeric graphic",
+      "window_s": null,
+      "component": "number_verification",
+      "catalog_id": null,
+      "needs": [
+        "ledger:all"
+      ],
+      "rules": "[ZAHLEN_PRÜFEN] table against the live landing page is still open; unverified numbers cannot reach the final render",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 2,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_030",
+      "scene": "ALL",
+      "type": "compliance",
+      "function": "legal",
+      "trigger": "screen recording",
+      "window_s": null,
+      "component": "screen_recording_pii",
+      "catalog_id": null,
+      "needs": [
+        "ocr",
+        "tracking"
+      ],
+      "rules": "blur account name and email in every frame; recording stops before the payment step",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_031",
+      "scene": "ALL",
+      "type": "compliance",
+      "function": "legal",
+      "trigger": "logos",
+      "window_s": null,
+      "component": "logos_as_supplied",
+      "catalog_id": null,
+      "needs": [
+        "asset:logos"
+      ],
+      "rules": "Lidl, Nico and Lidl Plus only, as supplied, nothing redrawn",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 12,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_032",
+      "scene": "ALL",
+      "type": "compliance",
+      "function": "legal",
+      "trigger": "talking head and gags",
+      "window_s": null,
+      "component": "wardrobe_room_brand_check",
+      "catalog_id": null,
+      "needs": [
+        "vlm"
+      ],
+      "rules": "check wardrobe and room for any visible brand other than Lidl and Nico",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 12,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_033",
+      "scene": "ALL",
+      "type": "b-roll",
+      "function": "rhythm",
+      "trigger": "reaction pickups",
+      "window_s": null,
+      "component": "pickup_reactions_list",
+      "catalog_id": null,
+      "needs": [
+        "pickup"
+      ],
+      "rules": "pickups 1-2 s, same lighting and framing, 4K 50 fps: eye-roll, nod, wow, counting, eyebrow, shrug, hands tight/wide, pointing left/right/up/down/camera, alarm hit + grin",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 12,
+      "catalog_page": null,
+      "pickup": true,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_034",
+      "scene": "S01",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "from frame 1 to the scratch, shakes on each alarm ring",
+      "window_s": [
+        0,
+        9
+      ],
+      "component": "title_stacked_headline",
+      "catalog_id": "cam_oversized_stacked_headline",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "\"LIDL FEUERWERK ONLINE VORBESTELLEN\" two stacked lines of heavy type, shake on each ring, vanish at the scratch",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cam_oversized_stacked_headline",
+        "tx_dynamic_layout_text"
+      ]
+    },
+    {
+      "id": "gp_035",
+      "scene": "S01",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "first alarm ring",
+      "window_s": [
+        0,
+        9
+      ],
+      "component": "digital_clock_slam",
+      "catalog_id": "trn_clock_alarm_motif",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "digital \"04:30\" slams in with the first ring",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "trn_clock_alarm_motif"
+      ]
+    },
+    {
+      "id": "gp_036",
+      "scene": "S01",
+      "type": "b-roll",
+      "function": "joke",
+      "trigger": "alarm clip",
+      "window_s": [
+        0,
+        9
+      ],
+      "component": "alarm_clip",
+      "catalog_id": null,
+      "needs": [
+        "asset:gags_alarm"
+      ],
+      "rules": "alarm clip from the gags file, hand slapping it",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_reaction_insert"
+      ]
+    },
+    {
+      "id": "gp_037",
+      "scene": "S01",
+      "type": "b-roll",
+      "function": "inform",
+      "trigger": "cold open",
+      "window_s": [
+        0,
+        9
+      ],
+      "component": "archive_queue_cold",
+      "catalog_id": null,
+      "needs": [
+        "asset:archive",
+        "matte:faces"
+      ],
+      "rules": "archive queue in the cold night grade with tracked mosaic over every face; 2-3 black frames between cuts",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_038",
+      "scene": "S01",
+      "type": "edit-move",
+      "function": "transition",
+      "trigger": "scratch",
+      "window_s": [
+        0,
+        9
+      ],
+      "component": "studio_after_scratch",
+      "catalog_id": "cre_record_scratch_stop",
+      "needs": [],
+      "rules": "the studio appears only after the scratch",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_record_scratch_stop"
+      ]
+    },
+    {
+      "id": "gp_039",
+      "scene": "S01",
+      "type": "sound",
+      "function": "joke",
+      "trigger": "alarm, scratch",
+      "window_s": [
+        0,
+        9
+      ],
+      "component": "s01_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:sfx"
+      ],
+      "rules": "real alarm, crowd murmur, record scratch, 0,4 s of near silence, then room tone",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_040",
+      "scene": "S01",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 0:00-0:09",
+      "window_s": [
+        0,
+        9
+      ],
+      "component": "s01_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "5 cut events",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_041",
+      "scene": "S01",
+      "type": "edit-move",
+      "function": "emphasise",
+      "trigger": "scratch",
+      "window_s": [
+        0,
+        9
+      ],
+      "component": "dip_black_sound_drop",
+      "catalog_id": "cre_dip_black_sound_drop",
+      "needs": [
+        "sound"
+      ],
+      "rules": "picture and sound cut out together after the scratch",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 13,
+      "catalog_ids": [
+        "cre_dip_black_sound_drop"
+      ]
+    },
+    {
+      "id": "gp_042",
+      "scene": "S01",
+      "type": "combined",
+      "function": "joke",
+      "trigger": "\"Hab ich eine Alternative\"",
+      "window_s": [
+        0,
+        9
+      ],
+      "component": "open_loop_hook",
+      "catalog_id": "cre_open_loop_hook",
+      "needs": [
+        "spoken_truth"
+      ],
+      "rules": "unanswered question opens the video",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 13,
+      "catalog_ids": [
+        "cre_open_loop_hook"
+      ]
+    },
+    {
+      "id": "gp_043",
+      "scene": "S01",
+      "type": "combined",
+      "function": "inform",
+      "trigger": "first frame",
+      "window_s": [
+        0,
+        9
+      ],
+      "component": "hook_frame",
+      "catalog_id": "cre_hook_frame",
+      "needs": [
+        "asset:gags_alarm"
+      ],
+      "rules": "most chaotic moment first: alarm and title",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 13,
+      "catalog_ids": [
+        "cre_hook_frame"
+      ]
+    },
+    {
+      "id": "gp_044",
+      "scene": "S01",
+      "type": "edit-move",
+      "function": "joke",
+      "trigger": "queue against sofa",
+      "window_s": [
+        0,
+        9
+      ],
+      "component": "contrast_cut_queue_sofa",
+      "catalog_id": "pap_contrast_cut",
+      "needs": [
+        "asset:archive",
+        "asset:talking_head"
+      ],
+      "rules": "queue at night cuts against the creator on the sofa; alarm returns in S17 (new idea 7)",
+      "source": "catalog_new_idea",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 1,
+      "catalog_ids": [
+        "pap_contrast_cut"
+      ]
+    },
+    {
+      "id": "gp_045",
+      "scene": "S01",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"VOR LIDL, 04:30 UHR\"",
+      "window_s": [
+        0,
+        9
+      ],
+      "component": "typewriter_location_stamp",
+      "catalog_id": "tx_typewriter_reveal",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "typewriter reveal as a location stamp",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 4,
+      "catalog_ids": [
+        "tx_typewriter_reveal"
+      ]
+    },
+    {
+      "id": "gp_046",
+      "scene": "S01",
+      "type": "graphic",
+      "function": "joke",
+      "trigger": "\"Bist du schon in der Schlange?\"",
+      "window_s": [
+        0,
+        9
+      ],
+      "component": "chat_bubbles_gag",
+      "catalog_id": "ui_chat_bubbles",
+      "needs": [
+        "ui_kit"
+      ],
+      "rules": "neutral grey bubbles with typing dots",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 2,
+      "catalog_ids": [
+        "ui_chat_bubbles"
+      ]
+    },
+    {
+      "id": "gp_047",
+      "scene": "S02",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "count \"fünf\"",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "five_packshots_burst",
+      "catalog_id": "trn_sticker_burst",
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "five packshots sticker-burst in, a pop each, over background fireworks tagged Symbolbild",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "trn_sticker_burst"
+      ]
+    },
+    {
+      "id": "gp_048",
+      "scene": "S02",
+      "type": "graphic",
+      "function": "brand",
+      "trigger": "\"direkt bei Lidl\"",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "logos_side_by_side",
+      "catalog_id": "tx_source_tag_footnote",
+      "needs": [
+        "asset:logos"
+      ],
+      "rules": "Lidl and Nico logos side by side for 1,5 s with text card OFFIZIELLE INFOS DIREKT VON LIDL",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_source_tag_footnote"
+      ]
+    },
+    {
+      "id": "gp_049",
+      "scene": "S02",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "Aufbau, Effekt, Vergleich",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "three_pictograms",
+      "catalog_id": "map_animated_pictograms",
+      "needs": [
+        "chart_primitives"
+      ],
+      "rules": "three pictograms pop with their words",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "map_animated_pictograms"
+      ]
+    },
+    {
+      "id": "gp_050",
+      "scene": "S02",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"bis an die Haustür\"",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "box_to_house_icon",
+      "catalog_id": null,
+      "needs": [
+        "chart_primitives"
+      ],
+      "rules": "box-to-house icon slides in",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_051",
+      "scene": "S02",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"bis zum 22. November\"",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "calendar_chip_flip",
+      "catalog_id": "map_countdown_calendar_flip",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "calendar chip flips to 22.11.",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "map_countdown_calendar_flip"
+      ]
+    },
+    {
+      "id": "gp_052",
+      "scene": "S02",
+      "type": "graphic",
+      "function": "brand",
+      "trigger": "bottom-right",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "handle_chips",
+      "catalog_id": null,
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "chips @lidlde and #lidlfeuerwerk bottom-right (placement open question)",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_053",
+      "scene": "S02",
+      "type": "b-roll",
+      "function": "inform",
+      "trigger": "Spartrick teaser",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "teaser_flashes",
+      "catalog_id": "cre_open_loop_hook",
+      "needs": [
+        "asset:renders"
+      ],
+      "rules": "three 0,4 s teaser flashes: counter rolling, spectrum, blurred green number labelled SPARTRICK; stays blurred so no claim is made",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_open_loop_hook"
+      ]
+    },
+    {
+      "id": "gp_054",
+      "scene": "S02",
+      "type": "sound",
+      "function": "emphasise",
+      "trigger": "music entrance",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "s02_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:music"
+      ],
+      "rules": "music bed enters with a bass drop, a pop per sticker, a riser into the date",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_055",
+      "scene": "S02",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 0:09-0:24",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "s02_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "6 cut events",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_056",
+      "scene": "S02",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "\"FEUERWERK\"",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "video_through_text",
+      "catalog_id": "tx_video_through_text",
+      "needs": [
+        "matte:text",
+        "asset:fireworks_bg"
+      ],
+      "rules": "footage shows only through the letters, tagged Symbolbild",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 4,
+      "catalog_ids": [
+        "tx_video_through_text"
+      ]
+    },
+    {
+      "id": "gp_057",
+      "scene": "S02",
+      "type": "combined",
+      "function": "inform",
+      "trigger": "five packshots",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "multi_screen_wall",
+      "catalog_id": "cam_multiscreen_video_wall",
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "five packshot screens fly into Seven Kings at the end of S02 or the start of S12",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 5,
+      "catalog_ids": [
+        "cam_multiscreen_video_wall"
+      ]
+    },
+    {
+      "id": "gp_058",
+      "scene": "S02",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"Feuerwerk online vorbestellen\"",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "search_field_typing",
+      "catalog_id": "ui_search_bar_typing",
+      "needs": [
+        "ui_kit",
+        "word_anchors"
+      ],
+      "rules": "generic field without Google or YouTube look, typing the query",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 2,
+      "catalog_ids": [
+        "ui_search_bar_typing"
+      ]
+    },
+    {
+      "id": "gp_059",
+      "scene": "S02",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "suggestions",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "autocomplete_dropdown",
+      "catalog_id": "ui_autocomplete_dropdown",
+      "needs": [
+        "ui_kit"
+      ],
+      "rules": "invented neutral suggestions such as \"gibt es Feuerwerk online?\"",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 2,
+      "catalog_ids": [
+        "ui_autocomplete_dropdown"
+      ]
+    },
+    {
+      "id": "gp_060",
+      "scene": "S02",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "official statement",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "quote_card_official",
+      "catalog_id": "tx_quote_card",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "only for official Lidl statements",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 4,
+      "catalog_ids": [
+        "tx_quote_card"
+      ]
+    },
+    {
+      "id": "gp_061",
+      "scene": "S02",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "packshots",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "polaroid_packshot",
+      "catalog_id": "pap_polaroid_print",
+      "needs": [
+        "mask"
+      ],
+      "rules": "packshot as a taped print",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 7,
+      "catalog_ids": [
+        "pap_polaroid_print"
+      ]
+    },
+    {
+      "id": "gp_062",
+      "scene": "S02",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "flyer flashes",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "torn_paper_flash",
+      "catalog_id": "pap_torn_paper_tape",
+      "needs": [
+        "mask"
+      ],
+      "rules": "packshot stickers and flyer flashes with torn-paper edges",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 7,
+      "catalog_ids": [
+        "pap_torn_paper_tape"
+      ]
+    },
+    {
+      "id": "gp_063",
+      "scene": "S02",
+      "type": "graphic",
+      "function": "brand",
+      "trigger": "opener",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "scrapbook_opener",
+      "catalog_id": "dat_scrapbook_collage",
+      "needs": [
+        "mask"
+      ],
+      "rules": "scrapbook opener look in Lidl and Nico colours",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 8,
+      "catalog_ids": [
+        "dat_scrapbook_collage"
+      ]
+    },
+    {
+      "id": "gp_064",
+      "scene": "S02",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "numbers and jokes",
+      "window_s": [
+        9,
+        24
+      ],
+      "component": "kinetic_word_pop_s02",
+      "catalog_id": "tx_kinetic_word_pop",
+      "needs": [
+        "word_anchors"
+      ],
+      "rules": "max 3 words, only on numbers and jokes",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 4,
+      "catalog_ids": [
+        "tx_kinetic_word_pop"
+      ]
+    },
+    {
+      "id": "gp_065",
+      "scene": "S03",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"29.12. VERKAUFSSTART\"",
+      "window_s": [
+        24,
+        36
+      ],
+      "component": "date_chip",
+      "catalog_id": null,
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "date chip at that phrase",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_066",
+      "scene": "S03",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"50+ NEUHEITEN\"",
+      "window_s": [
+        24,
+        36
+      ],
+      "component": "counter_50_plus",
+      "catalog_id": "dat_stat_counter",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "counter ticking to 50+ with the tag NEUHEITEN",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_stat_counter"
+      ]
+    },
+    {
+      "id": "gp_067",
+      "scene": "S03",
+      "type": "graphic",
+      "function": "brand",
+      "trigger": "membership plug",
+      "window_s": [
+        24,
+        36
+      ],
+      "component": "zoom_tunnel_plug",
+      "catalog_id": "trn_zoom_tunnel",
+      "needs": [
+        "depth"
+      ],
+      "rules": "optional membership plug with zoom_tunnel for 3 s as in the brief",
+      "source": "plan",
+      "conditional": true,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "trn_zoom_tunnel"
+      ]
+    },
+    {
+      "id": "gp_068",
+      "scene": "S03",
+      "type": "b-roll",
+      "function": "inform",
+      "trigger": "\"Verkaufsstart\"",
+      "window_s": [
+        24,
+        36
+      ],
+      "component": "archive_storefront_flash",
+      "catalog_id": null,
+      "needs": [
+        "asset:archive"
+      ],
+      "rules": "one 1 s archive flash of a Lidl store front",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_069",
+      "scene": "S03",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "6 s",
+      "window_s": [
+        24,
+        36
+      ],
+      "component": "slow_push_in",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "one slow push-in 100 -> 108 percent over 6 s as the only visual move",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_070",
+      "scene": "S03",
+      "type": "sound",
+      "function": "rhythm",
+      "trigger": "\"Pyros\"",
+      "window_s": [
+        24,
+        36
+      ],
+      "component": "s03_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:sfx"
+      ],
+      "rules": "bed drops in energy, one soft whoosh on \"Pyros\"",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_071",
+      "scene": "S03",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 0:24-0:36",
+      "window_s": [
+        24,
+        36
+      ],
+      "component": "s03_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "2 cut events; rest beat",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_072",
+      "scene": "S03",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"regionale Highlights\"",
+      "window_s": [
+        24,
+        36
+      ],
+      "component": "region_highlight",
+      "catalog_id": "trn_region_highlight",
+      "needs": [
+        "chart_primitives"
+      ],
+      "rules": "Germany outline, optional",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 11,
+      "catalog_ids": [
+        "trn_region_highlight"
+      ]
+    },
+    {
+      "id": "gp_073",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "BISHER vs DIESES JAHR",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "two_lane_timeline",
+      "catalog_id": "map_two_lane_before_after",
+      "needs": [
+        "ledger:dates",
+        "chart_primitives"
+      ],
+      "rules": "lane BISHER desaturated grey with four numbered chips (Prospekt, Verkaufsstart, früh hin, anstellen) popping with the four spoken steps; camera slides to lane DIESES JAHR",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "map_two_lane_before_after"
+      ]
+    },
+    {
+      "id": "gp_074",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "three nodes",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "timeline_nodes",
+      "catalog_id": "map_scrubbing_timeline",
+      "needs": [
+        "ledger:dates"
+      ],
+      "rules": "09.11. Seite live -> 22.11. Bestellschluss -> 29.-31.12. Lieferung; connecting line draws as he speaks",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "map_scrubbing_timeline",
+        "map_animated_infographic"
+      ]
+    },
+    {
+      "id": "gp_075",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "04:30 clock",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "clock_strike_through",
+      "catalog_id": "map_strike_through_price",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "clock gets a red marker strike-through",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "map_strike_through_price",
+        "trn_clock_alarm_motif"
+      ]
+    },
+    {
+      "id": "gp_076",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"DIESES JAHR: ONLINE VORBESTELLEN & LIEFERN LASSEN\"",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "text_card_this_year",
+      "catalog_id": null,
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "text card",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_077",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"für diese fünf\"",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "five_packshot_dots",
+      "catalog_id": null,
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "five small packshot dots",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_078",
+      "scene": "S04",
+      "type": "b-roll",
+      "function": "inform",
+      "trigger": "old Prospekt covers",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "prospekt_flashes",
+      "catalog_id": "pap_ken_burns",
+      "needs": [
+        "asset:prospekt"
+      ],
+      "rules": "paper-texture flashes 0,3 s each, tilted, scanned for other brands first",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "pap_ken_burns",
+        "pap_torn_paper_tape"
+      ]
+    },
+    {
+      "id": "gp_079",
+      "scene": "S04",
+      "type": "b-roll",
+      "function": "inform",
+      "trigger": "queue",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "archive_queue_loop",
+      "catalog_id": null,
+      "needs": [
+        "asset:archive"
+      ],
+      "rules": "archive queue as a loop",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_080",
+      "scene": "S04",
+      "type": "b-roll",
+      "function": "joke",
+      "trigger": "\"anstellen\"",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "eye_roll_reaction",
+      "catalog_id": "cre_reaction_insert",
+      "needs": [
+        "asset:gags"
+      ],
+      "rules": "eye-roll reaction; pickup if missing",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_reaction_insert"
+      ]
+    },
+    {
+      "id": "gp_081",
+      "scene": "S04",
+      "type": "b-roll",
+      "function": "inform",
+      "trigger": "Handzettel",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "handzettel_page",
+      "catalog_id": null,
+      "needs": [
+        "asset:handzettel"
+      ],
+      "rules": "only with Lidl's approval",
+      "source": "plan",
+      "conditional": true,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_082",
+      "scene": "S04",
+      "type": "sound",
+      "function": "inform",
+      "trigger": "flash, strike, slide",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "s04_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:sfx"
+      ],
+      "rules": "paper flick per flash, tape-stop on the strike-through, whoosh on the slide",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_083",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "brand",
+      "trigger": "approval-gated line",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "premiere_stamp",
+      "catalog_id": "dat_stamp_slam",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "PREMIERE stamp on the DIESES JAHR lane only if \"gab's bei Lidl so noch nie\" is cleared",
+      "source": "plan",
+      "conditional": true,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_stamp_slam"
+      ]
+    },
+    {
+      "id": "gp_084",
+      "scene": "S04",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 0:36-1:14",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "s04_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "8 cut events",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_085",
+      "scene": "S04",
+      "type": "edit-move",
+      "function": "emphasise",
+      "trigger": "BISHER lane",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "stepped_12fps_bisher",
+      "catalog_id": "dat_stepped_cutout_motion",
+      "needs": [
+        "footage_asset"
+      ],
+      "rules": "old way runs choppy like paper animation at 12 fps, DIESES JAHR smooth (new idea 2)",
+      "source": "catalog_new_idea",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 1,
+      "catalog_ids": [
+        "dat_stepped_cutout_motion"
+      ]
+    },
+    {
+      "id": "gp_086",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "BISHER vs DIESES JAHR",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "selective_colour_lanes",
+      "catalog_id": "cre_selective_colour_pop",
+      "needs": [
+        "matte"
+      ],
+      "rules": "BISHER in grey, DIESES JAHR in colour",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 12,
+      "catalog_ids": [
+        "cre_selective_colour_pop"
+      ]
+    },
+    {
+      "id": "gp_087",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "BISHER",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "crt_vhs_old_lane",
+      "catalog_id": "cre_crt_vhs_look",
+      "needs": [
+        "footage_asset"
+      ],
+      "rules": "old-footage look for the BISHER lane",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 12,
+      "catalog_ids": [
+        "cre_crt_vhs_look"
+      ]
+    },
+    {
+      "id": "gp_088",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "09.11. -> 22.11.",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "calendar_page_tear",
+      "catalog_id": "map_calendar_page_tear",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "day sheets fly off",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 10,
+      "catalog_ids": [
+        "map_calendar_page_tear"
+      ]
+    },
+    {
+      "id": "gp_089",
+      "scene": "S04",
+      "type": "edit-move",
+      "function": "transition",
+      "trigger": "lane switch",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "slide_push_lane_switch",
+      "catalog_id": "trn_slide_push",
+      "needs": [],
+      "rules": "allowed set, S04 lane switch",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 11,
+      "catalog_ids": [
+        "trn_slide_push"
+      ]
+    },
+    {
+      "id": "gp_090",
+      "scene": "S04",
+      "type": "edit-move",
+      "function": "transition",
+      "trigger": "lane switch",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "zoom_tunnel_lane_switch",
+      "catalog_id": "cam_infinite_zoom_tunnel",
+      "needs": [
+        "depth"
+      ],
+      "rules": "zoom tunnel for the lane switch",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 6,
+      "catalog_ids": [
+        "cam_infinite_zoom_tunnel"
+      ]
+    },
+    {
+      "id": "gp_091",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "flyer headline",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "article_headline_cutout",
+      "catalog_id": "ui_headline_cutout",
+      "needs": [
+        "asset:prospekt",
+        "ocr"
+      ],
+      "rules": "only Lidl's own flyers scanned for other brands first",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 2,
+      "catalog_ids": [
+        "ui_headline_cutout"
+      ]
+    },
+    {
+      "id": "gp_092",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "flyer line",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "marker_swipe_flyer",
+      "catalog_id": "tx_marker_highlight_swipe",
+      "needs": [
+        "word_anchors"
+      ],
+      "rules": "yellow marker swipe over a flyer line",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 4,
+      "catalog_ids": [
+        "tx_marker_highlight_swipe"
+      ]
+    },
+    {
+      "id": "gp_093",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "Prospekt covers",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "parallax_prospekt",
+      "catalog_id": "cam_parallax_photo",
+      "needs": [
+        "depth",
+        "mask"
+      ],
+      "rules": "2.5D parallax on Prospekt covers",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 6,
+      "catalog_ids": [
+        "cam_parallax_photo"
+      ]
+    },
+    {
+      "id": "gp_094",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "Prospekt flashes",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "halftone_prospekt",
+      "catalog_id": "pap_halftone_newspaper",
+      "needs": [
+        "mask"
+      ],
+      "rules": "halftone newspaper look for Prospekt flashes only",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 7,
+      "catalog_ids": [
+        "pap_halftone_newspaper"
+      ]
+    },
+    {
+      "id": "gp_095",
+      "scene": "S04",
+      "type": "combined",
+      "function": "compare",
+      "trigger": "desk",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "desk_prospekt_calculator",
+      "catalog_id": "pap_desk_folder",
+      "needs": [
+        "asset:prospekt"
+      ],
+      "rules": "desk with Prospekt and a calculator, no classified tone",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 7,
+      "catalog_ids": [
+        "pap_desk_folder"
+      ]
+    },
+    {
+      "id": "gp_096",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "Bestellt -> Unterwegs -> Geliefert",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "parcel_tracking",
+      "catalog_id": "map_parcel_tracking_steps",
+      "needs": [
+        "ui_kit"
+      ],
+      "rules": "generic steps without carrier logos",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 10,
+      "catalog_ids": [
+        "map_parcel_tracking_steps"
+      ]
+    },
+    {
+      "id": "gp_097",
+      "scene": "S04",
+      "type": "graphic",
+      "function": "joke",
+      "trigger": "\"Bist du schon in der Schlange?\"",
+      "window_s": [
+        36,
+        74
+      ],
+      "component": "chat_bubbles_queue",
+      "catalog_id": "ui_chat_bubbles",
+      "needs": [
+        "ui_kit"
+      ],
+      "rules": "neutral grey bubbles gag",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 2,
+      "catalog_ids": [
+        "ui_chat_bubbles"
+      ]
+    },
+    {
+      "id": "gp_098",
+      "scene": "S05",
+      "type": "combined",
+      "function": "inform",
+      "trigger": "recording window",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "floating_screen_window",
+      "catalog_id": "ui_screen_tilt_magnifier",
+      "needs": [
+        "asset:screenrec",
+        "mask"
+      ],
+      "rules": "recording floats as a rounded window over the blurred speaker, speaker as a circle cut-out bottom-left; crop to the Lidl tab only",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "ui_screen_tilt_magnifier"
+      ]
+    },
+    {
+      "id": "gp_099",
+      "scene": "S05",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "clicks",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "cursor_click_ripple",
+      "catalog_id": "ui_cursor_click_ripple",
+      "needs": [
+        "screen_event_timeline",
+        "tracking"
+      ],
+      "rules": "enlarged cursor re-rendered from the tracked path with click ripple",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "ui_cursor_click_ripple"
+      ]
+    },
+    {
+      "id": "gp_100",
+      "scene": "S05",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "URL",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "url_punch_in_and_card",
+      "catalog_id": "ui_address_bar_url",
+      "needs": [
+        "screen_event_timeline"
+      ],
+      "rules": "punch-in on the URL, also as a large text card",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "ui_address_bar_url"
+      ]
+    },
+    {
+      "id": "gp_101",
+      "scene": "S05",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "\"Neu\" badge",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "neu_badge_circle",
+      "catalog_id": "tx_handdrawn_circle_arrow",
+      "needs": [
+        "tracking",
+        "word_anchors"
+      ],
+      "rules": "hand-drawn loop around the \"Neu\" badge",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_handdrawn_circle_arrow"
+      ]
+    },
+    {
+      "id": "gp_102",
+      "scene": "S05",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "prices",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "price_punch_in",
+      "catalog_id": "tx_zoom_lens_spotlight",
+      "needs": [
+        "screen_event_timeline"
+      ],
+      "rules": "punch-in on the prices",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_zoom_lens_spotlight"
+      ]
+    },
+    {
+      "id": "gp_103",
+      "scene": "S05",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "steps",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "step_chips",
+      "catalog_id": "tx_progress_step_counter",
+      "needs": [
+        "word_anchors"
+      ],
+      "rules": "three step chips: 1 ÖFFNEN, 2 BATTERIE WÄHLEN, 3 WARENKORB",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_progress_step_counter"
+      ]
+    },
+    {
+      "id": "gp_104",
+      "scene": "S05",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "\"ALLES NICO · ALLES NEU\"",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "keyword_hit_s05",
+      "catalog_id": "tx_kinetic_word_pop",
+      "needs": [
+        "word_anchors"
+      ],
+      "rules": "keyword hit",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_kinetic_word_pop"
+      ]
+    },
+    {
+      "id": "gp_105",
+      "scene": "S05",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"kommt zu dir nach Hause\"",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "cart_to_house_line",
+      "catalog_id": "map_trim_path_route_line",
+      "needs": [
+        "chart_primitives"
+      ],
+      "rules": "line from the cart to a house pictogram",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "map_trim_path_route_line"
+      ]
+    },
+    {
+      "id": "gp_106",
+      "scene": "S05",
+      "type": "edit-move",
+      "function": "inform",
+      "trigger": "recording end",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "recording_stop_before_payment",
+      "catalog_id": null,
+      "needs": [
+        "screen_event_timeline"
+      ],
+      "rules": "the recording stops before payment",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_107",
+      "scene": "S05",
+      "type": "b-roll",
+      "function": "inform",
+      "trigger": "cart",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "packshots_fly_into_cart",
+      "catalog_id": null,
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "packshots fly into the cart",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_108",
+      "scene": "S05",
+      "type": "b-roll",
+      "function": "emphasise",
+      "trigger": "pointing",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "pointing_gestures",
+      "catalog_id": "cre_reaction_insert",
+      "needs": [
+        "asset:gags",
+        "gesture_direction"
+      ],
+      "rules": "pointing gestures from the gags file; graphic sits on the side he points to",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_reaction_insert"
+      ]
+    },
+    {
+      "id": "gp_109",
+      "scene": "S05",
+      "type": "sound",
+      "function": "inform",
+      "trigger": "clicks",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "s05_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:sfx"
+      ],
+      "rules": "UI clicks, keyboard, pops, music ducked further than elsewhere",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_110",
+      "scene": "S05",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 1:14-1:58",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "s05_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "9 cut events",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 7,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_111",
+      "scene": "S05",
+      "type": "edit-move",
+      "function": "inform",
+      "trigger": "first relevant UI event",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "screenrec_start_alignment",
+      "catalog_id": null,
+      "needs": [
+        "screen_event_timeline",
+        "spoken_truth"
+      ],
+      "rules": "recording segment starts at the first relevant event minus a short pre-roll, not at its first frame (owner symptom 4)",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 1,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_112",
+      "scene": "S05",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "typed URL",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "search_field_url_typing",
+      "catalog_id": "ui_search_bar_typing",
+      "needs": [
+        "ui_kit",
+        "word_anchors"
+      ],
+      "rules": "generic Lidl-coloured field types the URL and opens the page, no Google or YouTube look (new idea 6)",
+      "source": "catalog_new_idea",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 1,
+      "catalog_ids": [
+        "ui_search_bar_typing"
+      ]
+    },
+    {
+      "id": "gp_113",
+      "scene": "S05",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "screen window",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "spotlight_screen_window",
+      "catalog_id": "cre_spotlight_vignette",
+      "needs": [
+        "mask"
+      ],
+      "rules": "screen darkens except the window",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 12,
+      "catalog_ids": [
+        "cre_spotlight_vignette"
+      ]
+    },
+    {
+      "id": "gp_114",
+      "scene": "S05",
+      "type": "combined",
+      "function": "emphasise",
+      "trigger": "pointing hand",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "tracked_price_tag_hand",
+      "catalog_id": "cre_floating_tracked_sticker",
+      "needs": [
+        "tracking"
+      ],
+      "rules": "price tag stuck to his pointing hand",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 6,
+      "catalog_ids": [
+        "cre_floating_tracked_sticker",
+        "cam_motion_tracking"
+      ]
+    },
+    {
+      "id": "gp_115",
+      "scene": "S05",
+      "type": "combined",
+      "function": "inform",
+      "trigger": "recording",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "depth_of_field_speaker",
+      "catalog_id": "cam_depth_of_field_rack_focus",
+      "needs": [
+        "depth",
+        "mask"
+      ],
+      "rules": "blurred speaker behind the screen window",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 6,
+      "catalog_ids": [
+        "cam_depth_of_field_rack_focus"
+      ]
+    },
+    {
+      "id": "gp_116",
+      "scene": "S05",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "recording",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "device_frame_unbranded",
+      "catalog_id": "tx_device_mockup_frame",
+      "needs": [
+        "ui_kit"
+      ],
+      "rules": "unbranded rounded window",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 3,
+      "catalog_ids": [
+        "tx_device_mockup_frame"
+      ]
+    },
+    {
+      "id": "gp_117",
+      "scene": "S05",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "callout",
+      "window_s": [
+        74,
+        118
+      ],
+      "component": "callout_leader_line",
+      "catalog_id": "tx_callout_leader_line",
+      "needs": [
+        "tracking"
+      ],
+      "rules": "label on a line that points at a detail of the recording",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 4,
+      "catalog_ids": [
+        "tx_callout_leader_line"
+      ]
+    },
+    {
+      "id": "gp_118",
+      "scene": "S06",
+      "type": "graphic",
+      "function": "rule",
+      "trigger": "\"MAX. 5 PRO ARTIKEL\"",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "max5_card_stamp",
+      "catalog_id": "dat_stamp_slam",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "text card with a 5x stamp",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_stamp_slam"
+      ]
+    },
+    {
+      "id": "gp_119",
+      "scene": "S06",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"25\"",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "grid_5x5_batteries",
+      "catalog_id": null,
+      "needs": [
+        "chart_primitives"
+      ],
+      "rules": "5x5 grid of battery icons fills with a pop each as he says 25",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_120",
+      "scene": "S06",
+      "type": "graphic",
+      "function": "joke",
+      "trigger": "price gag",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "counter_roll_2474",
+      "catalog_id": "dat_stat_counter",
+      "needs": [
+        "ledger:prices",
+        "text_anim"
+      ],
+      "rules": "counter rolls like an odometer to 2.474,75 EUR with speed blur, shake, red tint and the tag ZZGL. SPEDITION",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_stat_counter"
+      ]
+    },
+    {
+      "id": "gp_121",
+      "scene": "S06",
+      "type": "graphic",
+      "function": "joke",
+      "trigger": "\"Nein, ich bestell nicht 25.\"",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "counter_snap_back",
+      "catalog_id": "dat_stat_counter",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "counter snaps back to 0 with a rubber-band stop",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_stat_counter"
+      ]
+    },
+    {
+      "id": "gp_122",
+      "scene": "S06",
+      "type": "b-roll",
+      "function": "joke",
+      "trigger": "\"Blick aufs Konto\"",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "konto_reaction",
+      "catalog_id": "cre_reaction_insert",
+      "needs": [
+        "asset:gags"
+      ],
+      "rules": "reaction clip",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_reaction_insert"
+      ]
+    },
+    {
+      "id": "gp_123",
+      "scene": "S06",
+      "type": "graphic",
+      "function": "joke",
+      "trigger": "\"Blick aufs Konto\"",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "wallet_moths_icon",
+      "catalog_id": null,
+      "needs": [
+        "chart_primitives"
+      ],
+      "rules": "self-made wallet icon with moths flying out, no bank UI",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_124",
+      "scene": "S06",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "\"nachgerechnet\"",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "notepad_scribble",
+      "catalog_id": "dat_handwriting_reveal",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "notepad scribble",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_handwriting_reveal"
+      ]
+    },
+    {
+      "id": "gp_125",
+      "scene": "S06",
+      "type": "sound",
+      "function": "joke",
+      "trigger": "counter roll",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "s06_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:sfx"
+      ],
+      "rules": "slot-machine ratchet, rising tone, impact, then 1 s of silence for the look",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_126",
+      "scene": "S06",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 1:58-2:18",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "s06_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "5 cut events",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_127",
+      "scene": "S06",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "\"dazu gleich mehr\"",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "redaction_bar_spedition",
+      "catalog_id": "pap_redaction_bars",
+      "needs": [
+        "word_anchors",
+        "persistent_state"
+      ],
+      "rules": "hide the Spedition price under a black bar; bar removed in S13 (new idea 1)",
+      "source": "catalog_new_idea",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 1,
+      "catalog_ids": [
+        "pap_redaction_bars"
+      ]
+    },
+    {
+      "id": "gp_128",
+      "scene": "S06",
+      "type": "graphic",
+      "function": "joke",
+      "trigger": "\"Kontostand wird geladen\"",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "retro_window_loading",
+      "catalog_id": "ui_os_windows",
+      "needs": [
+        "ui_kit"
+      ],
+      "rules": "generic retro window gag",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 2,
+      "catalog_ids": [
+        "ui_os_windows"
+      ]
+    },
+    {
+      "id": "gp_129",
+      "scene": "S06",
+      "type": "graphic",
+      "function": "joke",
+      "trigger": "loading",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "fake_progress_bar_s06",
+      "catalog_id": "ui_fake_progress_bar",
+      "needs": [
+        "ui_kit"
+      ],
+      "rules": "bar fills, stalls, jumps",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 2,
+      "catalog_ids": [
+        "ui_fake_progress_bar"
+      ]
+    },
+    {
+      "id": "gp_130",
+      "scene": "S06",
+      "type": "graphic",
+      "function": "rule",
+      "trigger": "\"MAX. 5 PRO ARTIKEL\"",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "quantity_stepper_5",
+      "catalog_id": "tx_quantity_selector",
+      "needs": [
+        "ui_kit",
+        "word_anchors"
+      ],
+      "rules": "stepper to 5",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 3,
+      "catalog_ids": [
+        "tx_quantity_selector"
+      ]
+    },
+    {
+      "id": "gp_131",
+      "scene": "S06",
+      "type": "graphic",
+      "function": "rule",
+      "trigger": "MAX. 5, nachgerechnet",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "sticky_notes_s06",
+      "catalog_id": "pap_sticky_notes",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "notes \"MAX. 5\" and \"nachgerechnet\"",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 7,
+      "catalog_ids": [
+        "pap_sticky_notes"
+      ]
+    },
+    {
+      "id": "gp_132",
+      "scene": "S06",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "\"Ich bestell nicht 25\"",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "thought_bubble",
+      "catalog_id": "cre_speech_thought_bubbles",
+      "needs": [
+        "text_anim",
+        "tracking"
+      ],
+      "rules": "inner thought bubble near the speaker",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 14,
+      "catalog_ids": [
+        "cre_speech_thought_bubbles"
+      ]
+    },
+    {
+      "id": "gp_133",
+      "scene": "S06",
+      "type": "edit-move",
+      "function": "emphasise",
+      "trigger": "\"nicht 25\"",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "crash_zoom_nicht_25",
+      "catalog_id": "cre_crash_zoom_interrupt",
+      "needs": [
+        "footage_asset"
+      ],
+      "rules": "200 percent crop on the face for 2-3 s",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 13,
+      "catalog_ids": [
+        "cre_crash_zoom_interrupt"
+      ]
+    },
+    {
+      "id": "gp_134",
+      "scene": "S06",
+      "type": "edit-move",
+      "function": "joke",
+      "trigger": "\"Blick aufs Konto\"",
+      "window_s": [
+        118,
+        138
+      ],
+      "component": "freeze_frame_text_s06",
+      "catalog_id": "cre_freeze_frame_text",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "picture stops, a label lands",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 13,
+      "catalog_ids": [
+        "cre_freeze_frame_text",
+        "cam_freeze_frame_text"
+      ]
+    },
+    {
+      "id": "gp_135",
+      "scene": "S07",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "block start",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "rank_card_1_of_5",
+      "catalog_id": "tx_rank_chapter_card",
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "rank card BATTERIE 1/5, name, chip TEPPICH; packshot sticker-burst over fireworks Symbolbild; price tag slaps on; ladder rung lights up",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_rank_chapter_card"
+      ]
+    },
+    {
+      "id": "gp_136",
+      "scene": "S07",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "2-8 s",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "data_card_pure_impact",
+      "catalog_id": "dat_stat_counter",
+      "needs": [
+        "ledger:specs"
+      ],
+      "rules": "data card counting up",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_stat_counter"
+      ],
+      "repeats_in": [
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "id": "gp_137",
+      "scene": "S07",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"Effektteppich\"",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "carpet_187_dots",
+      "catalog_id": "map_visual_metaphor",
+      "needs": [
+        "ledger:shots",
+        "chart_primitives"
+      ],
+      "rules": "187 tiny dots, one per shot, fill a square and weave into a literal carpet pattern",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "map_visual_metaphor"
+      ]
+    },
+    {
+      "id": "gp_138",
+      "scene": "S07",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "20-32 s",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "equation_card_6_3_g",
+      "catalog_id": "dat_equation_walkthrough",
+      "needs": [
+        "ledger:grams",
+        "text_anim"
+      ],
+      "rules": "equation card \"1.183 g ÷ 187 ≈ 6,3 g\" with grams flying out of the packshot and footnote \"≈ rechnerischer Durchschnitt, kein Kaliber\"",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_equation_walkthrough"
+      ]
+    },
+    {
+      "id": "gp_139",
+      "scene": "S07",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "40 m",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "ruler_40m",
+      "catalog_id": null,
+      "needs": [
+        "chart_primitives"
+      ],
+      "rules": "40 m ruler grows beside the speaker",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_140",
+      "scene": "S07",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "1:50",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "stopwatch_1_50",
+      "catalog_id": null,
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "stopwatch runs to 1:50",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_141",
+      "scene": "S07",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "\"Gegen Dragon Fury\"",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "handoff_ghost_bars_plus_40s",
+      "catalog_id": "dat_ghost_bar_delta",
+      "needs": [
+        "ledger:burn_time"
+      ],
+      "rules": "two ghost bars compare 110 s with 70 s and show \"+40 s\"; Dragon Fury silhouette slides in",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_ghost_bar_delta"
+      ]
+    },
+    {
+      "id": "gp_142",
+      "scene": "S07",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "32-38 s",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "sticker_to_spectrum_to_counter",
+      "catalog_id": "tx_toast_notification",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "sticker drops on the spectrum, then flies into the counter with a tick",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_toast_notification"
+      ],
+      "repeats_in": [
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "id": "gp_143",
+      "scene": "S07",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "last 2 s",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "next_silhouette",
+      "catalog_id": null,
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "silhouette of the next battery slides in from the right",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_144",
+      "scene": "S07",
+      "type": "b-roll",
+      "function": "inform",
+      "trigger": "dense small bursts",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "fireworks_dense_small",
+      "catalog_id": "cre_strategic_broll_insertion",
+      "needs": [
+        "asset:fireworks_bg"
+      ],
+      "rules": "dense small-burst fireworks tagged Symbolbild",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_strategic_broll_insertion",
+        "cre_strategic_broll_insertion"
+      ]
+    },
+    {
+      "id": "gp_145",
+      "scene": "S07",
+      "type": "b-roll",
+      "function": "joke",
+      "trigger": "\"die günstigste der fünf\"",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "nod_reaction",
+      "catalog_id": "cre_reaction_insert",
+      "needs": [
+        "asset:gags"
+      ],
+      "rules": "nod reaction",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_reaction_insert"
+      ]
+    },
+    {
+      "id": "gp_146",
+      "scene": "S07",
+      "type": "sound",
+      "function": "rhythm",
+      "trigger": "carpet fill",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "s07_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:music_stems"
+      ],
+      "rules": "Teppich stem, ticks at 1,7 per second under the carpet fill",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_147",
+      "scene": "S07",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 2:18-2:58",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "s07_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "8 cut events; one reaction and two punch-ins per block",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_148",
+      "scene": "S07",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "BATTERIE n/5",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "step_strip_s07",
+      "catalog_id": "tx_progress_step_counter",
+      "needs": [
+        "ui_kit"
+      ],
+      "rules": "BATTERIE n/5 strip",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 3,
+      "catalog_ids": [
+        "tx_progress_step_counter"
+      ],
+      "repeats_in": [
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "id": "gp_149",
+      "scene": "S07",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "equation",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "grid_paper_background_s07",
+      "catalog_id": "dat_grid_paper_background",
+      "needs": [],
+      "rules": "math paper under the equation",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 8,
+      "catalog_ids": [
+        "dat_grid_paper_background"
+      ]
+    },
+    {
+      "id": "gp_150",
+      "scene": "S07",
+      "type": "edit-move",
+      "function": "emphasise",
+      "trigger": "block boundary",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "pattern_interrupt_s07",
+      "catalog_id": "cre_pattern_interrupt",
+      "needs": [],
+      "rules": "one pattern interrupt per battery block",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 13,
+      "catalog_ids": [
+        "cre_pattern_interrupt"
+      ],
+      "repeats_in": [
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "id": "gp_151",
+      "scene": "S07",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "block start",
+      "window_s": [
+        138,
+        178
+      ],
+      "component": "j_cut_s07",
+      "catalog_id": "cre_j_l_cut",
+      "needs": [
+        "spoken_truth"
+      ],
+      "rules": "voice leads into every battery block",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 13,
+      "catalog_ids": [
+        "cre_j_l_cut"
+      ],
+      "repeats_in": [
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "id": "gp_152",
+      "scene": "S08",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "\"2,6 / s\"",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "shot_counter_race",
+      "catalog_id": "cam_speed_ramp",
+      "needs": [
+        "ledger:shots"
+      ],
+      "rules": "shot counter races 0 to 180 (70 s shown at about 10x) and ends in a shake",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cam_speed_ramp"
+      ]
+    },
+    {
+      "id": "gp_153",
+      "scene": "S08",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "\"2,6 / s\" vs 1,7",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "two_barcode_strips",
+      "catalog_id": "dat_event_barcode",
+      "needs": [
+        "ledger:shot_rates"
+      ],
+      "rules": "two barcode strips side by side, Dragon Fury at 2,6 / s and Pure Impact 1,7",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_event_barcode"
+      ]
+    },
+    {
+      "id": "gp_154",
+      "scene": "S08",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"4er-Verbund\"",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "laut_lidl_tag_tubes",
+      "catalog_id": "dat_product_teardown",
+      "needs": [
+        "asset:none"
+      ],
+      "rules": "tag \"LAUT LIDL: 4ER-VERBUND\" with four tubes snapping together",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_product_teardown"
+      ]
+    },
+    {
+      "id": "gp_155",
+      "scene": "S08",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "\"dichteste Schussfolge der fünf\"",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "crown_on_rate",
+      "catalog_id": "dat_ranking_leaderboard",
+      "needs": [
+        "ledger:shot_rates"
+      ],
+      "rules": "a crown lands on \"2,6 / s\"",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_ranking_leaderboard"
+      ]
+    },
+    {
+      "id": "gp_156",
+      "scene": "S08",
+      "type": "combined",
+      "function": "joke",
+      "trigger": "\"wenn es eskalieren soll\"",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "escalation_reaction_glitch",
+      "catalog_id": "cre_rgb_split_glitch",
+      "needs": [
+        "asset:gags"
+      ],
+      "rules": "reaction clip with screen shake and a glitch hit; busiest block",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_rgb_split_glitch",
+        "cre_reaction_insert"
+      ]
+    },
+    {
+      "id": "gp_157",
+      "scene": "S08",
+      "type": "b-roll",
+      "function": "inform",
+      "trigger": "shot rate",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "fireworks_cut_at_shot_rate",
+      "catalog_id": null,
+      "needs": [
+        "asset:fireworks_bg"
+      ],
+      "rules": "one-second fireworks cuts (Symbolbild) cut at the shot rate",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_strategic_broll_insertion"
+      ]
+    },
+    {
+      "id": "gp_158",
+      "scene": "S08",
+      "type": "sound",
+      "function": "rhythm",
+      "trigger": "5 s",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "s08_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:music_stems"
+      ],
+      "rules": "ticks at the real rate for 5 s, then a double-time riser; hi-hat stem at its peak",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_159",
+      "scene": "S08",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 2:58-3:38",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "s08_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "9 cut events",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_160",
+      "scene": "S08",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "block start",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "rank_card_2_of_5",
+      "catalog_id": "tx_rank_chapter_card",
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "rank card BATTERIE 2/5 chip TEPPICH, ladder rung 2, counter to 169,98",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_rank_chapter_card"
+      ]
+    },
+    {
+      "id": "gp_161",
+      "scene": "S08",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "\"2,6 / s\" vs \"1,7\"",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "gauge_rate",
+      "catalog_id": "dat_gauge_speedometer",
+      "needs": [
+        "ledger:shot_rates"
+      ],
+      "rules": "gauge showing the two rates",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 9,
+      "catalog_ids": [
+        "dat_gauge_speedometer"
+      ]
+    },
+    {
+      "id": "gp_162",
+      "scene": "S08",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "\"ESKALATION\"",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "glitch_text_eskalation",
+      "catalog_id": "cam_glitch_rgb_text",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "text tears and splits colour channels, once",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 5,
+      "catalog_ids": [
+        "cam_glitch_rgb_text"
+      ]
+    },
+    {
+      "id": "gp_163",
+      "scene": "S08",
+      "type": "edit-move",
+      "function": "emphasise",
+      "trigger": "climax",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "screen_shake_s08",
+      "catalog_id": "cre_screen_shake",
+      "needs": [],
+      "rules": "shake on the climax",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 7,
+      "catalog_ids": [
+        "cre_screen_shake",
+        "pap_camera_shake"
+      ]
+    },
+    {
+      "id": "gp_164",
+      "scene": "S08",
+      "type": "edit-move",
+      "function": "emphasise",
+      "trigger": "\"eskalieren\"",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "crash_zoom_s08",
+      "catalog_id": "cam_crash_zoom",
+      "needs": [],
+      "rules": "crash zoom on the punchline",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 6,
+      "catalog_ids": [
+        "cam_crash_zoom"
+      ]
+    },
+    {
+      "id": "gp_165",
+      "scene": "S08",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "number or joke",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "kinetic_word_pop_s08",
+      "catalog_id": "tx_kinetic_word_pop",
+      "needs": [
+        "word_anchors"
+      ],
+      "rules": "max 3 words",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 4,
+      "catalog_ids": [
+        "tx_kinetic_word_pop"
+      ]
+    },
+    {
+      "id": "gp_166",
+      "scene": "S08",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "4er-Verbund",
+      "window_s": [
+        178,
+        218
+      ],
+      "component": "teardown_verbund",
+      "catalog_id": "dat_product_teardown",
+      "needs": [
+        "asset:none"
+      ],
+      "rules": "exploded view, only \"laut Lidl\"",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 9,
+      "catalog_ids": [
+        "dat_product_teardown"
+      ]
+    },
+    {
+      "id": "gp_167",
+      "scene": "S09",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "\"Pure Impact vs Golden Empire\"",
+      "window_s": [
+        218,
+        258
+      ],
+      "component": "area_circles_6_3_vs_18_4",
+      "catalog_id": "dat_proportional_shapes",
+      "needs": [
+        "ledger:grams"
+      ],
+      "rules": "two circles whose area equals grams per shot, tagged \"≈ 2,9x\", labelled Effektmenge never Kaliber",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_proportional_shapes"
+      ]
+    },
+    {
+      "id": "gp_168",
+      "scene": "S09",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "2:10",
+      "window_s": [
+        218,
+        258
+      ],
+      "component": "stopwatch_2_10",
+      "catalog_id": null,
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "calm stopwatch counts to 2:10",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_169",
+      "scene": "S09",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "80 shots",
+      "window_s": [
+        218,
+        258
+      ],
+      "component": "barcode_80_ticks_gaps",
+      "catalog_id": "dat_event_barcode",
+      "needs": [
+        "ledger:shots"
+      ],
+      "rules": "only 80 ticks with long gaps and a heavy thud per tick",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_event_barcode"
+      ]
+    },
+    {
+      "id": "gp_170",
+      "scene": "S09",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "\"GROSSE EFFEKTE\"",
+      "window_s": [
+        218,
+        258
+      ],
+      "component": "keyword_hit_s09",
+      "catalog_id": "tx_kinetic_word_pop",
+      "needs": [
+        "word_anchors"
+      ],
+      "rules": "keyword hit",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_kinetic_word_pop"
+      ]
+    },
+    {
+      "id": "gp_171",
+      "scene": "S09",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "30 m",
+      "window_s": [
+        218,
+        258
+      ],
+      "component": "ruler_30m",
+      "catalog_id": null,
+      "needs": [
+        "chart_primitives"
+      ],
+      "rules": "30 m height shown neutrally on the ruler",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_172",
+      "scene": "S09",
+      "type": "b-roll",
+      "function": "inform",
+      "trigger": "slow large bursts",
+      "window_s": [
+        218,
+        258
+      ],
+      "component": "fireworks_slow_large",
+      "catalog_id": "cam_speed_ramp",
+      "needs": [
+        "asset:fireworks_bg"
+      ],
+      "rules": "slow large bursts (Symbolbild), at 50 percent speed only if the clip frame rate supports it",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cam_speed_ramp",
+        "cre_strategic_broll_insertion"
+      ]
+    },
+    {
+      "id": "gp_173",
+      "scene": "S09",
+      "type": "b-roll",
+      "function": "joke",
+      "trigger": "slow nod",
+      "window_s": [
+        218,
+        258
+      ],
+      "component": "slow_nod_reaction",
+      "catalog_id": "cre_reaction_insert",
+      "needs": [
+        "asset:gags"
+      ],
+      "rules": "slow-nod reaction",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_reaction_insert"
+      ]
+    },
+    {
+      "id": "gp_174",
+      "scene": "S09",
+      "type": "sound",
+      "function": "rhythm",
+      "trigger": "barcode",
+      "window_s": [
+        218,
+        258
+      ],
+      "component": "s09_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:music_stems"
+      ],
+      "rules": "Bombette stem with sub-bass per tick",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_175",
+      "scene": "S09",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 3:38-4:18",
+      "window_s": [
+        218,
+        258
+      ],
+      "component": "s09_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "8 cut events",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 8,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_176",
+      "scene": "S09",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "block start",
+      "window_s": [
+        218,
+        258
+      ],
+      "component": "rank_card_3_of_5",
+      "catalog_id": "tx_rank_chapter_card",
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "rank card BATTERIE 3/5 chip BOMBETTE, ladder rung 3, counter to 259,97",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_rank_chapter_card"
+      ]
+    },
+    {
+      "id": "gp_177",
+      "scene": "S10",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "12,4 g",
+      "window_s": [
+        258,
+        298
+      ],
+      "component": "sticker_on_spectrum_ghosts",
+      "catalog_id": "dat_ranking_leaderboard",
+      "needs": [
+        "ledger:grams_per_shot"
+      ],
+      "rules": "sticker lands on the spectrum at 12,4 g between Dragon Fury and Golden Empire with ghost markers \"≈ 2x Pure Impact\" and \"≈ 2/3 Golden Empire\"",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_ranking_leaderboard"
+      ]
+    },
+    {
+      "id": "gp_178",
+      "scene": "S10",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "heights",
+      "window_s": [
+        258,
+        298
+      ],
+      "component": "height_bars_5",
+      "catalog_id": "dat_animated_bar_chart",
+      "needs": [
+        "ledger:heights"
+      ],
+      "rules": "five-bar height chart 30 / 40 / 40 / 50 / 50 m grows from the baseline with Armageddon and Seven Kings highlighted",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_animated_bar_chart"
+      ]
+    },
+    {
+      "id": "gp_179",
+      "scene": "S10",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "99,99 EUR",
+      "window_s": [
+        258,
+        298
+      ],
+      "component": "minus_001_tag",
+      "catalog_id": "tx_source_tag_footnote",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "small \"-0,01 € bis 100\" tag on the 99,99 price",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_source_tag_footnote"
+      ]
+    },
+    {
+      "id": "gp_180",
+      "scene": "S10",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "ghost outline",
+      "window_s": [
+        258,
+        298
+      ],
+      "component": "ghost_outline_pure_impact",
+      "catalog_id": "dat_ghost_bar_delta",
+      "needs": [
+        "ledger:burn_time"
+      ],
+      "rules": "ghost outline of Pure Impact behind Armageddon shows the same 110 s bar, 10 m taller",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_ghost_bar_delta"
+      ]
+    },
+    {
+      "id": "gp_181",
+      "scene": "S10",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"3er-Verbund\"",
+      "window_s": [
+        258,
+        298
+      ],
+      "component": "laut_lidl_tag_3er",
+      "catalog_id": "tx_lower_third",
+      "needs": [
+        "asset:none"
+      ],
+      "rules": "tag \"LAUT LIDL: 3ER-VERBUND\"",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_lower_third"
+      ]
+    },
+    {
+      "id": "gp_182",
+      "scene": "S10",
+      "type": "b-roll",
+      "function": "inform",
+      "trigger": "mix of bursts",
+      "window_s": [
+        258,
+        298
+      ],
+      "component": "fireworks_mixed",
+      "catalog_id": null,
+      "needs": [
+        "asset:fireworks_bg"
+      ],
+      "rules": "mix of small and large bursts (Symbolbild)",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_strategic_broll_insertion"
+      ]
+    },
+    {
+      "id": "gp_183",
+      "scene": "S10",
+      "type": "sound",
+      "function": "rhythm",
+      "trigger": "both stems",
+      "window_s": [
+        258,
+        298
+      ],
+      "component": "s10_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:music_stems"
+      ],
+      "rules": "both stems at once",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_184",
+      "scene": "S10",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 4:18-4:58",
+      "window_s": [
+        258,
+        298
+      ],
+      "component": "s10_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "8 cut events",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_185",
+      "scene": "S10",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "block start",
+      "window_s": [
+        258,
+        298
+      ],
+      "component": "rank_card_4_of_5",
+      "catalog_id": "tx_rank_chapter_card",
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "rank card BATTERIE 4/5 chip MITTE, ladder rung 4, counter to 359,96",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_rank_chapter_card"
+      ]
+    },
+    {
+      "id": "gp_186",
+      "scene": "S10",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "height bars",
+      "window_s": [
+        258,
+        298
+      ],
+      "component": "callout_height_bars",
+      "catalog_id": "tx_callout_leader_line",
+      "needs": [
+        "tracking"
+      ],
+      "rules": "text callout with leader line on the height bars",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 4,
+      "catalog_ids": [
+        "tx_callout_leader_line",
+        "cam_motion_tracking"
+      ]
+    },
+    {
+      "id": "gp_187",
+      "scene": "S11",
+      "type": "combined",
+      "function": "emphasise",
+      "trigger": "flagship intro",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "flagship_cut_to_black_title",
+      "catalog_id": "cam_extruded_3d_text",
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "cut to black, 0,5 s silence, gold title card with glow, 2-frame flash and bass drop",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cam_extruded_3d_text",
+        "cam_oversized_stacked_headline"
+      ]
+    },
+    {
+      "id": "gp_188",
+      "scene": "S11",
+      "type": "combined",
+      "function": "emphasise",
+      "trigger": "packshot",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "packshot_push_light_sweep",
+      "catalog_id": "pap_light_leaks",
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "slow push-in on the packshot with a light sweep",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "pap_light_leaks",
+        "cam_parallax_photo"
+      ]
+    },
+    {
+      "id": "gp_189",
+      "scene": "S11",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "134,99 EUR",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "gold_top_rung_counter_jump",
+      "catalog_id": "dat_stat_counter",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "price becomes the gold top rung of the ladder; counter jumps to 494,95 with a gold digit roll",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_stat_counter"
+      ]
+    },
+    {
+      "id": "gp_190",
+      "scene": "S11",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "1.682 g / 2:20",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "callouts_effektmenge_dauer",
+      "catalog_id": "tx_callout_leader_line",
+      "needs": [
+        "ledger:specs"
+      ],
+      "rules": "callouts \"GRÖSSTE EFFEKTMENGE 1.682 g\" and \"LÄNGSTE DAUER 2:20\"",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_callout_leader_line"
+      ]
+    },
+    {
+      "id": "gp_191",
+      "scene": "S11",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "\"2:20 aus einer Batterie\"",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "keyword_hit_s11",
+      "catalog_id": "tx_kinetic_word_pop",
+      "needs": [
+        "word_anchors"
+      ],
+      "rules": "keyword hit \"2:20 AUS EINER BATTERIE\"",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_kinetic_word_pop"
+      ]
+    },
+    {
+      "id": "gp_192",
+      "scene": "S11",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "vs Golden Empire",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "ghost_bars_plus_20m_10s",
+      "catalog_id": "dat_ghost_bar_delta",
+      "needs": [
+        "ledger:heights",
+        "ledger:burn_time"
+      ],
+      "rules": "ghost bars against Golden Empire showing \"+20 m, +10 s\"",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_ghost_bar_delta"
+      ]
+    },
+    {
+      "id": "gp_193",
+      "scene": "S11",
+      "type": "graphic",
+      "function": "callback",
+      "trigger": "\"die Batterie für Mitternacht\"",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "clock_winds_to_midnight",
+      "catalog_id": "trn_clock_alarm_motif",
+      "needs": [
+        "persistent_state"
+      ],
+      "rules": "04:30 clock motif winds forward to 00:00 with a slow push-in on the speaker; chime at 00:00",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "trn_clock_alarm_motif"
+      ]
+    },
+    {
+      "id": "gp_194",
+      "scene": "S11",
+      "type": "b-roll",
+      "function": "inform",
+      "trigger": "biggest slowest bursts",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "fireworks_biggest_slowest",
+      "catalog_id": null,
+      "needs": [
+        "asset:fireworks_bg"
+      ],
+      "rules": "biggest, slowest burst clips (Symbolbild)",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_strategic_broll_insertion"
+      ]
+    },
+    {
+      "id": "gp_195",
+      "scene": "S11",
+      "type": "b-roll",
+      "function": "joke",
+      "trigger": "slow nod",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "slow_nod_flagship",
+      "catalog_id": "cre_reaction_insert",
+      "needs": [
+        "asset:gags"
+      ],
+      "rules": "deliberate slow-nod reaction",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_reaction_insert"
+      ]
+    },
+    {
+      "id": "gp_196",
+      "scene": "S11",
+      "type": "sound",
+      "function": "emphasise",
+      "trigger": "title",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "s11_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:sfx"
+      ],
+      "rules": "Bombette stem, bass drop, clock chime at 00:00",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_197",
+      "scene": "S11",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 4:58-5:40",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "s11_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "9 cut events",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_198",
+      "scene": "S11",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "block start",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "rank_card_5_of_5",
+      "catalog_id": "tx_rank_chapter_card",
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "rank card BATTERIE 5/5 chip BOMBETTE, gold rung 5",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 6,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_rank_chapter_card"
+      ]
+    },
+    {
+      "id": "gp_199",
+      "scene": "S11",
+      "type": "combined",
+      "function": "emphasise",
+      "trigger": "\"SEVEN KINGS\"",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "text_behind_speaker",
+      "catalog_id": "tx_text_behind_subject",
+      "needs": [
+        "matte:speaker"
+      ],
+      "rules": "\"SEVEN KINGS\" sits behind him (new idea 5), needs the rotoscope matte",
+      "source": "catalog_new_idea",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 1,
+      "catalog_ids": [
+        "tx_text_behind_subject"
+      ]
+    },
+    {
+      "id": "gp_200",
+      "scene": "S11",
+      "type": "edit-move",
+      "function": "callback",
+      "trigger": "alarm -> midnight",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "match_cut_clocks",
+      "catalog_id": "trn_match_cut_clocks",
+      "needs": [
+        "asset:gags_alarm"
+      ],
+      "rules": "alarm clock cuts to midnight clock",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 11,
+      "catalog_ids": [
+        "trn_match_cut_clocks"
+      ]
+    },
+    {
+      "id": "gp_201",
+      "scene": "S11",
+      "type": "edit-move",
+      "function": "emphasise",
+      "trigger": "title",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "flash_frame_s11",
+      "catalog_id": "cre_flash_frame",
+      "needs": [],
+      "rules": "one or two white frames",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 12,
+      "catalog_ids": [
+        "cre_flash_frame"
+      ]
+    },
+    {
+      "id": "gp_202",
+      "scene": "S11",
+      "type": "edit-move",
+      "function": "emphasise",
+      "trigger": "flash",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "camera_shake_s11",
+      "catalog_id": "pap_camera_shake",
+      "needs": [],
+      "rules": "handheld rumble on impact",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 7,
+      "catalog_ids": [
+        "pap_camera_shake",
+        "cre_screen_shake"
+      ]
+    },
+    {
+      "id": "gp_203",
+      "scene": "S11",
+      "type": "combined",
+      "function": "emphasise",
+      "trigger": "flagship",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "spotlight_flagship",
+      "catalog_id": "cre_spotlight_vignette",
+      "needs": [
+        "mask"
+      ],
+      "rules": "screen darkens except the flagship",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 12,
+      "catalog_ids": [
+        "cre_spotlight_vignette"
+      ]
+    },
+    {
+      "id": "gp_204",
+      "scene": "S11",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "title",
+      "window_s": [
+        298,
+        340
+      ],
+      "component": "light_leak_title",
+      "catalog_id": "cre_film_burn_light_leak",
+      "needs": [],
+      "rules": "flash rather than transition",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 12,
+      "catalog_ids": [
+        "cre_film_burn_light_leak"
+      ]
+    },
+    {
+      "id": "gp_205",
+      "scene": "S12",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "\"Dichte, Höhe, Dauer, Preis\"",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "matrix_5x6",
+      "catalog_id": "dat_comparison_matrix_build",
+      "needs": [
+        "ledger:all"
+      ],
+      "rules": "comparison matrix of five batteries by six rows (Schuss, Höhe, Brenndauer, g pro Schuss, Schuss pro Sekunde, Preis), built row by row with the voice; hold the finished matrix 2 s; legible on a phone",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_comparison_matrix_build",
+        "dat_grid_paper_background",
+        "map_animated_infographic"
+      ]
+    },
+    {
+      "id": "gp_206",
+      "scene": "S12",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "named winners",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "crown_chips_named_only",
+      "catalog_id": "dat_ranking_leaderboard",
+      "needs": [
+        "spoken_truth"
+      ],
+      "rules": "crown chips only for what he names (Dichte->Dragon Fury, Höhe->Armageddon+Seven Kings, Dauer->Seven Kings, Preis->Pure Impact); unspoken winners as quiet chips",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_ranking_leaderboard"
+      ]
+    },
+    {
+      "id": "gp_207",
+      "scene": "S12",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "spectrum",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "spectrum_fullscreen",
+      "catalog_id": "dat_2x2_scatter_map",
+      "needs": [
+        "ledger:grams_per_shot"
+      ],
+      "rules": "spectrum goes full-screen with zones TEPPICH, MITTE, BOMBETTE and footnote \"≈ rechnerische Durchschnittswerte, ersetzen keine Kaliberangabe\"",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_2x2_scatter_map"
+      ]
+    },
+    {
+      "id": "gp_208",
+      "scene": "S12",
+      "type": "combined",
+      "function": "compare",
+      "trigger": "\"Dichte oder Wucht?\"",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "split_dichte_wucht",
+      "catalog_id": "dat_versus_split",
+      "needs": [
+        "matte:speaker"
+      ],
+      "rules": "split screen DICHTE (barcode strip) against WUCHT (big circle) with the speaker cut out in the middle, hands tight then wide",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_versus_split",
+        "cam_pip_split_screen"
+      ]
+    },
+    {
+      "id": "gp_209",
+      "scene": "S12",
+      "type": "b-roll",
+      "function": "joke",
+      "trigger": "\"das ist Geschmack\"",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "shrug_reaction",
+      "catalog_id": "cre_reaction_insert",
+      "needs": [
+        "asset:gags"
+      ],
+      "rules": "shrug reaction",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_reaction_insert"
+      ]
+    },
+    {
+      "id": "gp_210",
+      "scene": "S12",
+      "type": "sound",
+      "function": "rhythm",
+      "trigger": "matrix rows",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "s12_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:sfx"
+      ],
+      "rules": "a tick per row, a crown chime",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_211",
+      "scene": "S12",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 5:40-6:10",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "s12_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "6 cut events",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 9,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_212",
+      "scene": "S12",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "grams per shot vs shots per second",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "map_2x2_zones",
+      "catalog_id": "dat_2x2_scatter_map",
+      "needs": [
+        "ledger:grams",
+        "ledger:shot_rates"
+      ],
+      "rules": "2x2 map places all five batteries in Teppich and Bombette zones (new idea 4)",
+      "source": "catalog_new_idea",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 1,
+      "catalog_ids": [
+        "dat_2x2_scatter_map"
+      ]
+    },
+    {
+      "id": "gp_213",
+      "scene": "S12",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "\"Teppich oder Bombette\"",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "toggle_slider_teppich_bombette",
+      "catalog_id": "tx_toggle_slider",
+      "needs": [
+        "ui_kit"
+      ],
+      "rules": "slider flips TEPPICH <-> BOMBETTE",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 3,
+      "catalog_ids": [
+        "tx_toggle_slider"
+      ]
+    },
+    {
+      "id": "gp_214",
+      "scene": "S12",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "TEPPICH -> BOMBETTE",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "fluid_typography_teppich_bombette",
+      "catalog_id": "tx_fluid_typography",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "TEPPICH morphs into BOMBETTE",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 4,
+      "catalog_ids": [
+        "tx_fluid_typography"
+      ]
+    },
+    {
+      "id": "gp_215",
+      "scene": "S12",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "five prices",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "ticker_prices",
+      "catalog_id": "tx_scrolling_typography",
+      "needs": [
+        "text_anim",
+        "ledger:prices"
+      ],
+      "rules": "ticker line with the five prices",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 4,
+      "catalog_ids": [
+        "tx_scrolling_typography"
+      ]
+    },
+    {
+      "id": "gp_216",
+      "scene": "S12",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "start of S12",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "card_carousel_five",
+      "catalog_id": "cam_card_carousel_3d",
+      "needs": [
+        "depth"
+      ],
+      "rules": "five batteries as a 3D card carousel",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 6,
+      "catalog_ids": [
+        "cam_card_carousel_3d"
+      ]
+    },
+    {
+      "id": "gp_217",
+      "scene": "S12",
+      "type": "combined",
+      "function": "inform",
+      "trigger": "prices",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "zspace_price_tags",
+      "catalog_id": "cam_zspace_floating",
+      "needs": [
+        "depth",
+        "matte"
+      ],
+      "rules": "price tags drift behind the speaker",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 6,
+      "catalog_ids": [
+        "cam_zspace_floating"
+      ]
+    },
+    {
+      "id": "gp_218",
+      "scene": "S12",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "start of S12",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "video_wall_five",
+      "catalog_id": "cam_multiscreen_video_wall",
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "five packshot screens fly into Seven Kings",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 5,
+      "catalog_ids": [
+        "cam_multiscreen_video_wall"
+      ]
+    },
+    {
+      "id": "gp_219",
+      "scene": "S12",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "footnote",
+      "window_s": [
+        340,
+        370
+      ],
+      "component": "source_footnote_card",
+      "catalog_id": "tx_source_tag_footnote",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "\"≈ rechnerisch\" footnote card",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 4,
+      "catalog_ids": [
+        "tx_source_tag_footnote"
+      ]
+    },
+    {
+      "id": "gp_220",
+      "scene": "S13",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"gleiche Batterie zweimal\"",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "calc_card_two_same_one_spedition",
+      "catalog_id": "dat_venn_flowchart",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "card \"GLEICHE BATTERIE x2 = 1x SPEDITION\" with two Pure Impact stickers and one box icon, \"2 x 79,99 € = 159,98 € + 39,95 € einmal\"",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_venn_flowchart"
+      ]
+    },
+    {
+      "id": "gp_221",
+      "scene": "S13",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "five different batteries",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "five_stickers_five_boxes",
+      "catalog_id": "dat_venn_flowchart",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "five different stickers each with its own box, \"max. 5 x 39,95 €\"",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_venn_flowchart"
+      ]
+    },
+    {
+      "id": "gp_222",
+      "scene": "S13",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "savings",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "savings_green_spedition_1x",
+      "catalog_id": "dat_stamp_slam",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "savings in green, \"SPEDITION NUR 1x\"",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_stamp_slam"
+      ]
+    },
+    {
+      "id": "gp_223",
+      "scene": "S13",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "Lidl Plus",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "lidl_plus_callout_strike",
+      "catalog_id": "map_strike_through_price",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "callout \"VERSAND 5,95 € ENTFÄLLT (AB 79 €)\" with 5,95 struck through",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "map_strike_through_price"
+      ]
+    },
+    {
+      "id": "gp_224",
+      "scene": "S13",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "79 EUR line",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "ladder_79_line_checks",
+      "catalog_id": "map_checklist_ticks",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "price ladder with a 79 € line and green checks on all five rungs",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "map_checklist_ticks"
+      ]
+    },
+    {
+      "id": "gp_225",
+      "scene": "S13",
+      "type": "b-roll",
+      "function": "joke",
+      "trigger": "\"clever sparen\"",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "eyebrow_reaction",
+      "catalog_id": "cre_reaction_insert",
+      "needs": [
+        "asset:gags"
+      ],
+      "rules": "eyebrow-raise reaction; optionally a close-up of an unbranded calculator",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_reaction_insert"
+      ]
+    },
+    {
+      "id": "gp_226",
+      "scene": "S13",
+      "type": "sound",
+      "function": "inform",
+      "trigger": "savings",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "s13_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:sfx"
+      ],
+      "rules": "calculator blips, a green ding",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_227",
+      "scene": "S13",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 6:10-6:40",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "s13_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "6 cut events; optional, tighten to about 20 s (script change, owner call)",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_228",
+      "scene": "S13",
+      "type": "graphic",
+      "function": "callback",
+      "trigger": "Spedition price",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "redaction_bar_removed",
+      "catalog_id": "pap_redaction_bars",
+      "needs": [
+        "persistent_state"
+      ],
+      "rules": "the S06 bar is removed (callback payoff)",
+      "source": "catalog_new_idea",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 1,
+      "catalog_ids": [
+        "pap_redaction_bars"
+      ]
+    },
+    {
+      "id": "gp_229",
+      "scene": "S13",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "\"GESPART\"",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "stamp_gespart",
+      "catalog_id": "dat_stamp_slam",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "stamp GESPART",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 8,
+      "catalog_ids": [
+        "dat_stamp_slam"
+      ]
+    },
+    {
+      "id": "gp_230",
+      "scene": "S13",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "\"nur einmal\"",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "marker_swipe_nur_einmal",
+      "catalog_id": "tx_marker_highlight_swipe",
+      "needs": [
+        "word_anchors"
+      ],
+      "rules": "marker swipe",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 4,
+      "catalog_ids": [
+        "tx_marker_highlight_swipe"
+      ]
+    },
+    {
+      "id": "gp_231",
+      "scene": "S13",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "79 EUR",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "zoom_lens_79",
+      "catalog_id": "tx_zoom_lens_spotlight",
+      "needs": [
+        "mask"
+      ],
+      "rules": "zoom lens on \"79 €\"",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 3,
+      "catalog_ids": [
+        "tx_zoom_lens_spotlight"
+      ]
+    },
+    {
+      "id": "gp_232",
+      "scene": "S13",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "savings",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "savings_progress_bar",
+      "catalog_id": "ui_fake_progress_bar",
+      "needs": [
+        "ui_kit"
+      ],
+      "rules": "S13 savings bar",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 2,
+      "catalog_ids": [
+        "ui_fake_progress_bar"
+      ]
+    },
+    {
+      "id": "gp_233",
+      "scene": "S13",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "shipping logic",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "doodle_shipping_logic",
+      "catalog_id": "dat_chalkboard_doodle",
+      "needs": [
+        "chart_primitives"
+      ],
+      "rules": "quick whiteboard doodle",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 8,
+      "catalog_ids": [
+        "dat_chalkboard_doodle"
+      ]
+    },
+    {
+      "id": "gp_234",
+      "scene": "S13",
+      "type": "graphic",
+      "function": "joke",
+      "trigger": "\"Wer zahlt die Spedition?\"",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "corkboard_joke",
+      "catalog_id": "pap_detective_corkboard",
+      "needs": [
+        "ui_kit"
+      ],
+      "rules": "corkboard joke only",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 7,
+      "catalog_ids": [
+        "pap_detective_corkboard"
+      ]
+    },
+    {
+      "id": "gp_235",
+      "scene": "S13",
+      "type": "edit-move",
+      "function": "callback",
+      "trigger": "redaction",
+      "window_s": [
+        370,
+        400
+      ],
+      "component": "callback_s13",
+      "catalog_id": "cre_callback",
+      "needs": [
+        "persistent_state"
+      ],
+      "rules": "callback payoff",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 13,
+      "catalog_ids": [
+        "cre_callback"
+      ]
+    },
+    {
+      "id": "gp_236",
+      "scene": "S14",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "total",
+      "window_s": [
+        400,
+        420
+      ],
+      "component": "counter_grows_to_centre",
+      "catalog_id": "tx_cart_checkout",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "corner counter grows to the centre for continuity with five packshots in a basket grid",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "tx_cart_checkout"
+      ]
+    },
+    {
+      "id": "gp_237",
+      "scene": "S14",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "five prices",
+      "window_s": [
+        400,
+        420
+      ],
+      "component": "five_prices_stack_sum",
+      "catalog_id": "dat_waterfall_bridge",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "five prices stack and a sum line draws to 494,95",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_waterfall_bridge"
+      ]
+    },
+    {
+      "id": "gp_238",
+      "scene": "S14",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"+ 5 x 39,95 € Spedition = 199,75 €\"",
+      "window_s": [
+        400,
+        420
+      ],
+      "component": "spedition_second_colour",
+      "catalog_id": "dat_waterfall_bridge",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "follows in a second colour",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_waterfall_bridge"
+      ]
+    },
+    {
+      "id": "gp_239",
+      "scene": "S14",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "694,70 EUR",
+      "window_s": [
+        400,
+        420
+      ],
+      "component": "total_settle_door",
+      "catalog_id": "dat_stat_counter",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "\"694,70 €\" lands large with a settle overshoot and a door pictogram for \"bis zur Haustür\"",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_stat_counter"
+      ]
+    },
+    {
+      "id": "gp_240",
+      "scene": "S14",
+      "type": "combined",
+      "function": "inform",
+      "trigger": "numbers own the frame",
+      "window_s": [
+        400,
+        420
+      ],
+      "component": "speaker_shrinks_corner",
+      "catalog_id": "cam_rotoscope_cutout",
+      "needs": [
+        "matte:speaker"
+      ],
+      "rules": "no B-roll; speaker shrinks to a corner cut-out",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cam_rotoscope_cutout"
+      ]
+    },
+    {
+      "id": "gp_241",
+      "scene": "S14",
+      "type": "sound",
+      "function": "emphasise",
+      "trigger": "sum",
+      "window_s": [
+        400,
+        420
+      ],
+      "component": "s14_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:sfx"
+      ],
+      "rules": "drum roll under the sum, register-style hit on the total",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_242",
+      "scene": "S14",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 6:40-7:00",
+      "window_s": [
+        400,
+        420
+      ],
+      "component": "s14_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "4 cut events",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_243",
+      "scene": "S14",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "494,95 + 199,75 = 694,70",
+      "window_s": [
+        400,
+        420
+      ],
+      "component": "waterfall_bridge_s14",
+      "catalog_id": "dat_waterfall_bridge",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "one rising bridge (new idea 3)",
+      "source": "catalog_new_idea",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 1,
+      "catalog_ids": [
+        "dat_waterfall_bridge"
+      ]
+    },
+    {
+      "id": "gp_244",
+      "scene": "S14",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "itemised",
+      "window_s": [
+        400,
+        420
+      ],
+      "component": "receipt_beispielrechnung",
+      "catalog_id": "dat_receipt_strip",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "labelled \"Beispielrechnung\", never styled as an official Lidl receipt",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 8,
+      "catalog_ids": [
+        "dat_receipt_strip"
+      ]
+    },
+    {
+      "id": "gp_245",
+      "scene": "S14",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "delivery",
+      "window_s": [
+        400,
+        420
+      ],
+      "component": "route_warehouse_to_house",
+      "catalog_id": "map_trim_path_route_line",
+      "needs": [
+        "chart_primitives"
+      ],
+      "rules": "stylised line from a warehouse dot to a house icon",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 10,
+      "catalog_ids": [
+        "map_trim_path_route_line"
+      ]
+    },
+    {
+      "id": "gp_246",
+      "scene": "S14",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "delivery",
+      "window_s": [
+        400,
+        420
+      ],
+      "component": "parcel_steps_s14",
+      "catalog_id": "map_parcel_tracking_steps",
+      "needs": [
+        "ui_kit"
+      ],
+      "rules": "generic steps",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 10,
+      "catalog_ids": [
+        "map_parcel_tracking_steps"
+      ]
+    },
+    {
+      "id": "gp_247",
+      "scene": "S14",
+      "type": "combined",
+      "function": "compare",
+      "trigger": "desk",
+      "window_s": [
+        400,
+        420
+      ],
+      "component": "desk_calculator_s14",
+      "catalog_id": "pap_desk_folder",
+      "needs": [
+        "asset:prospekt"
+      ],
+      "rules": "desk with Prospekt and a calculator",
+      "source": "catalog",
+      "conditional": true,
+      "source_page": null,
+      "catalog_page": 7,
+      "catalog_ids": [
+        "pap_desk_folder"
+      ]
+    },
+    {
+      "id": "gp_248",
+      "scene": "S14",
+      "type": "combined",
+      "function": "inform",
+      "trigger": "prices",
+      "window_s": [
+        400,
+        420
+      ],
+      "component": "zspace_price_tags_s14",
+      "catalog_id": "cam_zspace_floating",
+      "needs": [
+        "depth",
+        "matte"
+      ],
+      "rules": "price tags drift behind the speaker",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 6,
+      "catalog_ids": [
+        "cam_zspace_floating"
+      ]
+    },
+    {
+      "id": "gp_249",
+      "scene": "S14",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "prices",
+      "window_s": [
+        400,
+        420
+      ],
+      "component": "ticker_prices_s14",
+      "catalog_id": "tx_scrolling_typography",
+      "needs": [
+        "ledger:prices"
+      ],
+      "rules": "ticker line with the five prices",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 4,
+      "catalog_ids": [
+        "tx_scrolling_typography"
+      ]
+    },
+    {
+      "id": "gp_250",
+      "scene": "S15",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"Mein Pick\"",
+      "window_s": [
+        420,
+        440
+      ],
+      "component": "pick_stickers_countdown_mitternacht",
+      "catalog_id": "cre_sticker_cutout_outline",
+      "needs": [
+        "asset:packshots_cutout"
+      ],
+      "rules": "two stickers (Dragon Fury, Seven Kings) slide to the front with captions COUNTDOWN and MITTERNACHT and text card MEIN PICK; placeholder pick, swap if the owner picks differently",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_sticker_cutout_outline"
+      ]
+    },
+    {
+      "id": "gp_251",
+      "scene": "S15",
+      "type": "graphic",
+      "function": "compare",
+      "trigger": "comment question",
+      "window_s": [
+        420,
+        440
+      ],
+      "component": "versus_teppich_bombette",
+      "catalog_id": "dat_versus_split",
+      "needs": [
+        "ui_kit"
+      ],
+      "rules": "\"TEPPICH vs BOMBETTE\" versus look frames the comment question with a self-made speech-bubble icon",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "dat_versus_split"
+      ]
+    },
+    {
+      "id": "gp_252",
+      "scene": "S15",
+      "type": "b-roll",
+      "function": "joke",
+      "trigger": "slow nod, point at question",
+      "window_s": [
+        420,
+        440
+      ],
+      "component": "nod_point_reactions",
+      "catalog_id": "cre_reaction_insert",
+      "needs": [
+        "asset:gags",
+        "gesture_direction"
+      ],
+      "rules": "slow nod then a pointing gesture at the question",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_reaction_insert"
+      ]
+    },
+    {
+      "id": "gp_253",
+      "scene": "S15",
+      "type": "sound",
+      "function": "emphasise",
+      "trigger": "versus",
+      "window_s": [
+        420,
+        440
+      ],
+      "component": "s15_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:sfx"
+      ],
+      "rules": "the bed lifts, a short stinger on the versus card",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_254",
+      "scene": "S15",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 7:00-7:20",
+      "window_s": [
+        420,
+        440
+      ],
+      "component": "s15_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "3 cut events; rest beat",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_255",
+      "scene": "S15",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "comment question",
+      "window_s": [
+        420,
+        440
+      ],
+      "component": "generic_comment_card",
+      "catalog_id": null,
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "generic speech card instead of a platform comment (replaces the Avoid row tx_pinned_comment_card)",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 3,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_256",
+      "scene": "S16",
+      "type": "graphic",
+      "function": "brand",
+      "trigger": "logo",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "lidl_corner_badge",
+      "catalog_id": "trn_corner_badge",
+      "needs": [
+        "asset:logos"
+      ],
+      "rules": "Lidl logo as corner_badge",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "trn_corner_badge"
+      ]
+    },
+    {
+      "id": "gp_257",
+      "scene": "S16",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "URL",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "url_card_3s",
+      "catalog_id": "cam_url_cta_card",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "\"lidl.de/feuerwerk-vorbestellung\" as a large text card for at least 3 s",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cam_url_cta_card"
+      ]
+    },
+    {
+      "id": "gp_258",
+      "scene": "S16",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "deadline",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "chip_bestellschluss",
+      "catalog_id": "map_countdown_calendar_flip",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "chip \"BESTELLSCHLUSS 22.11.\"",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "map_countdown_calendar_flip"
+      ]
+    },
+    {
+      "id": "gp_259",
+      "scene": "S16",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "\"Link in der Beschreibung\"",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "arrow_down",
+      "catalog_id": null,
+      "needs": [
+        "chart_primitives"
+      ],
+      "rules": "arrow down",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_260",
+      "scene": "S16",
+      "type": "graphic",
+      "function": "legal",
+      "trigger": "\"in Zusammenarbeit mit Lidl\"",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "werbung_card",
+      "catalog_id": "cam_disclosure_label",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "text card \"WERBUNG · IN ZUSAMMENARBEIT MIT LIDL\" while he says it",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cam_disclosure_label"
+      ]
+    },
+    {
+      "id": "gp_261",
+      "scene": "S16",
+      "type": "graphic",
+      "function": "legal",
+      "trigger": "legal line",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "legal_line_card",
+      "catalog_id": null,
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "\"FEUERWERK NUR AB 18 · NUR AN SILVESTER UND NEUJAHR · MIT ABSTAND\" holds at least 3 s",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 11,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_262",
+      "scene": "S16",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "subscribe ask",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "abo_chip",
+      "catalog_id": "cam_subscribe_bell",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "self-made \"ABO\" chip, no YouTube button or logo",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 11,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cam_subscribe_bell"
+      ]
+    },
+    {
+      "id": "gp_263",
+      "scene": "S16",
+      "type": "graphic",
+      "function": "brand",
+      "trigger": "handles",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "handle_chips_s16",
+      "catalog_id": null,
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "@lidlde and #lidlfeuerwerk repeat",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 11,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_264",
+      "scene": "S16",
+      "type": "b-roll",
+      "function": "inform",
+      "trigger": "cards",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "fireworks_dimmed_loop_s16",
+      "catalog_id": null,
+      "needs": [
+        "asset:fireworks_bg"
+      ],
+      "rules": "calm, dimmed background fireworks loop behind the cards (Symbolbild)",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 11,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_265",
+      "scene": "S16",
+      "type": "sound",
+      "function": "rhythm",
+      "trigger": "S16",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "s16_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:music"
+      ],
+      "rules": "music at its fullest, ducked under the voice",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 11,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_266",
+      "scene": "S16",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 7:20-7:40",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "s16_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "3 cut events; rest beat",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 10,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_267",
+      "scene": "S16",
+      "type": "combined",
+      "function": "emphasise",
+      "trigger": "\"22. NOVEMBER\"",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "text_behind_subject_22nov",
+      "catalog_id": "tx_text_behind_subject",
+      "needs": [
+        "matte:speaker"
+      ],
+      "rules": "\"22. NOVEMBER\" behind the speaker",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 4,
+      "catalog_ids": [
+        "tx_text_behind_subject"
+      ]
+    },
+    {
+      "id": "gp_268",
+      "scene": "S16",
+      "type": "graphic",
+      "function": "brand",
+      "trigger": "logo",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "animated_bumper_s16",
+      "catalog_id": "cre_animated_logo_bumper",
+      "needs": [
+        "asset:logos"
+      ],
+      "rules": "supplied logos only",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 14,
+      "catalog_ids": [
+        "cre_animated_logo_bumper"
+      ]
+    },
+    {
+      "id": "gp_269",
+      "scene": "S16",
+      "type": "graphic",
+      "function": "emphasise",
+      "trigger": "end",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "light_leak_s16",
+      "catalog_id": "pap_light_leaks",
+      "needs": [],
+      "rules": "warm flash",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 7,
+      "catalog_ids": [
+        "pap_light_leaks"
+      ]
+    },
+    {
+      "id": "gp_270",
+      "scene": "S16",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "deadline",
+      "window_s": [
+        440,
+        460
+      ],
+      "component": "calendar_flip_s16",
+      "catalog_id": "map_countdown_calendar_flip",
+      "needs": [
+        "text_anim"
+      ],
+      "rules": "22.11. chip",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 10,
+      "catalog_ids": [
+        "map_countdown_calendar_flip"
+      ]
+    },
+    {
+      "id": "gp_271",
+      "scene": "S17",
+      "type": "combined",
+      "function": "joke",
+      "trigger": "alarm",
+      "window_s": [
+        460,
+        475
+      ],
+      "component": "alarm_clip_fills_screen",
+      "catalog_id": "trn_clock_alarm_motif",
+      "needs": [
+        "asset:gags_alarm"
+      ],
+      "rules": "alarm clip fills the screen and \"04:30\" slams in again; same setup as S01 for symmetry, but he grins and turns away",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 11,
+      "catalog_page": null,
+      "catalog_ids": [
+        "trn_clock_alarm_motif"
+      ]
+    },
+    {
+      "id": "gp_272",
+      "scene": "S17",
+      "type": "edit-move",
+      "function": "transition",
+      "trigger": "\"Hab bestellt.\"",
+      "window_s": [
+        460,
+        475
+      ],
+      "component": "hard_cut_black_pixel_dissolve",
+      "catalog_id": "trn_pixel_dissolve",
+      "needs": [],
+      "rules": "hard cut to black on the beat, then pixel_dissolve into the endscreen (about 20 s)",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 11,
+      "catalog_page": null,
+      "catalog_ids": [
+        "trn_pixel_dissolve",
+        "cre_dip_black_sound_drop"
+      ]
+    },
+    {
+      "id": "gp_273",
+      "scene": "S17",
+      "type": "graphic",
+      "function": "inform",
+      "trigger": "endscreen",
+      "window_s": [
+        460,
+        475
+      ],
+      "component": "endscreen_reserved_zones",
+      "catalog_id": "cre_end_screen_layout",
+      "needs": [
+        "ui_kit"
+      ],
+      "rules": "reserved zones for two video cards and a subscribe element; Werbung label stays until the last frame",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 11,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_end_screen_layout"
+      ]
+    },
+    {
+      "id": "gp_274",
+      "scene": "S17",
+      "type": "b-roll",
+      "function": "inform",
+      "trigger": "endscreen",
+      "window_s": [
+        460,
+        475
+      ],
+      "component": "fireworks_dimmed_endscreen",
+      "catalog_id": "cre_animated_background_loops",
+      "needs": [
+        "asset:fireworks_bg"
+      ],
+      "rules": "dimmed fireworks loop as the endscreen background",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 11,
+      "catalog_page": null,
+      "catalog_ids": [
+        "cre_animated_background_loops"
+      ]
+    },
+    {
+      "id": "gp_275",
+      "scene": "S17",
+      "type": "sound",
+      "function": "joke",
+      "trigger": "alarm",
+      "window_s": [
+        460,
+        475
+      ],
+      "component": "s17_sound",
+      "catalog_id": null,
+      "needs": [
+        "asset:sfx"
+      ],
+      "rules": "dry alarm, 1 s of silence before \"Hab bestellt.\", an end sting, then the endscreen music",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 11,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_276",
+      "scene": "S17",
+      "type": "edit-move",
+      "function": "rhythm",
+      "trigger": "whole scene 7:40-7:55",
+      "window_s": [
+        460,
+        475
+      ],
+      "component": "s17_budget",
+      "catalog_id": null,
+      "needs": [],
+      "rules": "3 cut events",
+      "source": "plan",
+      "conditional": false,
+      "source_page": 11,
+      "catalog_page": null,
+      "catalog_ids": []
+    },
+    {
+      "id": "gp_277",
+      "scene": "S17",
+      "type": "edit-move",
+      "function": "callback",
+      "trigger": "alarm",
+      "window_s": [
+        460,
+        475
+      ],
+      "component": "contrast_cut_callback_s17",
+      "catalog_id": "pap_contrast_cut",
+      "needs": [
+        "asset:gags_alarm"
+      ],
+      "rules": "contrast cut and alarm callback (new idea 7)",
+      "source": "catalog_new_idea",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 1,
+      "catalog_ids": [
+        "pap_contrast_cut"
+      ]
+    },
+    {
+      "id": "gp_278",
+      "scene": "S17",
+      "type": "edit-move",
+      "function": "emphasise",
+      "trigger": "punchline",
+      "window_s": [
+        460,
+        475
+      ],
+      "component": "crash_zoom_s17",
+      "catalog_id": "cam_crash_zoom",
+      "needs": [],
+      "rules": "crash zoom",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 6,
+      "catalog_ids": [
+        "cam_crash_zoom",
+        "cre_crash_zoom_interrupt"
+      ]
+    },
+    {
+      "id": "gp_279",
+      "scene": "S17",
+      "type": "b-roll",
+      "function": "joke",
+      "trigger": "grin and turn away",
+      "window_s": [
+        460,
+        475
+      ],
+      "component": "reaction_grin_turn",
+      "catalog_id": "cre_reaction_insert",
+      "needs": [
+        "asset:gags"
+      ],
+      "rules": "reaction insert from the gags file",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 13,
+      "catalog_ids": [
+        "cre_reaction_insert"
+      ]
+    },
+    {
+      "id": "gp_280",
+      "scene": "S17",
+      "type": "edit-move",
+      "function": "callback",
+      "trigger": "alarm",
+      "window_s": [
+        460,
+        475
+      ],
+      "component": "callback_alarm_s17",
+      "catalog_id": "cre_callback",
+      "needs": [
+        "persistent_state"
+      ],
+      "rules": "alarm in S17 is the payoff of S01",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 13,
+      "catalog_ids": [
+        "cre_callback"
+      ]
+    },
+    {
+      "id": "gp_281",
+      "scene": "S10",
+      "type": "combined",
+      "function": "emphasise",
+      "trigger": "pointing hand",
+      "window_s": [
+        258,
+        298
+      ],
+      "component": "tracked_price_tag_s10",
+      "catalog_id": "cam_motion_tracking",
+      "needs": [
+        "tracking"
+      ],
+      "rules": "price tag stuck to his pointing hand",
+      "source": "catalog",
+      "conditional": false,
+      "source_page": null,
+      "catalog_page": 6,
+      "catalog_ids": [
+        "cam_motion_tracking"
+      ]
+    }
+  ]
+}
