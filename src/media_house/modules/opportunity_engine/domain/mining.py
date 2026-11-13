@@ -328,6 +328,7 @@ def cross_scene(
                 "block_grammar",
                 ref,
                 strength=0.95,
+                params=b.params,
             )
         )
         add(

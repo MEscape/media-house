@@ -37,6 +37,7 @@ from media_house.modules.revision_engine.module import RevisionEngineModule
 from media_house.modules.spoken_truth.module import SpokenTruthModule
 from media_house.modules.screen_recording_intelligence.module import ScreenRecordingIntelligenceModule
 from media_house.modules.story_architecture.module import StoryArchitectureModule
+from media_house.modules.style_gate.module import StyleGateModule
 from media_house.modules.style_memory.module import StyleMemoryModule
 from media_house.modules.thumbnail_design.module import ThumbnailDesignModule
 from media_house.modules.timeline_builder.module import TimelineBuilderModule
@@ -69,6 +70,7 @@ def installed_modules() -> Sequence[ApplicationModule]:
         SpokenTruthModule(),
         ScreenRecordingIntelligenceModule(),
         StoryArchitectureModule(),
+        StyleGateModule(),
         StyleMemoryModule(),
         ProductionProjectModule(),
         VariantRunnerModule(),

@@ -211,3 +211,15 @@ def test_evaluate_reports_every_gold_item(plan: OpportunityPlan) -> None:
     rep = evaluate(plan, cat, gold, speech_from_truth(truth).scenes)
     assert len(rep.results) == len(gold)
     assert 0.0 <= rep.strict_recall <= rep.mined_recall <= 1.0
+
+
+def test_suggestions_hand_over_what_the_graphics_engine_understands(plan: OpportunityPlan) -> None:
+    from media_house.modules.opportunity_engine.application.contracts import suggest
+
+    truth = BuildSpokenTruth().build(BuildSpokenTruthCommand("t", _words(), script_text=SCRIPT))
+    s = suggest(plan, speech_from_truth(truth))
+    kinds = {g.kind for g in s.graphics}
+    assert {"chart", "rank_card"} <= kinds
+    counters = [g for g in s.graphics if g.kind == "chart"]
+    assert counters[0].slots["value"] == "79,99 €"
+    assert s.edits and all(e.anchor_word_id.startswith("w") for e in s.edits)

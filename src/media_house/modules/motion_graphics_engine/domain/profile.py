@@ -134,6 +134,12 @@ class Craft:
         help="Layered, choreographed scene code for rank cards, spec cards, price tags,"
         " stickers, counters, timelines and strike-throughs. Off = the flat templates.",
     )
+    feel: str = _k(
+        "comic",
+        "Craft feel",
+        help="comic = the hand-made comic skins; clean = precise information design (hairline"
+        " cards, expo-out motion, no outline or overshoot) for counters, rank cards and panels.",
+    )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

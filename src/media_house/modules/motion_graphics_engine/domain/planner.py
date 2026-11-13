@@ -26,6 +26,7 @@ from media_house.modules.motion_graphics_engine.domain.errors import InvalidGrap
 from media_house.modules.motion_graphics_engine.domain.layout import KIND_LAYOUT
 from media_house.modules.motion_graphics_engine.domain.model import (
     AnimationRequest,
+    DataPoint,
     GraphicContent,
     GraphicRequest,
     SpecLine,
@@ -240,6 +241,8 @@ class _Planner:
     def editorial(self, g: EditorialGraphic) -> None:
         section = self.sections.get(g.section_id or "")
         product = self.products.get(g.product_id or (section.product_id if section else "") or "")
+        if product is not None and _is_other_figure(g.concept, product):
+            product = None  # a figure the product's own facts do not carry: drawn by itself
         start = _f(g.timeline_at)
         timing = self.profile_for(g.section_id).timing
         reason = f"editorial request ({g.intent.value}): {g.reason or g.concept}"
@@ -376,6 +379,26 @@ class _Planner:
             return
         if spoken_at is not None:  # fully in when it is said, not when the cut allows
             start = self.spoken(spoken_at, start, g.request_id, "concept")
+        counted = counter_figure(concept) if not label else None
+        if counted is not None:  # a measure with its unit: the number counts up to what is said
+            name, value, unit = counted
+            self.add(
+                g.request_id,
+                GraphicKind.CHART,
+                GraphicContent(
+                    data=(DataPoint(label=name, value=_r(value), unit=unit),),
+                    chart=ChartKind.COUNTER,
+                ),
+                start,
+                _f(g.duration)
+                if g.duration
+                else self.text_duration(concept, timing.card_factor, g.section_id),
+                reason=reason + " -> counting figure",
+                origin=Origin.EDITORIAL,
+                priority=g.priority,
+                section_id=g.section_id,
+            )
+            return
         kind = GraphicKind.CALLOUT if g.intent is Intent.SHOW_TEXT else GraphicKind.TEXT_PANEL
         self.add(
             g.request_id,
@@ -710,6 +733,38 @@ class _Planner:
                 continue
             self.requests.append(request)
 
+    def no_twin_figures(self) -> None:
+        """A figure card (a counting number, a text panel) that shows the amount a price tag shows
+        at the same time says it twice: the price tag stays."""
+        tags = [
+            (_start(r), _start(r) + _f(r.timing.local_duration), _price_digits(r))
+            for r in self.requests
+            if r.kind is GraphicKind.PRICE_TAG and r.content.price_cents is not None
+        ]
+        if not tags:
+            return
+        kept: list[GraphicRequest] = []
+        for r in self.requests:
+            digits = _figure_digits(r)
+            twin = digits and any(
+                digits in have
+                and a - 4 < _start(r) + _f(r.timing.local_duration)
+                and _start(r) < b + 4
+                for a, b, have in tags
+            )
+            if twin:
+                self.issues.append(
+                    issue(
+                        "figure.twin_of_price",
+                        Severity.INFO,
+                        f"{r.request_id}: the amount is on a price tag at the same time",
+                        r.request_id,
+                    )
+                )
+                continue
+            kept.append(r)
+        self.requests = kept
+
     def give_way(self) -> None:
         """A full-screen product card already shows the product's price and facts: the cards
         planned from the same speech (within 2 s of it) give way to it."""
@@ -736,6 +791,7 @@ class _Planner:
         self.ordered()
         self.ranks()
         self.prices()
+        self.no_twin_figures()
         self.give_way()
         if self.style.height > self.style.width:  # a Short: the short-form rules
             self.requests, found = short_form(self.requests, self.brief, SPEC_LABELS)
@@ -754,6 +810,24 @@ class _Planner:
         return PlannedRequests(
             requests=requests, images=tuple(self.images), issues=tuple(self.issues)
         )
+
+
+def _price_digits(r: GraphicRequest) -> set[str]:
+    cents = r.content.price_cents or 0
+    euros, rest = divmod(cents, 100)
+    return {f"{euros}{rest:02d}", str(euros) if not rest else ""} - {""}
+
+
+def _figure_digits(r: GraphicRequest) -> str:
+    """The digits of an editorial figure card (a counting number, a one-line text), else ''."""
+    if r.origin is not Origin.EDITORIAL:
+        return ""
+    c = r.content
+    if r.kind is GraphicKind.CHART and c.chart is ChartKind.COUNTER and c.data:
+        return re.sub(r"\D", "", german_number(c.data[0].value)[0])
+    if r.kind in (GraphicKind.CALLOUT, GraphicKind.TEXT_PANEL) and c.headline:
+        return re.sub(r"\D", "", c.headline)
+    return ""
 
 
 def _start(r: GraphicRequest) -> Fraction:
@@ -794,6 +868,44 @@ def _figure_label(
             ):
                 return SPEC_LABELS[spec.kind], spec.timeline_at
     return "", None
+
+
+_COUNTED = re.compile(
+    r"^(?P<pre>[^\d]*?)(?P<num>\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)\s?"
+    r"(?P<unit>(?:%|€|[^\W\d_][\w.-]{0,14})(?:\s+(?:pro|je|per)\s+[^\W\d_]+)?)\s*$",
+    re.IGNORECASE,
+)
+_NOT_A_MEASURE = re.compile(
+    r"^(?:uhr|januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|"
+    r"dezember)\b",
+    re.IGNORECASE,
+)
+
+
+def counter_figure(concept: str) -> tuple[str, Fraction, str] | None:
+    """A single measure spoken with its unit ("Brenndauer von 140 Sekunden", "über 1600 Gramm"):
+    (what it is, the exact value, the unit). ``None`` for a date, a time, a list of figures or a
+    number without a unit: those stay text."""
+    m = _COUNTED.match(concept.strip())
+    if m is None or _NOT_A_MEASURE.match(m["unit"]) or ", " in concept or ":" in concept:
+        return None
+    pre = re.sub(r"\s+(?:von|bei|ab|für|mit)$", "", m["pre"].strip(), flags=re.IGNORECASE)
+    if re.search(r"\d", pre) or len(pre) > 28:
+        return None
+    return pre, Fraction(m["num"].replace(".", "").replace(",", ".")), m["unit"]
+
+
+def _is_other_figure(concept: str, product: ProductFacts) -> bool:
+    """The request names a figure ("140 Sekunden", "bis zum 22. Januar") that none of the
+    product's price and spec facts carries: it is a card of its own, not the product's."""
+    parts = [re.sub(r"\D", "", p) for p in concept.split(", ")]
+    if not any(parts) or re.search(r"\b(?:platz|nummer|number|rang|rank|nr)\b", concept, re.I):
+        return False  # no figure at all, or a place in a list (the section's rank card)
+    known = {re.sub(r"\D", "", german_number(spec.value)[0]) for spec in product.specs}
+    if product.price_cents is not None:
+        euros, rest = divmod(product.price_cents, 100)
+        known |= {f"{euros}{rest:02d}", str(euros) if not rest else ""}
+    return not any(p and p in known for p in parts)
 
 
 def _spec_lines(product: ProductFacts) -> tuple[SpecLine, ...]:

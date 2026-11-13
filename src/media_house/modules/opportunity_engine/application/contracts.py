@@ -15,6 +15,13 @@ from media_house.modules.opportunity_engine.application.plan import (
     PlanOpportunitiesUseCase,
     speech_from_truth,
 )
+from media_house.modules.opportunity_engine.application.suggestions import (
+    EditSuggestion,
+    FootageSuggestion,
+    GraphicSuggestion,
+    Suggestions,
+    suggest,
+)
 from media_house.modules.opportunity_engine.domain.compliance import ComplianceRules
 from media_house.modules.opportunity_engine.domain.evaluate import EvalReport, GoldItem, evaluate
 from media_house.modules.opportunity_engine.domain.model import (
@@ -38,9 +45,12 @@ __all__ = [
     "Catalog",
     "Chosen",
     "ComplianceRules",
+    "EditSuggestion",
     "EvalReport",
+    "FootageSuggestion",
     "Gap",
     "GoldItem",
+    "GraphicSuggestion",
     "Inventory",
     "OpportunityPlan",
     "OpportunityPlanner",
@@ -49,6 +59,8 @@ __all__ = [
     "Profile",
     "Reaction",
     "Rejected",
+    "Suggestions",
     "evaluate",
     "speech_from_truth",
+    "suggest",
 ]

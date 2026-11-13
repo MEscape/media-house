@@ -2201,6 +2201,9 @@ class _Builder:
     def _comparison_matrix(self) -> None:
         """Up to five products x up to three facts; header row, hairlines, the best row on red."""
         c, d = self.request.content, self.d
+        self.full_frame = (
+            True  # the craft skin draws it big on its own ground: under the sponsor label
+        )
         if len(c.rows) < 2:
             self.fail("matrix.rows", "a matrix needs a header row and at least one product row")
         head, *body = c.rows

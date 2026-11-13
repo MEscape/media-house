@@ -524,7 +524,13 @@ class GraphicsProducer:
             return None
         composition, animation, span = b.parts()
         plan = plan_skin(
-            b.request, composition, animation, span, facts, rank_label=profile.templates.rank_label
+            b.request,
+            composition,
+            animation,
+            span,
+            facts,
+            rank_label=profile.templates.rank_label,
+            feel=profile.craft.feel,
         )
         if plan is None or not self._backend.has_skin(plan.skin):
             return None

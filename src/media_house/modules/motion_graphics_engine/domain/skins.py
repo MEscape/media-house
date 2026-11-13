@@ -72,8 +72,23 @@ class SkinPlan:
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
-def skin_name(request: GraphicRequest) -> str | None:
-    """Which skin draws this request, or ``None`` (the flat template stays)."""
+#: Skins that draw the same kinds in the clean information style (feel ``clean``).
+_CLEAN = {"counter": "clean_stat", "rank_slam": "clean_rank", "sticker": "clean_panel"}
+
+
+def skin_name(request: GraphicRequest, feel: str = "comic") -> str | None:
+    """Which skin draws this request, or ``None`` (the flat template stays).
+
+    ``feel`` ``clean`` swaps a comic skin for its clean twin where one exists (information
+    graphics); brand moments and kinds without a twin keep their skin.
+    """
+    name = _skin_for(request)
+    if name is not None and feel == "clean":
+        return _CLEAN.get(name, name)
+    return name
+
+
+def _skin_for(request: GraphicRequest) -> str | None:
     kind, c = request.kind, request.content
     if kind is GraphicKind.RANK_CARD:
         return "product_showcase" if c.variant == "intro" else "rank_slam"
@@ -179,9 +194,10 @@ def plan_skin(
     facts: StyleFacts,
     *,
     rank_label: str = "Platz",
+    feel: str = "comic",
 ) -> SkinPlan | None:
     """The skin and its parameters for one built graphic (``None`` = no skin for this kind)."""
-    name = skin_name(request)
+    name = skin_name(request, feel)
     if name is None:
         return None
     c = request.content

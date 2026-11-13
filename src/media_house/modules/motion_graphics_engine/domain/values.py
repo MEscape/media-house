@@ -17,7 +17,7 @@ SCHEMA_VERSION: Final = 2
 #: 8: a bare figure spoken as a product fact of its section is labelled by that fact
 #: 9: the brief's orders are planned through their presets
 #: 10: portrait Shorts: hook title, short full-screen cards after it, fact punches, cut-out pops
-PLANNER_VERSION: Final = 11
+PLANNER_VERSION: Final = 13
 #: Layout and animation compiler. Bump when the same request draws or moves differently: it
 #: changes every render fingerprint, so old renders are not reused for a new look.
 #: 2: the preset system (design tokens, cards, balanced lines, choreography pairs)

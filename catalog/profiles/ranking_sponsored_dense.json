@@ -3,7 +3,7 @@
   "note": "Identity v3 format profile (additive; v1/v2 frozen). Raises the soft ceilings of the sponsored ranking profile: hierarchy-based overlay policy (persistent + one event graphic + accents) instead of a flat count of 3. Reason: owner wants a SELTIX-grade density (docs/opportunity-engine/decisions.md D4).",
   "capabilities": [
     "word_anchors", "ui_kit", "text_anim", "chart_primitives", "ledger", "persistent_state",
-    "footage_asset", "sound", "physics", "mask", "none"
+    "footage_asset", "sound", "physics", "mask", "screen_event_timeline", "ocr", "none"
   ],
   "max_event_graphics_at_once": 2,
   "max_accents_at_once": 2,
