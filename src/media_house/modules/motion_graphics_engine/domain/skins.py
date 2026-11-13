@@ -1,0 +1,182 @@
+"""Craft skins: hand-authored scene code for graphics the planner already decided.
+
+The planner and layout engine keep deciding WHAT is shown, WHERE (zone, safe areas, subject
+avoidance) and WHEN (timing, events the sound design locks to).  A skin only replaces HOW the
+frames are drawn: layered, choreographed scene code (anticipation, overshoot, alive holds,
+varied exits, texture) instead of a flat panel with a pop-in.  Pure: no I/O, no Qt.
+
+``plan_skin`` turns one built graphic into ``SkinPlan(skin, params)``; ``params`` is plain JSON
+(the moment's parameter schema), the same input always gives the same params.
+"""
+
+import hashlib
+import json
+from dataclasses import dataclass
+from fractions import Fraction
+
+from media_house.core.domain import Rational
+from media_house.modules.motion_graphics_engine.domain.model import (
+    CompiledAnimation,
+    Composition,
+    FrameSpan,
+    GraphicRequest,
+    StyleFacts,
+)
+from media_house.modules.motion_graphics_engine.domain.profile import JsonValue
+from media_house.modules.motion_graphics_engine.domain.values import (
+    ChartKind,
+    EventKind,
+    GraphicKind,
+)
+
+#: Bump when a skin's scene code or params change: it is part of the render identity.
+SKINS_VERSION = 1
+
+_DEFAULT_COLOURS = {
+    "red": "#C4131A",
+    "yellow": "#F4DE19",
+    "black": "#0B0B0D",
+    "white": "#FFFFFF",
+    "fire": "#FF7A1A",
+    "charcoal": "#1B1B20",
+}
+#: palette name in the style -> colour role of the skin code
+_COLOUR_NAMES = {
+    "red": "brand_red",
+    "yellow": "accent_yellow",
+    "black": "black",
+    "white": "white",
+    "fire": "fire_hot",
+    "charcoal": "charcoal",
+}
+#: (family prefix, weight) of the faces a skin draws with, by role
+_FACES = {
+    "display": ("bangers", 400),
+    "heavy": ("anton", 400),
+    "body": ("poppins", 800),
+    "text": ("poppins", 700),
+}
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SkinPlan:
+    skin: str
+    params: dict[str, JsonValue]
+
+    def digest(self) -> str:
+        blob = json.dumps(
+            {"v": SKINS_VERSION, "skin": self.skin, "params": self.params},
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def skin_name(request: GraphicRequest) -> str | None:
+    """Which skin draws this request, or ``None`` (the flat template stays)."""
+    kind, c = request.kind, request.content
+    if kind is GraphicKind.RANK_CARD:
+        return "product_showcase" if c.variant == "intro" else "rank_slam"
+    if kind is GraphicKind.SPEC_CARD:
+        return "product_showcase" if c.variant == "showcase" else "spec_instruments"
+    if kind is GraphicKind.PRICE_TAG:
+        return "price_swing"
+    if kind is GraphicKind.STRIKE_VALUE:
+        return "strike_stamp"
+    if kind in (
+        GraphicKind.CALLOUT,
+        GraphicKind.LOWER_THIRD,
+        GraphicKind.TEXT_PANEL,
+        GraphicKind.HIGHLIGHT_PANEL,
+        GraphicKind.DEADLINE_CHIP,
+    ):
+        return "sticker"
+    if kind is GraphicKind.CHART and c.chart is ChartKind.COUNTER:
+        return "counter"
+    if kind is GraphicKind.TIMELINE:
+        return "timeline_ribbon"
+    return None
+
+
+def _seconds(r: Rational | Fraction) -> float:
+    return float(Fraction(r.numerator, r.denominator))
+
+
+def _colours(facts: StyleFacts) -> dict[str, JsonValue]:
+    out: dict[str, JsonValue] = {}
+    for role, name in _COLOUR_NAMES.items():
+        try:
+            out[role] = facts.hex(name)
+        except KeyError:
+            out[role] = _DEFAULT_COLOURS[role]
+    return out
+
+
+def face_roles(facts: StyleFacts) -> dict[str, str]:
+    """Role -> key of a face the style ships (first face when the family is not there)."""
+    keys = [f.key for f in facts.faces]
+    found: dict[str, str] = {}
+    for role, (prefix, weight) in _FACES.items():
+        exact = [f.key for f in facts.faces if f.key.startswith(prefix) and f.weight == weight]
+        loose = [k for k in keys if k.startswith(prefix)]
+        found[role] = (exact or loose or keys or ["unknown"])[0]
+    return found
+
+
+def _impact(animation: CompiledAnimation, duration: float) -> float:
+    peaks = [e for e in animation.events if e.kind is EventKind.ENTER_PEAK]
+    at = min((_seconds(e.local_at) for e in peaks), default=0.28)
+    return round(min(max(at, 0.12), max(duration * 0.5, 0.12)), 3)
+
+
+def _seed(request_id: str) -> int:
+    return int(hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:8], 16)
+
+
+def plan_skin(
+    request: GraphicRequest,
+    composition: Composition,
+    animation: CompiledAnimation,
+    frames: FrameSpan,
+    facts: StyleFacts,
+    *,
+    rank_label: str = "Platz",
+) -> SkinPlan | None:
+    """The skin and its parameters for one built graphic (``None`` = no skin for this kind)."""
+    name = skin_name(request)
+    if name is None:
+        return None
+    c = request.content
+    duration = round(_seconds(frames.duration), 4)
+    rect = composition.rect
+    params: dict[str, JsonValue] = {
+        "w": composition.width,
+        "h": composition.height,
+        "zone": {
+            "left": rect.left,
+            "top": rect.top,
+            "width": rect.width,
+            "height": rect.height,
+        },
+        "full": composition.full_frame,
+        "portrait": composition.height > composition.width,
+        "duration": duration,
+        "impact": _impact(animation, duration),
+        "seed": _seed(request.request_id),
+        "colors": _colours(facts),
+        "fonts": dict(face_roles(facts)),
+        "content": {
+            "headline": c.headline,
+            "body": list(c.body),
+            "highlight": list(c.highlight),
+            "eyebrow": c.eyebrow,
+            "variant": c.variant,
+            "rank": c.rank,
+            "price": c.price_text,
+            "specs": [[s.label, s.value] for s in c.specs],
+            "data": [[d.label, d.value.numerator / d.value.denominator, d.unit] for d in c.data],
+            "rows": [list(r) for r in c.rows],
+            "rank_label": rank_label.upper(),
+        },
+    }
+    return SkinPlan(skin=name, params=params)

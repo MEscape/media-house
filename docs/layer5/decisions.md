@@ -24,3 +24,17 @@ Reference videos (public) may use anything.
 **D6 (open, needs owner) No GPU.** Per-moment masks/depth/tracking on CPU are feasible (seconds-minutes
 per 5 s clip) but a rented GPU would make the integration layer practical. Default until answered: CPU,
 cached, hero moments only.
+
+**D7 Skins: replace HOW a graphic is drawn, not WHAT/WHERE/WHEN.** Alternative: a new graphic kind
+with its own planner path (deep change in layout, animation, planner, serialization, style drift).
+Why: the planner/layout already handle zones, speaker avoidance, timing and sound events; skins
+inherit all of it and are switchable (`craft.skins`). Reverse: set `craft.skins` false.
+
+**D8 (open) Integration layer (masks, depth, tracking) not built yet.** Needs per-moment CPU work
+(no GPU on this laptop) and is the single biggest step to "belongs to the footage". Skins respect the
+planner's zone meanwhile. GPU-optional design: every model step must have a CPU path and a cache.
+
+**D9 Client styling rules ignored for now (owner, 2026-11-13).** "Existing styling rules are
+outdated; only goal is quality." So overlay caps, forbidden transition kinds and similar brief
+rules are not enforced by skins; the "Werbung" label, legal rules (licences, NDA: local models only)
+and exact text stay.

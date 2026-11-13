@@ -396,3 +396,34 @@ def test_the_identical_end_screen_of_another_clip_is_registered_not_rendered(
         assets.append((item.created, stored.value.checksum))
     assert len(backend.rendered) == 1  # the second clip reused the first render
     assert assets[0][0] and not assets[1][0] and assets[0][1] == assets[1][1]
+
+
+@needs_ffmpeg
+def test_an_installed_craft_skin_replaces_the_flat_template_and_changes_the_render_identity(
+    app: Application, tmp_path: Path
+) -> None:
+    renderer, _, backend = wire(app)
+    anchor = import_png(app, tmp_path)
+    style = resolve(app, anchor.id)
+    command = RenderGraphicsCommand(
+        anchor_asset_id=anchor.id,
+        requests=(callout("a", "Nur bei Lidl", 1),),
+        style=style,
+        fps=R(25, 1),
+    )
+
+    flat = renderer.render(command, JobContext.detached())  # no skin installed: flat template
+    assert isinstance(flat, Ok) and flat.value.items[0].status is ItemStatus.OK
+    assert len(backend.rendered) == 1
+
+    backend.skins = frozenset({"sticker"})
+    crafted = renderer.render(command, JobContext.detached())
+    assert isinstance(crafted, Ok) and crafted.value.items[0].status is ItemStatus.OK
+    assert crafted.value.items[0].created  # a different drawing is a different asset
+    assert crafted.value.items[0].asset_id != flat.value.items[0].asset_id
+    assert crafted.value.items[0].frames == flat.value.items[0].frames  # the planner's timing stays
+    assert len(backend.rendered) == 2
+
+    again = renderer.render(command, JobContext.detached())  # cached by the skin's digest
+    assert isinstance(again, Ok) and not again.value.items[0].created
+    assert len(backend.rendered) == 2

@@ -125,6 +125,18 @@ class RenderSettings:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class Craft:
+    """Hand-authored scene code (``domain/skins.py``) in place of the flat templates."""
+
+    skins: bool = _k(
+        True,
+        "Craft skins",
+        help="Layered, choreographed scene code for rank cards, spec cards, price tags,"
+        " stickers, counters, timelines and strike-throughs. Off = the flat templates.",
+    )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MotionGraphicsProfile:
     name: str
     description: str
@@ -134,6 +146,7 @@ class MotionGraphicsProfile:
     templates: Templates = field(default_factory=Templates)
     captions: CaptionExecution = field(default_factory=CaptionExecution)
     render: RenderSettings = field(default_factory=RenderSettings)
+    craft: Craft = field(default_factory=Craft)
 
     def problems(self) -> list[str]:
         return knob_problems(self)

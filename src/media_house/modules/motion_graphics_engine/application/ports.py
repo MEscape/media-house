@@ -12,7 +12,7 @@ from media_house.modules.motion_graphics_engine.domain.model import (
     EasingFacts,
     FaceMetrics,
 )
-from media_house.modules.motion_graphics_engine.domain.profile import RenderSettings
+from media_house.modules.motion_graphics_engine.domain.profile import JsonValue, RenderSettings
 from media_house.modules.motion_graphics_engine.domain.qc import RenderFacts
 from media_house.shared.concurrency import CancellationToken
 from media_house.shared.errors import Result
@@ -68,6 +68,19 @@ class ScenePart:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class SkinScene:
+    """A hand-authored skin (scene code) with its parameters, drawn instead of a flat template."""
+
+    skin: str
+    params: dict[str, JsonValue]
+    fps: Rational
+    frames: int
+    width: int
+    height: int
+    images: tuple[ImageAsset, ...] = ()
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class ComposedScene:
     """The backend's document (HTML for HyperFrames) and the files it references."""
 
@@ -93,6 +106,10 @@ class GraphicsBackend(Protocol):
         ...
 
     def compose(self, scene: Scene) -> ComposedScene: ...
+
+    def compose_skin(self, scene: SkinScene, fonts: tuple[FontAsset, ...]) -> ComposedScene: ...
+
+    def has_skin(self, skin: str) -> bool: ...
 
     def render(
         self,

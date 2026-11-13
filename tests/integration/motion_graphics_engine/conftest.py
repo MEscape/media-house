@@ -19,7 +19,12 @@ from media_house.core.application.ports import ProcessRunner, ProcessSpec
 from media_house.core.domain import Rational
 from media_house.core.modules import ApplicationModule
 from media_house.modules.media_library.application.contracts import MediaAssetDto, MediaLibrary
-from media_house.modules.motion_graphics_engine.application.ports import ComposedScene, Scene
+from media_house.modules.motion_graphics_engine.application.ports import (
+    ComposedScene,
+    FontAsset,
+    Scene,
+    SkinScene,
+)
 from media_house.modules.motion_graphics_engine.domain.errors import RenderFailed
 from media_house.modules.motion_graphics_engine.domain.profile import RenderSettings
 from media_house.modules.motion_graphics_engine.infrastructure.composition import compose_html
@@ -98,6 +103,26 @@ class FakeBackend:
 
     def unavailable(self) -> str | None:
         return None
+
+    #: skins an installed backend would draw; none by default so the flat templates are tested
+    skins: frozenset[str] = frozenset()
+
+    def has_skin(self, skin: str) -> bool:
+        return skin in self.skins
+
+    def compose_skin(self, scene: SkinScene, fonts: tuple[FontAsset, ...]) -> ComposedScene:
+        import hashlib
+
+        blob = f"{scene.skin}|{sorted(scene.params.items(), key=lambda kv: kv[0])}".encode()
+        return ComposedScene(
+            document=blob.decode(),
+            files=(),
+            digest=hashlib.sha256(blob).hexdigest(),
+            width=scene.width,
+            height=scene.height,
+            frames=scene.frames,
+            still=False,
+        )
 
     def compose(self, scene: Scene) -> ComposedScene:
         document = compose_html(scene)

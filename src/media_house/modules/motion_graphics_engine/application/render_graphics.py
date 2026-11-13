@@ -26,6 +26,7 @@ from media_house.modules.motion_graphics_engine.application.ports import (
     RenderProbe,
     Scene,
     ScenePart,
+    SkinScene,
 )
 from media_house.modules.motion_graphics_engine.application.style import (
     binding,
@@ -71,6 +72,7 @@ from media_house.modules.motion_graphics_engine.domain.qc import (
     issue,
     render_qc,
 )
+from media_house.modules.motion_graphics_engine.domain.skins import face_roles, plan_skin
 from media_house.modules.motion_graphics_engine.domain.values import (
     RENDER_OPERATION,
     RENDER_TAG,
@@ -506,6 +508,49 @@ class GraphicsProducer:
         )
         return record, problems
 
+    def _skin(
+        self,
+        b: Built,
+        facts: StyleFacts,
+        fonts: list[FontAsset],
+        images: dict[str, MediaAssetDto],
+        profile: MotionGraphicsProfile,
+    ) -> tuple[ComposedScene, str] | None:
+        """The craft skin of a graphic (scene code instead of the flat template), or ``None``.
+
+        The planner's zone, timing and events are kept; the skin only draws the frames. A skin
+        that is not installed, or a kind without one, leaves the flat template in place."""
+        if not profile.craft.skins:
+            return None
+        composition, animation, span = b.parts()
+        plan = plan_skin(
+            b.request, composition, animation, span, facts, rank_label=profile.templates.rank_label
+        )
+        if plan is None or not self._backend.has_skin(plan.skin):
+            return None
+        assets: list[ImageAsset] = []
+        for asset_id in b.request.content.image_asset_ids:
+            path = self._library.local_path(asset_id)
+            if asset_id in images and not isinstance(path, Err):
+                assets.append(
+                    ImageAsset(
+                        asset_id=asset_id, path=path.value, checksum=images[asset_id].checksum
+                    )
+                )
+        wanted = set(face_roles(facts).values())
+        scene = SkinScene(
+            skin=plan.skin,
+            params=plan.params,
+            fps=span.fps,
+            frames=span.frames,
+            width=composition.width,
+            height=composition.height,
+            images=tuple(assets),
+        )
+        return self._backend.compose_skin(
+            scene, tuple(f for f in fonts if f.key in wanted)
+        ), plan.digest()
+
     def _render(
         self,
         anchor: MediaAssetDto,
@@ -538,9 +583,10 @@ class GraphicsProducer:
         still = quality is RenderQuality.PREVIEW
         scale = profile.render.preview_scale if still else 1.0
         still_frame = _hold_frame(b) if still else None
+        crafted = None if still else self._skin(b, facts, fonts, images, profile)
         samples = () if still else changing_frames(animation, frames.frames, frames.fps)
-        if len(samples) * 4 > frames.frames * 3:  # under a quarter repeats: draw every frame
-            samples = ()
+        if crafted is not None or len(samples) * 4 > frames.frames * 3:
+            samples = ()  # scene code draws every frame (or: under a quarter repeats)
         scene = Scene(
             composition=composition,
             animation=resample(animation, samples, frames.frames, frames.fps)
@@ -555,7 +601,7 @@ class GraphicsProducer:
             scale=scale,
             samples=samples,
         )
-        composed = self._backend.compose(scene)
+        composed = crafted[0] if crafted is not None else self._backend.compose(scene)
         name, version = self._backend.identity()
         config: dict[str, JsonValue] = {
             "composition": composed.digest,
@@ -568,6 +614,8 @@ class GraphicsProducer:
             "still_frame": still_frame,
             "software_gl": profile.render.software_gl,
         }
+        if crafted is not None:
+            config["skin"] = crafted[1]
         fingerprint = self._library.fingerprint(anchor.id, RENDER_OPERATION, config, RENDER_VERSION)
         if isinstance(fingerprint, Err):
             return None, (

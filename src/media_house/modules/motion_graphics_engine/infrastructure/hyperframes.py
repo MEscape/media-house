@@ -24,7 +24,9 @@ from media_house.core.application.ports import ProcessRunner, ProcessSpec
 from media_house.core.domain import Rational
 from media_house.modules.motion_graphics_engine.application.ports import (
     ComposedScene,
+    FontAsset,
     Scene,
+    SkinScene,
 )
 from media_house.modules.motion_graphics_engine.domain.engine import held_frames
 from media_house.modules.motion_graphics_engine.domain.errors import RenderFailed
@@ -34,6 +36,10 @@ from media_house.modules.motion_graphics_engine.infrastructure.composition impor
     compose_html,
     image_file,
     scene_digest,
+)
+from media_house.modules.motion_graphics_engine.infrastructure.skin_composer import (
+    compose_skin,
+    known_skins,
 )
 from media_house.shared.concurrency import CancellationToken
 from media_house.shared.errors import (
@@ -190,6 +196,12 @@ class HyperFramesBackend:
     def unavailable(self) -> str | None:
         found = locate(self._install)
         return found if isinstance(found, str) else None
+
+    def has_skin(self, skin: str) -> bool:
+        return skin in known_skins()
+
+    def compose_skin(self, scene: SkinScene, fonts: tuple[FontAsset, ...]) -> ComposedScene:
+        return compose_skin(scene, fonts)
 
     def compose(self, scene: Scene) -> ComposedScene:
         document = compose_html(scene)
