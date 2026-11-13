@@ -8,8 +8,8 @@ SKINS.product_showcase = (P, K, tl) => {
   const label = c.eyebrow || (rank ? c.rank_label + " " + rank : "");
   // two layouts: landscape 1920x1080, portrait (a Short) 1080x1920
   const L = P.portrait
-    ? { W: 1080, H: 1920, cx: 540, cy: 640, sx: 90, st: 1180, sg: 190, sw: 900, nx: 150, ny: 40, nw: 780, nh: 860, nf: 900, ps: 0.9 }
-    : { W: 1920, H: 1080, cx: hasSpecs ? 560 : 760, cy: 560, sx: 1060, st: 330, sg: 150, sw: 760, nx: hasSpecs ? 1400 : 1180, ny: hasSpecs ? 20 : 90, nw: hasSpecs ? 460 : 760, nh: hasSpecs ? 520 : 880, nf: hasSpecs ? 560 : 940, ps: 1 };
+    ? { W: 1080, H: 1920, cx: 540, cy: 640, sx: 90, st: 1110, sg: 180, sw: 900, nx: 150, ny: 40, nw: 780, nh: 860, nf: 900, ps: 0.9 }
+    : { W: 1920, H: 1080, cx: P.full ? (hasSpecs ? 600 : 740) : (hasSpecs ? 560 : 760), cy: P.full ? 540 : 560, sx: 1060, st: 330, sg: 150, sw: 760, nx: hasSpecs ? 1400 : 1180, ny: hasSpecs ? 20 : 90, nw: hasSpecs ? 460 : 760, nh: hasSpecs ? 520 : 880, nf: hasSpecs ? 560 : 940, ps: 1 };
   const fit = K.fit(L.W, L.H, "left"), G = fit.g, cx = L.cx, cy = L.cy;
 
   // 0 ground (full-screen cards only): dark vignette + grid + drifting embers, the card's own frame
@@ -49,7 +49,7 @@ SKINS.product_showcase = (P, K, tl) => {
       stroke: i % 5 ? C.white : C.yellow, "stroke-width": w, "stroke-linecap": "round", opacity: 0 }, lsvg));
   }
   // 4 burst with boiling variants
-  const bs = P.portrait ? 0.78 : 1;
+  const big = P.full && !P.portrait, bs = P.portrait ? 0.78 : (big ? 1.12 : 1);
   const burst = K.div({ left: (cx - 420) + "px", top: (cy - 420) + "px", width: "840px", height: "840px" }, G);
   const bsv = K.svg("svg", { width: 840, height: 840, viewBox: "-420 -420 840 840" }, burst);
   const variants = [0, 1, 2].map((i) => { const rr = K.rng(P.seed * 31 + i * 977); return [K.burstPath(250, 400, 14, 0.18, rr), K.burstPath(205, 330, 14, 0.18, rr)]; });
@@ -58,10 +58,10 @@ SKINS.product_showcase = (P, K, tl) => {
   const bRed = K.svg("path", { d: variants[0][0], fill: C.red }, bsv);
   const bIn = K.svg("path", { d: variants[0][1], fill: C.yellow, stroke: C.black, "stroke-width": 8, "stroke-linejoin": "round" }, bsv);
   // 5 product (pops out of the burst, parallax float)
-  const pw = P.portrait ? 940 : 760, ph = P.portrait ? 530 : 430;
+  const pw = P.portrait ? 940 : (big ? 960 : 760), ph = Math.round(pw * 0.566);
   let prodWrap = null, prod = null, prodShadow = null;
   if (P.images.length) {
-    prodWrap = K.div({ left: (cx - pw / 2) + "px", top: (cy - 150) + "px", width: pw + "px", height: ph + "px" }, G);
+    prodWrap = K.div({ left: (cx - pw / 2) + "px", top: (cy - (big ? 190 : 150)) + "px", width: pw + "px", height: ph + "px" }, G);
     prodShadow = K.div({ left: (pw * 0.08) + "px", top: (ph * 0.79) + "px", width: (pw * 0.84) + "px", height: "60px", borderRadius: "50%", background: "rgba(0,0,0,.45)", filter: "blur(18px)" }, prodWrap);
     prod = document.createElement("img"); prod.src = P.images[0]; prod.className = "abs";
     Object.assign(prod.style, { width: pw + "px", height: ph + "px", objectFit: "contain",
@@ -72,13 +72,13 @@ SKINS.product_showcase = (P, K, tl) => {
   let lab = null;
   if (label) {
     const lw = 660, fs = Math.min(150, Math.floor(1100 / Math.max(label.length, 7)));
-    lab = K.div({ left: (cx - lw / 2) + "px", top: (cy - 470) + "px", width: lw + "px", height: "190px" }, G);
+    lab = K.div({ left: (cx - lw / 2) + "px", top: (cy - (big ? 520 : 470)) + "px", width: lw + "px", height: "190px" }, G);
     const ls = K.svg("svg", { width: lw, height: 190, viewBox: `0 0 ${lw} 190` }, lab);
     K.svg("rect", { x: 14, y: 22, width: lw - 20, height: 150, rx: 6, fill: C.black, "fill-opacity": 0.5 }, ls);
     K.svg("rect", { x: 0, y: 8, width: lw - 20, height: 150, rx: 6, fill: C.yellow, stroke: C.black, "stroke-width": 10, "stroke-linejoin": "round" }, ls);
     K.svg("text", { x: (lw - 20) / 2, y: 8 + 75 + fs * 0.36, "text-anchor": "middle", "font-family": K.font("display"), "font-size": fs, fill: C.black, "letter-spacing": 4 }, ls).textContent = label;
   }
-  const nameBox = K.div({ left: (cx - 480) + "px", top: (cy + (P.portrait ? 330 : 290)) + "px", width: "960px", height: "130px" }, G);
+  const nameBox = K.div({ left: (cx - 480) + "px", top: (cy + (P.portrait ? 330 : (big ? 340 : 290))) + "px", width: "960px", height: "130px" }, G);
   const nm = K.letters(nameBox, name, { fontFamily: K.font("heavy"), fontSize: (name.length > 14 ? 86 : 108) + "px", color: C.white, letterSpacing: "3px",
     webkitTextStroke: "9px " + C.black, paintOrder: "stroke fill", textShadow: "0 8px 0 rgba(0,0,0,.5)" });
   // 7 spec instruments
@@ -100,7 +100,7 @@ SKINS.product_showcase = (P, K, tl) => {
   // 8 price stamp
   let price = null;
   if (c.price) {
-    price = K.div({ left: (cx + (P.portrait ? 200 : 160)) + "px", top: (cy + (P.portrait ? 215 : 175)) + "px", width: "300px", height: "110px" }, G);
+    price = K.div({ left: (cx + (P.portrait ? 200 : (big ? 250 : 160))) + "px", top: (cy + (P.portrait ? 215 : (big ? 215 : 175))) + "px", width: "300px", height: "110px" }, G);
     const ps = K.svg("svg", { width: 300, height: 110, viewBox: "0 0 300 110" }, price);
     K.svg("rect", { x: 6, y: 6, width: 288, height: 98, rx: 10, fill: C.black, stroke: C.yellow, "stroke-width": 7 }, ps);
     K.svg("text", { x: 150, y: 80, "text-anchor": "middle", "font-family": K.font("body"), "font-size": 66, fill: C.yellow }, ps).textContent = c.price;

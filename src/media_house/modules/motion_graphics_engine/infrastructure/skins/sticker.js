@@ -58,7 +58,8 @@ SKINS.sticker = (P, K, tl) => {
     tl.to(e, { x: 0, opacity: 1, duration: 0.25, ease: "power3.out" }, S + 0.25 + words.length * 0.07 + i * 0.1);
   });
   // alive: sway + boiling edge
-  K.alive(tl, card, { rotation: tilt + (tilt > 0 ? -1.4 : 1.4), y: -4 }, S + 0.5, T.exitAt, 0.9);
+  K.alive(tl, card, { rotation: tilt + (tilt > 0 ? -2.4 : 2.4), y: -8, scale: 1.018 }, S + 0.5, T.exitAt, 0.75);
+  words.forEach((w, i) => K.alive(tl, w, { y: -3 - (i % 3) }, S + 0.7 + i * 0.05, T.exitAt, 0.5 + (i % 3) * 0.1));
   K.boil(tl, [{ el: plate.all[0], variants: plate.variants }, { el: plate.all[1], variants: plate.variants },
     { el: plate.all[2], variants: plate.variants }, { el: plate.fill, variants: plate.variants }], S + 0.5, T.exitAt, 0.14);
   // exit: peel or drop

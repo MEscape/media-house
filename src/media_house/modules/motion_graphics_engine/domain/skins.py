@@ -95,6 +95,8 @@ def skin_name(request: GraphicRequest) -> str | None:
         return "counter"
     if kind is GraphicKind.TIMELINE:
         return "timeline_ribbon"
+    if kind is GraphicKind.COMPARISON_MATRIX:
+        return "matrix_board"
     return None
 
 

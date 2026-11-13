@@ -49,6 +49,7 @@ def test_every_skin_the_planner_names_has_scene_code() -> None:
             (K.CALLOUT, "", None),
             (K.CHART, "", ChartKind.COUNTER),
             (K.TIMELINE, "", None),
+            (K.COMPARISON_MATRIX, "", None),
         ]
     }
     assert None not in names
