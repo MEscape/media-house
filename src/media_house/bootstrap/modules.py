@@ -35,6 +35,7 @@ from media_house.modules.resolve_export.module import ResolveExportModule
 from media_house.modules.review_orchestrator.module import ReviewOrchestratorModule
 from media_house.modules.revision_engine.module import RevisionEngineModule
 from media_house.modules.spoken_truth.module import SpokenTruthModule
+from media_house.modules.screen_recording_intelligence.module import ScreenRecordingIntelligenceModule
 from media_house.modules.story_architecture.module import StoryArchitectureModule
 from media_house.modules.style_memory.module import StyleMemoryModule
 from media_house.modules.thumbnail_design.module import ThumbnailDesignModule
@@ -66,6 +67,7 @@ def installed_modules() -> Sequence[ApplicationModule]:
         AssetRelationshipsModule(),
         MediaPipelineModule(),
         SpokenTruthModule(),
+        ScreenRecordingIntelligenceModule(),
         StoryArchitectureModule(),
         StyleMemoryModule(),
         ProductionProjectModule(),
