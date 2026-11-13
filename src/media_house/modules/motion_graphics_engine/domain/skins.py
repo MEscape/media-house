@@ -106,6 +106,31 @@ def skin_name(request: GraphicRequest) -> str | None:
     return None
 
 
+#: A small graphic's zone is sized for a flat tag; a skin with layers and motion needs room to read.
+#: In a landscape talking picture the speaker holds the middle, so a small zone grows into the
+#: free band on ITS side (outer edge fixed), never across the middle.
+_GROW = 1.8
+_BAND = 0.37
+_MARGIN = 0.03
+
+
+def room_for_skin(composition: Composition) -> dict[str, JsonValue]:
+    """The zone a skin draws in: the planner's rectangle, grown into its side band when it is a
+    small landscape zone (full-frame cards, portrait and wide zones keep the planner's own)."""
+    r, w, h = composition.rect, composition.width, composition.height
+    plain: dict[str, JsonValue] = {
+        "left": r.left, "top": r.top, "width": r.width, "height": r.height,
+    }  # fmt: skip
+    if composition.full_frame or h >= w or r.width > 0.35 * w:
+        return plain
+    width = round(min(max(r.width * _GROW, 0.28 * w), _BAND * w - _MARGIN * w))
+    height = round(min(max(r.height * _GROW, 0.34 * h), 0.6 * h))
+    left_side = r.left + r.width / 2 < w / 2
+    left = round(_MARGIN * w) if left_side else round(w - _MARGIN * w - width)
+    top = round(min(max(r.top + r.height / 2 - height / 2, 0.04 * h), 0.96 * h - height))
+    return {"left": left, "top": top, "width": width, "height": height}
+
+
 def _seconds(r: Rational | Fraction) -> float:
     return float(Fraction(r.numerator, r.denominator))
 
@@ -156,16 +181,10 @@ def plan_skin(
         return None
     c = request.content
     duration = round(_seconds(frames.duration), 4)
-    rect = composition.rect
     params: dict[str, JsonValue] = {
         "w": composition.width,
         "h": composition.height,
-        "zone": {
-            "left": rect.left,
-            "top": rect.top,
-            "width": rect.width,
-            "height": rect.height,
-        },
+        "zone": room_for_skin(composition),
         "full": composition.full_frame,
         "portrait": composition.height > composition.width,
         "duration": duration,

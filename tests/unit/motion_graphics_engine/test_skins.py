@@ -15,6 +15,7 @@ from media_house.modules.motion_graphics_engine.domain.model import (
 from media_house.modules.motion_graphics_engine.domain.skins import (
     face_roles,
     plan_skin,
+    room_for_skin,
     skin_name,
 )
 from media_house.modules.motion_graphics_engine.domain.values import (
@@ -159,3 +160,15 @@ def test_skin_code_is_deterministic_by_construction() -> None:
             path.name
         )  # only the SVG namespace
         assert "fetch(" not in code, path.name
+
+
+def test_a_small_landscape_zone_grows_into_its_own_side_band_never_across_the_middle() -> None:
+    b = _built(K.PRICE_TAG, GraphicContent(price_cents=7999, price_text="79,99 €"))
+    comp, _, _ = b.parts()
+    zone = room_for_skin(comp)
+    assert zone["width"] >= comp.rect.width and zone["height"] >= comp.rect.height  # type: ignore[operator]
+    left_side = comp.rect.left + comp.rect.width / 2 < comp.width / 2
+    if left_side:
+        assert zone["left"] + zone["width"] <= 0.4 * comp.width  # type: ignore[operator]
+    else:
+        assert zone["left"] >= 0.6 * comp.width  # type: ignore[operator]
