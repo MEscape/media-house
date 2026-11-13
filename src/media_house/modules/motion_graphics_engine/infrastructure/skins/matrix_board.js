@@ -3,6 +3,7 @@
    and keeps pulsing. Big type: readable at phone size (the flat table was not). */
 SKINS.matrix_board = (P, K, tl) => {
   const C = P.colors, c = P.content, R = K.rng(P.seed), T = K.timing(0.5), S = T.imp;
+  if (P.full) K.ground(tl, S, T);
   const [head, ...body] = c.rows.length ? c.rows : [[""], []];
   const cols = head.length, nameW = 470, cellW = cols > 1 ? Math.min(300, Math.floor(900 / (cols - 1))) : 300;
   const W = nameW + cellW * (cols - 1) + 80, rowH = 112, hh = c.headline ? 110 : 20, H = hh + 90 + body.length * rowH + 40;

@@ -118,6 +118,11 @@ def room_for_skin(composition: Composition) -> dict[str, JsonValue]:
     """The zone a skin draws in: the planner's rectangle, grown into its side band when it is a
     small landscape zone (full-frame cards, portrait and wide zones keep the planner's own)."""
     r, w, h = composition.rect, composition.width, composition.height
+    if composition.kind is GraphicKind.COMPARISON_MATRIX:  # the five products side by side: big
+        return {
+            "left": round(0.07 * w), "top": round(0.12 * h),
+            "width": round(0.86 * w), "height": round(0.76 * h),
+        }  # fmt: skip
     plain: dict[str, JsonValue] = {
         "left": r.left, "top": r.top, "width": r.width, "height": r.height,
     }  # fmt: skip
@@ -185,7 +190,7 @@ def plan_skin(
         "w": composition.width,
         "h": composition.height,
         "zone": room_for_skin(composition),
-        "full": composition.full_frame,
+        "full": composition.full_frame or name == "matrix_board",
         "portrait": composition.height > composition.width,
         "duration": duration,
         "impact": _impact(animation, duration),

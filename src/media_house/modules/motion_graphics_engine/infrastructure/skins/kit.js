@@ -156,5 +156,22 @@ const K = (() => {
       "stroke-width": h * 0.7, "stroke-linecap": "round" }, sv);
     return m;
   }
-  return { rng, plate, marker, count, parseNumber, div, svg, svgBox, font, fit, burstPath, wobbleRect, boil, alive, shake, sparks, halftone, timing, letters, stage };
+  /* a full-screen card's own ground: dark vignette, grid, drifting embers (graphic-layer accents);
+     fades in before the impact, out with the exit. Covers the whole canvas. */
+  function ground(tl, S, T) {
+    const C = P.colors, W = P.w, H = P.h, portrait = H > W, em = rng(P.seed + 99);
+    const g = div({ left: "0px", top: "0px", width: W + "px", height: H + "px", opacity: 0,
+      background: `radial-gradient(ellipse at ${portrait ? "50% 36%" : "50% 50%"}, #2b2b33 0, #121216 55%, #08080a 100%)` });
+    div({ left: "0px", top: "0px", width: W + "px", height: H + "px", opacity: 0.16,
+      backgroundImage: "linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px)", backgroundSize: "64px 64px" }, g);
+    tl.fromTo(g, { opacity: 0 }, { opacity: portrait ? 1 : 0.94, duration: 0.25, ease: "power2.out", immediateRender: false }, Math.max(0, S - 0.3));
+    tl.to(g, { opacity: 0, duration: T.ex, ease: "power2.in" }, T.exitAt);
+    for (let i = 0; i < 16; i++) {
+      const sz = 5 + em() * 9, x = em() * W, y0 = H * (0.7 + em() * 0.4), dur = 2.6 + em() * 2;
+      const e = div({ left: x + "px", top: y0 + "px", width: sz + "px", height: sz + "px", borderRadius: "50%", background: i % 3 ? C.fire : C.yellow, opacity: 0, boxShadow: "0 0 12px 3px rgba(255,140,30,.7)" }, g);
+      tl.fromTo(e, { y: 0, x: 0, opacity: 0 }, { y: -(H * 0.75), x: (em() - 0.5) * 120, opacity: 0.9, duration: dur, ease: "none", immediateRender: false, repeat: 1, repeatDelay: 0 }, S * 0.5 + em() * 1.2);
+    }
+    return g;
+  }
+  return { rng, ground, plate, marker, count, parseNumber, div, svg, svgBox, font, fit, burstPath, wobbleRect, boil, alive, shake, sparks, halftone, timing, letters, stage };
 })();
