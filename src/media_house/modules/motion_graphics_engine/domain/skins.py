@@ -97,6 +97,12 @@ def skin_name(request: GraphicRequest) -> str | None:
         return "timeline_ribbon"
     if kind is GraphicKind.COMPARISON_MATRIX:
         return "matrix_board"
+    if kind is GraphicKind.URL_CARD:
+        return "url_card"
+    if kind is GraphicKind.PRODUCT_STICKER and c.variant != "gallery":
+        return "product_sticker"
+    if kind is GraphicKind.SILHOUETTE_TEASER:
+        return "silhouette_teaser"
     return None
 
 
