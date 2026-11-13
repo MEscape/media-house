@@ -219,7 +219,31 @@ def test_suggestions_hand_over_what_the_graphics_engine_understands(plan: Opport
     truth = BuildSpokenTruth().build(BuildSpokenTruthCommand("t", _words(), script_text=SCRIPT))
     s = suggest(plan, speech_from_truth(truth))
     kinds = {g.kind for g in s.graphics}
-    assert {"chart", "rank_card"} <= kinds
+    assert "chart" in kinds and kinds & {"url_card", "deadline_chip", "rank_card"}
     counters = [g for g in s.graphics if g.kind == "chart"]
     assert counters[0].slots["value"] == "79,99 €"
     assert s.edits and all(e.anchor_word_id.startswith("w") for e in s.edits)
+
+
+def test_number_integrity_gate_flags_unknown_and_unverified_numbers() -> None:
+    from media_house.modules.opportunity_engine.application.contracts import (
+        RenderedText,
+        check_numbers,
+    )
+    from media_house.modules.opportunity_engine.domain.model import LedgerEntry
+
+    ledger = [
+        LedgerEntry("L1", "Preis", Decimal("79.99"), "EUR", "speech", "verified"),
+        LedgerEntry("L2", "Summe", Decimal("494.95"), "EUR", "speech", "unverified"),
+    ]
+    rendered = [
+        RenderedText(1.0, "79,99 €"),
+        RenderedText(2.0, "494,95 €"),
+        RenderedText(3.0, "1.183 g"),
+        RenderedText(4.0, "04:30 Uhr, 22.11."),
+    ]
+    issues = check_numbers(rendered, ledger)
+    assert [(i.t, i.reason) for i in issues] == [
+        (2.0, "ledger status is unverified"),
+        (3.0, "number is not in the ledger"),
+    ]

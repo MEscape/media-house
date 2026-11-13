@@ -72,3 +72,7 @@ def test_an_article_is_not_a_number() -> None:
 def test_multiples_and_fractions() -> None:
     assert _one("dreimal") == ("3", "x")
     assert _one("zwei Drittel")[1] == "ratio"
+
+
+def test_eins_is_a_number_not_an_article() -> None:
+    assert _one("Batterie eins: Pure") == ("1", "")

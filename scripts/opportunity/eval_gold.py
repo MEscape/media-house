@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Plan opportunities on a script-derived timeline and score them against the gold plan.
 
     uv run python scripts/opportunity/eval_gold.py --script transcript.md --out OUT
@@ -70,6 +71,7 @@ def main() -> int:
         "--profile", type=Path, default=ROOT / "catalog/profiles/ranking_sponsored_dense.json"
     )
     ap.add_argument("--gold", type=Path, default=ROOT / "benchmarks/lidl_kw46/gold_plan.json")
+    ap.add_argument("--no-fit", action="store_true", help="plan without a brief fit (a new brief)")
     ap.add_argument("--min-value", type=float, default=None)
     ap.add_argument("--event-cap", type=int, default=None)
     args = ap.parse_args()
@@ -89,7 +91,7 @@ def main() -> int:
         flyer=True,
         alarm_gag=True,
     )
-    cat = load_catalog(args.catalog, args.fit)
+    cat = load_catalog(args.catalog, None if args.no_fit else args.fit)
     profile = load_profile(args.profile)
     if args.min_value is not None:
         profile = replace(profile, min_value=args.min_value)

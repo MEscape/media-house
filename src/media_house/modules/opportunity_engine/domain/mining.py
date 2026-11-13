@@ -8,6 +8,7 @@ graphic on the pointed side). The idle pass (needs a draft selection) lives in `
 
 from collections import defaultdict
 from collections.abc import Sequence
+from dataclasses import replace
 from decimal import Decimal
 
 from media_house.modules.opportunity_engine.domain.ledger import display_of
@@ -78,6 +79,8 @@ _GENERIC = frozenset(
 _GENERIC_FACTOR = 0.8
 _EXTENSION_FACTOR = 0.85
 _CORROBORATE_S = 12.0
+#: Added to the value of items from the structural passes.
+_STRUCTURAL = 0.15
 _PRIMARY = 2
 
 
@@ -277,7 +280,7 @@ def _mk(
         anchor=Anchor(
             signal.word_ids[0], t, profile.lead_frames, _hold(profile, real.layer, entry)
         ),
-        value=_value(entry, sig, 1.0, 0.2, f),
+        value=replace(_value(entry, sig, 1.0, 0.2, f), priority=_STRUCTURAL),
         constraints=_constraints(entry, ()) + constraints,
         state_ref=state_ref,
         signals=(signal.id,),

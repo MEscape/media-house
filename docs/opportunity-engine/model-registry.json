@@ -1,0 +1,9 @@
+{
+  "note": "Models actually used in this pass. Nothing was sent to an external service.",
+  "asr": {"engine": "whisperx", "model": "large-v3 (Systran/faster-whisper-large-v3)", "alignment": "VOXPOPULI_ASR_BASE_10K_DE", "where": "local CPU", "licence": "MIT / model terms of the Hugging Face cards"},
+  "ocr": {"engine": "rapidocr 3.10.0 (PP-OCRv6 small det+rec, ONNX)", "where": "local CPU", "licence": "Apache-2.0"},
+  "vision": {"engine": "opencv-python-headless 5.0.0.93, numpy, scipy (screen measurements)", "where": "local CPU"},
+  "reasoning": {"engine": "none (rule based planner)", "reason": "no GPU, NDA footage; see D2, D3"},
+  "bake_off": "not run: the prompt's candidate models (Qwen-VL, SigLIP, SAM 2, CoTracker, Depth Anything V2, a hosted video model) need a GPU or an API; the ablation H-I (stronger model, same input) is therefore NOT answered by data",
+  "hardware": "AMD Ryzen 7 PRO 5850U (16 threads), 15 GB RAM, AMD Radeon iGPU 1 GB, no CUDA"
+}

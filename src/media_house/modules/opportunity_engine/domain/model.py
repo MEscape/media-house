@@ -226,10 +226,13 @@ class Value:
     clarity: float
     memorability: float
     rhythm: float
+    #: Structural passes (block grammar, scoreboards, hand-offs, callbacks) outrank sweep matches.
+    priority: float = 0.0
 
     @property
     def total(self) -> float:
-        return round(0.5 * self.clarity + 0.3 * self.memorability + 0.2 * self.rhythm, 4)
+        base = 0.5 * self.clarity + 0.3 * self.memorability + 0.2 * self.rhythm
+        return round(base + self.priority, 4)
 
 
 @dataclass(frozen=True, slots=True)

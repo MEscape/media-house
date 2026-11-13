@@ -48,7 +48,7 @@ _TENS: dict[str, int] = {
     "achtzig": 80,
     "neunzig": 90,
 }
-_ARTICLE_LIKE = frozenset({"ein", "eine", "einen", "einem", "einer", "eins"})
+_ARTICLE_LIKE = frozenset({"ein", "eine", "einen", "einem", "einer"})
 _MONTHS = {
     "januar": 1,
     "februar": 2,

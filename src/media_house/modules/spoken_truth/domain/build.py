@@ -268,9 +268,10 @@ def _assemble(
         pending_del, pending_ins = [], []
 
     def divs_from_group(dels: list[Step], inss: list[Step], anchor: int) -> None:
-        sids = [d.s for d in dels if d.s is not None]
+        # words of scenes this recording does not contain were never meant to be said here
+        sids = [d.s for d in dels if d.s is not None and scene_of_unit(d.s) not in absent]
         scene = scene_of_unit(sids[0]) if sids else None
-        if scene in absent:
+        if not sids and not any(i.a is not None for i in inss):
             return
         dropped = [i for i in sids if unit_optional(i)]
         sids = [i for i in sids if not unit_optional(i)]
@@ -549,8 +550,16 @@ def _conflict(
 ) -> NumberConflict:
     return NumberConflict(
         id=f"nc{n + 1:03d}",
-        spoken=_mention_of(spoken, MentionSource.SPEECH, scene, words) if spoken else None,
-        script=_mention_of(script, MentionSource.SCRIPT, scene, None) if script else None,
+        spoken=(
+            _mention_of(spoken, MentionSource.SPEECH, scene, words)
+            if spoken is not None and spoken.is_number
+            else None
+        ),
+        script=(
+            _mention_of(script, MentionSource.SCRIPT, scene, None)
+            if script is not None and script.is_number
+            else None
+        ),
         reason=reason,
         scene_id=scene,
     )

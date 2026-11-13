@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Measure and plan a screen recording against narration steps (prints a short report).
 
 uv run python scripts/opportunity/probe_screen.py REC.mp4 --scratch DIR
@@ -14,11 +15,11 @@ from media_house.modules.screen_recording_intelligence.application.plan_recordin
     PlanScreenRecording,
 )
 from media_house.modules.screen_recording_intelligence.domain.model import NarrationStep
-from media_house.modules.screen_recording_intelligence.infrastructure.rapidocr_reader import (
-    RapidOcrTextReader,
-)
 from media_house.modules.screen_recording_intelligence.infrastructure.ffmpeg_probe import (
     FfmpegRecordingProbe,
+)
+from media_house.modules.screen_recording_intelligence.infrastructure.rapidocr_reader import (
+    RapidOcrTextReader,
 )
 
 STEPS = (

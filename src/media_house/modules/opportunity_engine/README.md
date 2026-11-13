@@ -32,9 +32,9 @@ SpokenTruth (words, numbers, scenes, directions)
 
 First measurement of this module on the 219 scored gold items: strict recall 28 %, mined 59 %, soft
 49 %. After fixing the top causes (stage-by-stage in `docs/opportunity-engine/iteration-log.md`):
-strict 44 %, mined 73 %, soft 65 %; about 281 placed items (about 36 per minute of the 7:55 video),
+strict 43 %, mined 73 %, soft 64 %; 287 placed items (about 36 per minute of the 7:55 video),
 longest stretch without a visual change 2.5 s. What is still lost: capabilities the pipeline lacks
-(28 items), selection between simultaneous items (35), 10 signals not understood.
+(26 items), selection between simultaneous items (39), 10 signals not understood.
 
 ## Limits (honest)
 

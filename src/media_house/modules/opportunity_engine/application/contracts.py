@@ -24,6 +24,11 @@ from media_house.modules.opportunity_engine.application.suggestions import (
 )
 from media_house.modules.opportunity_engine.domain.compliance import ComplianceRules
 from media_house.modules.opportunity_engine.domain.evaluate import EvalReport, GoldItem, evaluate
+from media_house.modules.opportunity_engine.domain.integrity import (
+    IntegrityIssue,
+    RenderedText,
+    check_numbers,
+)
 from media_house.modules.opportunity_engine.domain.model import (
     AssetInventory,
     Catalog,
@@ -51,6 +56,7 @@ __all__ = [
     "Gap",
     "GoldItem",
     "GraphicSuggestion",
+    "IntegrityIssue",
     "Inventory",
     "OpportunityPlan",
     "OpportunityPlanner",
@@ -59,7 +65,9 @@ __all__ = [
     "Profile",
     "Reaction",
     "Rejected",
+    "RenderedText",
     "Suggestions",
+    "check_numbers",
     "evaluate",
     "speech_from_truth",
     "suggest",

@@ -145,7 +145,9 @@ Maximal-Warenkorb? 2.474,75 Euro. Nein, ich bestell nicht 25. [Blick aufs Konto]
 
 
 def test_a_direction_lands_after_the_word_that_precedes_it() -> None:
-    spoken = "Maximal-Warenkorb? 2.474,75 Euro. Nein, ich bestell nicht 25. Aber ich hab nachgerechnet."
+    spoken = (
+        "Maximal-Warenkorb? 2.474,75 Euro. Nein, ich bestell nicht 25. Aber ich hab nachgerechnet."
+    )
     t = BuildSpokenTruth().build(
         BuildSpokenTruthCommand("take", _words(spoken), script_text=DIRECTED)
     )
@@ -161,3 +163,9 @@ def test_fact_tables_keep_entity_and_attribute() -> None:
     facts = parse_facts(SCRIPT)
     pure = [f for f in facts if f.entity == "Pure Impact"]
     assert {f.attribute for f in pure} == {"Preis", "Schuss"}
+
+
+def test_a_number_replaced_by_a_word_is_a_conflict_without_crashing() -> None:
+    spoken = FAITHFUL.replace("187 Schuss", "viele Schuss")
+    t = _build(spoken)
+    assert any(c.script is not None and c.spoken is None for c in t.conflicts)

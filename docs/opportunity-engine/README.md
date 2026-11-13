@@ -36,7 +36,7 @@ Branch: `opportunity-engine/foundation` (from `layer5/craft-engine` at `ac1e124`
   use boiling outlines, halftone, comic bursts, squash/stretch and overshoot, i.e. exactly what the
   owner now calls cartoonish for information graphics. In the catalog they carry `implemented: skin:*`
   and `style_risk` medium/high. The style gate (17) has to exist before more skins are added.
-* The Lidl **test material is present** (`Downloads/yt-video/`: 20 camera files, 2 screen recordings,
+* (slice 1 note) The Lidl **test material is present** (`Downloads/yt-video/`: 20 camera files, 2 screen recordings,
   6 packshots, archive, background fireworks, transcript) but the **analysis home was deleted** at the
   end of the last pass (`final-report.md` open decision 7). The loss funnel (3) needs the unchanged
   pipeline re-run: about 100 min of CPU analysis plus 37-68 min per full run; the previous home was 34 GB.
@@ -44,7 +44,11 @@ Branch: `opportunity-engine/foundation` (from `layer5/craft-engine` at `ac1e124`
 * The catalog PDF says its "Seltix-like" reading rests on creator-style sources, not on SELTIX
   material; the measured reference census (`docs/layer5/seltix-evidence.json`) stays the style source.
 
-## Not started (in the prompt's order)
+## Update (2026-11-14): slices 2-6 built, see `final-report.md`
+
+SpokenTruth, Opportunity Engine, Screen Recording Engine, Style Gate and clean skins exist and are tested; the planner is not yet wired into `media_pipeline`. Reports: `loss-funnel.md`, `module-audit.md`, `iteration-log.md`, `decisions.md`, `gap_report.md`, `rejected_analysis.md`, `model-registry.json`.
+
+## Not started at slice 1 (kept for history)
 
 1. Loss funnel (3) and module audit (3.2): needs the baseline run above.
 2. Style gate (17) and Motion Kit L0 primitives (15), clean-professional tokens in identity v3.
