@@ -33,12 +33,18 @@ def _duration_text(frames: int, fps: Rational) -> str:
     return f"{micro // 1_000_000}.{micro % 1_000_000:06d}".rstrip("0").rstrip(".")
 
 
+#: Shared code inlined into every skin document (not skins themselves).
+_SHARED = frozenset({"kit", "scene_kit"})
+
+
 def known_skins() -> tuple[str, ...]:
-    return tuple(sorted(p.stem for p in SKIN_DIR.glob("*.js") if p.stem != "kit"))
+    return tuple(sorted(p.stem for p in SKIN_DIR.glob("*.js") if p.stem not in _SHARED))
 
 
 def compose_skin_document(scene: SkinScene, fonts: tuple[FontAsset, ...]) -> str:
     kit = (SKIN_DIR / "kit.js").read_text(encoding="utf-8")
+    if scene.skin.startswith("sc_"):  # scene parts share the clean design system
+        kit += "\n" + (SKIN_DIR / "scene_kit.js").read_text(encoding="utf-8")
     code = (SKIN_DIR / f"{scene.skin}.js").read_text(encoding="utf-8")
     params = dict(scene.params)
     params["images"] = [image_file(i.asset_id) for i in scene.images]

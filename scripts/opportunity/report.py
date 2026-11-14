@@ -12,7 +12,11 @@ from collections import Counter, defaultdict
 from dataclasses import asdict
 from pathlib import Path
 
-from media_house.modules.opportunity_engine.application.contracts import suggest
+from media_house.modules.opportunity_engine.application.contracts import (
+    SuggestCommand,
+    compose_scenes,
+    suggest,
+)
 from media_house.modules.opportunity_engine.application.plan import (
     Inventory,
     PlanOpportunitiesCommand,
@@ -35,7 +39,13 @@ from scripts.opportunity.eval_gold import ROOT, synthetic_words
 def _jsonable(o: object) -> object:
     if hasattr(o, "__dataclass_fields__"):
         return {k: _jsonable(v) for k, v in asdict(o).items()}  # type: ignore[call-overload]
-    return str(o)
+    if isinstance(o, dict):
+        return {str(k): _jsonable(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_jsonable(v) for v in o]
+    if isinstance(o, (int, float, bool)) or o is None:
+        return o
+    return getattr(o, "value", None) if hasattr(o, "value") and isinstance(getattr(o, "value"), str) else str(o)
 
 
 def main() -> int:
@@ -91,6 +101,13 @@ def main() -> int:
         encoding="utf-8",
     )
     sug = suggest(plan, speech)
+    names = ("Pure Impact", "Dragon Fury", "Golden Empire", "Armageddon", "Seven Kings")
+    cues = compose_scenes(plan, speech, SuggestCommand("s", (), script_text=script, pictures=names))
+    (out / "scenes.json").write_text(
+        json.dumps([_jsonable(c) for c in cues], ensure_ascii=False, indent=1), encoding="utf-8"
+    )
+    for c in cues:
+        print(f"{c.scene_id} {c.at:7.2f} {c.duration:4.1f} {c.stage:4} {c.component:12} {json.dumps(c.spec, ensure_ascii=False)[:150]}")
     (out / "suggestions.json").write_text(
         json.dumps(
             {

@@ -6,6 +6,7 @@ of one edit. Each table is the owning module's README "EditPlan -> DTO" mapping;
 reads itself from the stored analyses (words, story, pacing) are not re-derived here.
 """
 
+import json
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -331,6 +332,36 @@ def graphics_brief(
                 rank_at=None if rank_at is None else rat(rank_at),
             )
         )
+    scenes = opportunity_scenes(
+        heard,
+        opportunities,
+        opportunity_script,
+        sponsored=sponsored,
+        # the library's clean cut-out where one was made, else the supplied picture
+        pictures={**(product_images or {}), **{name: cut for name, cut, _ in product_cards}},
+    )
+    if scenes:
+        # The Opportunity Engine composed the graphics of the whole timeline from the verified
+        # facts: the legacy per-section planners (ranks, prices, product cards, editorial cards)
+        # would say the same things twice. Brand moments, the label and owner wishes stay.
+        sections = [replace(s, rank=None, product_id=None, rank_at=None) for s in sections]
+        return GraphicsBrief(
+            anchor_asset_id=view.anchor_asset_id,
+            project_id=view.project_id,
+            edit=_edit(view, GraphicsEditRef),
+            frame_rate=view.frame_rate,
+            width=width,
+            height=height,
+            timeline_duration=view.duration,
+            story_format=view.story_format,
+            sponsored=sponsored,
+            sections=tuple(sections),
+            graphics=(),
+            products=(),
+            on_screen=on_screen_text(view, video),
+            end_screen=end_screen,
+            orders=_merged(wished(heard, wishes), scenes),
+        )
     by_section = {s.section_id: s.product_id for s in sections}
     timeline_words = _timeline_words(heard)
     graphics = tuple(
@@ -390,6 +421,57 @@ def _merged(
         if not any(k.kind is o.kind and abs(fr(k.at) - fr(o.at)) < _SAME_MOMENT for k in kept):
             kept.append(o)
     return tuple(kept)
+
+
+def opportunity_scenes(
+    heard: Mapping[str, _Heard],
+    suggester: OpportunitySuggester | None,
+    script_text: str,
+    *,
+    sponsored: bool,
+    pictures: Mapping[str, str],
+) -> tuple[GraphicOrder, ...]:
+    """The Opportunity Engine's scene parts for the words of this edit (data-filled from the
+    script's verified facts), as ``scene`` orders. Empty without a suggester or a script."""
+    if suggester is None or not script_text:
+        return ()
+    words = _timeline_words(heard)
+    if len(words) < 2:
+        return ()
+    timed = tuple(
+        TimedWord(w, float(t), float(words[i + 1][1]) if i + 1 < len(words) else float(t) + 0.3)
+        for i, (w, t) in enumerate(words)
+    )
+    result = suggester.suggest(
+        SuggestCommand(
+            "edit", timed, script_text=script_text, sponsored=sponsored, pictures=tuple(pictures)
+        )
+    )
+    out: list[GraphicOrder] = []
+    for n, c in enumerate(result.scenes):
+        images = tuple(pictures[p] for p in c.products if p in pictures)
+        if len(images) != len(c.products):
+            continue  # a part that draws a picture we do not have is not drawn
+        slots: dict[str, SlotValue] = {
+            "component": c.component,
+            "spec": json.dumps(c.spec, ensure_ascii=False, sort_keys=True),
+        }
+        if images:
+            slots["images"] = images
+        out.append(
+            GraphicOrder(
+                kind=GraphicKind.SCENE,
+                at=rat(Fraction(str(c.at))),
+                slots=slots,
+                variant=c.stage,
+                duration=rat(Fraction(str(round(c.duration, 3)))),
+                request_id=f"scene:{n}:{c.component}:{c.opportunity_id or 'detector'}",
+                priority=round(min(0.95, c.priority), 3),
+                zone="callout_left" if c.side == "left" and c.stage == "side" else "",
+                reason=c.reason,
+            )
+        )
+    return tuple(out)
 
 
 def opportunity_orders(

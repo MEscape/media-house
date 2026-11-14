@@ -124,7 +124,7 @@ def test_counter_carries_the_supplied_figure_unaltered() -> None:
 def test_face_roles_resolve_to_faces_the_style_ships() -> None:
     keys = {f.key for f in facts().faces}
     roles = face_roles(facts())
-    assert set(roles) == {"display", "heavy", "body", "text"}
+    assert set(roles) == {"display", "heavy", "body", "text", "regular"}
     assert set(roles.values()) <= keys
 
 

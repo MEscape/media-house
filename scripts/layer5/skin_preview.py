@@ -30,13 +30,14 @@ FACES = {
     "anton_400": ("Anton", 400, "anton/Anton-Regular.ttf"),
     "poppins_800": ("Poppins", 800, "poppins/Poppins-ExtraBold.ttf"),
     "poppins_700": ("Poppins", 700, "poppins/Poppins-Bold.ttf"),
+    "poppins_400": ("Poppins", 400, "poppins/Poppins-Regular.ttf"),
 }
 BASE = {
     "w": 1920, "h": 1080, "zone": {"left": 0, "top": 0, "width": 1920, "height": 1080},
     "duration": 3.2, "impact": 0.28, "seed": 7,
     "colors": {"red": "#C4131A", "yellow": "#F4DE19", "black": "#0B0B0D", "white": "#FFFFFF",
                "fire": "#FF7A1A", "charcoal": "#1B1B20"},
-    "fonts": {"display": "bangers_400", "heavy": "anton_400", "body": "poppins_800", "text": "poppins_700"},
+    "fonts": {"display": "bangers_400", "heavy": "anton_400", "body": "poppins_800", "text": "poppins_700", "regular": "poppins_400"},
 }
 
 
@@ -51,7 +52,7 @@ def chrome() -> Path:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("skin"); ap.add_argument("params"); ap.add_argument("outdir")
-    ap.add_argument("--bg"); ap.add_argument("--image"); ap.add_argument("--fps", type=int, default=30)
+    ap.add_argument("--bg"); ap.add_argument("--image", action="append", default=[]); ap.add_argument("--at", default="", help="seconds: full-size frames as JPG, e.g. 0.5,1.5,3"); ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--strips", default="0:1.5")
     ap.add_argument("--hardware-gl", action="store_true")
     a = ap.parse_args()
@@ -60,7 +61,7 @@ def main() -> None:
     fps = Rational(a.fps, 1)
     frames = round(params["duration"] * a.fps)
     fonts = tuple(FontAsset(key=k, family=f, weight=w, path=FONTS / rel, sha256=sha(FONTS / rel)) for k, (f, w, rel) in FACES.items())
-    images = (ImageAsset(asset_id="sample", path=Path(a.image), checksum=sha(Path(a.image))),) if a.image else ()
+    images = tuple(ImageAsset(asset_id=f"sample{i}", path=Path(p), checksum=sha(Path(p))) for i, p in enumerate(a.image))
     scene = SkinScene(skin=a.skin, params=params, fps=fps, frames=frames, width=params["w"], height=params["h"], images=images)
     composed = compose_skin(scene, fonts)
     project = out / f"{a.skin}-project"
@@ -96,6 +97,11 @@ def main() -> None:
             subprocess.run([sys.executable, str(see), "strip", str(comp), str(out / f"{a.skin}_strip{i}.jpg"),
                             "--start", start, "--seconds", secs, "--every-frames", "3", "--cols", "5"], check=True)
         print("strips written next to", comp)
+        for t in [x for x in a.at.split(",") if x.strip()]:
+            jpg = out / f"{a.skin}_at{float(t):05.2f}.jpg"
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", t, "-i", str(comp), "-frames:v", "1", "-q:v", "3", str(jpg)], check=True)
+        if a.at:
+            print("frames written:", a.at)
 
 
 if __name__ == "__main__":

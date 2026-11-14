@@ -148,6 +148,10 @@ SAMPLES: dict[GraphicKind, tuple[dict[str, SlotValue], tuple[str, ...]]] = {
     K.DEADLINE_CHIP: ({"date": "29.12."}, ("highlight",)),
     K.MEMBERSHIP_PLUG: ({}, ()),
     K.PIP_FRAME: ({}, ()),
+    K.SCENE: (
+        {"component": "stat", "spec": '{"label": "Schuss", "value": 187, "beats": [1.2]}'},
+        ("band", "full"),
+    ),
 }
 
 

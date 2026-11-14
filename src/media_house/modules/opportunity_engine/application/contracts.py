@@ -15,6 +15,7 @@ from media_house.modules.opportunity_engine.application.from_words import (
     SuggestFromWords,
     SuggestResult,
     TimedWord,
+    compose_scenes,
 )
 from media_house.modules.opportunity_engine.application.plan import (
     Inventory,
@@ -46,6 +47,7 @@ from media_house.modules.opportunity_engine.domain.model import (
     Reaction,
     Rejected,
 )
+from media_house.modules.opportunity_engine.domain.scenes import SceneCue
 
 
 class OpportunityPlanner(Protocol):
@@ -81,12 +83,14 @@ __all__ = [
     "Reaction",
     "Rejected",
     "RenderedText",
+    "SceneCue",
     "SuggestCommand",
     "SuggestFromWords",
     "SuggestResult",
     "Suggestions",
     "TimedWord",
     "check_numbers",
+    "compose_scenes",
     "evaluate",
     "speech_from_truth",
     "suggest",

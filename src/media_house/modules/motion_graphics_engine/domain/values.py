@@ -82,6 +82,8 @@ class GraphicKind(StrEnum):
     URL_CARD = "url_card"
     #: A small dated chip ("NUR BIS 29.12.").
     DEADLINE_CHIP = "deadline_chip"
+    #: A data-driven scene part (``scene_parts``): component name + JSON spec, drawn by scene code.
+    SCENE = "scene"
     #: Executor only: caption_engine decides every word and its timing.
     CAPTION = "caption"
     #: Executor only: transition_engine decides kind, duration and alignment.

@@ -29,6 +29,7 @@ from media_house.modules.motion_graphics_engine.domain.model import (
     SpecLine,
     Timing,
 )
+from media_house.modules.motion_graphics_engine.domain.scene_parts import scene_problems
 from media_house.modules.motion_graphics_engine.domain.values import ChartKind, GraphicKind, Origin
 
 K = GraphicKind
@@ -347,6 +348,19 @@ PRESETS: dict[GraphicKind, Preset] = {
             _CARD,
             _RIGHT,
         ),
+        _p(
+            K.SCENE,
+            (
+                _t("component", 24, True, "a scene part (scene_parts.SCENE_PARTS)"),
+                _t("spec", 6000, True, "the part's JSON spec"),
+                Slot(name="images", type=SlotType.LIST, max_chars=64, max_items=8),
+            ),
+            ("side", "band", "full"),
+            _PANEL,
+            ("callout_right", "callout_left", "lower_third_band", "card_safe"),
+            hold=2.5,
+            note="data-driven scene code: the spec carries every value and beat",
+        ),
         _p(K.END_SCREEN, (), ("cards",), _CUT, ("card_safe",), orderable=False),
         _p(K.MEMBERSHIP_PLUG, (_t("text", 24),), ("plate",), _TITLE, ("card_safe",)),
         _p(K.PIP_FRAME, (), ("frame",), _TITLE, ("callout_right",)),
@@ -523,6 +537,10 @@ def _semantic(order: GraphicOrder, variant: str) -> list[str]:
         wanted = "images" if variant == "gallery" else "image"
         if not s.get(wanted):
             problems.append(f"variant {variant!r} needs the slot {wanted!r}")
+    if order.kind is K.SCENE:
+        pictures = s.get("images", ())
+        count = len(pictures) if isinstance(pictures, tuple) else 0
+        problems += scene_problems(_text(s.get("component")), _text(s.get("spec")), count)
     text = s.get("text")
     if (
         order.kind is K.CALLOUT
@@ -667,6 +685,16 @@ def _content(order: GraphicOrder, variant: str) -> GraphicContent:
     if kind is K.DEADLINE_CHIP:
         return _with(
             base, eyebrow=_text(s.get("label")) or "NUR BIS", headline=_text(s.get("date"))
+        )
+    if kind is K.SCENE:
+        pictures = s.get("images", ())
+        return _with(
+            base,
+            headline=_text(s.get("component")),
+            scene=_text(s.get("spec")),
+            image_asset_ids=tuple(str(i).strip() for i in pictures)
+            if isinstance(pictures, tuple)
+            else (),
         )
     return base
 

@@ -81,6 +81,7 @@ KIND_LAYOUT: dict[GraphicKind, tuple[str, str, str, Anchor]] = {
     K.STRIKE_VALUE: ("callout", "callout_right", "callout", Anchor.CENTER),
     K.URL_CARD: ("lower_third", "lower_third_band", "lower_third", Anchor.BOTTOM_LEFT),
     K.DEADLINE_CHIP: ("callout", "callout_right", "callout", Anchor.TOP),
+    K.SCENE: ("callout", "callout_right", "callout", Anchor.CENTER),
     K.CAPTION: ("caption.word_group", "caption_band", "caption", Anchor.CENTER),
     K.TRANSITION_OVERLAY: ("callout", "", "", Anchor.CENTER),
 }
@@ -208,6 +209,10 @@ class _Builder:
         if request.kind is K.CHART and request.content.chart in _COMPACT_CHARTS:
             zone_name, element_kind = "callout_right", "callout"
         if request.kind is K.TIMELINE and request.content.variant == "two_lane":
+            zone_name, element_kind = "card_safe", "full_screen"
+        if request.kind is K.SCENE and request.content.variant == "band":
+            zone_name, element_kind = "lower_third_band", "lower_third"
+        if request.kind is K.SCENE and request.content.variant == "full":
             zone_name, element_kind = "card_safe", "full_screen"
         self.element_kind = element_kind or None
         self.anchor = request.placement.anchor or anchor
@@ -2349,6 +2354,19 @@ class _Builder:
             ("head", self.part(f"{self.id}.head", c.headline, "title", width, ink, lines=1)),
         ]
         self.stack(rows, panel)
+
+    def _scene(self) -> None:
+        """A scene part draws itself (scene code); the layout only reserves its room: the zone
+        (beside the speaker or the lower band) or, for a full-screen part, the whole frame."""
+        if not self.request.content.headline:
+            self.fail("scene.part", "a scene needs its part", fix="name the component")
+        if self.request.content.variant == "full":
+            self.full_frame = True
+            rect = Rect(left=0, top=0, width=self.style.width, height=self.style.height)
+        else:
+            zone = self.zone
+            rect = self.place(zone.width, zone.height)
+        self.panel(f"{self.id}.room", rect, "black", 0, opacity=0.0, radius_px=0)
 
     def _deadline_chip(self) -> None:
         """A pill: 'NUR BIS' + the date, in one line."""

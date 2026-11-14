@@ -549,7 +549,7 @@ class _Planner:
         queued after it by at most one hold (inside its section), else dropped; both recorded."""
         kept: list[GraphicRequest] = []
         for r in sorted(self.requests, key=lambda r: (-r.priority, _start(r), r.request_id)):
-            zone = KIND_LAYOUT[r.kind][1] if r.kind in KIND_LAYOUT else ""
+            zone = _zone_of(r)
             if r.timing.timeline_start is None or not zone:
                 kept.append(r)
                 continue
@@ -558,7 +558,7 @@ class _Planner:
             end = self.end_of(r.section_id)
             moved = start
             for k in sorted(kept, key=_start):
-                same = k.kind in KIND_LAYOUT and KIND_LAYOUT[k.kind][1] == zone
+                same = _zone_of(k) == zone
                 a = _start(k)
                 b = a + _f(k.timing.local_duration)
                 if (
@@ -828,6 +828,15 @@ def _figure_digits(r: GraphicRequest) -> str:
     if r.kind in (GraphicKind.CALLOUT, GraphicKind.TEXT_PANEL) and c.headline:
         return re.sub(r"\D", "", c.headline)
     return ""
+
+
+def _zone_of(r: GraphicRequest) -> str:
+    """The zone a request occupies (a scene part's stage decides its own)."""
+    if r.kind is GraphicKind.SCENE:
+        return {"band": "lower_third_band", "full": "full_frame"}.get(
+            r.content.variant, r.placement.zone or "callout_right"
+        )
+    return KIND_LAYOUT[r.kind][1] if r.kind in KIND_LAYOUT else ""
 
 
 def _start(r: GraphicRequest) -> Fraction:

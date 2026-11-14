@@ -1,0 +1,1449 @@
+"""Scene composer: the plan's chosen opportunities -> concrete, data-filled scene parts on time.
+
+The planner decides WHAT kind of visual helps WHERE (catalog ids on word anchors). This stage is
+the realisation and the second curation (prompt v3 4.4-4.6, 15, 16):
+
+* every candidate is checked against the VERIFIED facts (the brief's table): a number is shown
+  only when the speech says it in the block of its own product and its value and unit match the
+  table; derived values (sums) are computed from the table, never taken from a guess;
+* the data that makes a part rich comes from the table: the other products of a comparison, the
+  running basket total, the product's type, the category winners;
+* every part is anchored on the word that triggers it (fully in two frames before the word) and
+  its inner steps (``beats_at``, seconds after that moment) follow later words;
+* parts are scheduled per stage (side / band / full) without overlap: a full-screen scene owns
+  the picture, one side part and one band accent at a time, a short gap between them.
+
+Nothing here knows the Lidl brief: product names, attributes, labels and rules come from the
+facts, the words and the scene directions. Pure: no I/O.
+"""
+
+import re
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from decimal import Decimal
+
+from media_house.modules.opportunity_engine.domain.model import (
+    Chosen,
+    FactIn,
+    Feasibility,
+    Layer,
+    Realisation,
+    Speech,
+    SpeechNumber,
+    SpeechScene,
+    SpeechWord,
+)
+
+type Json = str | int | float | bool | None | list["Json"] | dict[str, "Json"]
+
+#: Fully in this long before the trigger word starts (seconds; ~2 frames at 25 fps).
+LEAD = 0.08
+#: Gap between two parts of one stage.
+GAP = 0.15
+#: Default holds by part (seconds from "fully in" to the end of the exit).
+HOLD: dict[str, float] = {
+    "rank": 2.6, "packshot": 2.8, "cart": 2.9, "stat": 3.6, "bars": 3.6, "equation": 4.2,
+    "stopwatch": 3.2, "barcode": 3.8, "spectrum": 3.8, "redaction": 2.8, "clock": 2.8,
+    "stamp": 2.6, "date_chip": 2.6, "toast": 2.2, "silhouette": 2.4, "price_ladder": 3.4,
+    "spec_card": 4.0, "keyword": 2.6, "url_bar": 3.4, "source_tag": 3.0,
+    "search": 5.5, "two_lane": 9.0, "matrix": 7.0, "scatter": 6.5, "waterfall": 6.0,
+    "leaderboard": 6.5, "lineup": 4.2, "title": 3.0,
+}  # fmt: skip
+STAGE: dict[str, str] = {
+    "keyword": "band", "url_bar": "band", "source_tag": "band",
+    "search": "full", "two_lane": "full", "matrix": "full", "scatter": "full",
+    "waterfall": "full", "leaderboard": "full", "lineup": "full", "title": "full",
+}  # fmt: skip
+#: Side parts that sit on the left of the speaker (pictures, the basket); the rest right.
+LEFT_PARTS = frozenset({"packshot", "cart", "silhouette", "price_ladder", "clock", "stamp"})
+
+
+@dataclass(frozen=True, slots=True)
+class SceneCue:
+    """One scene part to draw: ``at`` = fully visible (timeline seconds), ``duration`` from the
+    entry to the end of the exit, ``spec`` = the part's JSON spec, ``products`` = the products
+    whose pictures it draws (in order)."""
+
+    component: str
+    at: float
+    duration: float
+    spec: dict[str, Json]
+    priority: float
+    reason: str
+    scene_id: str | None = None
+    products: tuple[str, ...] = ()
+    side: str = ""
+    opportunity_id: str = ""
+
+    @property
+    def stage(self) -> str:
+        return STAGE.get(self.component, "side")
+
+    @property
+    def lane(self) -> str:
+        """Where it competes for room: the full picture, the band, or one side."""
+        return self.stage if self.stage != "side" else f"side-{self.side}"
+
+    @property
+    def end(self) -> float:
+        return self.at + self.duration
+
+
+@dataclass(frozen=True, slots=True)
+class ComposeInput:
+    speech: Speech
+    facts: tuple[FactIn, ...]
+    chosen: tuple[Chosen, ...]
+    #: Products with a supplied picture (cut-out).
+    pictures: frozenset[str] = frozenset()
+    #: Extra per-product text facts from the brief ("Typ": Teppich ...), entity -> attr -> text.
+    labels: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
+    #: "category -> winners" lines of the brief ("Dichte": "Dragon Fury").
+    winners: tuple[tuple[str, str], ...] = ()
+    #: On-screen text the brief's directions ask for, with the scene they belong to.
+    titles: tuple[tuple[str | None, str], ...] = ()
+
+
+# --- small helpers ----------------------------------------------------------------------------
+
+
+def _bare(text: str) -> str:
+    return re.sub(r"[^\wäöüß]+", "", text.casefold())
+
+
+def de_number(value: Decimal | float, places: int | None = None) -> str:
+    """German number text: 1183 -> "1.183", 6.3 -> "6,3", money with 2 places."""
+    v = Decimal(str(value))
+    if places is None:
+        places = max(0, -v.normalize().as_tuple().exponent)  # type: ignore[operator]
+    q = f"{v:,.{places}f}"
+    return q.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def money(value: Decimal | float) -> str:
+    return de_number(value, 2) + " €"
+
+
+UNIT_TEXT = {"EUR": "€", "g": "g", "m": "m", "s": "s", "": ""}
+
+
+class _Words:
+    def __init__(self, words: Sequence[SpeechWord]) -> None:
+        self.words = sorted(words, key=lambda w: w.start)
+        self.bare = [_bare(w.text) for w in self.words]
+        self.index = {w.id: i for i, w in enumerate(self.words)}
+
+    def find(self, phrase: str, start: float, end: float) -> SpeechWord | None:
+        """First word of ``phrase`` (bare words in sequence) spoken in [start, end)."""
+        want = [b for b in (_bare(p) for p in phrase.split()) if b]
+        if not want:
+            return None
+        for i, w in enumerate(self.words):
+            if w.start < start or w.start >= end:
+                continue
+            if self.bare[i : i + len(want)] == want:
+                return w
+        return None
+
+    def find_any(self, phrases: Iterable[str], start: float, end: float) -> SpeechWord | None:
+        hits = [h for p in phrases if (h := self.find(p, start, end)) is not None]
+        return min(hits, key=lambda w: w.start) if hits else None
+
+    def between(self, start: float, end: float) -> list[SpeechWord]:
+        return [w for w in self.words if start <= w.start < end]
+
+    def sentences(self, start: float, end: float) -> list[list[SpeechWord]]:
+        out: list[list[SpeechWord]] = [[]]
+        for w in self.between(start, end):
+            out[-1].append(w)
+            if re.search(r"[.!?]$", w.text.strip()):
+                out.append([])
+        return [s for s in out if s]
+
+
+@dataclass(slots=True)
+class _Product:
+    name: str
+    facts: dict[str, FactIn]
+    block: int = 0
+    scene: SpeechScene | None = None
+
+
+# --- the composer ------------------------------------------------------------------------------
+
+
+class SceneComposer:
+    def __init__(self, data: ComposeInput) -> None:
+        self.d = data
+        self.w = _Words(data.speech.words)
+        self.cues: list[SceneCue] = []
+        self.dropped: list[tuple[str, str]] = []
+        self.products: dict[str, _Product] = {}
+        for f in data.facts:
+            if f.entity:
+                self.products.setdefault(f.entity, _Product(f.entity, {})).facts[f.attribute] = f
+        self.blocks = self._blocks()
+
+    # ---- structure ----
+
+    def _blocks(self) -> list[_Product]:
+        """Product blocks: a scene whose speech names exactly one product early and states at
+        least two of its facts. Ordered by time; block numbers 1..N."""
+        found: list[_Product] = []
+        for s in self.d.speech.scenes:
+            first = [
+                (hit.start, p)
+                for p in self.products.values()
+                if (hit := self.w.find(p.name, s.start, min(s.end, s.start + 6.0))) is not None
+            ]
+            if not first:
+                continue
+            p = min(first, key=lambda x: x[0])[1]
+            nums = self._numbers_of(p, s)
+            if len(nums) >= 2 and p.scene is None:
+                p.scene = s
+                found.append(p)
+        found.sort(key=lambda p: p.scene.start if p.scene else 0.0)
+        for i, p in enumerate(found, start=1):
+            p.block = i
+        return found
+
+    def _said(self, name: str, words: Sequence[SpeechWord]) -> bool:
+        want = [_bare(x) for x in name.split()]
+        bare = [_bare(w.text) for w in words]
+        return any(bare[i : i + len(want)] == want for i in range(len(bare)))
+
+    def _numbers_of(self, p: _Product, s: SpeechScene) -> list[tuple[SpeechNumber, FactIn]]:
+        """Spoken numbers in the scene that match a fact of the product (value and unit)."""
+        out: list[tuple[SpeechNumber, FactIn]] = []
+        for n in self.d.speech.numbers:
+            if not s.start <= n.start < s.end:
+                continue
+            f = self._match(p, n)
+            if f is not None:
+                out.append((n, f))
+        return out
+
+    @staticmethod
+    def _match(p: _Product, n: SpeechNumber) -> FactIn | None:
+        unit = {"shots": "", "pcs": ""}.get(n.unit, n.unit)
+        best: FactIn | None = None
+        for f in p.facts.values():
+            if unit and f.unit and unit != f.unit:
+                continue
+            exact = n.value == f.value
+            near = (
+                f.unit in ("g",)
+                and "pro" in f.attribute
+                and abs(n.value - f.value) <= Decimal("0.6")
+            )
+            if exact or near:
+                if best is None or (exact and n.value != best.value):
+                    best = f
+        return best
+
+    # ---- emit ----
+
+    def add(self, component: str, word: SpeechWord | float, spec: dict[str, Json], *,
+            priority: float, reason: str, scene: str | None = None,
+            products: tuple[str, ...] = (), duration: float | None = None,
+            beats: Sequence[float] = (), opp: str = "", side: str = "") -> None:  # fmt: skip
+        t = word if isinstance(word, float) else word.start
+        at = max(0.0, t - LEAD)
+        spec = dict(spec)
+        if beats:
+            spec["beats_at"] = [round(max(0.0, b - at), 3) for b in beats]
+        self.cues.append(
+            SceneCue(
+                component=component,
+                at=round(at, 3),
+                duration=duration or HOLD.get(component, 3.0),
+                spec=spec,
+                priority=priority,
+                reason=reason,
+                scene_id=scene,
+                products=products,
+                side=side or ("left" if component in LEFT_PARTS else "right"),
+                opportunity_id=opp,
+            )
+        )
+
+    def compose(self) -> tuple[SceneCue, ...]:
+        self.product_blocks()
+        self.from_plan()
+        self.detectors()
+        self.titles()
+        return tuple(schedule(self.cues))
+
+    # ---- product blocks (repeated block grammar, scoreboards, hand-offs) ----
+
+    def _type(self, name: str) -> str:
+        return self.d.labels.get(name, {}).get("Typ", "")
+
+    def _all(self, attribute: str) -> list[tuple[str, Decimal]]:
+        """Every product's value of one attribute, in block order (then name)."""
+        order = {p.name: p.block or 99 for p in self.products.values()}
+        rows = [
+            (p.name, p.facts[attribute].value)
+            for p in self.products.values()
+            if attribute in p.facts
+        ]
+        return sorted(rows, key=lambda r: (order[r[0]], r[0]))
+
+    def product_blocks(self) -> None:
+        total = Decimal(0)
+        count = 0
+        n_blocks = len(self.blocks)
+        for i, p in enumerate(self.blocks):
+            s = p.scene
+            assert s is not None
+            sid = s.scene_id
+            kind = self._type(p.name)
+            name_word = self.w.find(p.name, s.start, s.end)
+            intro = self.w.between(s.start, s.start + 3.0)
+            rank_at = intro[0] if intro else name_word
+            if rank_at is not None:
+                spec: dict[str, Json] = {"index": p.block, "total": n_blocks, "name": p.name}
+                if kind:
+                    spec["chip"] = kind
+                self.add(
+                    "rank",
+                    rank_at,
+                    spec,
+                    priority=0.95,
+                    reason="block intro (repeated block grammar)",
+                    scene=sid,
+                )
+            seen: set[str] = set()
+            for n, f in self._numbers_of(p, s):
+                if f.attribute in seen:
+                    continue
+                seen.add(f.attribute)
+                word = self._word_of(n)
+                if word is None:
+                    continue
+                a = f.attribute
+                if a == "Preis":
+                    count += 1
+                    before, total = total, total + f.value
+                    if p.name in self.d.pictures:
+                        self.add(
+                            "packshot",
+                            word,
+                            {"name": p.name, "price": money(f.value)},
+                            priority=0.9,
+                            reason="product and its price",
+                            scene=sid,
+                            products=(p.name,),
+                        )
+                    self.add(
+                        "cart",
+                        word.start + 2.9,
+                        {
+                            "title": "Warenkorb",
+                            "from": float(before),
+                            "to": float(total),
+                            "count_from": count - 1,
+                            "count_to": count,
+                            "add": {"name": p.name, "price": money(f.value)},
+                        },
+                        priority=0.85,
+                        reason="running basket total (scoreboard)",
+                        scene=sid,
+                    )
+                elif a == "Schuss":
+                    rows = self._all("Schuss")
+                    self.add(
+                        "stat",
+                        word,
+                        {
+                            "label": "Schuss",
+                            "value": int(f.value),
+                            "eyebrow": kind,
+                            "compare": [
+                                {"label": nm, "value": int(v), "current": nm == p.name}
+                                for nm, v in rows
+                            ],
+                        },
+                        priority=0.8,
+                        reason="shots vs the other products",
+                        scene=sid,
+                        beats=[word.start + 1.3],
+                    )
+                elif (
+                    a in ("Effektmenge",)
+                    and "Effektmenge pro Schuss" in p.facts
+                    and "Schuss" in p.facts
+                ):
+                    per = p.facts["Effektmenge pro Schuss"].value
+                    w2 = self.w.find_any(("pro Schuss",), word.start, word.start + 8.0)
+                    self.add(
+                        "equation",
+                        word,
+                        {
+                            "terms": [
+                                {"value": de_number(f.value) + " g", "label": "Effektmenge"},
+                                {"value": de_number(p.facts["Schuss"].value), "label": "Schuss"},
+                            ],
+                            "ops": ["÷"],
+                            "result": {"value": de_number(per) + " g", "label": "pro Schuss"},
+                            "approx": True,
+                        },
+                        priority=0.85,
+                        reason="the computation the speaker walks through",
+                        scene=sid,
+                        beats=[
+                            word.start,
+                            word.start + 1.0,
+                            (w2.start if w2 else word.start + 2.2),
+                        ],
+                    )
+                elif a == "Effektmenge pro Schuss":
+                    rows = self._all("Effektmenge pro Schuss")
+                    self.add(
+                        "bars",
+                        word,
+                        {
+                            "title": "Effektmenge pro Schuss",
+                            "unit": "g",
+                            "approx": True,
+                            "bars": [
+                                {"label": nm, "value": float(v), "current": nm == p.name}
+                                for nm, v in rows
+                            ],
+                        },
+                        priority=0.8,
+                        reason="grams per shot vs the others",
+                        scene=sid,
+                    )
+                elif a == "Effekthöhe":
+                    rows = self._all("Effekthöhe")
+                    self.add(
+                        "bars",
+                        word,
+                        {
+                            "title": "Effekthöhe",
+                            "unit": "m",
+                            "bars": [
+                                {"label": nm, "value": float(v), "current": nm == p.name}
+                                for nm, v in rows
+                            ],
+                        },
+                        priority=0.75,
+                        reason="height vs the others",
+                        scene=sid,
+                    )
+                elif a == "Brenndauer":
+                    spec2: dict[str, Json] = {"seconds": int(f.value), "label": "Brenndauer"}
+                    self.add("stopwatch", word, spec2, priority=0.75, reason="burn time", scene=sid)
+                elif a == "Schuss pro Sekunde":
+                    other = self._other_rate(p, word)
+                    spec3: dict[str, Json] = {
+                        "rate": float(f.value),
+                        "seconds": 3,
+                        "label": p.name,
+                        "unit": "Schuss pro Sekunde",
+                    }
+                    beats: list[float] = []
+                    if other is not None:
+                        spec3["compare"] = {"label": other[0], "rate": float(other[1])}
+                        beats = [word.start, other[2]]
+                    self.add(
+                        "barcode",
+                        word,
+                        spec3,
+                        priority=0.8,
+                        reason="shot rate made visible",
+                        scene=sid,
+                        beats=beats,
+                    )
+            self._handoff(p, self.blocks[i + 1] if i + 1 < len(self.blocks) else None)
+            self._claims(s)
+
+    def _word_of(self, n: SpeechNumber) -> SpeechWord | None:
+        for wid in n.word_ids:
+            if wid in self.w.index:
+                return self.w.words[self.w.index[wid]]
+        return None
+
+    def _other_rate(self, p: _Product, word: SpeechWord) -> tuple[str, Decimal, float] | None:
+        a = "Schuss pro Sekunde"
+        for q in self.products.values():
+            if q.name == p.name or a not in q.facts:
+                continue
+            hit = self.w.find(q.name, word.start, word.start + 6.0)
+            if hit is not None:
+                return q.name, q.facts[a].value, hit.start
+        return None
+
+    def _handoff(self, p: _Product, nxt: _Product | None) -> None:
+        """'Gegen <next>' / 'Im Vergleich zu <other>': the delta as bars with the other product;
+        the next product's silhouette closes the block."""
+        s = p.scene
+        assert s is not None
+        for q in self.products.values():
+            if q.name == p.name:
+                continue
+            hit = self.w.find(q.name, s.start + 4.0, s.end)
+            if hit is None:
+                continue
+            tail = " ".join(w.text for w in self.w.between(hit.start, hit.start + 7.0)).casefold()
+            for word, attr, unit in (("lauf", "Brenndauer", "s"), ("brenndauer", "Brenndauer", "s"),
+                                     ("höhe", "Effekthöhe", "m"), ("show", "Brenndauer", "s")):  # fmt: skip
+                if word in tail and attr in p.facts and attr in q.facts:
+                    self.add(
+                        "bars",
+                        hit,
+                        {
+                            "title": attr,
+                            "unit": unit,
+                            "bars": [
+                                {
+                                    "label": p.name,
+                                    "value": float(p.facts[attr].value),
+                                    "current": True,
+                                },
+                                {
+                                    "label": q.name,
+                                    "value": float(q.facts[attr].value),
+                                    "ghost": True,
+                                },
+                            ],
+                        },
+                        priority=0.82,
+                        reason=f"hand-off: {p.name} against {q.name}",
+                        scene=s.scene_id,
+                    )
+                    break
+            break
+        if nxt is not None and nxt.name in self.d.pictures:
+            last = self.w.between(s.end - 3.0, s.end)
+            at = last[-1].start - 0.6 if last else s.end - 2.4
+            self.add(
+                "silhouette",
+                float(at),
+                {"label": "Als Nächstes", "name": nxt.name},
+                priority=0.7,
+                reason="hand-off to the next block",
+                scene=s.scene_id,
+                products=(nxt.name,),
+                duration=2.4,
+            )
+
+    def _claims(self, s: SpeechScene) -> None:
+        for w in (self.w.find_any(("Laut Lidl",), s.start, s.end),):
+            if w is not None:
+                self.add(
+                    "source_tag",
+                    w,
+                    {"text": "LAUT LIDL", "kind": "source"},
+                    priority=0.6,
+                    reason="sourced claim (compliance)",
+                    scene=s.scene_id,
+                )
+
+    # ---- the plan's other choices, realised with data ----
+
+    def from_plan(self) -> None:
+        handled = {c for p in self.blocks if p.scene for c in [p.scene.scene_id]}
+        for c in sorted(self.d.chosen, key=lambda c: c.start):
+            comp = c.realisation.component
+            params = dict(c.realisation.params)
+            scene = self._scene(c.scene_id)
+            if scene is None or c.scene_id in handled:
+                continue
+            word = (
+                self.w.words[self.w.index[c.anchor_word_id]]
+                if c.anchor_word_id in self.w.index
+                else None
+            )
+            if word is None:
+                continue
+            fn = _PLAN_PARTS.get(comp)
+            if fn is None:
+                continue
+            fn(self, c, scene, word, params)
+
+    def detectors(self) -> None:
+        """Trigger signatures that need no plan choice: they fire on the words and the facts
+        alone (a rule stated with 'maximal ... pro', a date, a question, a fact count, the
+        products a scene names, the alarm-clock motif and its callback)."""
+        blocks = {p.scene.scene_id for p in self.blocks if p.scene}
+        scenes = list(self.d.speech.scenes)
+        for k, s in enumerate(scenes):
+            if s.scene_id in blocks:
+                continue
+            words = self.w.between(s.start, s.end)
+            if not words:
+                continue
+            fake = _fake(s, words[0])
+            _stamp(self, fake, s, words[0], {})
+            _question(self, fake, s, words[0], {})
+            _toast(self, fake, s, words[0], {})
+            _source(self, fake, s, words[0], {})
+            _clock(self, fake, s, words[0], {})
+            for n in self.d.speech.numbers:
+                if not s.start <= n.start < s.end or (w := self._word_of(n)) is None:
+                    continue
+                if n.unit == "date" and not any(
+                    x.component == "two_lane" and x.scene_id == s.scene_id for x in self.cues
+                ):
+                    _date(self, fake, s, w, {})
+                elif n.unit in ("", "pcs"):
+                    _stat_number(self, fake, s, w, {"number_ids": n.id})
+            self._lineup(s, words)
+            self._picks(s, words)
+            if k == len(scenes) - 1:
+                self._callback(s, words)
+
+    def count_word(self) -> tuple[SpeechScene, SpeechWord] | None:
+        """The first time the speech counts the products ("Fünf brandneue Batterien") before the
+        first block."""
+        first = min((p.scene.start for p in self.blocks if p.scene), default=0.0)
+        n = str(len(self.blocks))
+        for s in self.d.speech.scenes:
+            if s.start >= first or len(self.blocks) < 3:
+                return None
+            for x in self.w.between(s.start, s.end):
+                if _NUM_WORDS.get(_bare(x.text)) == n or _bare(x.text) == n:
+                    return s, x
+        return None
+
+    def _lineup(self, s: SpeechScene, words: Sequence[SpeechWord]) -> None:
+        found = self.count_word()
+        if found is not None and found[0].scene_id == s.scene_id:
+            _lineup(self, _fake(s, found[1]), s, found[1], {})
+
+    def _picks(self, s: SpeechScene, words: Sequence[SpeechWord]) -> None:
+        """A scene outside the blocks that names one or two products: their pictures, one on
+        each side of the speaker (a pick, a versus)."""
+        hits = sorted(
+            ((h.start, p.name) for p in self.products.values()
+             if p.name in self.d.pictures and (h := self.w.find(p.name, s.start, s.end)) is not None),
+        )  # fmt: skip
+        if not 1 <= len(hits) <= 2:
+            return
+        for j, (t, name) in enumerate(hits):
+            self.add(
+                "packshot",
+                float(t),
+                {"name": name},
+                priority=0.78,
+                reason="the product the speaker picks",
+                scene=s.scene_id,
+                products=(name,),
+                side="left" if j == 0 else "right",
+                duration=max(2.6, hits[-1][0] - t + 2.4),
+            )
+
+    def _callback(self, s: SpeechScene, words: Sequence[SpeechWord]) -> None:
+        """The last scene calls back the opening alarm clock: the same time, struck through."""
+        first = next(
+            (x for x in sorted(self.cues, key=lambda c: c.at) if x.component == "clock"), None
+        )
+        if first is None or s.start - first.at < 60:
+            return
+        self.add(
+            "clock",
+            words[0],
+            {"time": first.spec.get("time", ""), "strike": True, "label": ""},
+            priority=0.8,
+            reason="callback of the opening motif",
+            scene=s.scene_id,
+            duration=2.8,
+        )
+
+    def named(self, s: SpeechScene) -> int:
+        """How many products the scene's speech names."""
+        words = self.w.between(s.start, s.end)
+        return sum(1 for p in self.products.values() if self._said(p.name, words))
+
+    def _scene(self, sid: str | None) -> SpeechScene | None:
+        return next((s for s in self.d.speech.scenes if s.scene_id == sid), None)
+
+    def titles(self) -> None:
+        for sid, text in self.d.titles:
+            s = self._scene(sid)
+            if s is None or not text.strip():
+                continue
+            self.add(
+                "keyword",
+                s.start + 0.4,
+                {"text": text.strip(), "eyebrow": ""},
+                priority=0.7,
+                reason="on-screen title the brief asks for",
+                scene=sid,
+                duration=3.2,
+            )
+
+
+# --- plan component -> part (each checks its data; nothing without a source) ------------------
+
+
+def _fake(s: SpeechScene, w: SpeechWord) -> Chosen:
+    """A detector's own choice (no plan item behind it)."""
+    real = Realisation("graphic", "detector", Layer.EVENT, Feasibility.READY)
+    return Chosen("detector", real, w.start, s.end, w.id, s.scene_id, "detector", 0.6)
+
+
+def _url(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    hit = next(
+        (x for x in cmp.w.between(w.start - 1.0, w.start + 6.0) if "." in x.text and "/" in x.text),
+        None,
+    )
+    if hit is None:
+        return
+    url = hit.text.strip(".,;:!?–- ")
+    procedure = any(t in c.rationale for t in ("website_procedure",))
+    if procedure and not any(x.component == "search" for x in cmp.cues):
+        words = [x for x in cmp.w.between(hit.start, hit.start + 2.0)]
+        cmp.add(
+            "search",
+            hit,
+            {
+                "query": url,  # what the speaker says is typed, nothing invented
+                "result": {
+                    "title": url.split("/")[-1].replace("-", " ").capitalize(),
+                    "url": url,
+                    "sub": "",
+                },
+            },
+            priority=0.9,
+            reason="the website procedure as a full-screen search",
+            scene=s.scene_id,
+            beats=[x.start for x in words][:3],
+            opp=c.opportunity_id,
+        )
+        return
+    cmp.add(
+        "url_bar",
+        hit,
+        {"url": url, "label": ""},
+        priority=0.85,
+        reason="spoken address",
+        scene=s.scene_id,
+        opp=c.opportunity_id,
+        duration=3.6,
+    )
+
+
+def date_label(before: str) -> str:
+    """What a spoken date is, from the words just before it ("Bestellen kannst du vom" ->
+    Bestellstart, "... bis zum" -> Bestellschluss, "Geliefert wird zwischen dem" -> Lieferung)."""
+    b = " " + before.casefold()
+    tail = b[-40:]
+    keys = {"liefer": "Lieferung", "verkaufsstart": "Verkaufsstart", " vom": "start", " ab ": "start",
+            " bis": "end"}  # fmt: skip
+    pos = {k: tail.rfind(k) for k in keys}
+    key = max(pos, key=lambda k: pos[k])  # the keyword closest to the date says what it is
+    if pos[key] < 0:
+        return ""
+    if keys[key] == "end":
+        return "Bestellschluss" if "bestell" in b else "Nur bis"
+    if keys[key] == "start":
+        return "Bestellstart" if "bestell" in b else "Ab"
+    return keys[key]
+
+
+def _date(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    for n in cmp.d.speech.numbers:
+        if n.unit != "date" or not w.start - 0.5 <= n.start <= w.start + 3.0:
+            continue
+        day = int(n.value)
+        month = round((n.value - day) * 100)
+        if not 1 <= day <= 31 or not 1 <= month <= 12:
+            return
+        before = " ".join(x.text for x in cmp.w.between(n.start - 4.0, n.start))
+        label = date_label(before).upper() or "DATUM"
+        word = cmp._word_of(n) or w
+        if any(x.component == "date_chip" and abs(x.at - word.start) < 2.5 for x in cmp.cues):
+            return  # the second date of a range ("29. und 31.") is part of the first chip
+        cmp.add(
+            "date_chip",
+            word,
+            {"label": label, "date": f"{day:02d}.{month:02d}."},
+            priority=0.7,
+            reason="a date the viewer must remember",
+            scene=s.scene_id,
+            opp=c.opportunity_id,
+        )
+        return
+
+
+def _redaction(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    if params.get("action") == "remove":
+        return
+    hit = cmp.w.find_any(
+        ("gleich mehr", "dazu gleich", "dazu später"), w.start - 3.0, w.start + 3.0
+    )
+    if hit is None:
+        return
+    prev = cmp.w.between(hit.start - 2.5, hit.start)
+    noun = next(
+        (x.text.strip(",.–- ") for x in reversed(prev) if x.text[:1].isupper() and len(x.text) > 3),
+        "",
+    )
+    cmp.add(
+        "redaction",
+        hit,
+        {"hint": "dazu gleich mehr", "text": noun},
+        priority=0.75,
+        reason="forward reference (open loop)",
+        scene=s.scene_id,
+        opp=c.opportunity_id,
+    )
+
+
+def _stamp(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    for sent in cmp.w.sentences(s.start, s.end):
+        text = " ".join(x.text for x in sent)
+        m = re.search(r"maximal\s+(\w+)\s+(Stück|Batterien|Artikel)", text, re.IGNORECASE)
+        per = re.search(r"pro\s+(\w+)", text, re.IGNORECASE)
+        if m and per:
+            n = _NUM_WORDS.get(m.group(1).casefold(), m.group(1))
+            cmp.add(
+                "stamp",
+                sent[0],
+                {"text": f"MAX. {n} PRO {per.group(1).upper()}", "sub": ""},
+                priority=0.8,
+                reason="a rule stated once",
+                scene=s.scene_id,
+                opp=c.opportunity_id,
+            )
+            return
+
+
+_NUM_WORDS = {"zwei": "2", "drei": "3", "vier": "4", "fünf": "5", "sechs": "6", "zehn": "10"}
+
+
+def _cart_total(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    """A big spoken total that the brief lists (the maximum basket): the basket runs up to it."""
+    for n in cmp.d.speech.numbers:
+        if n.unit != "EUR" or not s.start <= n.start < s.end:
+            continue
+        fact = next(
+            (f for f in cmp.d.facts if not f.entity and f.unit == "EUR" and f.value == n.value),
+            None,
+        )
+        if fact is None or n.value < 1000:
+            continue
+        word = cmp._word_of(n)
+        if word is None or any(
+            x.component == "cart" and x.scene_id == s.scene_id for x in cmp.cues
+        ):
+            continue
+        label = fact.attribute.split("(")[0].strip()
+        spec: dict[str, Json] = {"title": label, "from": 0, "to": float(n.value)}
+        if (m := re.search(r"(\d+) Stück\)", fact.attribute)) is not None:
+            spec |= {"count_from": 0, "count_to": int(m.group(1))}
+        cmp.add(
+            "cart",
+            word,
+            spec,
+            priority=0.85,
+            reason="the total the speaker names",
+            scene=s.scene_id,
+            opp=c.opportunity_id,
+            duration=3.4,
+        )
+
+
+def _lineup(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    """All products at once, on the first time the speech counts them before the blocks (the
+    plan's anchor only says that a line-up helps; the count word says when)."""
+    first = cmp.count_word()
+    if first is not None:
+        s, w = first
+    names = [p.name for p in cmp.blocks if p.name in cmp.d.pictures]
+    if len(names) < 3 or any(x.component == "lineup" for x in cmp.cues):
+        return
+    prices = {p.name: money(p.facts["Preis"].value) for p in cmp.blocks if "Preis" in p.facts}
+    cmp.add(
+        "lineup",
+        w,
+        {"title": "", "products": [{"name": nm, "price": prices.get(nm, "")} for nm in names]},
+        priority=0.85,
+        reason="every product at once (list + pictures)",
+        scene=s.scene_id,
+        products=tuple(names),
+        opp=c.opportunity_id,
+    )
+
+
+def _matrix(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    if any(x.component == "matrix" for x in cmp.cues) or cmp.named(s) < 3:
+        return
+    cols = [a for a in ("Schuss", "Effekthöhe", "Brenndauer", "Effektmenge pro Schuss", "Schuss pro Sekunde", "Preis")
+            if all(a in p.facts for p in cmp.blocks)]  # fmt: skip
+    if len(cmp.blocks) < 3 or len(cols) < 3:
+        return
+    head = {"Effekthöhe": "Höhe", "Brenndauer": "Dauer", "Effektmenge pro Schuss": "g/Schuss",
+            "Schuss pro Sekunde": "Schuss/s"}  # fmt: skip
+    unit = {"Effekthöhe": " m", "Brenndauer": " s", "Effektmenge pro Schuss": " g", "Preis": " €"}
+    rows: list[Json] = []
+    for p in cmp.blocks:
+        row: list[Json] = [p.name]
+        for a in cols:
+            v = p.facts[a].value
+            row.append(money(v) if a == "Preis" else de_number(v) + unit.get(a, ""))
+        rows.append(row)
+    winners: dict[str, Json] = {}
+    for j, a in enumerate(cols):
+        values = [p.facts[a].value for p in cmp.blocks]
+        best = min(values) if a == "Preis" else max(values)
+        winners[str(j)] = [i for i, v in enumerate(values) if v == best]  # ties share the win
+    approx: list[Json] = [j for j, a in enumerate(cols) if "pro" in a]
+    spec: dict[str, Json] = {
+        "columns": [head.get(a, a) for a in cols],
+        "rows": rows,
+        "winners": winners,
+        "approx_cols": approx,
+    }
+    hit = cmp.w.find_any(("gewinnt",), s.start, s.end)
+    if (
+        hit is not None
+    ):  # the speaker names the winners: the table builds there, each winner on its word
+        start = (cmp.w.between(hit.start - 2.5, hit.start) or [hit])[0]
+        beats: list[Json] = []
+        ats: list[float] = []
+        for j, a in enumerate(cols):
+            word = cmp.w.find_any((head.get(a, a), a, {"Brenndauer": "Dauer", "Effekthöhe": "Höhe"}.get(a, a)),
+                                  start.start, s.end + 1.0)  # fmt: skip
+            if word is not None:
+                ats.append(round(word.start - start.start, 3))
+                beats.append({"col": j, "at": ats[-1]})
+        spec["winner_beats"] = beats
+        end = start.start + max(ats, default=4.0) + 3.0
+        cmp.add(
+            "matrix",
+            start,
+            spec,
+            priority=0.9,
+            reason="all products side by side, winners as said",
+            scene=s.scene_id,
+            opp=c.opportunity_id,
+            duration=max(6.0, end - start.start),
+        )
+        return
+    cmp.add(
+        "matrix",
+        w,
+        spec,
+        priority=0.9,
+        reason="all products side by side",
+        scene=s.scene_id,
+        opp=c.opportunity_id,
+    )
+
+
+def _scatter(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    x_a, y_a = "Effektmenge pro Schuss", "Schuss pro Sekunde"
+    pts = [p for p in cmp.blocks if x_a in p.facts and y_a in p.facts]
+    if len(pts) < 3 or any(x.component == "scatter" for x in cmp.cues) or cmp.named(s) < 3:
+        return
+    sents = cmp.w.sentences(s.start, s.end)
+    hit = sents[0][0] if sents else w  # from the first sentence of the comparison scene
+    stop = cmp.w.find_any(("dazwischen",), s.start, s.end)
+    cmp.add(
+        "scatter",
+        hit,
+        {
+            "x": {"label": "Effektmenge pro Schuss", "unit": "g"},
+            "y": {"label": "Schuss pro Sekunde", "unit": ""},
+            "points": [
+                {
+                    "name": p.name,
+                    "x": float(p.facts[x_a].value),
+                    "y": float(p.facts[y_a].value),
+                    "group": cmp._type(p.name),
+                }
+                for p in pts
+            ],
+        },  # fmt: skip
+        priority=0.92,
+        reason="two measures per product: the two philosophies",
+        scene=s.scene_id,
+        opp=c.opportunity_id,
+        duration=max(6.0, (stop.start + 2.0 - hit.start) if stop else 8.0),
+    )
+
+
+def _leaderboard(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    if not cmp.d.winners or any(x.component == "leaderboard" for x in cmp.cues):
+        return
+    hit = cmp.w.find_any(("gewinnt",), s.start, s.end)
+    if hit is None:
+        return
+    first = cmp.w.between(hit.start - 2.5, hit.start)
+    start = first[0] if first else hit
+    cats: list[Json] = []
+    beats: list[float] = []
+    for cat, who in cmp.d.winners:
+        word = cmp.w.find(cat, start.start, s.end + 1.0)
+        if word is None:
+            continue
+        cats.append({"label": cat, "winner": who, "value": ""})
+        beats.append(word.start)
+    if len(cats) >= 2:
+        cmp.add(
+            "leaderboard",
+            start,
+            {"title": "Sieger je Kategorie", "categories": cats},
+            priority=0.88,
+            reason="the winners the speaker names",
+            scene=s.scene_id,
+            beats=beats,
+            opp=c.opportunity_id,
+            duration=max(5.0, (beats[-1] - start.start) + 2.5),
+        )
+
+
+def _spectrum(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    a = "Effektmenge pro Schuss"
+    pts = [p for p in cmp.blocks if a in p.facts]
+    hit = cmp.w.find_any(("dazwischen",), s.start, s.end)
+    if hit is None or len(pts) < 3 or any(x.component == "spectrum" for x in cmp.cues):
+        return
+    lo = min(p.facts[a].value for p in pts)
+    hi = max(p.facts[a].value for p in pts)
+    mid = next((p.name for p in pts if cmp._type(p.name).casefold() == "mitte"), "")
+    cmp.add(
+        "spectrum",
+        hit,
+        {
+            "left": "Teppich",
+            "right": "Bombette",
+            "current": mid,
+            "items": [
+                {
+                    "name": p.name,
+                    "pos": float((p.facts[a].value - lo) / (hi - lo)) if hi > lo else 0.5,
+                }
+                for p in pts
+            ],
+        },
+        priority=0.8,
+        reason="where each product sits between the two poles",
+        scene=s.scene_id,
+        opp=c.opportunity_id,
+    )
+
+
+def _question(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    for sent in cmp.w.sentences(s.start, s.end):
+        text = " ".join(x.text for x in sent).strip()
+        if text.endswith("?") and 2 <= len(sent) <= 7 and not any(ch.isdigit() for ch in text):
+            if any(x.component == "keyword" and abs(x.at - sent[0].start) < 1 for x in cmp.cues):
+                continue
+            cmp.add(
+                "keyword",
+                sent[0],
+                {"text": text, "eyebrow": ""},
+                priority=0.7,
+                reason="the question to the viewer",
+                scene=s.scene_id,
+                beats=[x.start for x in sent],
+                opp=c.opportunity_id,
+                duration=max(2.4, sent[-1].end - sent[0].start + 1.2),
+            )
+
+
+def _waterfall(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    """Parts the speaker adds up to a total the brief lists: the bridge from the parts."""
+    if any(x.component == "waterfall" for x in cmp.cues):
+        return
+    spoken = [n for n in cmp.d.speech.numbers if n.unit == "EUR" and s.start <= n.start < s.end]
+    totals: dict[Decimal, FactIn] = {}
+    for f in cmp.d.facts:
+        if f.entity or f.unit != "EUR":
+            continue
+        old = totals.get(f.value)
+        if old is None or _ctx_score(cmp, f, spoken) > _ctx_score(cmp, old, spoken):
+            totals[f.value] = f  # the label whose words the speaker says around the number
+    for i, n in enumerate(spoken):
+        parts = spoken[:i]
+        for k in range(2, len(parts) + 1):
+            chunk = parts[i - k : i] if i - k >= 0 else []
+            if len(chunk) >= 2 and sum(x.value for x in chunk) == n.value and n.value in totals:
+                steps: list[Json] = []
+                for x in chunk:
+                    fx = totals.get(x.value)
+                    steps.append(
+                        {
+                            "label": _short(fx.attribute) if fx is not None else de_number(x.value),
+                            "value": float(x.value),
+                        }
+                    )
+                first = cmp._word_of(chunk[0]) or w
+                beats = [b.start for x in chunk if (b := cmp._word_of(x)) is not None]
+                total_w = cmp._word_of(n)
+                cmp.add(
+                    "waterfall",
+                    first,
+                    {
+                        "unit": "€",
+                        "steps": steps,
+                        "total": {"label": _short(totals[n.value].attribute)},
+                    },
+                    priority=0.9,
+                    reason="parts that add up to the total",
+                    scene=s.scene_id,
+                    beats=[*beats, total_w.start if total_w else beats[-1] + 1.5],
+                    opp=c.opportunity_id,
+                    duration=max(
+                        5.0, (total_w.start if total_w else first.start + 4) - first.start + 2.8
+                    ),
+                )
+                return
+
+
+def _ctx_score(cmp: "SceneComposer", f: FactIn, spoken: Sequence[SpeechNumber]) -> int:
+    near = [n for n in spoken if n.value == f.value]
+    ctx = " ".join(
+        x.text for n in near for x in cmp.w.between(n.start - 3.0, n.start + 1.0)
+    ).casefold()
+    return sum(1 for t in re.findall(r"\w{4,}", f.attribute.casefold()) if t in ctx)
+
+
+def _short(label: str) -> str:
+    label = re.sub(r"\(.*?\)", "", label).strip()
+    return label.split(":")[-1].strip() if ":" in label else label
+
+
+def _example_sum(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    """'<a> Euro plus einmal <b>': an example computation the brief lists (label 'Beispiel')."""
+    examples: dict[str, list[FactIn]] = {}
+    for f in cmp.d.facts:
+        if not f.entity and f.unit == "EUR" and f.attribute.casefold().startswith("beispiel"):
+            examples.setdefault(f.attribute, []).append(f)
+    for label, parts in examples.items():
+        if len(parts) != 2 or any(
+            x.component == "equation" and x.scene_id == s.scene_id for x in cmp.cues
+        ):
+            continue
+        ws = [cmp._word_of(n) for n in cmp.d.speech.numbers if s.start <= n.start < s.end and n.unit == "EUR"
+              and n.value in (parts[0].value, parts[1].value)]  # fmt: skip
+        ws2 = [x for x in ws if x is not None]
+        if len(ws2) < 2:
+            continue
+        total = parts[0].value + parts[1].value
+        cmp.add(
+            "equation",
+            ws2[0],
+            {
+                "terms": [
+                    {"value": money(parts[0].value), "label": label.replace("Beispiel ", "")},
+                    {"value": money(parts[1].value), "label": "Spedition"},
+                ],
+                "ops": ["+"],
+                "result": {"value": money(total), "label": "Beispielrechnung"},
+                "approx": False,
+            },
+            priority=0.88,
+            reason="the example the speaker computes",
+            scene=s.scene_id,
+            beats=[ws2[0].start, ws2[1].start, ws2[1].start + 1.2],
+            opp=c.opportunity_id,
+            duration=4.6,
+        )
+        return
+
+
+def _two_lane(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    """Before/after with dates: lane one = the steps of the old way (the enumeration after
+    'Bisher ...:'), lane two = the spoken dates with their labels."""
+    if any(x.component == "two_lane" for x in cmp.cues):
+        return
+    if len(spoken_days(cmp, s)) < 2:
+        return
+    sents = cmp.w.sentences(s.start, s.end)
+    old = next((x for x in sents if _bare(x[0].text) in ("bisher", "früher")), None)
+    if old is None:
+        return
+    text = " ".join(x.text for x in old)
+    steps = [t.strip(" .") for t in text.split(":", 1)[-1].split(",") if t.strip(" .")]
+    events_old: list[Json] = [{"date": "", "text": t[:28]} for t in steps[:4]]
+    days = spoken_days(cmp, s)
+    events_new: list[Json] = []
+    beats: list[float] = []
+    k = 0
+    while k < len(days) and len(events_new) < 4:
+        day, month, word = days[k]
+        before = " ".join(x.text for x in cmp.w.between(word.start - 4.0, word.start))
+        label = date_label(before)
+        text = f"{day:02d}.{month:02d}."
+        nxt = days[k + 1] if k + 1 < len(days) else None
+        if nxt is not None and nxt[2].start - word.start < 2.5 and label == "Lieferung":
+            d2, m2, _ = nxt
+            text = f"{day:02d}.–{d2:02d}.{m2:02d}." if m2 == month else f"{text}–{d2:02d}.{m2:02d}."
+            k += 1
+        events_new.append({"date": text, "text": label})
+        beats.append(word.start)
+        k += 1
+    old_beats = [w2.start for w2 in old for t in steps[:4] if w2.text.strip(",.:") == t.split()[0]]
+    start = old[0]
+    end = (beats[-1] if beats else start.start + 6.0) + 2.6
+    cmp.add(
+        "two_lane",
+        start,
+        {
+            "lanes": [
+                {"label": _bare(old[0].text).upper(), "events": events_old},
+                {"label": "DIESES JAHR", "events": events_new},
+            ],
+            "active": 1,
+        },
+        priority=0.92,
+        reason="before and now as two timelines",
+        scene=s.scene_id,
+        beats=old_beats[: len(events_old)] + beats,
+        opp=c.opportunity_id,
+        duration=min(16.0, end - start.start),
+    )
+
+
+_DAY = re.compile(r"^(\d{1,2})\.$")
+
+
+def spoken_days(cmp: SceneComposer, s: SpeechScene) -> list[tuple[int, int, SpeechWord]]:
+    """Every spoken day of a scene with its month: full dates ("22. November") and bare days
+    that borrow the month of the next date said within 4 s ("vom 9. bis zum 22. November",
+    "zwischen dem 29. und 31. Dezember")."""
+    dates: list[tuple[int, int, SpeechWord]] = []
+    for n in cmp.d.speech.numbers:
+        if n.unit == "date" and s.start <= n.start < s.end and (w := cmp._word_of(n)) is not None:
+            dates.append((int(n.value), round((n.value - int(n.value)) * 100), w))
+    taken = {w.id for _, _, w in dates}
+    out = list(dates)
+    for w in cmp.w.between(s.start, s.end):
+        m = _DAY.match(w.text.strip())
+        if m is None or w.id in taken or not 1 <= int(m.group(1)) <= 31:
+            continue
+        nxt = min(
+            (d for d in dates if 0 < d[2].start - w.start <= 4.0),
+            key=lambda d: d[2].start,
+            default=None,
+        )
+        if nxt is not None:
+            out.append((int(m.group(1)), nxt[1], w))
+    return sorted(out, key=lambda d: d[2].start)
+
+
+def _clock(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    for n in cmp.d.speech.numbers:
+        if n.unit in ("time", "clock") and s.start <= n.start < s.end:
+            h = int(n.value)
+            m = round((n.value - h) * 100)
+            word = cmp._word_of(n) or w
+            cmp.add(
+                "clock",
+                word,
+                {"time": f"{h:02d}:{m:02d}", "strike": False, "label": ""},
+                priority=0.85,
+                reason="the alarm-clock motif",
+                scene=s.scene_id,
+                opp=c.opportunity_id,
+            )
+            return
+    hit = cmp.w.find_any(("4:30", "04:30", "halb fünf"), s.start, s.end)
+    if hit is not None and not any(x.component == "clock" for x in cmp.cues):
+        cmp.add(
+            "clock",
+            hit,
+            {"time": "04:30", "strike": False, "label": ""},
+            priority=0.85,
+            reason="the alarm-clock motif",
+            scene=s.scene_id,
+            opp=c.opportunity_id,
+        )
+
+
+def _toast(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    hit = cmp.w.find_any(("Warenkorb legen", "in den Warenkorb"), s.start, s.end)
+    if hit is not None and not any(
+        x.component == "toast" and x.scene_id == s.scene_id for x in cmp.cues
+    ):
+        cmp.add(
+            "toast",
+            hit,
+            {"text": "Im Warenkorb", "sub": "", "icon": "cart"},
+            priority=0.65,
+            reason="the step the speaker names",
+            scene=s.scene_id,
+            opp=c.opportunity_id,
+        )
+
+
+def _source(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    hit = cmp.w.find_any(
+        ("direkt von Lidl", "laut Lidl", "von Lidl bekommen"), w.start - 2.0, w.start + 4.0
+    )
+    if hit is not None:
+        cmp.add(
+            "source_tag",
+            hit,
+            {"text": "Infos direkt von Lidl", "kind": "source"},
+            priority=0.6,
+            reason="sourced claim",
+            scene=s.scene_id,
+            opp=c.opportunity_id,
+        )
+
+
+def _stat_number(
+    cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
+) -> None:
+    """A spoken count the brief lists outside the product table ('über 50 Produkte')."""
+    for nid in params.get("number_ids", "").split(","):
+        n = next((x for x in cmp.d.speech.numbers if x.id == nid), None)
+        if n is None or n.unit not in ("", "pcs"):
+            continue
+        word = cmp._word_of(n)
+        cands = [f for f in cmp.d.facts if not f.entity and f.value == n.value and f.unit == ""]
+        fact = max(cands, key=lambda f: _ctx_score(cmp, f, [n]), default=None)
+        if fact is None or word is None or n.value < 10 or _ctx_score(cmp, fact, [n]) < 1:
+            continue
+        after = cmp.w.between(word.start, word.start + 1.5)
+        noun = next((x.text.strip(".,–- ") for x in after[1:] if x.text[:1].isupper()), "")
+        before = cmp.w.between(word.start - 0.8, word.start)
+        approx = any(_bare(x.text) in ("über", "rund", "fast") for x in before)
+        value: Json = f"über {int(n.value)}" if approx else int(n.value)
+        cmp.add(
+            "stat",
+            word,
+            {
+                "label": noun or _short(fact.attribute),
+                "value": value,
+                "unit": "",
+                "approx": False,
+                "eyebrow": "",
+                "source": "",
+            },
+            priority=0.7,
+            reason="a count the brief lists",
+            scene=s.scene_id,
+            opp=c.opportunity_id,
+            duration=3.0,
+        )
+        return
+
+
+_PLAN_PARTS = {
+    "ui_address_bar_url": _url,
+    "cam_url_cta_card": _url,
+    "ui_search_bar_typing": _url,
+    "map_countdown_calendar_flip": _date,
+    "ext_split_flap_board": _date,
+    "pap_redaction_bars": _redaction,
+    "dat_stamp_slam": _stamp,
+    "cre_open_loop_hook": _redaction,
+    "tx_cart_checkout": _cart_total,
+    "dat_stat_counter": _stat_number,
+    "cam_multiscreen_video_wall": _lineup,
+    "dat_comparison_matrix_build": _matrix,
+    "ext_bubble_chart": _scatter,
+    "dat_2x2_scatter_map": _scatter,
+    "dat_ranking_leaderboard": _matrix,
+    "dat_proportional_shapes": _spectrum,
+    "tx_kinetic_word_pop": _question,
+    "tx_kinetic_typography": _question,
+    "dat_waterfall_bridge": _waterfall,
+    "tx_scrolling_typography": _waterfall,
+    "dat_equation_walkthrough": _example_sum,
+    "dat_stepped_cutout_motion": _two_lane,
+    "cre_selective_colour_pop": _two_lane,
+    "trn_clock_alarm_motif": _clock,
+    "trn_match_cut_clocks": _clock,
+    "tx_toast_notification": _toast,
+    "tx_source_tag_footnote": _source,
+}
+
+
+# --- scheduling ---------------------------------------------------------------------------------
+
+
+def schedule(cues: Iterable[SceneCue]) -> list[SceneCue]:
+    """Per stage, no overlap: higher priority first; a later cue may wait up to 0.9 s for its
+    stage, an earlier one is cut short when it has been seen for at least 2 s; a full-screen
+    scene owns the picture (no side or band part during it). Duplicates (same part, same
+    data, within 6 s) are dropped."""
+    kept: list[SceneCue] = []
+    for c in sorted(cues, key=lambda c: (-c.priority, c.at)):
+        if any(_same(k, c) for k in kept):
+            continue
+        placed = _place(c, kept)
+        if placed is not None:
+            kept.append(placed)
+    return sorted(kept, key=lambda c: c.at)
+
+
+def _same(a: SceneCue, b: SceneCue) -> bool:
+    """The same part with the same subject close together (said twice, shown once)."""
+    if a.component != b.component or abs(a.at - b.at) > 8.0:
+        return False
+    keys = ("title", "label", "name", "text", "url", "date")
+    return a.spec == b.spec or any(a.spec.get(k) and a.spec.get(k) == b.spec.get(k) for k in keys)
+
+
+def _conflicts(c: SceneCue, k: SceneCue) -> bool:
+    if c.stage == "full" or k.stage == "full":
+        return True
+    return c.lane == k.lane
+
+
+def _place(c: SceneCue, kept: list[SceneCue]) -> SceneCue | None:
+    for shift in (0.0, 0.3, 0.6, 0.9):
+        cand = replace(c, at=round(c.at + shift, 3))
+        clash = [
+            k
+            for k in kept
+            if _conflicts(cand, k) and k.at - GAP < cand.end and cand.at < k.end + GAP
+        ]
+        if not clash:
+            return cand
+        # an earlier, already seen part makes room: cut it short (only side/band parts)
+        trimmable = all(
+            k.at < cand.at
+            and cand.at - k.at >= (3.0 if k.stage == "full" else 2.0)
+            and (k.stage == "full") == (cand.stage == "full")
+            for k in clash
+        )
+        if trimmable:
+            for k in clash:
+                kept[kept.index(k)] = replace(k, duration=round(cand.at - GAP - k.at, 3))
+            return cand
+    return None

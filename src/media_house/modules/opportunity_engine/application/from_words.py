@@ -15,17 +15,26 @@ from media_house.modules.opportunity_engine.application.plan import (
     speech_from_truth,
 )
 from media_house.modules.opportunity_engine.application.suggestions import Suggestions, suggest
+from media_house.modules.opportunity_engine.domain.brief_tables import parse_brief_tables
 from media_house.modules.opportunity_engine.domain.compliance import ComplianceRules
 from media_house.modules.opportunity_engine.domain.model import (
     AssetInventory,
     Catalog,
+    FactIn,
     OpportunityPlan,
     Profile,
+    Speech,
+)
+from media_house.modules.opportunity_engine.domain.scenes import (
+    ComposeInput,
+    SceneComposer,
+    SceneCue,
 )
 from media_house.modules.spoken_truth.application.contracts import (
     BuildSpokenTruthCommand,
     SpokenTruthBuilder,
     WordIn,
+    parse_facts,
 )
 
 
@@ -53,12 +62,16 @@ class SuggestCommand:
     script_text: str | None = None
     sponsored: bool = True
     fps: float = 25.0
+    #: Products with a supplied picture (their names as the brief writes them).
+    pictures: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
 class SuggestResult:
     plan: OpportunityPlan
     suggestions: Suggestions
+    #: The plan realised as data-filled scene parts on the timeline (``scenes``).
+    scenes: tuple[SceneCue, ...] = ()
 
 
 class SuggestFromWords:
@@ -86,4 +99,29 @@ class SuggestFromWords:
                 sponsored=cmd.sponsored,
             )
         )
-        return SuggestResult(plan, suggest(plan, speech_from_truth(truth)))
+        speech = speech_from_truth(truth, fps=cmd.fps)
+        return SuggestResult(plan, suggest(plan, speech), compose_scenes(plan, speech, cmd))
+
+
+def compose_scenes(
+    plan: OpportunityPlan, speech: Speech, cmd: SuggestCommand
+) -> tuple[SceneCue, ...]:
+    """The chosen opportunities as scene parts, filled from the verified facts of the script."""
+    if not cmd.script_text:
+        return ()
+    facts = tuple(
+        FactIn(f.label, f.value, f.unit, f.entity, f.attribute)
+        for f in parse_facts(cmd.script_text)
+    )
+    tables = parse_brief_tables(cmd.script_text, {f.entity for f in facts if f.entity})
+    return SceneComposer(
+        ComposeInput(
+            speech=speech,
+            facts=facts,
+            chosen=plan.chosen,
+            pictures=frozenset(cmd.pictures),
+            labels=tables.labels,
+            winners=tables.winners,
+            titles=tables.titles,
+        )
+    ).compose()

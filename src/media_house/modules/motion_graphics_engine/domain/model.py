@@ -122,6 +122,8 @@ class GraphicContent:
     emphasis: int | None = None
     #: Table cells: matrix rows (first row = column heads) or timeline events (lane, date, text).
     rows: tuple[tuple[str, ...], ...] = ()
+    #: ``SCENE`` only: the JSON spec of the scene part (``headline`` names the component).
+    scene: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

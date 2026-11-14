@@ -23,6 +23,11 @@ from media_house.modules.motion_graphics_engine.domain.model import (
     StyleFacts,
 )
 from media_house.modules.motion_graphics_engine.domain.profile import JsonValue
+from media_house.modules.motion_graphics_engine.domain.scene_parts import (
+    SCENE_PARTS,
+    scene_spec,
+    skin_of,
+)
 from media_house.modules.motion_graphics_engine.domain.values import (
     ChartKind,
     EventKind,
@@ -30,7 +35,7 @@ from media_house.modules.motion_graphics_engine.domain.values import (
 )
 
 #: Bump when a skin's scene code or params change: it is part of the render identity.
-SKINS_VERSION = 1
+SKINS_VERSION = 2
 
 _DEFAULT_COLOURS = {
     "red": "#C4131A",
@@ -55,6 +60,7 @@ _FACES = {
     "heavy": ("anton", 400),
     "body": ("poppins", 800),
     "text": ("poppins", 700),
+    "regular": ("poppins", 400),
 }
 
 
@@ -90,6 +96,8 @@ def skin_name(request: GraphicRequest, feel: str = "comic") -> str | None:
 
 def _skin_for(request: GraphicRequest) -> str | None:
     kind, c = request.kind, request.content
+    if kind is GraphicKind.SCENE:
+        return skin_of(c.headline) if c.headline in SCENE_PARTS else None
     if kind is GraphicKind.RANK_CARD:
         return "product_showcase" if c.variant == "intro" else "rank_slam"
     if kind is GraphicKind.SPEC_CARD:
@@ -133,6 +141,16 @@ def room_for_skin(composition: Composition) -> dict[str, JsonValue]:
     """The zone a skin draws in: the planner's rectangle, grown into its side band when it is a
     small landscape zone (full-frame cards, portrait and wide zones keep the planner's own)."""
     r, w, h = composition.rect, composition.width, composition.height
+    if composition.kind is GraphicKind.SCENE and not composition.full_frame:
+        if composition.zone == "lower_third_band":  # a wide strip low in the picture
+            return {
+                "left": round(0.06 * w), "top": round(0.68 * h),
+                "width": round(0.88 * w), "height": round(0.22 * h),
+            }  # fmt: skip
+        width, height = round(0.33 * w), round(0.66 * h)  # the free band beside the speaker
+        left_side = r.left + r.width / 2 < w / 2
+        left = round(0.035 * w) if left_side else round(w - 0.035 * w - width)
+        return {"left": left, "top": round(0.17 * h), "width": width, "height": height}
     if composition.kind is GraphicKind.COMPARISON_MATRIX:  # the five products side by side: big
         return {
             "left": round(0.07 * w), "top": round(0.12 * h),
@@ -186,6 +204,26 @@ def _seed(request_id: str) -> int:
     return int(hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:8], 16)
 
 
+def _local_beats(spec: dict[str, JsonValue], impact: float) -> dict[str, JsonValue]:
+    """Beats the planner gives relative to the fully-in moment (``beats_at``, the spoken words)
+    -> the part's local seconds (``beats``); the same for matrix winners (``winner_beats``)."""
+    out = dict(spec)
+    rel = spec.get("beats_at")
+    if isinstance(rel, list):
+        out["beats"] = [
+            round(impact + float(b), 3) for b in rel if isinstance(b, (int, float))
+        ]
+    wins = spec.get("winner_beats")
+    if isinstance(wins, list):
+        moved: list[JsonValue] = []
+        for w in wins:
+            at = w.get("at") if isinstance(w, dict) else None
+            if isinstance(w, dict) and isinstance(at, (int, float)):
+                moved.append({**w, "at": round(impact + float(at), 3)})
+        out["winner_beats"] = moved
+    return out
+
+
 def plan_skin(
     request: GraphicRequest,
     composition: Composition,
@@ -225,6 +263,15 @@ def plan_skin(
             "data": [[d.label, d.value.numerator / d.value.denominator, d.unit] for d in c.data],
             "rows": [list(r) for r in c.rows],
             "rank_label": rank_label.upper(),
+            "scene": _local_beats(scene_spec(c.scene), _impact(animation, duration))
+            if request.kind is GraphicKind.SCENE
+            else {},
         },
     }
+    if request.kind is GraphicKind.SCENE:
+        params["side"] = (
+            "left"
+            if composition.rect.left + composition.rect.width / 2 < composition.width / 2
+            else "right"
+        )
     return SkinPlan(skin=name, params=params)
