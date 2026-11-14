@@ -25,7 +25,7 @@ Numbers, no celebration. What is built, what it measured, what is not done.
 
 ## Not done (the prompt asked; no number exists)
 
-1. **No pipeline wiring.** The planner outputs `GraphicSuggestion`/`FootageSuggestion`/`EditSuggestion`; `media_pipeline`
+1. **Pipeline wiring: done for graphics (`--opportunities --graphics-feel clean`, commit bb1deb2); no finished video exists.** A real run added 9 opportunity graphics (55 total, all drawn). The Resolve render then failed (`Error decoding full resolution media ... .mov` at 1:18, Resolve crashed; a retry hit a lost connection) and the owner stopped the cycle. Footage, edit moves and the screen plan are still not applied. Earlier note: **No pipeline wiring.** The planner outputs `GraphicSuggestion`/`FootageSuggestion`/`EditSuggestion`; `media_pipeline`
    does not call it yet, so no video changed. Next step: a pipeline task that builds SpokenTruth from the stored transcripts,
    plans, and feeds `GraphicOrder`s (mapping exists for chart counter, rank card, url card, deadline chip) plus the screen plan to the compiler.
 2. **No improved video, before/after reel, coverage visualisation of a rendered video.**
