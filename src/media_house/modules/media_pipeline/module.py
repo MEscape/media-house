@@ -26,6 +26,7 @@ from media_house.modules.music_and_sound_design.application.contracts import (
     SoundDesignPlanner,
     SoundStemRenderer,
 )
+from media_house.modules.opportunity_engine.application.contracts import OpportunitySuggester
 from media_house.modules.pacing_intelligence.application.contracts import PacingAnalyzer
 from media_house.modules.proxy_manager.application.contracts import ProxyManager
 from media_house.modules.quality_control.application.contracts import QualityAnalyzer
@@ -92,6 +93,7 @@ class MediaPipelineModule:
                     thumbnail_designer=c.resolve(ThumbnailDesigner),
                     reaction_suggester=c.resolve(ReactionSuggester),
                     media_analyzer=c.resolve(MediaAnalyzer),
+                    opportunities=c.resolve(OpportunitySuggester),
                     reactions=c.resolve(ReactionCollection),
                 ),
             ),

@@ -293,6 +293,8 @@ class RunConfig(BaseModel):
     story_llm: bool | None = None
     #: The text of the per-video context file (``--context``), background for the story model.
     story_context: str | None = None
+    #: The text of ``--script``: on-screen figure text is grounded in it.
+    script_text: str | None = None
     #: Brand slot -> library asset id (``scratch/import_brand_assets.py`` prints them).
     brand_assets: dict[str, str] | None = None
     edit_profile: str | None = None
@@ -312,6 +314,11 @@ class RunConfig(BaseModel):
     output_resolution: str | None = None
     format_profile: str | None = None
     sponsored: bool | None = None
+    #: Plan the graphics with the Opportunity Engine (needs ``--script``).
+    opportunities: bool | None = None
+    graphics_feel: str | None = None
+    #: The whole text of ``--script`` (facts table, scenes): the number truth.
+    opportunity_script: str | None = None
     graphics_profile: str | None = None
     caption_profile: str | None = None
     transition_profile: str | None = None
@@ -322,6 +329,7 @@ class RunConfig(BaseModel):
     vfx_overrides: dict[str, str | int | float | bool | list[str]] | None = None
     layer4_render: bool | None = None
     jump_cut_zoom: float | None = None
+    cut_punch: float | None = None
     camera_beat: float | None = None
     #: A Short from the long edit: the best (low, high) seconds highlight only.
     edit_excerpt: tuple[float, float] | None = None
@@ -637,6 +645,17 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         default=None,
         help='a sponsored video: the mandatory "Werbung" label is planned',
+    )
+    add(
+        "--opportunities",
+        action="store_true",
+        default=None,
+        help="plan graphics over the whole timeline with the Opportunity Engine (needs --script)",
+    )
+    add(
+        "--graphics-feel",
+        choices=("comic", "clean"),
+        help="look of the information graphics: comic (default) or clean (hairline cards)",
     )
     for module in ("graphics", "caption", "transition", "vfx", "sound"):
         add(
@@ -1143,6 +1162,7 @@ def settings_from(config: RunConfig) -> StageSettings:
         story_format=config.story_format,
         story_llm=bool(config.story_llm),
         story_context=config.story_context or "",
+        script_text=config.script_text or "",
         brand_assets=tuple(sorted((config.brand_assets or {}).items())),
         edit_profile=config.edit_profile,
         edit_target_seconds=config.edit_target_seconds,
@@ -1164,6 +1184,9 @@ def settings_from(config: RunConfig) -> StageSettings:
         output_resolution=parse_resolution(config.output_resolution, "--output-resolution"),
         format_profile=config.format_profile,
         sponsored=bool(config.sponsored),
+        opportunities=bool(config.opportunities),
+        graphics_feel=config.graphics_feel,
+        opportunity_script=config.opportunity_script or "",
         graphics_profile=config.graphics_profile,
         caption_profile=config.caption_profile,
         transition_profile=config.transition_profile,
@@ -1171,6 +1194,7 @@ def settings_from(config: RunConfig) -> StageSettings:
         sound_profile=config.sound_profile,
         sound_overrides=_overrides(config.sound_overrides),
         jump_cut_zoom=config.jump_cut_zoom or 1.0,
+        cut_punch=config.cut_punch or 0.0,
         camera_beat=config.camera_beat,
         edit_excerpt=config.edit_excerpt,
         edit_excerpt_mode=config.edit_excerpt_mode or "condensed",
@@ -1449,6 +1473,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "output_resolution",
                 "format_profile",
                 "sponsored",
+                "opportunities",
+                "graphics_feel",
                 "graphics_profile",
                 "caption_profile",
                 "transition_profile",
@@ -1523,6 +1549,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         if merged.cpu_only:
             print("cpu-only: models run on the CPU")
         print()
+        if args.script is not None:
+            spoken = parse_script(args.script.read_text(encoding="utf-8")).sentences
+            merged = merged.model_copy(
+                update={"script_text": " ".join(x.text for x in spoken if x.usable)}
+            )  # only what is SAID: stage directions never become on-screen text
+            merged = merged.model_copy(
+                update={"opportunity_script": args.script.read_text(encoding="utf-8")}
+            )
         settings = settings_from(merged)
         if args.script is not None:
             if not args.project:

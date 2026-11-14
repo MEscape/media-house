@@ -177,6 +177,7 @@ from media_house.modules.music_and_sound_design.application.contracts import (
     SoundDesignPlanner,
     SoundStemRenderer,
 )
+from media_house.modules.opportunity_engine.application.contracts import OpportunitySuggester
 from media_house.modules.pacing_intelligence.application.contracts import (
     AnalyzePacingCommand,
     PacingAnalysis,
@@ -358,6 +359,9 @@ class StageSettings:
     story_llm: bool = False
     #: The creator's per-video context (``pipeline-context.md``), background for the story model.
     story_context: str = ""
+    #: The owner's script: figure text on screen is grounded in it (a misheard date is repaired,
+    #: a number the script never says is withheld). Empty = no script.
+    script_text: str = ""
     #: Brand slot -> Media Library asset id (``wolf_mascot``, ``fire_plate`` ...), sorted pairs.
     brand_assets: tuple[tuple[str, str], ...] = ()
     #: A project run: these recordings, in this order, make ONE video; the first is the anchor
@@ -419,6 +423,12 @@ class StageSettings:
     format_profile: str | None = None
     #: A sponsored video (the "Werbung" label is mandatory over the whole timeline).
     sponsored: bool = False
+    #: Plan the graphics of the whole timeline with the Opportunity Engine (needs
+    #: ``opportunity_script``: the owner's whole script with its facts table, the number truth).
+    opportunities: bool = False
+    #: ``craft.feel`` of the graphics (``comic`` or ``clean``); ``None`` = the profile's own.
+    graphics_feel: str | None = None
+    opportunity_script: str = ""
     #: Per-module profiles; ``None`` = the module's own mapping of the style's format profile.
     graphics_profile: str | None = None
     caption_profile: str | None = None
@@ -435,6 +445,8 @@ class StageSettings:
     layer4_render: bool = True
     #: Tightest framing of the camera moves on the talking picture; 1.0 = off.
     jump_cut_zoom: float = 1.0
+    #: Every second clip of a jump-cut run framed this much tighter (0.08 = 108 %); 0 = off.
+    cut_punch: float = 0.0
     #: Screen recordings shown as their page only: (asset id, x, y, w, h), sorted.
     screen_windows: tuple[tuple[str, float, float, float, float], ...] = ()
     #: ``crop`` (the page fills the frame) or ``card`` (the whole page floats over a ground).
@@ -642,6 +654,7 @@ class ModuleExecutors:
         reaction_suggester: ReactionSuggester | None = None,
         reactions: ReactionCollection | None = None,
         media_analyzer: MediaAnalyzer | None = None,
+        opportunities: OpportunitySuggester | None = None,
     ) -> None:
         self._library = library
         self._media_analyzer = media_analyzer
@@ -676,6 +689,7 @@ class ModuleExecutors:
         self._mix_attacher = mix_attacher
         self._quality_analyzer = quality_analyzer
         self._settings = settings or StageSettings()
+        self._opportunities = opportunities
         self._thumbnail_designer = thumbnail_designer
         self._reaction_suggester = reaction_suggester
         self._reactions = reactions
@@ -1475,6 +1489,9 @@ class ModuleExecutors:
             sponsored=s.sponsored,
             transcript=self._transcripts(job),
             video=self._upstream(job, TaskKind.VIDEO_ANALYSIS, VideoAnalysis),
+            script_text=s.script_text,
+            opportunities=self._opportunities if s.opportunities else None,
+            opportunity_script=s.opportunity_script,
             product_images=dict(s.product_images),
             wishes=s.graphic_wishes,
             product_cards=s.product_cards,
@@ -1485,7 +1502,10 @@ class ModuleExecutors:
         command = PlanGraphicsCommand(
             brief=brief,
             style=basis.style.ref,
-            config=MotionGraphicsConfig(profile=profile),
+            config=MotionGraphicsConfig(
+                profile=profile,
+                overrides={"craft.feel": s.graphics_feel} if s.graphics_feel else {},
+            ),
             render=s.layer4_render,
         )
         match self._graphics_planner.execute(command, job.ctx):
@@ -1815,6 +1835,7 @@ class ModuleExecutors:
             config = CompilerConfig(
                 derivative_policy=DerivativePolicy(s.timeline_derivatives or "original"),
                 jump_cut_zoom=s.jump_cut_zoom,
+                cut_punch=s.cut_punch,
                 camera_beat=s.camera_beat,
                 screen_windows=s.screen_windows,
                 screen_style=s.screen_style,

@@ -6,6 +6,7 @@ and ``EditSuggestion``. Components that do not exist yet stay in the plan's gaps
 text that was spoken or comes from the ledger; nothing is invented.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 
@@ -116,4 +117,47 @@ def _graphic(
         n = nums.get(params.get("number_ids", "").split(",")[0])
         if n is not None and n.unit == "date":
             return make("deadline_chip", "accent", {"date": _date(n.value)})
+    if comp in _NUMBER_FACES:
+        return _number_graphic(c, params, nums, make)
     return None
+
+
+#: Components that put ONE verified number on screen (the rest of the catalog needs parts that do
+#: not exist yet).
+_NUMBER_FACES = frozenset({"dat_stat_counter", "tx_kinetic_word_pop", "dat_gauge_speedometer"})
+_UNIT_TEXT = {"s": "Sekunden", "m": "m", "%": "%", "kg": "kg", "g": "g", "EUR": "€"}
+
+
+def _display(n: SpeechNumber) -> str:
+    value = n.value.normalize()
+    text = f"{value:f}".replace(".", ",")
+    if n.unit == "EUR":
+        return f"{n.value:.2f}".replace(".", ",") + " €"
+    unit = _UNIT_TEXT.get(n.unit, "")
+    return f"{text} {unit}".strip()
+
+
+def _fact_parts(fact: str) -> tuple[str, str]:
+    """The last word of a fact label names the attribute: "Pure Impact Brenndauer"."""
+    head, _, tail = fact.rpartition(" ")
+    return head, tail
+
+
+def _number_graphic(
+    c: Chosen,
+    params: dict[str, str],
+    nums: dict[str, SpeechNumber],
+    make: Callable[[str, str, dict[str, str]], GraphicSuggestion],
+) -> GraphicSuggestion | None:
+    """A number the speaker says AND the brief's table contains, with the table's own label.
+    A number without a fact has no label to show and no verification: it stays unshown."""
+    n = nums.get(params.get("number_ids", "").split(",")[0])
+    if n is None or n.status != "verified" or not n.fact:
+        return None
+    entity, attribute = _fact_parts(n.fact)
+    if n.unit == "EUR":
+        cents = int((n.value * 100).to_integral_value())
+        return make("price_tag", "tag", {"price": str(cents), "product": entity, "label": "NUR"})
+    if c.realisation.component == "dat_stat_counter":
+        return make("chart", "counter", {"title": attribute or entity, "value": _display(n)})
+    return make("callout", "accent", {"text": _display(n), "label": (attribute or entity).upper()})

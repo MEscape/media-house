@@ -7,7 +7,12 @@ from typing import Any
 from media_house.modules.opportunity_engine.domain.catalog import catalog_from_dicts
 from media_house.modules.opportunity_engine.domain.compliance import ComplianceRules
 from media_house.modules.opportunity_engine.domain.evaluate import GoldItem
-from media_house.modules.opportunity_engine.domain.model import Catalog, Profile
+from media_house.modules.opportunity_engine.domain.model import (
+    AssetInventory,
+    Catalog,
+    Profile,
+    Reaction,
+)
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -68,3 +73,27 @@ def load_gold(path: Path) -> tuple[GoldItem, ...]:
         )
         for i in d["items"]
     )
+
+
+def load_inventory(path: Path) -> AssetInventory:
+    d = _load(path)
+    return AssetInventory(
+        talking_head=bool(d.get("talking_head", True)),
+        speaker_matte=bool(d.get("speaker_matte", False)),
+        screen_recording=bool(d.get("screen_recording", False)),
+        reactions=tuple(Reaction(str(r)) for r in d.get("reactions", ())),
+        packshots=tuple(str(p) for p in d.get("packshots", ())),
+        fireworks_background=bool(d.get("fireworks_background", False)),
+        logos=tuple(str(x) for x in d.get("logos", ())),
+        archive=bool(d.get("archive", False)),
+        flyer=bool(d.get("flyer", False)),
+        alarm_gag=bool(d.get("alarm_gag", False)),
+        music=bool(d.get("music", True)),
+        sfx=bool(d.get("sfx", True)),
+    )
+
+
+def data_root() -> Path:
+    """The folder with ``catalog/`` and ``compliance/``: the source checkout (this file is
+    ``<root>/src/media_house/modules/opportunity_engine/infrastructure/data_files.py``)."""
+    return Path(__file__).resolve().parents[5]

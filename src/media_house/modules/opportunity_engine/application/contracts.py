@@ -9,6 +9,13 @@ coverage of the draft timeline.
 
 from typing import Protocol
 
+from media_house.modules.opportunity_engine.application.from_words import (
+    PlanningData,
+    SuggestCommand,
+    SuggestFromWords,
+    SuggestResult,
+    TimedWord,
+)
 from media_house.modules.opportunity_engine.application.plan import (
     Inventory,
     PlanOpportunitiesCommand,
@@ -45,6 +52,12 @@ class OpportunityPlanner(Protocol):
     def plan(self, cmd: PlanOpportunitiesCommand) -> OpportunityPlan: ...
 
 
+class OpportunitySuggester(Protocol):
+    """Words of an edit timeline (+ script) -> what to show where (the pipeline's entry point)."""
+
+    def suggest(self, cmd: SuggestCommand) -> SuggestResult: ...
+
+
 __all__ = [
     "AssetInventory",
     "Catalog",
@@ -60,13 +73,19 @@ __all__ = [
     "Inventory",
     "OpportunityPlan",
     "OpportunityPlanner",
+    "OpportunitySuggester",
     "PlanOpportunitiesCommand",
     "PlanOpportunitiesUseCase",
+    "PlanningData",
     "Profile",
     "Reaction",
     "Rejected",
     "RenderedText",
+    "SuggestCommand",
+    "SuggestFromWords",
+    "SuggestResult",
     "Suggestions",
+    "TimedWord",
     "check_numbers",
     "evaluate",
     "speech_from_truth",

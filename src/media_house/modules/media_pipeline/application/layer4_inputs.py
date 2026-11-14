@@ -33,6 +33,7 @@ from media_house.modules.media_pipeline.application.edit_view import (
     rat,
     seconds,
 )
+from media_house.modules.media_pipeline.application.script_grounding import ground_concept
 from media_house.modules.motion_graphics_engine.application.contracts import (
     BriefSection,
     ChartKind,
@@ -65,6 +66,12 @@ from media_house.modules.music_and_sound_design.application.contracts import (
 )
 from media_house.modules.music_and_sound_design.application.contracts import (
     EditRef as SoundEditRef,
+)
+from media_house.modules.opportunity_engine.application.contracts import (
+    GraphicSuggestion,
+    OpportunitySuggester,
+    SuggestCommand,
+    TimedWord,
 )
 from media_house.modules.transition_engine.application.contracts import (
     AudioBridgeMark,
@@ -106,6 +113,9 @@ _GRAPHIC_REVEALS = {
     GraphicKind.URL_CARD: "typing",
 }
 _ENTRY_EVENTS = {"pop_in": "pop_in", "slide_in": "fly_in", "wipe_in": "fly_in"}
+#: How far into its entry a graphic "appears" for the ear: a pop is heard when the shape starts
+#: to grow, not when it has settled (a share of start -> peak; the others land on arrival).
+_APPEARS = {"pop_in": 0.4, "price_reveal": 0.4}
 #: A price, a rank or a product reveal is a key moment by what it says, however calm its motion
 #: (a graphic's own strength follows its animation intensity: 2 of 4 is 0.5).
 _REVEAL_STRENGTH = 0.8
@@ -272,6 +282,9 @@ def graphics_brief(
     wishes: Sequence["GraphicWish"] = (),
     product_cards: Sequence[tuple[str, str, tuple[tuple[str, str], ...]]] = (),
     end_screen: bool | None = None,
+    script_text: str = "",
+    opportunities: OpportunitySuggester | None = None,
+    opportunity_script: str = "",
 ) -> GraphicsBrief:
     """Sections with their rank and product facts (content's ``commerce_facts`` of the words
     heard in them, each with the time it is spoken), editorial GRAPHIC requests, the text the
@@ -319,20 +332,24 @@ def graphics_brief(
             )
         )
     by_section = {s.section_id: s.product_id for s in sections}
+    timeline_words = _timeline_words(heard)
     graphics = tuple(
         EditorialGraphic(
             request_id=e.request_id,
             intent=Intent(e.intent),
             timeline_at=e.timeline_at,
             priority=e.priority,
-            concept=e.concept or e.reason,
+            concept=shown,
             section_id=e.section_id,
             duration=e.duration,
             product_id=by_section.get(e.section_id or ""),
             reason=e.reason,
+            # the SPOKEN words time it (what the recogniser heard), the script's words are shown
+            spoken_at=_said_at(timeline_words, e.concept or "", e.timeline_at),
         )
         for e in view.effects_of("graphic")
         if e.intent in {i.value for i in Intent}
+        and (shown := ground_concept(e.concept or e.reason, script_text)) is not None
     )
     return GraphicsBrief(
         anchor_asset_id=view.anchor_asset_id,
@@ -349,11 +366,87 @@ def graphics_brief(
         products=tuple(products),
         on_screen=on_screen_text(view, video),
         end_screen=end_screen,
-        orders=(
-            *spoken_urls(heard),
-            *card_orders(heard, product_cards, products),
-            *wished(heard, wishes),
+        orders=_merged(
+            (
+                *spoken_urls(heard),
+                *card_orders(heard, product_cards, products),
+                *wished(heard, wishes),
+            ),
+            opportunity_orders(heard, opportunities, opportunity_script, sponsored=sponsored),
         ),
+    )
+
+
+#: A suggestion this close to an order of the same kind is the same graphic.
+_SAME_MOMENT = Fraction(5, 2)
+
+
+def _merged(
+    owned: Sequence[GraphicOrder], suggested: Sequence[GraphicOrder]
+) -> tuple[GraphicOrder, ...]:
+    """The owner's orders and the legacy planners' first; a suggestion only fills what they left."""
+    kept = list(owned)
+    for o in suggested:
+        if not any(k.kind is o.kind and abs(fr(k.at) - fr(o.at)) < _SAME_MOMENT for k in kept):
+            kept.append(o)
+    return tuple(kept)
+
+
+def opportunity_orders(
+    heard: Mapping[str, _Heard],
+    suggester: OpportunitySuggester | None,
+    script_text: str,
+    *,
+    sponsored: bool,
+) -> tuple[GraphicOrder, ...]:
+    """The Opportunity Engine's graphics for the words of this edit, as orders. Needs the owner's
+    whole script (the number truth): without it nothing is suggested, never a guess."""
+    if suggester is None or not script_text:
+        return ()
+    words = _timeline_words(heard)
+    if len(words) < 2:
+        return ()
+    timed = tuple(
+        TimedWord(w, float(t), float(words[i + 1][1]) if i + 1 < len(words) else float(t) + 0.3)
+        for i, (w, t) in enumerate(words)
+    )
+    result = suggester.suggest(
+        SuggestCommand("edit", timed, script_text=script_text, sponsored=sponsored)
+    )
+    orders = (_order(g, n) for n, g in enumerate(result.suggestions.graphics))
+    return tuple(o for o in orders if o is not None)
+
+
+def _order(g: GraphicSuggestion, n: int) -> GraphicOrder | None:
+    slots: dict[str, SlotValue]
+    sl = g.slots
+    if g.kind == "chart" and "value" in sl:
+        slots = {"title": sl.get("title", ""), "values": ((sl.get("title", ""), sl["value"]),)}
+    elif g.kind == "rank_card" and sl.get("rank", "").isdigit():
+        slots = {"rank": int(sl["rank"])}
+    elif g.kind == "url_card" and "url" in sl:
+        slots = {"url": sl["url"]}
+    elif g.kind == "deadline_chip" and "date" in sl:
+        slots = {"label": "NUR BIS", "date": sl["date"]}
+    elif g.kind == "price_tag" and sl.get("price", "").isdigit():
+        slots = {
+            "price": int(sl["price"]),
+            "product": sl.get("product", ""),
+            "label": sl.get("label", ""),
+        }
+    elif g.kind == "callout" and "text" in sl:
+        slots = {"text": sl["text"], "label": sl.get("label", "")}
+    else:
+        return None
+    return GraphicOrder(
+        kind=GraphicKind(g.kind),
+        at=rat(Fraction(str(g.at)) + Fraction(3, 25)),
+        slots=slots,
+        variant=g.variant,
+        duration=rat(Fraction(str(g.duration))) if g.duration > 0 else None,
+        request_id=f"opp:{n}:{g.request_id}",
+        priority=0.7,
+        reason=g.reason or "the opportunity plan",
     )
 
 
@@ -382,6 +475,32 @@ def _timeline_words(heard: Mapping[str, _Heard]) -> list[tuple[str, Fraction]]:
 
 def _bare_word(text: str) -> str:
     return re.sub(r"\W+", "", text.casefold())
+
+
+#: A figure is said within this long of where its request was placed (before, after).
+_SAID_BEFORE = Fraction(3)
+_SAID_AFTER = Fraction(40)
+
+
+def _said_at(
+    words: Sequence[tuple[str, Fraction]], concept: str, near: Rational | None
+) -> Rational | None:
+    """When the figure a request names is spoken: the time of its number in the first part of
+    ``concept`` ("Brenndauer von 140 Sekunden" -> when "140" is said), the occurrence closest after
+    the request's own time. ``None`` when the words do not carry it (the request time stays)."""
+    phrase = [b for b in (_bare_word(w) for w in concept.split(", ")[0].split()) if b]
+    if not phrase or near is None or not any(ch.isdigit() for b in phrase for ch in b):
+        return None
+    bare = [_bare_word(w) for w, _ in words]
+    anchor = next(i for i, b in enumerate(phrase) if any(ch.isdigit() for ch in b))
+    at = fr(near)
+    hits = [
+        words[i + anchor][1]
+        for i in range(len(bare) - len(phrase) + 1)
+        if bare[i : i + len(phrase)] == phrase
+        and at - _SAID_BEFORE <= words[i + anchor][1] <= at + _SAID_AFTER
+    ]
+    return rat(min(hits, key=lambda t: abs(t - at))) if hits else None
 
 
 def wished(heard: Mapping[str, _Heard], wishes: Sequence[GraphicWish]) -> tuple[GraphicOrder, ...]:
@@ -818,6 +937,7 @@ def _graphic_events(plan: GraphicsPlan) -> Iterable[SyncEvent]:
     """A graphic's arrival (the peak of its entry) and its emphasis beats. Exits and captions'
     own graphics are not moments a sound follows."""
     items = {g.graphic_id: g for g in plan.graphics if g.status in _PLANNED}
+    starts = {e.graphic_id: e.timeline_at for e in plan.events if e.kind is EventKind.ENTER_START}
     for index, event in enumerate(plan.events):
         item = items.get(event.graphic_id)
         if item is None or event.timeline_at is None:
@@ -835,6 +955,11 @@ def _graphic_events(plan: GraphicsPlan) -> Iterable[SyncEvent]:
                 if request.content.variant in ("showcase", "gallery"):
                     kind = "showcase"  # a full-screen card: a riser leads into it
         if kind:
+            at = event.timeline_at
+            start = starts.get(event.graphic_id)
+            if event.kind is EventKind.ENTER_PEAK and start is not None and kind in _APPEARS:
+                span = fr(at) - fr(start)
+                at = rat(fr(start) + span * Fraction(_APPEARS[kind]).limit_denominator(100))
             reveal = event.kind is EventKind.ENTER_PEAK and (
                 kind in _GRAPHIC_REVEALS.values() or kind == "showcase"
             )
@@ -842,7 +967,7 @@ def _graphic_events(plan: GraphicsPlan) -> Iterable[SyncEvent]:
                 event_id=f"{event.graphic_id}:{event.kind.value}:{index}",
                 source=EventSource.GRAPHICS,
                 kind=kind,
-                timeline_at=event.timeline_at,
+                timeline_at=at,
                 # a graphic's own weight counts too: an ordered card is a moment worth a sound
                 strength=max(event.strength, _REVEAL_STRENGTH)
                 if reveal

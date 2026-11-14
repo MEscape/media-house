@@ -22,7 +22,9 @@ _FIGURE = re.compile(r"\d")
 _QUALIFIERS = frozenset(
     {"über", "unter", "bis", "ab", "nur", "circa", "ca", "mehr", "rund", "etwa", "genau", "von"}
 )
-_ANCHORED = 0.6
+_ANCHORED = 0.75
+#: Words without a figure survive (an ad-lib close to the script) only above this similarity.
+_KEEP = 0.6
 
 
 def _norm(text: str) -> str:
@@ -105,7 +107,7 @@ def ground_concept(concept: str, script: str) -> str | None:
     * the script contains the concept (ignoring case and punctuation): unchanged;
     * a close passage exists: that passage, in the script's own spelling;
     * else, a concept with a figure the script lacks: ``None`` (never show an unverified number);
-    * else (words only, no figure): unchanged.
+    * else (words only): kept when somewhat similar to the script, else ``None``.
     """
     if not script.strip() or not concept.strip():
         return concept
@@ -126,4 +128,6 @@ def ground_concept(concept: str, script: str) -> str | None:
         digits = set(re.findall(r"\d+", _norm(concept)))
         return concept if digits <= set(re.findall(r"\d+", haystack)) else None
     score, passage = _best(concept, tokens, norm)
-    return passage if score >= _CLOSE and passage else concept
+    if score >= _CLOSE and passage:
+        return passage
+    return concept if score >= _KEEP else None  # words the script does not say: not shown

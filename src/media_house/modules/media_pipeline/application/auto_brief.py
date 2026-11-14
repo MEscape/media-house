@@ -227,12 +227,43 @@ class AutoBriefer:
         return "generic"
 
 
+#: A scene that says which words open the video ("Titeltext ab Frame 1: „DAS THEMA“").
+_TITLE_TEXT = re.compile(
+    r"Titel(?:text|karte)[^„“\"\n]*[„“\"]([^“”\"\n]{3,60})[“”\"]", re.IGNORECASE
+)
+
+
 def _title(script: str) -> str:
-    """The script's first heading without its label ("Transcript: Lidl x Nico" -> "Lidl x Nico")."""
+    """The words that open the video: the ones the script asks for ("Titeltext ... „X“"), else the
+    script's first heading without its label ("Transcript: Lidl x Nico" -> "Lidl x Nico"). A
+    document's heading is a name for the file, so the asked-for words win."""
+    if asked := _TITLE_TEXT.search(script):
+        return _fit_title(asked.group(1).strip())
     for row in script.splitlines():
         if row.startswith("# "):
             return re.sub(r"^\w+\s*:\s*", "", row[2:].strip())
     return ""
+
+
+#: What the channel's title card holds: two lines of this many characters.
+_TITLE_LINES, _TITLE_LINE_CHARS = 2, 18
+
+
+def _fit_title(text: str) -> str:
+    """The title the card can draw: whole words that fill at most two lines. A longer text loses
+    its last words (a card that cannot draw the words is left out altogether)."""
+    words = text.split()
+    while words:
+        lines: list[str] = []
+        for word in words:
+            if lines and len(lines[-1]) + 1 + len(word) <= _TITLE_LINE_CHARS:
+                lines[-1] += " " + word
+            else:
+                lines.append(word)
+        if len(lines) <= _TITLE_LINES and all(len(x) <= _TITLE_LINE_CHARS for x in lines):
+            return " ".join(words)
+        words.pop()
+    return text
 
 
 def _products(s: StageSettings) -> tuple[Product, ...]:

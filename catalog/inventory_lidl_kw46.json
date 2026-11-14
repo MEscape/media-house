@@ -1,0 +1,15 @@
+{
+  "brief": "lidl_kw46",
+  "talking_head": true,
+  "speaker_matte": false,
+  "screen_recording": true,
+  "reactions": ["surprise", "nod", "shrug"],
+  "packshots": ["a", "b", "c", "d", "e"],
+  "fireworks_background": true,
+  "logos": ["lidl", "nico"],
+  "archive": true,
+  "flyer": true,
+  "alarm_gag": true,
+  "music": true,
+  "sfx": true
+}

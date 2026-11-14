@@ -12,9 +12,9 @@ from media_house.modules.media_pipeline.domain.short_gate import Remedy
 
 _STEP_DB = 3.0
 _MAX_BUS_DB = 9.0
-_SHORT_BEAT = 2.2  # edit_plan_compiler's default for a portrait output
-_BEAT_STEP = 0.4
-_MIN_BEAT = 1.4
+_SHORT_BEAT = 3.5  # edit_plan_compiler's default turn of the camera path for a portrait output
+_BEAT_STEP = 0.5
+_MIN_BEAT = 2.0
 _SFX_SPACING = (1.2, 0.8)  # the Shorts spacing, then the densest still readable
 _EXCERPT_STEP = 5.0
 _MAX_SHORT_S = 60.0
