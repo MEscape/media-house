@@ -95,6 +95,7 @@ class WhisperXEngine:
             on_stage("Loading speech model")
             model = self._asr_model(config, runtime)
             on_stage("Recognising speech")
+
             def recognise() -> Any:
                 return model.transcribe(
                     samples,
@@ -353,6 +354,19 @@ def _guarded[T](what: str, call: Callable[[], T], missing_hint: str | None = Non
             f"{what} failed: {text}",
             user_message=f"{what} failed. See the log for details.",
         ) from exc
+
+
+def has_cuda_headroom(min_free_bytes: int = 2_500_000_000) -> bool:
+    """True when CUDA is initialized and free GPU memory meets ``min_free_bytes``."""
+    try:
+        import torch
+
+        if not torch.cuda.is_available():
+            return False
+        free_bytes, _ = torch.cuda.mem_get_info()
+        return int(free_bytes) >= min_free_bytes
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _read_wav(path: Path) -> NDArray[np.float32]:

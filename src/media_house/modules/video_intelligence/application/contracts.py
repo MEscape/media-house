@@ -34,6 +34,11 @@ from media_house.modules.video_intelligence.application.analyze_video import (
     AnalyzeVideoError,
     VideoAnalysisResult,
 )
+from media_house.modules.video_intelligence.application.ports import (
+    VisionImageInput,
+    VisionLanguageBackend,
+    VisionReply,
+)
 from media_house.modules.video_intelligence.application.shot_index import IndexedAsset
 from media_house.modules.video_intelligence.domain.analyzers import ANALYZERS, AnalyzerSpec
 from media_house.modules.video_intelligence.domain.edges import EdgeState, SubjectState, edge_state
@@ -201,6 +206,27 @@ class VisualTextEncoder(Protocol):
     ) -> list[tuple[float, ...]]: ...
 
 
+class VisionLanguageAnalyzer(Protocol):
+    """Describes keyframes or UI frames via remote multimodal models with local VLM fallback."""
+
+    def unavailable(self, allow_downloads: bool = False) -> str | None: ...
+
+    def analyze_frames(
+        self,
+        prompt: str,
+        images: tuple[VisionImageInput, ...],
+        cancellation: CancellationToken,
+        *,
+        source_asset_id: str | None = None,
+    ) -> VisionReply: ...
+
+
+class RemoteVisionRegistry(Protocol):
+    """Allows composition root to attach a routed remote multimodal VLM backend."""
+
+    def attach(self, backend: VisionLanguageBackend) -> None: ...
+
+
 __all__ = [
     "ANALYZERS",
     "CONTENT_PROFILES",
@@ -281,6 +307,7 @@ __all__ = [
     "RankBy",
     "Rational",
     "RelationKind",
+    "RemoteVisionRegistry",
     "RetakeGroup",
     "RuntimeConfig",
     "Scene",
@@ -307,6 +334,10 @@ __all__ = [
     "VideoAnalyzer",
     "VideoCatalog",
     "VideoIntelligenceError",
+    "VisionImageInput",
+    "VisionLanguageAnalyzer",
+    "VisionLanguageBackend",
+    "VisionReply",
     "VisualMeaningObservation",
     "VisualTextEncoder",
     "analysis_from_json",

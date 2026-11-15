@@ -44,6 +44,9 @@ from media_house.modules.visual_asset_generation.infrastructure.exporter import 
 from media_house.modules.visual_asset_generation.infrastructure.ffmpeg_frames import (
     FfmpegFrameExtractor,
 )
+from media_house.modules.visual_asset_generation.infrastructure.hosted_image_generator import (
+    HostedImageGenerator,
+)
 from media_house.modules.visual_asset_generation.infrastructure.measure import PillowImageMeasurer
 from media_house.modules.visual_asset_generation.infrastructure.pillow_renderer import (
     PillowImageRenderer,
@@ -56,7 +59,9 @@ from media_house.modules.visual_asset_generation.infrastructure.unavailable_gene
     UnavailableImageGenerator,
 )
 from media_house.modules.visual_style_engine.application.contracts import VisualStyleCatalog
+from media_house.shared.configuration import AppSettings
 from media_house.shared.filesystem import AppPaths
+from media_house.shared.types import AiPolicyMode, AiPreset
 
 
 def _style_catalog(container: Container) -> VisualStyleCatalog | None:
@@ -90,7 +95,9 @@ class VisualAssetGenerationModule:
         container.register_factory(
             FrameExtractor, lambda c: FfmpegFrameExtractor(c.resolve(ProcessRunner))
         )
-        container.register_factory(ImageGenerator, lambda _c: UnavailableImageGenerator())
+        container.register_factory(
+            ImageGenerator, lambda c: _build_image_generator(c.resolve(AppSettings))
+        )
         container.register_factory(
             Deriver,
             lambda c: Deriver(
@@ -145,3 +152,30 @@ class VisualAssetGenerationModule:
             VisualAssetResults, lambda c: VisualAssetResults(c.resolve(MediaLibrary))
         )
         container.register_factory(VisualAssetCatalog, lambda c: c.resolve(VisualAssetResults))
+
+
+def _secret(settings: AppSettings, name: str) -> str | None:
+    found = settings.secrets.get(name)
+    return None if found is None else found.get_secret_value()
+
+
+def _build_image_generator(settings: AppSettings) -> ImageGenerator:
+    ai = settings.ai
+    allowed = (
+        ai.image_generation_enabled
+        and ai.policy_mode == AiPolicyMode.AUTO
+        and ai.preset not in {AiPreset.FREE_ONLY, AiPreset.LOCAL_ONLY}
+        and ai.per_run_budget_usd > 0.0
+        and ai.daily_budget_usd > 0.0
+    )
+    if not allowed:
+        return UnavailableImageGenerator()
+    provider = (
+        ai.image_generation_provider if ai.image_generation_provider != "auto" else "openrouter"
+    )
+    return HostedImageGenerator(
+        enabled=True,
+        provider=provider,
+        api_key_secret=f"{provider}_api_key",
+        secret_lookup=lambda name: _secret(settings, name),
+    )

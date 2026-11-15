@@ -8,7 +8,7 @@ Model-based analyzers are adapters: a library or model that is not installed mak
 ``not_available`` (``SignalAnalyzer.unavailable`` says why); nothing else breaks.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -156,3 +156,39 @@ class SignalAnalyzer(Protocol):
         """Blocking. Loads its model once and keeps it. Raises ``ExternalSystemError`` when the
         measurement itself fails."""
         ...
+
+
+@dataclass(frozen=True, slots=True)
+class VisionImageInput:
+    """Base64-encoded frame image passed to a multimodal vision backend."""
+
+    mime_type: str
+    data_base64: str
+
+
+@dataclass(frozen=True, slots=True)
+class VisionReply:
+    """Multimodal VLM response with provider/model/tier/cost metadata."""
+
+    text: str
+    provider: str
+    model: str
+    tier: str
+    cost_usd: float = 0.0
+
+
+class VisionLanguageBackend(Protocol):
+    """Optional remote/routed vision-language backend wired by composition."""
+
+    def identity(self) -> str: ...
+
+    def unavailable(self) -> str | None: ...
+
+    def describe(
+        self,
+        prompt: str,
+        images: Sequence[VisionImageInput],
+        cancellation: CancellationToken,
+        *,
+        source_asset_id: str | None = None,
+    ) -> VisionReply: ...

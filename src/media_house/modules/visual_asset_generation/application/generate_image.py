@@ -38,7 +38,7 @@ from media_house.modules.visual_asset_generation.domain.generation import (
 from media_house.modules.visual_asset_generation.domain.profile import VisualAssetConfig
 from media_house.modules.visual_asset_generation.domain.qc import blocking, check_file
 from media_house.shared.concurrency import JobContext
-from media_house.shared.errors import Err, Result
+from media_house.shared.errors import Err, ExternalSystemError, Result
 from media_house.shared.filesystem import AppPaths
 
 type GenerateError = MediaError | VisualAssetError
@@ -88,7 +88,10 @@ class GenerateImage:
         ctx.raise_if_cancelled()
         with self._paths.temporary_directory(prefix="generate-") as tmp:
             output = tmp / "generated.png"
-            made = self._generator.generate(request, output, ctx.cancellation)
+            try:
+                made = self._generator.generate(request, output, ctx.cancellation)
+            except ExternalSystemError as exc:
+                return Err(GenerationNotAvailable(exc.user_message))
             issues = check_file(
                 self._measurer.measure(output), request.request_id, expected_format="PNG"
             )

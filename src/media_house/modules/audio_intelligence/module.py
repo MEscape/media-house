@@ -28,6 +28,9 @@ from media_house.modules.audio_intelligence.application.transcribe_audio import 
 from media_house.modules.audio_intelligence.infrastructure.acoustic_extractor import (
     AcousticExtractor as PraatAcousticExtractor,
 )
+from media_house.modules.audio_intelligence.infrastructure.auto_transcription import (
+    AutoTranscriptionEngine,
+)
 from media_house.modules.audio_intelligence.infrastructure.ffmpeg_audio import (
     FfmpegAudioPreparer,
 )
@@ -38,11 +41,15 @@ from media_house.modules.audio_intelligence.infrastructure.groq_transcription im
 from media_house.modules.audio_intelligence.infrastructure.pyannote_diarizer import (
     PyannoteDiarizer,
 )
-from media_house.modules.audio_intelligence.infrastructure.whisperx_engine import WhisperXEngine
+from media_house.modules.audio_intelligence.infrastructure.whisperx_engine import (
+    WhisperXEngine,
+    has_cuda_headroom,
+)
 from media_house.modules.media_inspection.application.contracts import InspectionCatalog
 from media_house.modules.media_library.application.contracts import MediaLibrary
 from media_house.shared.configuration import AppSettings
 from media_house.shared.filesystem import AppPaths
+from media_house.shared.types import AiPolicyMode, AiPreset
 
 
 class AudioIntelligenceModule:
@@ -90,12 +97,41 @@ class AudioIntelligenceModule:
         container.register_factory(AudioCatalog, lambda c: c.resolve(AudioResults))
 
     def _transcription_engine(self, c: Container) -> TranscriptionEngine:
-        if self._remote is None:
-            return WhisperXEngine()
-        return GroqTranscriptionEngine(
+        settings = c.resolve(AppSettings)
+        local = WhisperXEngine()
+        if self._remote is not None:
+            return GroqTranscriptionEngine(
+                c.resolve(ProcessRunner),
+                self._remote,
+                lambda name: _secret(settings, name),
+            )
+        remote_settings = RemoteTranscriptionSettings()
+        has_key = bool(_secret(settings, remote_settings.api_key_secret))
+        remote_allowed = (
+            (settings.ai.allow_remote_media_upload or settings.ai.remote_transcription)
+            and settings.ai.policy_mode == AiPolicyMode.AUTO
+            and settings.ai.preset != AiPreset.LOCAL_ONLY
+        )
+        remote_engine = GroqTranscriptionEngine(
             c.resolve(ProcessRunner),
-            self._remote,
-            lambda name: _secret(c.resolve(AppSettings), name),
+            remote_settings,
+            lambda name: _secret(settings, name),
+        )
+        if settings.ai.remote_transcription:
+            return remote_engine
+        mode = settings.ai.transcription_mode
+        if (
+            settings.ai.policy_mode != AiPolicyMode.AUTO
+            or settings.ai.preset == AiPreset.LOCAL_ONLY
+        ):
+            mode = "local"
+        return AutoTranscriptionEngine(
+            local,
+            remote_engine,
+            mode=mode,
+            allow_remote_upload=remote_allowed,
+            has_remote_key=has_key,
+            cuda_headroom_fn=has_cuda_headroom,
         )
 
 

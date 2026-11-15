@@ -19,12 +19,17 @@ from media_house.modules.media_inspection.application.contracts import MediaInsp
 from media_house.modules.media_library.application.contracts import MediaLibrary
 from media_house.modules.video_intelligence.application.analyze_video import AnalyzeVideo
 from media_house.modules.video_intelligence.application.contracts import (
+    RemoteVisionRegistry,
     ShotIndexCatalog,
     VideoAnalyzer,
     VideoCatalog,
+    VisionLanguageAnalyzer,
     VisualTextEncoder,
 )
-from media_house.modules.video_intelligence.application.ports import FrameSource, SignalAnalyzer
+from media_house.modules.video_intelligence.application.ports import (
+    FrameSource,
+    SignalAnalyzer,
+)
 from media_house.modules.video_intelligence.application.resolver import UpstreamResolver
 from media_house.modules.video_intelligence.application.results import VideoResults
 from media_house.modules.video_intelligence.application.shot_index import ShotIndexes
@@ -54,7 +59,10 @@ from media_house.modules.video_intelligence.infrastructure.rapidocr_text import 
 from media_house.modules.video_intelligence.infrastructure.torchvision_detector import (
     TorchvisionDetector,
 )
-from media_house.modules.video_intelligence.infrastructure.vlm_descriptions import TransformersVlm
+from media_house.modules.video_intelligence.infrastructure.vlm_descriptions import (
+    RemoteVisionGateway,
+    TransformersVlm,
+)
 from media_house.shared.filesystem import AppPaths
 
 
@@ -71,7 +79,9 @@ def classical_analyzers() -> dict[AnalyzerId, SignalAnalyzer]:
 
 
 def signal_analyzers(
-    model_dir: Path | None = None, clip: ClipRuntime | None = None
+    model_dir: Path | None = None,
+    clip: ClipRuntime | None = None,
+    remote_vision: RemoteVisionGateway | None = None,
 ) -> dict[AnalyzerId, SignalAnalyzer]:
     """The engines of every analyzer, keyed by analyzer id.
 
@@ -90,7 +100,7 @@ def signal_analyzers(
         RapidOcrAnalyzer(),
         ClipEmbedder(clip),
         ClipAppearanceAnalyzer(clip),
-        TransformersVlm(),
+        TransformersVlm(remote_gateway=remote_vision),
     )
     return {**classical_analyzers(), **{engine.analyzer: engine for engine in models}}
 
@@ -99,6 +109,16 @@ class VideoIntelligenceModule:
     name: str = "video_intelligence"
 
     def register(self, container: Container) -> None:
+        container.register_factory(RemoteVisionGateway, lambda _c: RemoteVisionGateway())
+        container.register_factory(RemoteVisionRegistry, lambda c: c.resolve(RemoteVisionGateway))
+        container.register_factory(
+            TransformersVlm,
+            lambda c: TransformersVlm(remote_gateway=c.resolve(RemoteVisionGateway)),
+        )
+        container.register_factory(
+            VisionLanguageAnalyzer,
+            lambda c: c.resolve(TransformersVlm),
+        )
         container.register_factory(
             FrameSource, lambda c: FfmpegFrameSource(c.resolve(ProcessRunner))
         )
@@ -111,6 +131,7 @@ class VideoIntelligenceModule:
                 signal_analyzers(
                     c.resolve(AppPaths).install("video_intelligence", "models"),
                     c.resolve(ClipRuntime),
+                    c.resolve(RemoteVisionGateway),
                 ),
                 c.resolve(AppPaths),
             ),
