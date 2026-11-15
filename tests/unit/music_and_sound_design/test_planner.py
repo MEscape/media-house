@@ -355,7 +355,12 @@ def test_effects_never_mask_speech_or_cover_preserved_audio() -> None:
         sections=(section("talk", 0, 20, "explanation"), section("test", 20, 40, "demonstration")),
         speech_spans=(speech(2, 10),),
         clips=(clip("c1", 0, 20), clip("c2", 20, 40)),
-        events=(event("rank", 5, "rank_reveal"), event("bang", 30, "rank_reveal")),
+        # a loud (not soft) effect: a flash transition's hit (a rank reveal is soft now and may
+        # play quietly under speech)
+        events=(
+            event("rank", 5, "flash", source=EventSource.TRANSITION),
+            event("bang", 30, "flash", source=EventSource.TRANSITION),
+        ),
     )
 
     p = plan(soundtrack)
