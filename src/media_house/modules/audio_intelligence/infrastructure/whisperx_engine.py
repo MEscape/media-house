@@ -5,6 +5,7 @@ configuration and reused across calls; inference is serialised with a lock becau
 model objects are not thread-safe and parallel instances would exhaust GPU memory.
 """
 
+import gc
 import importlib.metadata
 import threading
 import warnings
@@ -94,15 +95,23 @@ class WhisperXEngine:
             on_stage("Loading speech model")
             model = self._asr_model(config, runtime)
             on_stage("Recognising speech")
-            result = _guarded(
-                "Speech recognition",
-                lambda: model.transcribe(
+            def recognise() -> Any:
+                return model.transcribe(
                     samples,
                     batch_size=config.batch_size,
                     language=config.language,
                     chunk_size=config.chunk_size,
-                ),
-            )
+                )
+
+            try:
+                result = _guarded("Speech recognition", recognise)
+            except ExternalSystemError as first:
+                # seen under memory pressure with several analyses at once: the same call on
+                # its own succeeds; one retry after freeing memory, the reason is logged
+                _log.warning("Speech recognition failed once; retrying", reason=str(first)[:500])
+                gc.collect()
+                cancellation.raise_if_cancelled()
+                result = _guarded("Speech recognition", recognise)
             language = str(result["language"])
             segments: list[dict[str, Any]] = list(result["segments"])
             cancellation.raise_if_cancelled()

@@ -676,6 +676,9 @@ class SceneComposer:
         scenes = list(self.d.speech.scenes)
         for k, s in enumerate(scenes):
             if s.scene_id in blocks:
+                head = self.w.between(s.start, s.end)
+                if head:  # a product block may still name the motif time ("0 Uhr")
+                    _clock(self, _fake(s, head[0]), s, head[0], {})
                 continue
             words = self.w.between(s.start, s.end)
             if not words:
@@ -712,10 +715,22 @@ class SceneComposer:
                     _stat_number(self, fake, s, w, {"number_ids": n.id})
             self._comment_prompt(s)
             self._rule_notes(s)
+            self._legal(s)
             self._lineup(s, words)
             self._picks(s, words)
             if k == len(scenes) - 1:
                 self._callback(s, words)
+
+    def _legal(self, s: SpeechScene) -> None:
+        """A legal line the speaker says (age limit, days of use): shown with a minimum hold,
+        in the speaker's own words (P7)."""
+        for sent in self.w.sentences(s.start, s.end):
+            text = " ".join(x.text for x in sent).strip()
+            if re.search(r"\bab 18\b", text) and len(sent) <= 14:
+                self.add("keyword", sent[0], {"text": text.rstrip("."), "eyebrow": "Hinweis"}, priority=0.82,
+                         reason="legal line (minimum hold 3 s)", scene=s.scene_id,
+                         duration=max(3.5, sent[-1].end - sent[0].start + 1.0))  # fmt: skip
+                return
 
     def _rule_notes(self, s: SpeechScene) -> None:
         """The brief's note on an amount ("39,95 € (gleiche Batterie mehrfach: nur einmal)"),
@@ -866,8 +881,8 @@ class SceneComposer:
         first = next(
             (x for x in sorted(self.cues, key=lambda c: c.at) if x.component == "clock"), None
         )
-        if first is None or s.start - first.at < 60:
-            return
+        if first is None or s.start - first.at < 60 or first.at > 60:
+            return  # only the opening motif is called back
         self.add(
             "clock",
             words[0],
@@ -1532,14 +1547,20 @@ def _clock(
     cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
 ) -> None:
     for n in cmp.d.speech.numbers:
-        if n.unit in ("time", "clock") and s.start <= n.start < s.end:
+        if n.unit in ("time", "clock", "uhr") and s.start <= n.start < s.end:
             h = int(n.value)
             m = round((n.value - h) * 100)
             word = cmp._word_of(n) or w
+            if any(x.component == "clock" and abs(x.at - word.start) < 20 for x in cmp.cues):
+                return
             cmp.add(
                 "clock",
                 word,
-                {"time": f"{h:02d}:{m:02d}", "strike": False, "label": ""},
+                {
+                    "time": f"{h:02d}:{m:02d}",
+                    "strike": False,
+                    "label": "Mitternacht" if (h, m) == (0, 0) else "",
+                },
                 priority=0.85,
                 reason="the alarm-clock motif",
                 scene=s.scene_id,
