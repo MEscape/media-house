@@ -30,6 +30,10 @@ from media_house.modules.control_center.presentation.viewmodels.review_viewmodel
 from media_house.modules.control_center.presentation.viewmodels.sound_library_viewmodel import (
     SoundLibraryViewModel,
 )
+from media_house.modules.control_center.presentation.viewmodels.studio_viewmodel import (
+    ReactionsViewModel,
+    StudioViewModel,
+)
 from media_house.modules.control_center.presentation.viewmodels.style_review_viewmodel import (
     StyleReviewViewModel,
 )
@@ -47,6 +51,11 @@ from media_house.modules.control_center.presentation.views.resolve_view import R
 from media_house.modules.control_center.presentation.views.review_view import ReviewView
 from media_house.modules.control_center.presentation.views.sound_library_view import (
     SoundLibraryView,
+)
+from media_house.modules.control_center.presentation.views.studio_view import (
+    CreateView,
+    ReactionsView,
+    ThumbnailStudioPage,
 )
 from media_house.modules.control_center.presentation.views.style_review_view import (
     StyleReviewView,
@@ -70,7 +79,9 @@ class ControlCenterUiContributor:
         style_review: Callable[[], StyleReviewViewModel] | None = None,
         projects: Callable[[], ProjectWorkspaceViewModel] | None = None,
         ai_status: Callable[[], AiStatusSnapshotLike | None] | None = None,
+        studio: Callable[[], tuple[StudioViewModel, ReactionsViewModel]] | None = None,
     ) -> None:
+        self._studio_factory = studio
         self._resolve_factory = resolve
         self._sounds_factory = sounds
         self._review_factory = review
@@ -279,7 +290,26 @@ class ControlCenterUiContributor:
         viewmodel.load()
         return view
 
-    def _thumbnail_view(self) -> ThumbnailView:
+    def _thumbnail_view(self) -> QWidget:
+        classic = self._classic_thumbnail_view()
+        if self._studio_factory is None:
+            return classic
+        create_vm, reactions_vm = self._studio_factory()
+        create = CreateView(create_vm)
+        reactions = ReactionsView(reactions_vm)
+        reactions_vm.rows_changed.connect(create_vm.reactions_changed.emit)
+        if self._context is not None and self._context.project is not None:
+            anchor = self._context.project.anchor_asset_id
+            if anchor:
+                create_vm.catalogue_changed.connect(
+                    lambda _v, _p: self._preselect(create.video, anchor),
+                    Qt.ConnectionType.SingleShotConnection,
+                )
+        create_vm.load()
+        reactions_vm.load()
+        return ThumbnailStudioPage(create, reactions, classic)
+
+    def _classic_thumbnail_view(self) -> ThumbnailView:
         viewmodel = self._thumbnail_factory()
         view = ThumbnailView(viewmodel)
         self._bind_project_recording(view, view.video)

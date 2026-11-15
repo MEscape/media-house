@@ -83,6 +83,28 @@ fünf"); the graphics follow the table, the divergence is the owner's to judge.
 4. Speech recognition failed for 3 of 24 takes under parallel load (now retried once, reason logged).
 5. Not reviewed by a person: sound of the graphics, overall pacing at 8:42 against the 7:30 target.
 
+## Pass 3 (2026-11-15): other projects, B-roll in the right place, sound per part
+
+Owner's review of r3: does it work for other projects; the Lidl opening recording is not in the
+hook; B-roll intelligence and SFX need work; finish what is open (length does not matter).
+
+| finding | cause | fix (commit) |
+| --- | --- | --- |
+| composer partly fireworks-specific (column names) | product blocks matched "Schuss", "Effekthöhe" ... by name | parts follow a column's unit and shape: price, count, measure, duration, value per unit, rate, total -> packshot/basket, stat, bars, stopwatch, barcode, equation; table, 2x2 map, spectrum from the brief's own columns and types (`4d03ddb`) |
+| a Brief-to-Cut project gets no product parts | its facts table is key/value (`shots_<product>`); the parser read the page column "S. 2" as a value | key/value tables read by key; only value cells are facts; tested on the ALDI draft: 29 parts (`4d03ddb`) |
+| opening rush recording at 0:42 with its crowd audio, not in the hook | the archive clip's speech was matched to script lines (it became a talking take); its name word "Ansturm" is only in the scene direction | archive/screen/background clips never speak script lines; a scene direction naming a clip places it (`4d03ddb`); the cover follows its line when the edit trims it (`3fdc827`) |
+| screen recording played from its start for 32 s | one cover from the in-point | each narration line plays from where the page shows what is said (OCR of the stored analysis), monotonic, holds through pauses (`62164b6`); slivers of a few frames are absorbed (`3fdc827`) |
+| all SFX one whoosh at -21 dB | scene parts only sent "flies in"; rank/full-screen/stamp rules not allowed under speech | each part has its own sound (till, ticks, typing, stamp, notification, impact, long whoosh); script directions bring theirs (record scratch); key accents soft under speech, typing -9 dB (`4d03ddb`, `b427951`) |
+
+r4 (before the last two fixes): the walkthrough shows landing page with the typed address, the
+product grid at "alle fünf Neuheiten", the product page at "Batterie anklicken", details and the
+"Im Warenkorb" notice; SFX: 35 effects in 7 kinds. r5 renders with all fixes.
+
+Still not done: a brand scan of footage (the archive clip "letztes Jahr" shows other brands and is
+only kept out because nothing places it), face mosaic on archive faces, reaction inserts keyed to
+jokes (the reaction file holds several reactions and is not segmented), nobody has listened to the
+mix.
+
 ## Open owner decisions
 
 API use for Lidl footage (kept local), density profile and its gated entries (D4), `craft.feel=clean` as default (D9),

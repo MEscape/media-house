@@ -9,6 +9,7 @@ from media_house.modules.content_intelligence.application.contracts import (
     AiRouterStatus,
     AiStatusProvider,
 )
+from media_house.modules.control_center.application.creative_studio import CreativeStudio
 from media_house.modules.control_center.application.project_workspace import ProjectWorkspace
 from media_house.modules.control_center.application.resolve_status import CheckResolveStatus
 from media_house.modules.control_center.application.review_workspace import ReviewWorkspace
@@ -29,6 +30,10 @@ from media_house.modules.control_center.presentation.viewmodels.review_viewmodel
 )
 from media_house.modules.control_center.presentation.viewmodels.sound_library_viewmodel import (
     SoundLibraryViewModel,
+)
+from media_house.modules.control_center.presentation.viewmodels.studio_viewmodel import (
+    ReactionsViewModel,
+    StudioViewModel,
 )
 from media_house.modules.control_center.presentation.viewmodels.style_review_viewmodel import (
     StyleReviewViewModel,
@@ -56,9 +61,11 @@ from media_house.modules.revision_engine.application.contracts import (
 from media_house.modules.style_memory.application.contracts import StyleReview
 from media_house.modules.thumbnail_design.application.contracts import (
     ReactionCollection,
+    ReactionLibrary,
     ReactionSuggester,
     ThumbnailDesigner,
     ThumbnailExporter,
+    ThumbnailStudioService,
 )
 from media_house.presentation.extension import UiContributor
 from media_house.presentation.qt.job_bridge import UiJobRunner
@@ -110,6 +117,7 @@ class ControlCenterModule:
                     c.resolve(StatusReporter),
                 ),
                 ai_status=lambda: _optional_ai_status(c),
+                studio=lambda: _studio_viewmodels(c),
             ),
         )
 
@@ -131,4 +139,18 @@ def _review_workspace(c: Container) -> ReviewWorkspace:
         decider=c.resolve(RevisionDecider),
         approvals=c.resolve(ExportApprovalService),
         profiles=c.resolve(RenderProfiles),
+    )
+
+
+def _studio_viewmodels(c: Container) -> tuple[StudioViewModel, ReactionsViewModel]:
+    """One facade shared by the Create and My reactions tabs."""
+    studio = CreativeStudio(
+        library=c.resolve(MediaLibrary),
+        studio=c.resolve(ThumbnailStudioService),
+        reactions=c.resolve(ReactionLibrary),
+        exporter=c.resolve(ThumbnailExporter),
+    )
+    jobs = c.resolve(UiJobRunner)
+    return StudioViewModel(studio, jobs, c.resolve(StatusReporter)), ReactionsViewModel(
+        studio, jobs
     )
