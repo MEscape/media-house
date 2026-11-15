@@ -1,0 +1,169 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Hook mit Etikettenfehler",
+   "function": "hook",
+   "graphics": "Großaufnahme vom Plasma Pulse Karton, roter Kreis um '80m'",
+   "spoken": [
+    "Dieser Karton hier druckt {{fact:duration_plasma-pulse}} Meter statt Sekunden.",
+    "[trocken]",
+    "Ist das jetzt eine Zeit oder eine Strecke?",
+    "ALDI zeigt uns fünf Neuheiten, aber bei drei Kartons stehen Daten von vor sieben Jahren drauf."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Begrüßung",
+   "intent": "Zuschauer abholen und Kontext setzen",
+   "function": "context",
+   "graphics": "Marvin vor der ALDI Süd Vitrine, Datum 10.11.2026 eingeblendet",
+   "spoken": [
+    "Was geht ab Pyros.",
+    "Schön, dass ihr da seid, meine Freunde.",
+    "Die Vitrine bei ALDI Süd steht seit dem 10.11. und wir nehmen die Dinger jetzt komplett auseinander.",
+    "Wir klären heute, was wirklich neu ist und wo uns nur ein neuer Name verkauft wird."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Spielregeln",
+   "intent": "Prüfmechanik erklären",
+   "function": "context",
+   "graphics": "Drei Stempel-Grafiken: NEU, UMLABELT, UNKLAR",
+   "spoken": [
+    "Ich drücke jedem Artikel heute einen Stempel auf.",
+    "Entweder ist das Ding echt neu, einfach nur umetikettiert oder die Lage ist noch unklar.",
+    "Wichtig für euch: Preise und die Liste für ALDI Nord sind aktuell noch offen.",
+    "Das checken wir sofort, wenn die Prospekte da sind."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Plasma Pulse",
+   "intent": "Erste Neuheit prüfen",
+   "function": "product",
+   "graphics": "Beweisblatt Plasma Pulse: 100 Schuss, 15mm, 80s",
+   "spoken": [
+    "Wir starten mit der Plasma Pulse.",
+    "Das ist eine Blitzstern-Batterie mit {{fact:shots_plasma-pulse}} Schuss aus einem {{fact:kaliber_plasma-pulse}} Kaliber.",
+    "Die Kiste soll {{fact:duration_plasma-pulse}} laufen und erinnert optisch stark an Pyromould.",
+    "Im Forum gilt sie als echte Neuheit, auch wenn der Karton bei der Brenndauer Meter statt Sekunden druckt.",
+    "[zeigt auf den Stempel]",
+    "Hier gibt es den Stempel: Neu."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Wonderland",
+   "intent": "Zweite Neuheit prüfen",
+   "function": "product",
+   "graphics": "Beweisblatt Wonderland: 89 Schuss, 20mm, 392g NEM",
+   "spoken": [
+    "Weiter geht es mit der Wonderland.",
+    "Hier bekommt ihr {{fact:shots_wonderland}} Schuss mit einer Effekthöhe von {{fact:height_wonderland}}.",
+    "Die Batterie hat {{fact:effektmasse_wonderland}} NEM und feuert ordentlich Glitter in den Himmel.",
+    "Laut den Experten im Forum ist das ein komplett frischer Artikel.",
+    "Zweiter Stempel: Neu."
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Power Circus",
+   "intent": "Dritte Neuheit prüfen",
+   "function": "product",
+   "graphics": "Vergleich Power Circus vs. Weco Starboy",
+   "spoken": [
+    "Jetzt wird es knifflig bei der Power Circus.",
+    "Die sieht fast so aus wie die Starboy von Weco, aber die Daten passen nicht ganz zusammen.",
+    "Wir haben hier {{fact:shots_power-circus}} Schuss, während die Starboy nur fünfzig hat.",
+    "Auch die {{fact:effektmasse_power-circus}} NEM weichen leicht ab.",
+    "Deshalb bekommt dieses Teil von mir den Stempel: Unklar."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Golden Phoenix",
+   "intent": "Vierte Neuheit prüfen und Hook auflösen",
+   "function": "comparison",
+   "graphics": "Beweisblatt Golden Phoenix vs. Goldfinger (2019)",
+   "spoken": [
+    "Erinnert ihr euch an die merkwürdige Brenndauer aus dem Einstieg?",
+    "Die Golden Phoenix druckt {{fact:duration_golden-phoenix}} Brenndauer auf den Karton.",
+    "Aber das ist kein neues Produkt, meine Freunde.",
+    "Das ist eine Weco-Neuheit von 2019, die ihr vielleicht als Goldfinger kennt.",
+    "Hier haben wir {{fact:shots_golden-phoenix}} Schuss im fetten {{fact:kaliber_golden-phoenix}} Kaliber.",
+    "Ganz klarer Stempel: Umlabelt."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Colour Beast",
+   "intent": "Fünfte Neuheit prüfen",
+   "function": "comparison",
+   "graphics": "Beweisblatt Colour Beast vs. Weco Prisma (2015)",
+   "spoken": [
+    "Das Colour Beast ist die letzte im Bunde der angeblichen Neuheiten.",
+    "Diese Fontänen-Kombination brennt {{fact:duration_colour-beast}} lang.",
+    "Text und Maße passen aber exakt zur Weco Prisma von 2015.",
+    "Da wurde also nur das Design aufgehübscht.",
+    "Stempel: Umlabelt."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Klassiker",
+   "intent": "Schnelldurchlauf der Rückkehrer",
+   "function": "facts",
+   "graphics": "Schnelle Schnitte: Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane",
+   "spoken": [
+    "[schneller]",
+    "Die Poison ist wieder am Start, im Vorjahr lag sie bei {{fact:historical_price_parzival}}.",
+    "Auch die Hyperion und die Heavy Metal Reloaded stehen in der Vitrine.",
+    "Bei der Hornito sagen viele, sie sei schwächer als die alte Pegasus.",
+    "Und die Schweizer Vulkane sind der Klassiker, wenn bei Lidl schon alles leer ist."
+   ]
+  },
+  {
+   "scene_id": "S10",
+   "title": "Raketen",
+   "intent": "Fehlende Raketen erklären",
+   "function": "context",
+   "graphics": "Karte von China, Markierung Hunan, Text: Produktionsverbot",
+   "spoken": [
+    "Euch ist sicher aufgefallen, dass es kaum Raketen gibt.",
+    "Das liegt an einer heftigen Explosion in China im Mai 2026.",
+    "In der Provinz Hunan herrscht seitdem ein Produktionsverbot für Raketen.",
+    "Deshalb sehen wir bei Camelot, Night Hawk und Ivanhoe nur alte Bekannte mit neuen Namen."
+   ]
+  },
+  {
+   "scene_id": "S11",
+   "title": "Fazit",
+   "intent": "Zusammenfassung der Stempel",
+   "function": "callback",
+   "graphics": "Ampel-Zähler: 2x Neu, 2x Umlabelt, 1x Unklar",
+   "spoken": [
+    "Unter diesen fünf Neuheiten sind also nur zwei wirklich frisch.",
+    "Die Fehler auf den Kartons zeigen uns, wie schnell die alten Sachen neu verpackt werden.",
+    "Ob die Plasma Pulse mit ihren {{fact:duration_plasma-pulse}} wirklich so gut drückt, sehen wir am Verkaufstag.",
+    "Ich werde das Teil für euch testen."
+   ]
+  },
+  {
+   "scene_id": "S12",
+   "title": "Abschluss",
+   "intent": "Interaktion und Catchphrase",
+   "function": "outro",
+   "graphics": "Endscreen mit Abo-Button",
+   "spoken": [
+    "Welchen Stempel drückt ihr auf die Power Circus?",
+    "Schreibt mir eure Meinung in die Kommentare, meine Freunde.",
+    "Wir sehen uns im nächsten Video.",
+    "Abonnieren, liken und Schwarzpulver inhalieren.",
+    "Euer Marvin."
+   ]
+  }
+ ]
+}

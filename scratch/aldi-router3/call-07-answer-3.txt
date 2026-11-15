@@ -1,0 +1,136 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Die Aufmerksamkeit der Zuschauer sofort fesseln mit einem überraschenden Detail.",
+   "function": "hook",
+   "graphics": "Nahaufnahme der Vitrine, Einblendung der Altersgrenze ab 18 Jahren",
+   "spoken": [
+    "ALDI verkauft fünf angebliche Neuheiten, aber auf den Kartons stehen Daten von vor sieben Jahren.",
+    "Was geht ab Pyros."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Zahlen",
+   "intent": "Regeln und Rahmenbedingungen des Videos in den ersten Minuten erklären.",
+   "function": "context",
+   "graphics": "Grafik mit Stempel-Zähler und den offenen Punkten wie Preisen und ALDI Nord",
+   "spoken": [
+    "Das wird unsere Bilanz.",
+    "Wir prüfen heute jede Angabe.",
+    "Preise sind bisher völlig offen.",
+    "Der Stempel entscheidet.",
+    "Wir gehen die Artikel der Reihe nach durch."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Vergleich",
+   "intent": "Das erste Produkt Plasma Pulse mit seinen Etikettdaten vorstellen.",
+   "function": "product",
+   "graphics": "Beweisblatt für Plasma Pulse mit Etikettdaten links und Original rechts",
+   "spoken": [
+    "Auf Platz fünf haben wir Plasma Pulse.",
+    "Die Daten zeigen {{fact:shots_plasma-pulse}} und {{fact:kaliber_plasma-pulse}}.",
+    "Die Dauer liegt bei {{fact:duration_plasma-pulse}}.",
+    "Der Karton druckt achtzig Meter statt Sekunden.",
+    "{{fact:assessment_plasma-pulse}}"
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Vergleich",
+   "intent": "Das zweite Produkt Wonderland präsentieren.",
+   "function": "product",
+   "graphics": "Beweisblatt für Wonderland mit Schusszahl, Kaliber und NEM",
+   "spoken": [
+    "Als nächstes folgt Wonderland als Feuertopf-Glitter-Batterie.",
+    "Sie bietet {{fact:shots_wonderland}} bei {{fact:kaliber_wonderland}}.",
+    "Die NEM liegt bei {{fact:effektmasse_wonderland}}.",
+    "Dazu kommen {{fact:duration_wonderland}} Brenndauer.",
+    "{{fact:assessment_wonderland}}"
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Vergleich",
+   "intent": "Das dritte Produkt Power Circus prüfen.",
+   "function": "product",
+   "graphics": "Beweisblatt für Power Circus mit Einordnung und Daten",
+   "spoken": [
+    "Platz drei bringt Power Circus in die Vitrine.",
+    "Wir sehen {{fact:shots_power-circus}} mit {{fact:kaliber_power-circus}}.",
+    "Die Effektmasse beträgt {{fact:effektmasse_power-circus}}.",
+    "{{fact:assessment_power-circus}}",
+    "Welchen Stempel drückt ihr auf Power Circus?"
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Vergleich",
+   "intent": "Das vierte Produkt Golden Phoenix und die Umlabelung aufdecken.",
+   "function": "product",
+   "graphics": "Beweisblatt für Golden Phoenix mit dem Hinweis auf das Jahr 2019",
+    "spoken": [
+    "Kommen wir zu Golden Phoenix auf Platz zwei.",
+    "Hier haben wir {{fact:shots_golden-phoenix}} im Kaliber von {{fact:kaliber_golden-phoenix}}.",
+    "{{fact:assessment_golden-phoenix}}",
+    "Damit schließt sich unsere Frage aus dem Einstieg."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Vergleich",
+   "intent": "Das fünfte Produkt Colour Beast untersuchen.",
+   "function": "product",
+   "graphics": "Beweisblatt für Colour Beast mit den Angaben zur Fontänen-Kombination",
+   "spoken": [
+    "Zum Schluss der Neuheiten steht Colour Beast.",
+    "{{fact:assessment_colour-beast}}",
+    "Die Brenndauer beträgt {{fact:duration_colour-beast}} bei einer Höhe von {{fact:height_colour-beast}}."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Schnelldurchlauf",
+   "intent": "Die Klassiker im schnellen Tempo abhandeln.",
+   "function": "product",
+   "graphics": "Liste der Klassiker und Rückkehrer im Schnelldurchlauf",
+   "spoken": [
+    "Gehen wir durch die Klassiker.",
+    "Poison bringt sechzehn Schuss mit rot-grünem Bukett.",
+    "Hyperion bleibt in der Vitrine.",
+    "Heavy Metal Reloaded steht nur bei Süd.",
+    "Hornito zeigt sich als Fontänen-Batterie.",
+    "Schweizer Vulkane holen viele als Ersatz.",
+    "Camelot liefert zehn normale Raketen.",
+    "Night Hawk und Ivanhoe runden das Set ab."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Rückblick",
+   "intent": "Die veränderten Gegebenheiten und das Ampel-Fazit zeigen.",
+   "function": "callback",
+   "graphics": "Ampel-Zähler mit echten Neuheiten, Umlabelungen und offenen Punkten",
+   "spoken": [
+    "Wir ziehen das Fazit.",
+    "Einige Artikel sind neu, viele sind alt.",
+    "Die Preise bleiben bis zum Prospekt offen."
+   ]
+  },
+  {
+   "scene_id": "S10",
+   "title": "Outro",
+   "intent": "Die Zuschauer nach ihrer Meinung fragen und das Video beenden.",
+   "function": "cta",
+   "graphics": "Endscreen",
+   "spoken": [
+    "Schreibt eure Meinung in die Kommentare.",
+    "abonnieren, liken und Schwarzpulver inhalieren."
+   ]
+  }
+ ]
+}

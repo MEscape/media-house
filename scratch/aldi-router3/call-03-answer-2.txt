@@ -1,0 +1,163 @@
+{
+ "promise": "Ich zeige euch, welche der fünf ALDI-Süd-Neuheiten wirklich frisch aus der Fabrik kommen und bei welchen ihr nur alten Wein in neuen Schläuchen kauft.",
+ "stakes": "Wer blind zugreift, kauft vielleicht Ladenhüter von 2015 zum Preis von 2026 – ich bewahre euch vor dem Fehlkauf in der Vitrine.",
+ "central_question": "Wie viele der fünf vermeintlichen ALDI-Neuheiten sind tatsächlich neu und wie viele sind nur clever umetikettiert?",
+ "mechanic": "Das Beweisblatt: Zu jedem Artikel vergleichen wir die Etikettdaten (Schuss, Kaliber, NEM, Brenndauer) mit alten Weco-Katalogen und verpassen ihm einen Stempel: 'Neu', 'Umlabelt' oder 'Unklar'.",
+ "payoff": "Die finale Ampel-Bilanz zeigt das wahre Gesicht der ALDI-Vitrine 2026/27 und klärt, ob sich das Warten bis zum 29.12. lohnt.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "Einstieg",
+   "covers": [
+    "Plasma Pulse",
+    "80m Fehler"
+   ],
+   "question": "Warum druckt ALDI '80m' auf eine Batterie, wo eigentlich die Brenndauer stehen sollte?",
+   "reveal": "Die Plasma Pulse ist das größte Rätsel der Vitrine – sie sieht aus wie Pyromould, aber die Daten auf dem Karton sind völlig verwirrend.",
+   "emotion": "skepsis",
+   "intensity": 4,
+   "opens": [
+    "Welchen Stempel bekommt Plasma Pulse am Ende wirklich?",
+    "Wie viele der 5 Neuheiten sind Fakes?"
+   ],
+   "closes": [],
+   "bridge": "Bevor wir den ersten Stempel zücken, müssen wir klären, was wir dieses Jahr überhaupt sicher wissen."
+  },
+  {
+   "scene_id": "S02",
+   "function": "Zahlen",
+   "covers": [
+    "Vitrine 10.11.",
+    "Preise offen",
+    "ALDI Nord offen",
+    "Verkaufstermine"
+   ],
+   "question": "Was ist Fakt und was ist noch offen?",
+   "reveal": "Die Vitrine ist kein Leak, sondern der offizielle Startschuss. Aber: Preise und ALDI Nord sind noch komplett offen – wir nutzen die Vorjahreswerte als Orientierung.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt kommen die Beweisblätter auf den Tisch – fangen wir mit dem größten Fragezeichen an."
+  },
+  {
+   "scene_id": "S03",
+   "function": "Vergleich",
+   "covers": [
+    "Plasma Pulse",
+    "Pyromould-Optik"
+   ],
+   "question": "Ist die Plasma Pulse eine echte Innovation?",
+   "reveal": "100 Schuss, 15mm Kaliber – das Forum sagt 'Neu', die Optik sagt 'Pyromould'. Wegen des Druckfehlers bleibt der Stempel vorerst auf 'Unklar'.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [],
+   "closes": [
+    "Welchen Stempel bekommt Plasma Pulse am Ende wirklich?"
+   ],
+   "bridge": "Es gibt aber auch Artikel, bei denen die Beweislage glasklar ist – im positiven Sinne."
+  },
+  {
+   "scene_id": "S04",
+   "function": "Vergleich",
+   "covers": [
+    "Wonderland",
+    "Feuertopf-Glitter"
+   ],
+   "question": "Gibt es dieses Jahr eine 100% sichere Neuheit?",
+   "reveal": "Die Wonderland mit 89 Schuss und 392g NEM ist laut Forum komplett neu. Hier gibt es den ersten grünen 'Neu'-Stempel.",
+   "emotion": "erleichterung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Aber Vorsicht, meine Freunde: Nicht alles, was glänzt, ist neu – manche 'Neuheit' hat schon einen Bart."
+  },
+  {
+   "scene_id": "S05",
+   "function": "Vergleich",
+   "covers": [
+    "Power Circus",
+    "Weco Starboy"
+   ],
+   "question": "Ist die Power Circus nur eine umgelabelte Starboy?",
+   "reveal": "Die Optik schreit 'Starboy', aber die Daten (80 Schuss, 488g NEM) weichen leicht ab. Ein klassischer Fall für den Stempel 'Unklar'.",
+   "emotion": "skepsis",
+   "intensity": 4,
+   "opens": [
+    "Welchen Stempel bekommt Golden Phoenix?"
+   ],
+   "closes": [],
+   "bridge": "Jetzt wird es richtig dreist – wir reisen zurück ins Jahr 2019."
+  },
+  {
+   "scene_id": "S06",
+   "function": "Vergleich",
+   "covers": [
+    "Golden Phoenix",
+    "Weco Goldfinger"
+   ],
+   "question": "Was verheimlicht uns ALDI bei der Golden Phoenix?",
+   "reveal": "Das ist die Weco-Neuheit von 2019! Bekannt als Goldfinger. Der Karton druckt sogar '40m Brenndauer' statt Sekunden. Eindeutig: Stempel 'Umlabelt'.",
+   "emotion": "überraschung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "Welchen Stempel bekommt Golden Phoenix?"
+   ],
+   "bridge": "Und es geht noch weiter zurück – bis ins Jahr 2015."
+  },
+  {
+   "scene_id": "S07",
+   "function": "Vergleich",
+   "covers": [
+    "Colour Beast",
+    "Weco Prisma"
+   ],
+   "question": "Ist das Colour Beast wirklich ein Biest oder ein alter Bekannter?",
+   "reveal": "Text und Maße passen perfekt zur Weco Prisma von 2015. Nach 11 Jahren feiert sie als 'Neuheit' ihr Comeback. Stempel: 'Umlabelt'.",
+   "emotion": "humor",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Fünf Neuheiten gecheckt, aber was ist mit den Klassikern, die ihr jedes Jahr im Wagen habt?"
+  },
+  {
+   "scene_id": "S08",
+   "function": "Schnelldurchlauf",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Welche Klassiker schwächeln dieses Jahr?",
+   "reveal": "Poison bleibt stabil, aber Camelot und Night Hawk sind laut Forum schwächer als früher. Heavy Metal Reloaded fliegt bei Nord wohl komplett raus.",
+   "emotion": "spannung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Zeit für die Abrechnung. Wie sieht die Bilanz der 'Neuheiten' aus?"
+  },
+  {
+   "scene_id": "S09",
+   "function": "Abschluss",
+   "covers": [
+    "Ampel-Zähler",
+    "Kommentar-Aufruf"
+   ],
+   "question": "Wie lautet das finale Urteil zur ALDI-Süd-Vitrine?",
+   "reveal": "Nur eine echte Neuheit, zwei Umlabelungen und zwei Wackelkandidaten. Die Ampel steht auf Gelb. Welchen Stempel drückt ihr auf Power Circus?",
+   "emotion": "stolz",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "Wie viele der 5 Neuheiten sind Fakes?"
+   ],
+   "bridge": "Abonnieren, liken und Schwarzpulver inhalieren. Wir sehen uns beim Prospekt-Check!"
+  }
+ ]
+}

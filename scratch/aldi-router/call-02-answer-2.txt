@@ -1,0 +1,62 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Hook the viewer with a surprising detail about a label error.",
+   "function": "hook",
+   "graphics": "Close-up of the Plasma Pulse label showing '80m' instead of seconds.",
+   "spoken": [
+    "Auf diesem Karton steht achtzig Meter Brenndauer.",
+    "Das ist keine Zeit.",
+    "Das ist eine Länge.",
+    "[trocken]",
+    "Bei einer Neuheit habe ich zweimal hingeschaut.",
+    "Welche das ist?",
+    "Siehst du gleich."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Begrüßung",
+   "intent": "Establish the channel identity and greet the community.",
+   "function": "context",
+   "graphics": "MEsc logo and host on screen.",
+   "spoken": [
+    "Was geht ab Pyros.",
+    "Willkommen bei MEsc.",
+    "Meine Freunde, die ALDI Süd Vitrine vom zehnten November ist da.",
+    "Wir checken heute, was wirklich neu ist."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Kontext",
+   "intent": "Explain the background of the 2026/27 season and the China situation.",
+   "function": "context",
+   "graphics": "Map showing Hunan, China; text overlay about the explosion on May 4th.",
+   "spoken": [
+    "Dieses Jahr ist alles anders.",
+    "In China gab es am vierten Mai eine schwere Explosion in Hunan.",
+    "Danach kam das Produktionsverbot für Raketen.",
+    "Deshalb sieht die Auswahl bei ALDI so dünn aus.",
+    "Preise nennt die Vitrine noch keine.",
+    "Die Prospekte kommen erst später.",
+    "Aber wir haben die Daten der Etiketten."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Regeln",
+   "intent": "Explain the ranking and the label check mechanic.",
+   "function": "context",
+   "graphics": "Ranking list 13 to 1; 'Neu' and 'Alt' stamps appearing.",
+   "spoken": [
+    "Wir gehen heute dreizehn Artikel durch.",
+    "Vom Klassiker bis zur echten Neuheit.",
+    "Dabei machen wir den Etiketten Check.",
+    "Ich zeige euch, was nur umetikettiert wurde.",
+    "Jedes Produkt legt eine Stufe auf unserer Leiter drauf."
+   ]
+  },
+  {

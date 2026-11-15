@@ -1,0 +1,165 @@
+{
+ "scenes": [
+  {
+ "scene_id": "S01",
+ "title": "Einstieg",
+ "intent": "Hook und Versprechen zur Vitrine",
+ "function": "hook",
+ "graphics": "Nahaufnahme der ALDI-Süd-Vitrine in Selfkant-Tüddern mit den fünf Neuheiten vom 10.11.2026",
+ "spoken": [
+  "Auf diesem Karton steht achtzig Meter Brenndauer.",
+  "Das ist keine Zeit, das ist eine Länge.",
+  "Was geht ab Pyros, meine Freunde.",
+  "ALDI Süd hat seine Vitrine am 10.11.2026 ausgestellt, und fünf angebliche Neuheiten stehen im Regal, während auf den Verpackungen merkwürdige Daten prangen."
+ ]
+  },
+  {
+ "scene_id": "S02",
+ "title": "Kontext",
+ "intent": "Kontext zu China, Preisen und Regeln erklären",
+ "function": "context",
+ "graphics": "Grafik zur Fabrikexplosion in der Provinz Hunan vom 4. Mai 2026 und Einblendung der Verkaufstage vom 29. bis 31.12.2026",
+ "spoken": [
+  "Hinter der dünnen Auswahl steckt ein Produktionsverbot in China nach dem Vorfall in Hunan vom 4. Mai 2026.",
+  "Die Preise bleiben im Moment völlig offen, weil die Vitrine keine nennt.",
+  "Der Verkauf läuft vom 29. bis 31.12.2026, ab 18 Jahren, während Jugendfeuerwerk F1 ab 12 freigegeben ist.",
+  "Beachtet die lokalen Böllerverbotszonen und haltet den Sicherheitsabstand ein."
+ ]
+  },
+  {
+ "scene_id": "S03",
+ "title": "Zahlen",
+ "intent": "Regeln der Stempel-Mechanik erklären",
+ "function": "context",
+ "graphics": "Ampel-Zähler für Neu, Umlabelt und Unklar im Bild",
+ "spoken": [
+  "Wir prüfen jetzt jeden Artikel mit einem Stempel.",
+  "Am Ende zählt unsere Ampel, was wirklich neu im Karton steckt.",
+  "Ein Artikel hat mich dabei besonders stutzig gemacht.",
+  "Wir lösen das gleich auf."
+ ]
+  },
+  {
+ "scene_id": "S04",
+ "title": "Plasma Pulse",
+ "intent": "Plasma Pulse analysieren",
+ "function": "product",
+ "graphics": "Beweisblatt für Plasma Pulse mit Etikettendaten links und vermutetem Original rechts",
+ "spoken": [
+  "Plasma Pulse ist eine Blitzstern-Batterie mit {fact:effekt_plasma-pulse}.",
+  "Der Karton liefert {fact:shots_plasma-pulse} im Kaliber von {fact:kaliber_plasma-pulse}.",
+  "Die Brenndauer liegt bei {fact:duration_plasma-pulse} bei einer Höhe von {fact:height_plasma-pulse}.",
+  "{fact:assessment_plasma-pulse}",
+  "Der Stempel lautet vorerst unklar, bis der Funktionstest läuft."
+ ]
+  },
+  {
+ "scene_id": "S05",
+ "title": "Wonderland",
+ "intent": "Wonderland analysieren",
+ "function": "product",
+ "graphics": "Beweisblatt für Wonderland mit Verpackungsdaten",
+ "spoken": [
+  "Wonderland bringt eine {fact:effekt_wonderland}.",
+  "Die Batterie hat {fact:shots_wonderland} im Kaliber von {fact:kaliber_wonderland}.",
+  "Dazu kommen {fact:effektmasse_wonderland} NEM bei einer Brenndauer von {fact:duration_wonderland}.",
+  "Die Höhe erreicht {fact:height_wonderland}.",
+  "{fact:assessment_wonderland}",
+  "Hier drängen wir einen echten Neu-Stempel auf den Karton."
+ ]
+  },
+  {
+ "scene_id": "S06",
+ "title": "Power Circus",
+ "intent": "Power Circus analysieren",
+ "function": "product",
+ "graphics": "Beweisblatt für Power Circus im Vergleich zu Weco Starboy",
+ "spoken": [
+  "Power Circus ist eine {fact:effekt_power-circus}.",
+  "Wir zählen {fact:shots_power-circus} im Kaliber von {fact:kaliber_power-circus}.",
+  "Die Effektmasse beträgt {fact:effektmasse_power-circus}.",
+  "Die Brenndauer liegt bei {fact:duration_power-circus} und die Höhe bei {fact:height_power-circus}.",
+  "{fact:assessment_power-circus}",
+  "Das Bilanz-Zwischenspiel zeigt: Zwei geprüft, die Lücken bleiben offen."
+ ]
+  },
+  {
+ "scene_id": "S07",
+ "title": "Golden Phoenix",
+ "intent": "Golden Phoenix als Aufklärung der offenen Frage auflösen",
+ "function": "product",
+ "graphics": "Beweisblatt für Golden Phoenix und Gegenüberstellung mit Weco von 2019",
+ "spoken": [
+  "Kommen wir zur Auflösung aus unserem Einstieg.",
+  "Golden Phoenix ist eine {fact:effekt_golden-phoenix}.",
+  "Mit {fact:shots_golden-phoenix} im Kaliber von {fact:kaliber_golden-phoenix} arbeitet sie mit einer Brenndauer von {fact:duration_golden-phoenix}.",
+  "Die Höhe liegt bei {fact:height_golden-phoenix}.",
+  "{fact:assessment_golden-phoenix}",
+  "Das ist der Beweis für den umgelabelten Altartikel."
+ ]
+  },
+  {
+ "scene_id": "S08",
+ "title": "Colour Beast",
+ "intent": "Colour Beast analysieren",
+ "function": "product",
+ "graphics": "Beweisblatt für Colour Beast und Weco Prisma von 2015",
+ "spoken": [
+  "Colour Beast zeigt eine {fact:effekt_colour-beast}.",
+  "Die Brenndauer ist mit {fact:duration_colour-beast} angegeben bei einer Höhe von {fact:height_colour-beast}.",
+  "{fact:assessment_colour-beast}",
+  "Damit steht der vierte Stempel fest."
+ ]
+  },
+  {
+ "scene_id": "S09",
+ "title": "Klassiker Schnelldurchlauf",
+ "intent": "Klassiker und Rückkehrer kurz vorstellen",
+ "function": "comparison",
+ "graphics": "Übersichtstabelle der Rückkehrer Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk und Ivanhoe",
+ "spoken": [
+  "Poison kehrt als Zerleger-Batterie zurück und bot im Vorjahr 16 Schuss für rund 3,99 €.",
+  "Hyperion steht ebenfalls in der Vitrine und überzeugt durch treue Käufer.",
+  "Heavy Metal Reloaded liegt bei Süd aus, während Nord sie laut Forum gestrichen hat.",
+  "Hornito bringt eine Fontänen-Batterie, die von Nutzern schwächer als Pegasus eingeschätzt wird.",
+  "Schweizer Vulkane dienen als Ersatz, wenn Lidl vergriffen ist.",
+  "Camelot bietet nun zehn normale Raketen statt des früheren Goliath-Sets.",
+  "Night Hawk und Ivanhoe zeigen als Raketensets im Vergleich zu früher weniger Schlagkraft."
+ ]
+  },
+  {
+ "scene_id": "S10",
+ "title": "Rückblick",
+ "intent": "Vergleich mit Vorjahresprodukten und gestrichenen Artikeln",
+ "function": "callback",
+ "graphics": "Liste der gestrichenen Artikel wie Spin Master und Art of Light",
+ "spoken": [
+  "Spin Master ist nach nur einem Jahr wieder rausgeflogen.",
+  "Leuchtfeuerwerk-Sets wie Art of Light sind komplett verschwunden.",
+  "Die Bilanz aus unserem Stempel-Zähler zeigt nun das exakte Ergebnis."
+ ]
+  },
+  {
+ "scene_id": "S11",
+ "title": "Kommentar-Frage",
+ "intent": "Aufruf zur Community und Lieblings-Antwort ankündigen",
+ "function": "cta",
+ "graphics": "Bauchbinde mit der Frage an die Community",
+ "spoken": [
+  "Welchen Stempel drückt ihr auf Power Circus?",
+  "Schreibt es unten in die Kommentare, eure Lieblings-Antwort zeigen wir im nächsten Short."
+ ]
+  },
+  {
+ "scene_id": "S12",
+ "title": "Outro",
+ "intent": "Abschluss mit Catchphrase und Endscreen",
+ "function": "outro",
+ "graphics": "Endscreen ohne Thumbnail",
+ "spoken": [
+  "Die Etikettenfehler und alten Kartons haben sich damit komplett aufgeklärt.",
+  "Abonnieren, liken und Schwarzpulver inhalieren."
+ ]
+  }
+ ]
+}

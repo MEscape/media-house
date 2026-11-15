@@ -1,0 +1,128 @@
+{
+ "promise": "Wir nehmen alle fünf angebliche Neuheiten der ALDI-Süd-Vitrine 2026/27 mit Etikettendaten und Forum-Recherche unter die Lupe und zeigen, was wirklich dahintersteckt.",
+ "stakes": "Wer jetzt blind kauft, verpasst, ob er echte Innovationen oder umetikettierte Altartikel aus dem Jahr 2019 in den Wagen legt, während Preise und ALDI-Nord-Inhalte noch völlig offen sind.",
+ "central_question": "Wie viele der vermeintlichen ALDI-Neuheiten sind tatsächlich neu und wie viele sind nur clever umetikettiert?",
+ "mechanic": "Das Beweisblatt mit Ampel-Zähler: Pro Artikel prüfen wir Etikettdaten links und das vermutete Original rechts, dazwischen stempeln wir 'Neu', 'Umlabelt' oder 'Unklar', während der Zähler im Bild mitläuft.",
+ "payoff": "Am Ende steht die finale Bilanz als Ampel-Zähler, gekrönt von der Kommentarfrage zu Power Circus für den nächsten Short.",
+ "beats": [
+  {
+   "scene_id": "Einstieg",
+   "function": "Einstieg",
+   "covers": [
+    "Plasma Pulse",
+    "ALDI-Süd-Vitrine 2026/27",
+    "Preise offen"
+   ],
+   "question": "Was geht ab Pyros? Warum verkauft ALDI fünf angebliche Neuheiten, während auf drei Kartons die Daten von vor sieben Jahren stehen?",
+   "reveal": "Plasma Pulse zeigt im Forum den Status Neu, bedruckt den Karton aber mit 80m statt Sekunden und erinnert optisch an Pyromould.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [
+    "Welchen Stempel bekommt Plasma Pulse am Ende wirklich?",
+    "Was ist mit den restlichen vier Artikeln?"
+   ],
+   "closes": [],
+   "bridge": "Schauen wir uns als Nächstes die offene Datenlage an, meine Freunde, bevor wir die einzelnen Artikel abstempeln."
+  },
+  {
+   "scene_id": "Zahlen",
+   "function": "Zahlen",
+   "covers": [
+    "Kontext Vitrine",
+    "Verkaufstermine 29.–31.12.2026",
+    "Offene Punkte",
+    "ALDI Nord offen"
+   ],
+   "question": "Was wissen wir über den Termin im November und warum bleiben ALDI Nord und alle Preise vorerst ein großes Fragezeichen?",
+   "reveal": "Die Vitrine ist die jährliche Mitte-November-Ausstellung ohne Preise; der Verkauf startet vom 29. bis 31.12.2026 mit strenger 18+-Regel und Ausverkaufsrisiko am ersten Tag.",
+   "emotion": "ernst",
+   "intensity": 4,
+   "opens": [
+    "Welche Artikel halten die Prüfung stand?"
+   ],
+   "closes": [],
+   "bridge": "Damit ihr seht, wie wir das prüfen, erkläre ich euch jetzt die Stempel-Mechanik für die kommenden Stationen, meine Freunde."
+  },
+  {
+   "scene_id": "Vergleich",
+   "function": "Vergleich",
+   "covers": [
+    "Plasma Pulse",
+    "Wonderland",
+    "Power Circus"
+   ],
+   "question": "Ist Wonderland komplett neu und was verbirgt sich hinter Power Circus?",
+   "reveal": "Wonderland gilt laut Forum als komplett neu mit 89 Schuss und 392 g NEM, während Power Circus mit 80 Schuss verdächtig nach Weco Starboy aussieht, aber abweichende Daten liefert.",
+   "emotion": "spannung",
+   "intensity": 6,
+   "opens": [
+    "Welchen Stempel drückt ihr auf Power Circus?"
+   ],
+   "closes": [
+    "Plasma Pulse erster Eindruck"
+   ],
+   "bridge": "Das reicht uns noch nicht, meine Freunde, wir müssen uns den dicksten Klopper der Vitrine ansehen."
+  },
+  {
+   "scene_id": "Aufloesung",
+   "function": "Auflösung",
+   "covers": [
+    "Golden Phoenix",
+    "Colour Beast",
+    "Weco-Neuheit von 2019"
+   ],
+   "question": "Ist Golden Phoenix wirklich eine frische Neuheit oder nur ein alter Hut aus dem Jahr 2019?",
+   "reveal": "Golden Phoenix ist kein neues Produkt, sondern eine Weco-Neuheit von 2019, die auch als Goldfinger verkauft wurde, während Colour Beast sehr wahrscheinlich der Weco Prisma von 2015 entspricht.",
+   "emotion": "überraschung",
+   "intensity": 8,
+   "opens": [
+    "Wie fällt die finale Zählung aller fünf Artikel aus?"
+   ],
+   "closes": [
+    "Welchen Stempel bekommt Golden Phoenix?"
+   ],
+   "bridge": "Jetzt machen wir Tempo, meine Freunde, und jagen die restlichen Klassiker im Schnelldurchlauf durch."
+  },
+  {
+   "scene_id": "Schnelldurchlauf",
+   "function": "Schnelldurchlauf",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Welche bekannten Batterien und Raketensets sind zurück und wo lohnt sich der Blick in die Vitrine?",
+   "reveal": "Poison ist mit tiefer Zerlegung wieder da, Heavy Metal Reloaded schreckt bei Süd durch den Preis ab und Camelot liefert jetzt 10 normale Raketen statt des alten Goliath-Sets.",
+   "emotion": "skepsis",
+   "intensity": 5,
+   "opens": [
+    "Wie lautet das Gesamtergebnis im Ampel-Zähler?"
+   ],
+   "closes": [],
+   "bridge": "Zeit für die Abrechnung, meine Freunde, schauen wir auf den finalen Zähler."
+  },
+  {
+   "scene_id": "Abschluss",
+   "function": "Abschluss",
+   "covers": [
+    "Ampel-Zähler",
+    "Kommentar-Aufruf",
+    "Sicherheit und Regeln"
+   ],
+   "question": "Wie lautet die Bilanz für die ALDI-Süd-Vitrine und welcher Stempel gewinnt?",
+   "reveal": "Der Ampel-Zähler zeigt exakt, wie viele Artikel neu, umetikettiert oder unklar sind, während draußen an die Abstandsregeln und Böllerverbotszonen erinnert wird.",
+   "emotion": "erleichterung",
+   "intensity": 7,
+   "opens": [],
+   "closes": [
+    "Wie viele der vermeintlichen ALDI-Neuheiten sind tatsächlich neu und wie viele sind nur clever umetikettiert?"
+   ],
+   "bridge": "Schreibt eure Meinung in die Kommentare, meine Freunde: abonnieren, liken und Schwarzpulver inhalieren!"
+  }
+ ]
+}

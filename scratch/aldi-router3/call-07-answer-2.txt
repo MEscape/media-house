@@ -1,0 +1,165 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Hook mit dem auffälligsten Fehler der Vitrine",
+   "function": "hook",
+   "graphics": "Großaufnahme des Plasma Pulse Kartons mit Markierung auf '80m'",
+   "spoken": [
+    "Auf diesem Karton steht eine Brenndauer von {{fact:duration_plasma-pulse}} Meter.",
+    "Das ist keine Zeit.",
+    "Das ist eine Länge.",
+    "Fünf Neuheiten stehen in der Vitrine.",
+    "Aber bei drei Kartons passen die Daten zu uralten Artikeln.",
+    "Wir klären das jetzt."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Begrüßung",
+   "intent": "Kanal-Begrüßung und Kontext zur Vitrine",
+   "function": "context",
+   "graphics": "Totale der ALDI Süd Vitrine vom 10.11.2026",
+   "spoken": [
+    "Was geht ab Pyros.",
+    "Wir checken heute die ALDI Süd Vitrine vom 10.11.2026.",
+    "Meine Freunde, die Preise und ALDI Nord fehlen leider noch komplett.",
+    "Das ist kein Leak, sondern der offizielle Termin im November.",
+    "Ein fettes Danke geht raus an die Mitglieder für den Support."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Regeln",
+   "intent": "Erklärung der Prüfmechanik",
+   "function": "context",
+   "graphics": "Drei Stempel-Grafiken: NEU (grün), UMLABELT (gelb), UNKLAR (rot)",
+   "spoken": [
+    "Wir prüfen jedes Teil mit einem Beweisblatt.",
+    "Links stehen die Daten vom Etikett.",
+    "Rechts steht das vermutete Original.",
+    "Dazu gibt es drei Stempel: Neu, Umlabelt oder Unklar.",
+    "So entlarven wir jede Mogelpackung."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Platz fünf",
+   "intent": "Vorstellung Colour Beast",
+   "function": "product",
+   "graphics": "Beweisblatt Colour Beast vs. Weco Prisma 2015",
+   "spoken": [
+    "Platz fünf ist Colour Beast.",
+    "Eine Fontäne mit {{fact:duration_colour-beast}} Laufzeit.",
+    "Sie sprüht {{fact:height_colour-beast}} hoch.",
+    "Das ist etwa so hoch wie ein Einfamilienhaus.",
+    "Text und Maße passen exakt zur Prisma von 2015.",
+    "Stempel: Umlabelt."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Platz vier",
+   "intent": "Vorstellung Golden Phoenix",
+   "function": "product",
+   "graphics": "Beweisblatt Golden Phoenix vs. Weco Goldfinger",
+   "spoken": [
+    "Platz vier, Golden Phoenix.",
+    "{{fact:shots_golden-phoenix}} Schuss aus {{fact:kaliber_golden-phoenix}} Rohren.",
+    "Das Kaliber ist so breit wie ein Zwei-Euro-Stück.",
+    "Hier steht {{fact:duration_golden-phoenix}} Meter Brenndauer auf der Packung.",
+    "Das ist die Goldfinger von 2019.",
+    "Stempel: Umlabelt."
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Platz drei",
+   "intent": "Vorstellung Power Circus",
+   "function": "product",
+   "graphics": "Beweisblatt Power Circus vs. Weco Starboy",
+   "spoken": [
+    "Platz drei, Power Circus.",
+    "{{fact:shots_power-circus}} Schuss und {{fact:effektmasse_power-circus}} Gramm Effektmasse.",
+    "Das ist fast ein halbes Kilo Schwarzpulver.",
+    "Sie ähnelt der Starboy, aber die Daten weichen ab.",
+    "Stempel: Unklar."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Platz zwei",
+   "intent": "Vorstellung Wonderland",
+   "function": "product",
+   "graphics": "Beweisblatt Wonderland mit Stempel NEU",
+   "spoken": [
+    "Platz zwei, Wonderland.",
+    "{{fact:shots_wonderland}} Schuss mit {{fact:effektmasse_wonderland}} NEM.",
+    "Die Rohre haben {{fact:kaliber_wonderland}} Durchmesser.",
+    "Das ist so breit wie eine Ein-Euro-Münze.",
+    "Das Forum sagt: Die ist komplett neu.",
+    "Stempel: Neu."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Platz eins",
+   "intent": "Vorstellung Plasma Pulse und Auflösung Hook",
+   "function": "product",
+   "graphics": "Beweisblatt Plasma Pulse mit Stempel NEU",
+   "spoken": [
+    "Platz eins, Plasma Pulse.",
+    "{{fact:shots_plasma-pulse}} Schuss aus {{fact:kaliber_plasma-pulse}} Rohren.",
+    "Das ist etwa fingerdick.",
+    "Hier klärt sich der Fehler aus dem Einstieg.",
+    "Der Karton druckt {{fact:duration_plasma-pulse}} Meter statt Sekunden.",
+    "Die Optik erinnert an Pyromould.",
+    "Stempel: Neu."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Klassiker",
+   "intent": "Schnelldurchlauf der restlichen Artikel",
+   "function": "facts",
+   "graphics": "Schnelle Schnitte von Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe",
+   "spoken": [
+    "Poison ist wieder am Start.",
+    "Heavy Metal Reloaded steht bei Süd, fehlt aber wohl bei Nord.",
+    "Es gibt deutlich weniger Raketen als sonst.",
+    "Der Grund liegt achttausend Kilometer weit weg in China.",
+    "Nach einer Explosion dort herrscht Produktionsverbot.",
+    "Camelot hat jetzt zehn normale Raketen statt Doppelschlägen."
+   ]
+  },
+  {
+   "scene_id": "S10",
+   "title": "Rückblick",
+   "intent": "Zusammenfassung und Ampel-Zähler",
+   "function": "callback",
+   "graphics": "Ampel-Zähler: 2x Neu, 2x Umlabelt, 1x Unklar",
+   "spoken": [
+    "Zwei echte Neuheiten, zwei Umlabelungen und ein Rätsel.",
+    "Die Preise werden wir am Prospekt nachprüfen.",
+    "Verkauf ist vom {{fact:campaign_window}}.",
+    "Denkt an die 18+ Regel für das große Feuerwerk.",
+    "Sicherheit geht immer vor."
+   ]
+  },
+  {
+   "scene_id": "S11",
+   "title": "Abschluss",
+   "intent": "CTA und Catchphrase",
+   "function": "outro",
+   "graphics": "Endscreen mit Abo-Button und Link zum letzten Video",
+   "spoken": [
+    "Welchen Stempel drückt ihr auf Power Circus?",
+    "Schreibt es mir in die Kommentare.",
+    "Die besten Antworten kommen in den nächsten Short.",
+    "Checkt die Affiliate-Links in der Beschreibung.",
+    "Abonnieren, liken und Schwarzpulver inhalieren."
+   ]
+  }
+ ]
+}

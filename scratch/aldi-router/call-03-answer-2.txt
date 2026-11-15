@@ -1,0 +1,53 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Den Zuschauer mit einem auffälligen Widerspruch auf der Verpackung sofort fesseln.",
+   "function": "hook",
+   "graphics": "Nahaufnahme der Plasma-Pulse-Verpackung mit dem Aufdruck '80m'.",
+   "spoken": [
+    "Auf diesem Karton steht achtzig Meter Brenndauer.",
+    "Das ist keine Zeit.",
+    "Das ist eine Hausnummer.",
+    "[2 s Pause] Bei einer davon hab ich zweimal hingeschaut.",
+    "Welche? Siehst du gleich.",
+    "Was geht ab Pyros."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Mitglieder",
+   "intent": "Hinweis auf die Kanal-Mitgliedschaft.",
+   "function": "cta",
+   "graphics": "Einblendung der MEsc-Mitgliedschaftsvorteile.",
+   "spoken": [
+    "Bevor wir die Vitrine zerlegen, ein kurzer Check.",
+    "Werdet Mitglied im Team.",
+    "Exklusive Infos warten auf euch.",
+    "Jetzt geht es los."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Zahlen",
+   "intent": "Den Rahmen der ALDI-Süd-Vitrine und die China-Situation erklären.",
+   "function": "context",
+   "graphics": "Bilder der Vitrine in der Filiale Selfkant-Tüddern und Einblendung der Verkaufsfenster.",
+   "spoken": [
+    "meine Freunde, die ALDI-Süd-Vitrine ist seit dem zehnten November bekannt.",
+    "Sie zeigt fünf angebliche Neuheiten und eine Menge offene Fragen.",
+    "Preise nennt ALDI noch keine.",
+    "Der Verkauf läuft vom neunundzwanzigsten bis zum einunddreißigsten Dezember zweiundzwanzigsechs.",
+    "Ab achtzehn Jahren greift das Gesetz.",
+    "Jugendfeuerwerk gilt ab zwölf.",
+    "Dieses Jahr ist alles anders.",
+    "In der Provinz Hunan gab es am vierten Mai eine heftige Explosion.",
+    "Siebenunddreißig Tote und viele Verletzte in Liuyang.",
+    "Das ist der traurige Grund für das Produktionsverbot.",
+    "Deshalb sehen wir dieses Jahr kaum Raketen.",
+    "Pyroland rechnet mit Aufschlägen von bis zu fünfundzwanzig Prozent.",
+    "Wir prüfen heute jeden einzelnen Artikel ganz genau.",
+    "Der Zähler läuft von Platz dreizehn bis Platz eins nach oben."
+   ]
+  

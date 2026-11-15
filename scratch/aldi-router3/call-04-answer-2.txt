@@ -1,0 +1,169 @@
+{
+ "promise": "Ich zeige dir, welche der fünf ALDI-Süd-Neuheiten echte Innovationen sind und bei welchen du nur alte Ware im neuen Karton kaufst.",
+ "stakes": "Wer blind zugreift, zahlt für Umlabelungen von 2015 den Preis von 2026 oder steht vor leeren Regalen, weil er die Ausverkaufs-Gefahr unterschätzt.",
+ "central_question": "Wie viele der fünf 'Neuheiten' in der ALDI-Vitrine sind wirklich neu?",
+ "mechanic": "Das Beweisblatt: Zu jedem Artikel vergleichen wir Etikettdaten (Schuss, Kaliber, NEM, Dauer) mit dem Archiv und vergeben die Stempel 'Neu', 'Umlabelt' oder 'Unklar'. Ein Ampel-Zähler hält die Bilanz fest.",
+ "payoff": "Die finale Abrechnung zeigt, dass nur zwei Artikel als echte Neuheiten durchgehen, während der Rest teilweise über sieben Jahre alte Bekannte sind.",
+ "beats": [
+  {
+   "scene_id": "Einstieg",
+   "function": "hook",
+   "covers": [
+    "Plasma Pulse",
+    "80m Druckfehler"
+   ],
+   "question": "Warum druckt ALDI '80m' auf eine Batterie, wo die Brenndauer stehen sollte?",
+   "reveal": "Die Plasma Pulse ist das auffälligste Teil der Vitrine vom 10.11., aber der Karton-Fehler wirft sofort Fragen zur Qualität auf.",
+   "emotion": "überraschung",
+   "intensity": 5,
+   "opens": [
+    "Loop: Welche der 5 Neuheiten sind wirklich neu?",
+    "Loop: Was steckt hinter dem 80m-Fehler bei Plasma Pulse?"
+   ],
+   "closes": [],
+   "bridge": "Bevor wir das Rätsel lösen, müssen wir klären, nach welchen Regeln wir heute stempeln."
+  },
+  {
+   "scene_id": "Regeln",
+   "function": "kontext",
+   "covers": [
+    "Vitrine 10.11.",
+    "Verkaufstermine 29.-31.12.",
+    "Altersregeln",
+    "Fehlende Preise"
+   ],
+   "question": "Was wissen wir sicher und was bleibt bis zum Prospekt offen?",
+   "reveal": "Die Vitrine ist kein Leak, sondern Tradition. Preise und ALDI Nord sind noch offen, aber die technischen Daten der Süd-Artikel sind fix.",
+   "emotion": "ernst",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Mit diesen Regeln im Gepäck knöpfen wir uns den ersten Kandidaten vor, der komplett neu sein will."
+  },
+  {
+   "scene_id": "Analyse 1",
+   "function": "vergleich",
+   "covers": [
+    "Wonderland",
+    "89 Schuss",
+    "20 mm",
+    "392 g NEM"
+  ],
+   "question": "Hält die Wonderland, was das Forum verspricht?",
+   "reveal": "Mit 89 Schuss und 392g NEM bekommt sie den Stempel 'Neu'. Sie ist der Hoffnungsträger für dieses Jahr.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [
+    "Loop: Wie viele Umlabelungen finden wir heute?"
+   ],
+   "closes": [],
+   "bridge": "Aber nicht alles, was glänzt, ist neu – bei der nächsten Batterie wird es schon skeptischer."
+  },
+  {
+   "scene_id": "Analyse 2",
+   "function": "vergleich",
+   "covers": [
+    "Power Circus",
+    "Weco Starboy Vergleich"
+   ],
+   "question": "Ist die Power Circus nur eine Starboy in Verkleidung?",
+   "reveal": "Die Optik schreit Starboy, aber die Daten (488g NEM vs. 464g) weichen ab. Stempel: 'Unklar'.",
+   "emotion": "skepsis",
+   "intensity": 6,
+   "opens": [
+    "Loop: Welchen Stempel drückt die Community auf Power Circus?"
+   ],
+   "closes": [],
+   "bridge": "Vom unklaren Zirkus kommen wir zu einem Fall, der fast elf Jahre zurückreicht."
+  },
+  {
+   "scene_id": "Analyse 3",
+   "function": "vergleich",
+   "covers": [
+    "Colour Beast",
+    "Weco Prisma 2015"
+  ],
+   "question": "Wie alt ist das 'Beast' wirklich?",
+   "reveal": "Text und Maße passen exakt zur Weco Prisma von 2015. Stempel: 'Umlabelt'.",
+   "emotion": "enttäuschung",
+   "intensity": 7,
+   "opens": [],
+   "closes": [],
+   "bridge": "Das war erst der Anfang der Zeitreise – jetzt wird es richtig dreist."
+  },
+  {
+   "scene_id": "Analyse 4",
+   "function": "vergleich",
+   "covers": [
+    "Golden Phoenix",
+    "Weco Goldfinger",
+    "40m Brenndauer Fehler"
+   ],
+   "question": "Ist der Phoenix nur aufgewärmt?",
+   "reveal": "Es ist die Weco-Neuheit von 2019, bekannt als Goldfinger. Der Karton druckt '40m Brenndauer' statt Höhe. Stempel: 'Umlabelt'.",
+   "emotion": "spannung",
+   "intensity": 8,
+   "opens": [],
+   "closes": [
+    "Loop: Wie viele Umlabelungen finden wir heute?"
+   ],
+   "bridge": "Vier von fünf sind durch, aber was ist mit dem 80m-Rätsel vom Anfang?"
+  },
+  {
+   "scene_id": "Analyse 5",
+   "function": "vergleich",
+   "covers": [
+    "Plasma Pulse",
+    "Pyromould"
+  ],
+   "question": "Was steckt wirklich im Plasma-Pulse-Karton?",
+   "reveal": "Trotz Druckfehler ist sie laut Forum neu und erinnert an die robuste Pyromould-Bauweise. Stempel: 'Neu'.",
+   "emotion": "erleichterung",
+   "intensity": 9,
+   "opens": [],
+   "closes": [
+    "Loop: Was steckt hinter dem 80m-Fehler bei Plasma Pulse?"
+   ],
+   "bridge": "Die Neuheiten sind geklärt, aber ALDI hat noch mehr in der Vitrine stehen."
+  },
+  {
+   "scene_id": "Schnelldurchlauf",
+   "function": "zahlen",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Was passiert mit den Klassikern?",
+   "reveal": "Poison bleibt stabil, Heavy Metal Reloaded bei Nord gestrichen, Raketensets wie Camelot werden laut Forum schwächer.",
+   "emotion": "humor",
+   "intensity": 6,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt ziehen wir den Schlussstrich unter die diesjährige Vitrine."
+  },
+  {
+   "scene_id": "Fazit",
+   "function": "vergleich",
+   "covers": [
+    "Ampel-Zähler",
+    "Kaufempfehlung"
+   ],
+   "question": "Lohnt sich der Gang zu ALDI Süd dieses Jahr?",
+   "reveal": "Zwei echte Neuheiten, zwei Umlabelungen, ein Wackelkandidat. Wer Innovation will, greift zu Wonderland und Plasma Pulse.",
+   "emotion": "stolz",
+   "intensity": 7,
+   "opens": [],
+   "closes": [
+    "Loop: Welche der 5 Neuheiten sind wirklich neu?",
+    "Loop: Welchen Stempel drückt die Community auf Power Circus?"
+   ],
+   "bridge": ""
+  }
+ ]
+}

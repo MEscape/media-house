@@ -1,0 +1,164 @@
+{
+ "promise": "Wir nehmen jede der fünf angeblichen Neuheiten aus der ALDI-Süd-Vitrine mit harten Etikettdaten und Forum-Recherche auseinander und zeigen, was wirklich drinsteckt.",
+ "stakes": "Wer ungesehen kauft, zahlt am Ende für alte Umetikettierungen statt für echte Innovationen und verpasst die echten Fakten zu Preisen und Verfügbarkeit.",
+ "central_question": "Wie viele der fünf angeblichen ALDI-Neuheiten sind wirklich neu und wie viele nur umetikettierter Altbestand?",
+ "mechanic": "Das Beweisblatt mit Ampel-Zähler: Links Etikettdaten, rechts das vermutete Original, dazwischen der Stempel (Neu, Umlabelt oder Unklar), und nach jedem Artikel die aktuelle Bilanz.",
+ "payoff": "Am Ende steht die finale Ampel-Bilanz der Vitrine und die klare Ansage für den Kauf am 29. Dezember.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "ALDI-Süd-Vitrine 2026/27",
+    "Plasma Pulse Widerspruch"
+   ],
+   "question": "Was geht ab Pyros? Warum verkauft ALDI angeblich fünf Neuheiten, aber auf den Kartons stehen die Daten von vor sieben Jahren?",
+   "reveal": "Plasma Pulse zeigt laut Forum neue Effekte, aber der Karton druckt 80m statt Sekunden und wirft erste Fragen auf.",
+   "emotion": "neugier",
+   "intensity": 6,
+   "opens": [
+    "Loop: Ist Plasma Pulse eine echte Neuheit oder ein Druckfehler?"
+   ],
+   "closes": [],
+   "bridge": "Lasst uns direkt in die Vitrine schauen und die erste angebliche Neuheit prüfen, abonniert, likt und inhaliert Schwarzpulver, meine Freunde!"
+  },
+  {
+   "scene_id": "S02",
+   "function": "zahlen",
+   "covers": [
+    "Plasma Pulse",
+    "Etikettdaten"
+   ],
+   "question": "Was steckt wirklich in der Blitzstern-Batterie Plasma Pulse?",
+   "reveal": "Plasma Pulse hat 100 Schuss im Kaliber 15 mm, ca. 80 s Laufzeit, ca. 25 m Höhe und den Stempel 'Neu' laut Forum.",
+   "emotion": "spannung",
+   "intensity": 5,
+   "opens": [
+    "Loop: Welchen Stempel bekommt Wonderland?"
+   ],
+   "closes": [
+    "Loop: Ist Plasma Pulse eine echte Neuheit oder ein Druckfehler?"
+   ],
+   "bridge": "Weiter geht es mit dem zweiten Kandidaten, der laut Forum komplett neu sein soll."
+  },
+  {
+   "scene_id": "S03",
+   "function": "vergleich",
+   "covers": [
+    "Wonderland",
+    "Etikettdaten"
+   ],
+   "question": "Hält Wonderland als Feuertopf-Glitter-Batterie, was die Forum-Daten versprechen?",
+   "reveal": "Wonderland bietet 89 Schuss, 20 mm Kaliber, 392 g NEM, ca. 40 s Laufzeit und ca. 40 m Höhe mit dem Stempel 'Neu'.",
+   "emotion": "skepsis",
+   "intensity": 6,
+   "opens": [
+    "Loop: Stammt Power Circus von Weco Starboy ab?"
+   ],
+   "closes": [
+    "Loop: Welchen Stempel bekommt Wonderland?"
+   ],
+   "bridge": "Schauen wir uns als Nächstes die XXL-Gold-Glitter-Batterie an."
+  },
+  {
+   "scene_id": "S04",
+   "function": "vergleich",
+   "covers": [
+    "Power Circus",
+    "Etikettdaten"
+   ],
+   "question": "Ist Power Circus nur eine Kopie von Weco Starboy oder eigenständig?",
+   "reveal": "Power Circus hat 80 Schuss, 20 mm Kaliber, 488 g NEM, ca. 40 s Laufzeit und ca. 35 m Höhe; die Daten weichen ab, keine bestätigte Umlabelung.",
+   "emotion": "überraschung",
+   "intensity": 7,
+   "opens": [
+    "Loop: Welcher Herkunft ist Golden Phoenix wirklich?"
+   ],
+   "closes": [
+    "Loop: Stammt Power Circus von Weco Starboy ab?"
+   ],
+   "bridge": "Kommen wir zum härtesten Brocken in der Vitrine."
+  },
+  {
+   "scene_id": "S05",
+   "function": "vergleich",
+   "covers": [
+    "Golden Phoenix",
+    "Etikettdaten"
+   ],
+   "question": "Ist Golden Phoenix eine echte Fächer-Neuheit oder nur ein alter Aufguss?",
+   "reveal": "Golden Phoenix hat 21 Schuss im Kaliber 30 mm, ca. 40 s Laufzeit, ca. 70 m Höhe und ist in Wahrheit eine Weco-Neuheit von 2019, auch als Goldfinger verkauft.",
+   "emotion": "ernst",
+   "intensity": 8,
+   "opens": [
+    "Loop: Handelt es sich bei Colour Beast um die Weco Prisma von 2015?"
+   ],
+   "closes": [
+    "Loop: Welcher Herkunft ist Golden Phoenix wirklich?"
+   ],
+   "bridge": "Schauen wir auf die letzte Fontänen-Kombination in der Liste."
+  },
+  {
+   "scene_id": "S06",
+   "function": "vergleich",
+   "covers": [
+    "Colour Beast",
+    "Etikettdaten"
+   ],
+   "question": "Versteckt sich hinter Colour Beast ein alter Klassiker?",
+   "reveal": "Colour Beast ist eine Fontänen-Kombination mit ca. 80 s Laufzeit und ca. 4 m Höhe, sehr wahrscheinlich die Weco Prisma von 2015.",
+   "emotion": "erleichterung",
+   "intensity": 7,
+   "opens": [
+    "Loop: Was bringt der Schnelldurchlauf für Poison, Hyperion und Co.?"
+   ],
+   "closes": [
+    "Loop: Handelt es sich bei Colour Beast um die Weco Prisma von 2015?"
+   ],
+   "bridge": "Jetzt machen wir Tempo und gehen durch die restlichen Klassiker der Vitrine."
+  },
+  {
+   "scene_id": "S07",
+   "function": "schnelldurchlauf",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Was machen die bekannten Klassiker wie Poison, Camelot und die Vulkane in diesem Jahr?",
+   "reveal": "Poison bringt tiefe Zerlegung für unter 4 Euro, Heavy Metal Reloaded ist bei Süd in der Vitrine, und die Raketensets wie Camelot, Night Hawk und Ivanhoe haben laut Forum abgespeckt.",
+   "emotion": "skepsis",
+   "intensity": 6,
+   "opens": [
+    "Loop: Wie lautet die finale Bilanz aller Stempel?"
+   ],
+   "closes": [
+    "Loop: Was bringt der Schnelldurchlauf für Poison, Hyperion und Co.?"
+   ],
+   "bridge": "Zeit für die Abrechnung und die finale Ampel."
+  },
+  {
+   "scene_id": "S08",
+   "function": "abschluss",
+   "covers": [
+    "Ampel-Zähler",
+    "Verkaufstermine",
+    "Kommentar-Frage"
+   ],
+   "question": "Welches Fazit ziehen wir für den Einkauf am 29. Dezember?",
+   "reveal": "Die finale Ampel steht: echte Neuheiten, umetikettierte Altartikel und offene Posten sind gezählt; der Verkauf läuft vom 29. bis 31. Dezember 2026.",
+   "emotion": "stolz",
+   "intensity": 8,
+   "opens": [],
+   "closes": [
+    "Loop: Wie lautet die finale Bilanz aller Stempel?"
+   ],
+   "bridge": "Welchen Stempel drückt ihr auf Power Circus? Schreibt es in die Kommentare, eure Lieblings-Antwort zeige ich im nächsten Short, abonnieren, liken und Schwarzpulver inhalieren, meine Freunde!"
+  }
+ ]
+}

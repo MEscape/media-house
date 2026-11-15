@@ -1,0 +1,144 @@
+{
+  "promise": "You’ll get the exact stamp for each of the five alleged ALDI‑Süd novelties, the running counter of new/ re‑labelled/ unclear items, and the answer to why there are so few rockets this year. Skip and you miss the proof that none of them are what they seem.",
+  "stakes": "Missing the proof means you’ll buy a rocket that’s actually an old product, waste money, and miss the exclusive data‑sheet comparison that separates real novelty from re‑labeling.",
+  "central_question": "How many of the five items are truly new, and which stamp does Power Circus receive?",
+  "mechanic": "Stamp Counter: each novelty receives a stamp (Neu / Um etikettiert / Unklar). After each item the counter updates, showing totals. This rule is explained before the first countdown and applied in every section.",
+  "payoff": "You’ll know exactly which items are genuine new releases, which are re‑labelled old ones, and you’ll have the stamp for Power Circus to share in the community poll.",
+  "beats": [
+    {
+      "scene_id": "S01",
+      "function": "hook",
+      "covers": ["Hook: few rockets, 8000km away"],
+      "question": "Why are there so few rockets this year?",
+      "reveal": "The reason is the re‑labelled novelties hidden in the ALDI‑Süd vitrine.",
+      "emotion": "spannung",
+      "intensity": 2,
+      "opens": ["How many truly new items are there?"],
+      "closes": [],
+      "bridge": "Stay for the stamp counter and the five items."
+    },
+    {
+      "scene_id": "S02",
+      "function": "members_hint",
+      "covers": ["Subscribe for data sheets"],
+      "question": "How can you get the detailed data sheets?",
+      "reveal": "Subscribe, like, and inhale black powder for exclusive PDFs.",
+      "emotion": "humor",
+      "intensity": 3,
+      "opens": [],
+      "closes": [],
+      "bridge": "Next we rank the five alleged novelties."
+    },
+    {
+      "scene_id": "S03",
+      "function": "countdown_place5",
+      "covers": ["Colour Beast", "Fontänen-Kombination", "Stamp"],
+      "question": "Is Colour Beast truly new?",
+      "reveal": "Um etikettiert – very likely the 2015 Weco Prisma; text and dimensions match.",
+      "emotion": "neugier",
+      "intensity": 4,
+      "opens": ["Is Colour Beast actually the old Prisma?"],
+      "closes": [],
+      "bridge": "Up next, Golden Phoenix."
+    },
+    {
+      "scene_id": "S04",
+      "function": "countdown_place4",
+      "covers": ["Golden Phoenix", "XXL-Gold-Glitter-Fächer-Batterie", "Stamp"],
+      "question": "Is Golden Phoenix truly new?",
+      "reveal": "Um etikettiert – Weco 2019/Goldfinger with mis‑printed duration; origin unclear.",
+      "emotion": "überraschung",
+      "intensity": 5,
+      "opens": ["Is Golden Phoenix actually the old Weco 2019/Goldfinger?"],
+      "closes": [],
+      "bridge": "Next, Power Circus."
+    },
+    {
+      "scene_id": "S05",
+      "function": "countdown_place3",
+      "covers": ["Power Circus", "XXL-Gold-Glitter-Batterie", "Stamp"],
+      "question": "What stamp does Power Circus receive?",
+      "reveal": "Neu – but data matches Starboy; still unconfirmed re‑label.",
+      "emotion": "ernst",
+      "intensity":  6e2,
+      "opens": ["Which stamp does Power Circus get?"],
+      "closes": [],
+      "bridge": "Now, Plasma Pulse."
+    },
+    {
+      "scene_id": "S06",
+      "function": "countdown_place2",
+      "covers": ["Plasma Pulse", "Blitzstern-Batterie", "Stamp"],
+      "question": "Is Plasma Pulse truly new?",
+      "reveal": "Um etikettiert – Karton prints 80m, looks like Pyromould; likely mis‑labelled.",
+      "emotion": "erleichterung",
+      "intensity": 7,
+      "opens": ["Is Plasma Pulse actually a mis‑labelled Pyromould?"],
+      "closes": [],
+      "bridge": "Finally, Wonderland."
+    },
+    {
+      "scene_id": "S07",
+      "function": "countdown_place1",
+      "covers": ["Wonderland", "Feuertopf-Glitter-Batterie", "Stamp"],
+      "question": "Is Wonderland truly new?",
+      "reveal": "Neu – complete new according to forum data.",
+      "emotion": "stolz",
+      "intensity": 8,
+      "opens": ["Is Wonderland truly new?"],
+      "closes": [],
+      "bridge": "Review and stamp counter."
+    },
+    {
+      "scene_id": "S08",
+      "function": "review",
+      "covers": ["All stamps", "Running counter", "Loop resolutions"],
+      "question": "How many truly new items are there, and which stamp does Power Circus get?",
+      "reveal": "Neu: 1 (Wonderland), Um etikettiert:  3e0 (Colour Beast, Golden Phoenix, Plasma Pulse), Unklar: 1 (Power Circus). Power Circus stamp: Neu (unconfirmed).",
+      "emotion": "skepsis",
+      "intensity": 9,
+      "opens": ["Community stamp for Power Circus"],
+      "closes": [
+        "How many truly new items are there?",
+        "Which stamp does Power Circus get?",
+        "Is Colour Beast actually the old Prisma?",
+        "Is Golden Phoenix actually the old Weco 2019/Goldfinger?",
+        "Is Plasma Pulse actually a mis‑labelled Pyromould?",
+        "Is Wonderland truly new?"
+      ],
+      probably missing a comma after "closes": [
+        "How many truly new items are there?",
+        "Which stamp does Power Circus get?",
+        "Is Colour Beast actually the old Prisma?",
+        "Is Golden Phoenix actually the old Weco 2019/Goldfinger?",
+        "Is Plasma Pulse actually a mis‑labelled Pyromould?",
+        "Is Wonderland truly new?"
+      ],
+      "bridge": "Your call: which stamp do you give Power Circus?"
+    },
+    {
+      "scene_id": "S09",
+      "function": "comment_question",
+      "covers": ["Community poll"],
+      "question": "Welchen Stempel drückt ihr auf Power Circus?",
+      "reveal": "We’ll showcase your favorite answer in the next short.",
+      "emotion": "neugier",
+      "intensity": 10,
+      "opens": [],
+      "closes": [],
+      "bridge": "Don’t miss the final punchline."
+    },
+    {
+      "scene_id": "S10",
+      "function": "catchphrase",
+      "covers": ["Catchphrase"],
+      "question": "Ready to join the community?",
+      "reveal": "Abonnieren, liken und Schwarzpulver inhalieren",
+      "emotion": "humor",
+      "intensity": 11,
+      "opens": [],
+      "closes": [],
+      "bridge": ""
+    }
+  ]
+}

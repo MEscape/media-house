@@ -1,0 +1,130 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Die Aufmerksamkeit der Zuschauer sofort fesseln und das zentrale Rätsel um die ALDI-Vitrine aufbauen.",
+   "function": "hook",
+   "graphics": "Nahaufnahme der ALDI-Süd-Vitrine mit fünf Artikeln",
+   "spoken": [
+    "ALDI verkauft fünf Neuheiten, aber auf drei Kartons stehen die Daten von vor sieben Jahren.",
+    "Was geht ab Pyros.",
+    "Was steckt wirklich in dieser Vitrine?"
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Kontext",
+   "intent": "Die Hintergründe der Vitrine erklären und die Regeln des Zählers erläutern.",
+   "function": "context",
+   "graphics": "Einblendung des Vitrinen-Datums vom 10.11.2026",
+    "spoken": [
+     "meine Freunde, die Vitrine aus der Filiale Selfkant-Tüddern zeigt seit dem 10.11.2026 das neue Sortiment.",
+     "Preise und ALDI Nord fehlen noch komplett im Prospekt.",
+     "Wir zählen bei jedem der fünf Artikel mit einem klaren Stempel nach: Neu, Umlabelt oder Unklar.",
+     "Preise, Nord-Sortiment und Colour-Beast-Herkunft bleiben vorerst offen."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Plasma Pulse",
+   "intent": "Den ersten neuen Artikel im Detail vorstellen und die Etikettenfehler aufzeigen.",
+   "function": "product",
+   "graphics": "Beweisblatt für Plasma Pulse mit Etikettendaten links",
+   "spoken": [
+    "Plasma Pulse bringt {{fact:shots_plasma-pulse}} mit {{fact:kaliber_plasma-pulse}} Kaliber.",
+    "Der Effekt zeigt eine {{fact:effect_plasma-pulse}} über eine Höhe von {{fact:height_plasma-pulse}}.",
+    "Die Brenndauer beträgt {{fact:duration_plasma-pulse}}.",
+    "{{fact:assessment_plasma-pulse}}",
+    "Zwischenstand: ein Artikel geprüft."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Wonderland",
+   "intent": "Die zweite angebliche Neuheit prüfen.",
+   "function": "product",
+   "graphics": "Beweisblatt für Wonderland mit Verpackungsdaten",
+   "spoken": [
+    "Wonderland liefert eine {{fact:effect_wonderland}}.",
+    "Der Karton nennt {{fact:shots_wonderland}} bei {{fact:kaliber_wonderland}} Kaliber.",
+    "Dazu kommen {{fact:effektmasse_wonderland}} NEM und eine Höhe von {{fact:height_wonderland}}.",
+    "Die Brenndauer liegt bei {{fact:duration_wonderland}}.",
+    "{{fact:assessment_wonderland}}",
+    "Zwischenstand: zwei Artikel durch."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Power Circus",
+   "intent": "Power Circus mit den Daten des Vorbilds vergleichen.",
+   "function": "product",
+   "graphics": "Beweisblatt für Power Circus im Vergleich",
+   "spoken": [
+    "Power Circus zeigt eine {{fact:effekt_power-circus}}.",
+    "Das sind {{fact:shots_power-circus}} mit {{fact:kaliber_power-circus}} und {{fact:effektmasse_power-circus}} NEM.",
+    "Die Höhe liegt bei {{fact:height_power-circus}} in {{fact:duration_power-circus}}.",
+    "{{fact:assessment_power-circus}}",
+    "Zwischenstand: drei Artikel geprüft."
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Golden Phoenix",
+   "intent": "Die Herkunft von Golden Phoenix aufdecken und die offene Frage aus dem Einstieg beantworten.",
+   "function": "callback",
+   "graphics": "Beweisblatt für Golden Phoenix mit dem vermuteten Original",
+   "spoken": [
+    "Golden Phoenix ist eine {{fact:effekt_golden-phoenix}} mit {{fact:shots_golden-phoenix}} Schuss.",
+    "Das Kaliber misst {{fact:kaliber_golden-phoenix}} bei einer Höhe von {{fact:height_golden-phoenix}}.",
+    "Die Brenndauer ist mit {{fact:duration_golden-phoenix}} angegeben.",
+    "{{fact:assessment_golden-phoenix}}",
+    "Damit lösen wir die Frage aus dem Einstieg auf: Nicht jede Neuheit ist tatsächlich frisch aus der Fabrik.",
+    "Zwischenstand: vier Artikel geschafft."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Colour Beast",
+   "intent": "Den letzten Artikel der Neuheiten-Reihe analysieren.",
+   "function": "product",
+   "graphics": "Beweisblatt für Colour Beast",
+   "spoken": [
+    "Colour Beast ist eine {{fact:effekt_colour-beast}}.",
+    "Die Brenndauer beträgt {{fact:duration_colour-beast}} bei einer Höhe von {{fact:height_colour-beast}}.",
+    "{{fact:assessment_colour-beast}}",
+    "Der Stempel steht fest.",
+    "Zwischenstand: alle fünf Hauptartikel sind durch."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Schnelldurchlauf Klassiker",
+   "intent": "Die übrigen Klassiker und Rückkehrer im schnellen Tempo zeigen.",
+   "function": "comparison",
+   "graphics": "Schnelle Einblendungen der verbleibenden Artikel",
+   "spoken": [
+    "[schneller] Poison kommt als {{fact:effect_poison}}.",
+    "Hyperion zeigt eine {{fact:effect_hyperion}}.",
+    "Heavy Metal Reloaded bringt eine {{fact:effect_heavy-metal-reloaded}}.",
+    "Hornito ist als {{fact:effect_hornito}} gelistet.",
+    "Schweizer Vulkane stehen ebenfalls bereit.",
+    "Camelot, Night Hawk und Ivanhoe bilden die Raketensets.",
+    "Daten für diese Artikel bleiben vorerst offen."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Fazit und Fragen",
+   "intent": "Die Bilanz ziehen und die Community einbinden.",
+   "function": "cta",
+   "graphics": "Ampel-Zähler mit der Gesamtbilanz im Bild",
+   "spoken": [
+    "Der Stempel-Zähler zeigt das Endergebnis.",
+    "Welchen Stempel drückt ihr auf Power Circus?",
+    "Schreibt es in die Kommentare.",
+    "abonnieren, liken und Schwarzpulver inhalieren."
+   ]
+  }
+ ]
+}

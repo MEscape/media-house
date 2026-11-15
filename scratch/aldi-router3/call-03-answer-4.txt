@@ -1,0 +1,191 @@
+{
+  "promise": "Klares Urteil dazu, welche der fünf ALDI-Süd-Neuheiten 2026/27 wirklich neu ist, welche nur umetikettiert sind und welche unklar bleiben. Du bekommst die technischen Daten, die Stempel-Methode und alle wichtigen Hinweise zu Verkauf, Sicherheit und Preisen.",
+  "stakes": "Wenn du gehst, bevor der Countdown läuft, verpasst du die Warnung vor Fehlkäufen wie dem '80m'-Druckfehler auf dem Plasma Pulse Karton und die klare Trennung zwischen echten Neuheiten und Clever-Umlabelungen.",
+  "central_question": "Wie viele der fünf vermeintlichen ALDI-Neuheiten in der Vitrine 2026/27 sind tatsächlich neu, und wie viele sind nur clever umetikettierte Altartikel?",
+  "mechanic": "Der Stempel-Zähler (Neu / Umlabelt / Unklar). Jeder Artikel wird nach Etikettendaten und Forum-Recherche eingestuft. Nach jedem Artikel läuft der Ampel-Zähler groß im Bild und bilanziert den Stand der fünf Hauptartikel.",
+  "payoff": "Am Ende steht das klare Urteil: Nur ein Produkt (Wonderland) ist echte Neuheit, zwei (Golden Phoenix, Colour Beast) sind eindeutig umetikettiert, zwei (Plasma Pulse, Power Circus) sind im Verdacht. Du weißt genau, wofür du dein Geld ausgibst.",
+  "beats": [
+    {
+      "scene_id": "S01",
+      "function": "Einstieg (Hook)",
+      "covers": [
+        "ALDI Süd Vitrine 2026/27",
+        "Plasma Pulse Intro",
+        "Das '80m' Rätsel"
+      ],
+      "question": "Welchen Stempel bekommt Plasma Pulse, und warum stehen auf den Kartons Daten von vor sieben Jahren?",
+      "reveal": "ALDI Süd zeigt fünf Neuheiten, aber die Realität ist trügerig. Die Vitrine ist kein Leak, sondern der jährliche Termin Mitte November. Preise sind noch offen, Nord ist offen.",
+      "emotion": "Neugier, Überraschung",
+      "intensity": 9,
+      "opens": [
+        "Loop: Plasma Pulse Stempel",
+        "Loop: Wie viele sind wirklich neu?",
+        "Offene Lücken: Preise, Nord"
+      ],
+      "closes": [],
+      "bridge": "Aber bevor wir ins Detail gehen, müssen wir die Regeln unseres Spiels klar machen: Wie stempeln wir diese Artikel?"
+    },
+    {
+      "scene_id": "S02",
+      "function": "Mitglieder-Hinweis & Regeln",
+      "covers": [
+        "Stempel-Methode",
+        "Zähler-Einführung",
+        "Offene Lücken once"
+      ],
+      "question": "Wie funktioniert die Stempel-Prüfung, und was müssen wir noch klären?",
+      "reveal": "Erklärung der drei Stempel (Neu / Umlabelt / Unklar). Die Lücken werden einmalig genannt: Preise sind offen (müssen am Prospekt geprüft werden), Nord-Inhalt ist offen, Colour Beast Herkunft ist vorläufig, Jugendfeuerwerk Status offen. Ab jetzt nur noch 'weiter offen' im Overlay.",
+      "emotion": "Spannung, Humor",
+      "intensity": 5,
+      "opens": [
+        "Mechanik aktiv"
+      ],
+      "closes": [],
+      "bridge": "Regeln sind klar, der Zähler steht auf Null. Wer als Erstes unter die Lupe nimmt es der Colour Beast?"
+    },
+    {
+      "scene_id": "S03",
+      "function": "Platz 5 – Colour Beast",
+      "covers": [
+        "Colour Beast",
+        "Weco Prisma 2015 Vergleich"
+      ],
+      "question": "Ist Colour Beast eine echte Neuvorstellung?",
+      "reveal": "Sehr wahrscheinlich die Weco Prisma von 2015; Text und Maße passen. Stempel: Umlabelt. Zähler: 0 Neu, 1 Umlabelt, 0 Unklar.",
+      "emotion": "Skepsis, Überraschung",
+      "intensity": 6,
+      "opens": [],
+      "closes": [
+        "Teil-Antwort: Wie viele umetikettiert?"
+      ],
+      "bridge": "Wenn schon Color Beast alt ist, was ist mit dem Power Circus, der auch stark verdächtig aussieht?"
+    },
+    {
+      "scene_id": "S04",
+      "function": "Platz 4 – Power Circus",
+      "covers": [
+        "Power Circus",
+        "Weco Starboy Vergleich"
+      ],
+      "question": "Ist Power Circus nur der Weco Starboy in neuem Gewand?",
+      "reveal": "Sieht aus wie Weco Starboy (50s, 45m, 464g), aber die Daten weichen ab (40s, 35m, 488g). Keine bestätigte Umlabelung. Stempel: Unklar. Zähler: 0 Neu, 1 Umlabelt, 1 Unklar.",
+      "emotion": "Neugier, Spannung",
+      "intensity": 7,
+      "opens": [
+        "Loop: Power Circus Stempel (Comment question target)"
+      ],
+      "closes": [],
+      "bridge": "Und jetzt etwas, das die Gemüter really erhitzen wird: Golden Phoenix."
+    },
+    {
+      "scene_id": "S05",
+      "function": "Platz 3 – Golden Phoenix",
+      "covers": [
+        "Golden Phoenix",
+        "Weco 2019 / Goldfinger",
+        "Der '40m Brenndauer' Druckfehler"
+      ],
+      "question": "Warum steht auf dem Golden Phoenix Karton '40m Brenndauer', und ist das wirklich eine Neuheit?",
+      "reveal": "Kein neues Produkt: Weco-Neuheit von 2019, auch als Goldfinger verkauft. Karton druckt '40m Brenndauer' (statt Sekunden oder meters). Stempel: Umlabelt. Zähler: 0 Neu, 2 Umlabelt, 1 Unklar.",
+      "emotion": "Ernst, Überraschung",
+      "intensity": 8,
+      "opens": [
+        "Loop: Golden Phoenix Stempel"
+      ],
+      "closes": [
+        "Loop: Welchen Stempel bekommt Golden Phoenix?"
+      ],
+      "bridge": "Wir haben die Umlabelungen gesehen, aber was ist mit dem Plasma Pulse, dem wir zu Beginn ins Gesicht geschaut haben?"
+    },
+    {
+      "scene_id": "S06",
+      "function": "Platz 2 – Plasma Pulse",
+      "covers": [
+        "Plasma Pulse",
+        "Das '80m' Rätsel",
+        "Pyromould Optik"
+      ],
+      "question": "Ist Plasma Pulse das Next Big Thing, oder nur ein weiterer Pyromould-Ersatz mit Druckfehler?",
+      "reveal": "Neu laut Forum, aber Karton druckt '80m' statt Sekunden. Optik erinnert an Pyromould. Stempel: Unklar (erst nach Funktionstest zu urteilen). Zähler: 0 Neu, 2 Umlabelt, 2 Unklar.",
+      "emotion": "Spannung, Neugier",
+      "intensity": 8,
+      "opens": [],
+      "closes": [
+        "Loop: Welchen Stempel bekommt Plasma Pulse am Ende wirklich?"
+      ],
+      "bridge": "Zwei Unklar, zwei Umlabelt. Gibt es überhaupt noch eine echte Neuheit in dieser Vitrine?"
+    },
+    {
+      "scene_id": "S07",
+      "function": "Platz 1 – Wonderland",
+      "covers": [
+        "Wonderland",
+        "Feuertopf-Glitter-Batterie"
+      ],
+      "question": "Ist Wonderland die einzige echte Neuheit der ALDI-Vitrine?",
+      "reveal": "Komplett neu laut Forum. Feuertopf-Glitter-Batterie mit starken Werten. Stempel: Neu. Zähler: 1 Neu, 2 Umlabelt, 2 Unklar.",
+      "emotion": "Stolz, Erleichterung",
+      "intensity": 9,
+      "opens": [],
+      "closes": [],
+      "bridge": "So, das sind die fünf Hauptdarsteller. Aber was mit dem Rest des Sortiment? Werfen wir einen schnellen Blick auf die anderen."
+    },
+    {
+      "scene_id": "S08",
+      "function": "Schnelldurchlauf (Restartikel)",
+      "covers": [
+        "Poison",
+        "Hyperion",
+        "Heavy Metal Reloaded",
+        "Hornito",
+        "Schweizer Vulkane",
+        "Camelot",
+        "Night Hawk",
+        "Ivanhoe",
+        "Verkaufstermine",
+        "Altersregeln"
+      ],
+      "question": "Was ist mit den restlichen Artikeln in der Vitrine?",
+      "reveal": "Keine echten Neuheiten, meist Returning-Items mit teils gemischten Bewertungen (Preissteigerungen, Leistungsabfall). Hinweis auf Ausverkaufsrisiko am 29.12. und 18+ Regeln, F1 ab 12.",
+      "emotion": "Humor, Leichtigkeit",
+      "intensity": 4,
+      "opens": [],
+      "closes": [],
+      "bridge": "Okay, das war viel Information. Zeit für das große Finale und das gesamte Urteil."
+    },
+    {
+      "scene_id": "S09",
+      "function": "Rückblick & Auswertung",
+      "covers": [
+        "Finale Zahlen",
+        "Comment Question",
+        "Preiswarnung"
+      ],
+      "question": "Wie viele der vermeintlichen ALDI-Neuheiten sind tatsächlich neu?",
+      "reveal": "Nur eins ist wirklich neu (Wonderland). Zwei sind klar umetikettiert (Golden Phoenix, Colour Beast). Zwei sind unklar (Plasma Pulse, Power Circus). Fazit: ALDI macht Clever-Marketing. Warnung: Preise am Prospekt prüfen, da es im Vorjahr falsche Preisschilder gab.",
+      "emotion": "Ernst, Skepsis, Erleichterung",
+      "intensity": 7,
+      "opens": [],
+      "closes": [
+        "Central Question: Wie viele sind wirklich neu?"
+      ],
+      "bridge": "Und jetzt zu euch, meine Freunde: Welchen Stempel drückt ihr auf Power Circus? Schreibt es in die Kommentare!"
+    },
+    {
+      "scene_id": "S10",
+      "function": "Abschluss (Outro & Catchphrase)",
+      "covers": [
+        "Comment reminder",
+        "Catchphrase",
+        "Endscreen"
+      ],
+      "question": "Welchen Stempel drückt ihr auf Power Circus?",
+      "reveal": "Lieblings Antwort wird im nächsten Short gezeigt. Hinweis auf den Short zu Plasma Pulse / Pyromould Abbrand-Vergleich. Catchphrase: 'abonnieren, liken und Schwarzpulver inhalieren'.",
+      "emotion": "Humor, locker",
+      "intensity": 3,
+      "opens": [],
+      "closes": [],
+      "bridge": ""
+    }
+  ]
+}

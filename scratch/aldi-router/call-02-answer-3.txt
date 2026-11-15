@@ -1,0 +1,158 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Den Zuschauer mit einem auffälligen Widerspruch auf der Verpackung sofort fesseln.",
+   "function": "hook",
+   "graphics": "Nahaufnahme der Plasma-Pulse-Verpackung mit dem Aufdruck '80m'.",
+   "spoken": [
+    "Auf diesem Karton steht achtzig Meter Brenndauer.",
+    "Das ist keine Zeit, das ist eine Hausnummer.",
+    "[2 s Pause] Bei einer davon hab ich zweimal hingeschaut.",
+    "Welche? Siehst du gleich.",
+    "Was geht ab Pyros."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Zahlen",
+   "intent": "Den Rahmen der ALDI-Süd-Vitrine vom zehnten November und die Ausgangslage erklären.",
+   "function": "context",
+   "graphics": "Bilder der Vitrine in der Filiale Selfkant-Tüddern und Einblendung der Verkaufsfenster vom 29. bis zum 31.12.2026.",
+   "spoken": [
+    "meine Freunde, die ALDI-Süd-Vitrine ist seit dem zehnten November bekannt.",
+    "Sie zeigt fünf angebliche Neuheiten und eine Menge offene Fragen.",
+    "Preise nennt ALDI noch keine.",
+    "Der Verkauf läuft vom neunundzwanzigsten bis zum einunddreißigsten Dezember zweiundzwanzigsechs.",
+    "Ab achtzehn Jahren greift das Gesetz, Jugendfeuerwerk gilt ab zwölf.",
+    "Wir prüfen heute jeden einzelnen Artikel ganz genau.",
+    "Der Zähler läuft von Platz dreizehn bis Platz eins nach oben."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Produkt Plasma Pulse",
+   "intent": "Die erste Neuheit Plasma Pulse mit ihren Daten und dem Druckfehler vorstellen.",
+   "function": "product",
+   "graphics": "Einblendung der Artikeldaten von Plasma Pulse: 100 Schuss, 15 mm Kaliber, Effekthöhe 25 m, Dauer ca. 80 s.",
+   "spoken": [
+    "Platz dreizehn ist die Blitzstern-Batterie Plasma Pulse.",
+    "Sie bringt {{fact:shots_plasma-pulse}} mit einem Kaliber von {{fact:kaliber_plasma-pulse}} an den Start.",
+    "Der Karton druckt achtzig Meter statt Sekunden auf die Rückseite.",
+    "Die Optik erinnert stark an Pyromould.",
+    "Der Zwischenstand zeigt: Ein echter Blickfang mit skurrilen Fehlern im Druck."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Produkt Wonderland",
+   "intent": "Die Feuertopf-Glitter-Batterie Wonderland als echte Neuheit untersuchen.",
+   "function": "product",
+   "graphics": "Einblendung der Daten von Wonderland: 89 Schuss, 20 mm Kaliber, 392 g NEM, Effekthöhe 40 m, Dauer ca. 40 s.",
+   "spoken": [
+    "Platz zwölf führt uns zu Wonderland.",
+    "Diese Feuertopf-Glitter-Batterie liefert {{fact:shots_wonderland}} bei einer Effektmasse von {{fact:effektmasse_wonderland}} Gramm.",
+    "Das Kaliber liegt bei {{fact:kaliber_wonderland}}.",
+    "Forum-Nutzer feiern sie als komplett neuen Artikel.",
+    "Hier stimmt das Datenblatt auf den ersten Blick."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Produkt Power Circus",
+   "intent": "Die XXL-Gold-Glitter-Batterie Power Circus mit dem Starboy-Vergleich prüfen.",
+   "function": "product",
+   "graphics": "Vergleichsgrafik zwischen Power Circus und Weco Starboy.",
+   "spoken": [
+    "Platz elf ist Power Circus als XXL-Gold-Glitter-Batterie.",
+    "Sie schießt {{fact:shots_power-circus}} im Kaliber {{fact:kaliber_power-circus}} und bringt {{fact:effektmasse_power-circus}} Gramm NEM in die Luft.",
+    "Sie sieht aus wie der Starboy von Weco, aber die Daten weichen ab.",
+    "Eine bestätigte Umlabelung ist das noch nicht.",
+    "Der Zwischenstand hält fest: Ähnlicher Look, andere Werte."
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Produkt Golden Phoenix",
+   "intent": "Die Fächer-Batterie Golden Phoenix als älteres Modell entlarven.",
+   "function": "product",
+   "graphics": "Hinweis auf Weco 2019 und den Namen Goldfinger neben Golden Phoenix.",
+   "spoken": [
+    "Platz zehn bringt uns zu Golden Phoenix.",
+    "Diese XXL-Gold-Glitter-Fächer-Batterie feuert {{fact:shots_golden-phoenix}} im Kaliber {{fact:kaliber_golden-phoenix}} ab.",
+    "Der Karton nennt vierzig Meter Brenndauer als Angabe.",
+    "Das ist kein neues Produkt, sondern eine Weco-Neuheit aus dem Jahr neunzehn, die auch als Goldfinger verkauft wird.",
+    "Damit lösen wir die offene Schleife vom Anfang auf: Kein frisches Design, sondern alter Wein in neuem Schlauch."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Produkt Colour Beast",
+   "intent": "Die Fontänen-Kombination Colour Beast mit dem Modell von 2015 vergleichen.",
+   "function": "product",
+   "graphics": "Einblendung der Daten für Colour Beast: Brenndauer ca. 80 s, Höhe 4 m.",
+   "spoken": [
+    "Platz neun zeigt Colour Beast als Fontänen-Kombination.",
+    "Sie brennt etwa achtzig Sekunden lang und steigt vier Meter hoch.",
+    "Das passt exakt zur Weco Prisma aus dem Jahr zweitausendundfünfzehn.",
+    "Die Spurensuche führt hier direkt in die Vergangenheit.",
+    "Der Zwischenstand zeigt vier bekannte Gesichter und eine echte Neuentdeckung."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Schnelldurchlauf Klassiker",
+   "intent": "Die Rückkehrer und verbliebenen Klassiker im schnellen Tempo abhandeln.",
+   "function": "product",
+   "graphics": "Schnelle Einblendung von Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk und Ivanhoe.",
+   "spoken": [
+    "[schneller] Platz acht ist Poison mit rotem und grünem Bukett.",
+    "Platz sieben bringt Hyperion zurück in die Regale.",
+    "Platz sechs zeigt Heavy Metal Reloaded bei Süd, während Nord sie gestrichen hat.",
+    "Platz fünf ist Hornito als Fontänen-Batterie.",
+    "Platz vier füllen die Schweizer Vulkane als Alternative zu Lidl.",
+    "Platz drei ist Camelot mit zehn normalen Raketen.",
+    "Platz zwei belegt Night Hawk als geschrumpftes Raketenset.",
+    "Platz eins ist Ivanhoe als Nachfolger des Tanga-Sets.",
+    "Für diese Artikel fehlen uns die aktuellen Preise völlig, weil ALDI noch schweigt."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Rückblick",
+   "intent": "Vergleich mit den Vorjahren und Verweis auf gestrichene Artikel wie Spin Master.",
+   "function": "comparison",
+   "graphics": "Liste der gestrichenen Artikel wie Spin Master und Art of Light.",
+    "spoken": [
+    "Ein Blick zurück zeigt harte Schnitte.",
+    "Spin Master ist nach nur einem Jahr wieder rausgeflogen.",
+    "Leuchtfeuerwerk wie Art of Light fehlt komplett im Sortiment.",
+    "Letztes Jahr zahlten Kunden dort rund achtzig Prozent Aufschlag.",
+    "Die Auswahl wird kleiner, während die Preise steigen."
+   ]
+  },
+  {
+   "scene_id": "S10",
+   "title": "Kommentar-Frage",
+   "intent": "Die Zuschauer zur Interaktion und zum eigenen Abgleich aufrufen.",
+   "function": "cta",
+   "graphics": "Grafik mit einem Fragezeichen und dem Aufruf zur Diskussion.",
+   "spoken": [
+    "meine Freunde, was haltet ihr von diesen Etiketten-Tricks?",
+    "Welche Batterie landet bei euch im Korb?",
+    "Schreibt es mir unbedingt in die Kommentare."
+   ]
+  },
+  {
+   "scene_id": "S11",
+   "title": "Catchphrase",
+   "intent": "Den Kanal mit der traditionellen Verabschiedung beenden.",
+   "function": "outro",
+   "graphics": "Kanal-Logo und Einblendung der Endscreen-Elemente.",
+   "spoken": [
+    "abonnieren, liken und Schwarzpulver inhalieren."
+   ]
+  }
+ ]
+}

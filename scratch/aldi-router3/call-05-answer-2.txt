@@ -1,0 +1,188 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Hook mit Etikettenfehler",
+   "function": "hook",
+   "graphics": "Großaufnahme vom Etikett Plasma Pulse, Markierung bei '80m'",
+   "spoken": [
+    "Auf diesem Karton steht achtzig Meter Brenndauer.",
+    "Das ist keine Zeit.",
+    "Das ist eine Länge.",
+    "[2 s Pause]",
+    "ALDI verkauft uns fünf Neuheiten, aber auf drei Kartons stehen Daten von vor sieben Jahren."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Zahlen",
+   "intent": "Begrüßung und Spielregeln",
+   "function": "context",
+   "graphics": "Einblendung: ALDI Süd Vitrine 10.11.2026. Stempel-Grafik: NEU, UMLABELT, UNKLAR",
+   "spoken": [
+    "Was geht ab Pyros.",
+    "Wir haben die Vitrine von ALDI Süd vom 10.11.2026 unter der Lupe, meine Freunde.",
+    "Ich drücke jedem Artikel einen Stempel auf: Neu, Umlabelt oder Unklar.",
+    "Preise und die Liste für ALDI Nord fehlen noch komplett.",
+    "Das tragen wir nach, sobald die Prospekte da sind.",
+    "Der Verkauf startet am 29.12.2026."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Mitglieder",
+   "intent": "Mitglieder-Hinweis",
+   "function": "context",
+   "graphics": "Mitglieder-Overlay",
+   "spoken": [
+    "Ein fettes Danke geht raus an alle Kanal-Mitglieder.",
+    "Ihr haltet den Kanal am Brennen."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Platz fünf",
+   "intent": "Vorstellung Colour Beast",
+   "function": "product",
+   "graphics": "Beweisblatt: Links Colour Beast, Rechts Weco Prisma (2015). Stempel: UMLABELT",
+   "spoken": [
+    "Platz fünf ist Colour Beast.",
+    "Das Ding ist eine {{fact:effekt_colour-beast}}.",
+    "Die Brenndauer liegt bei {{fact:duration_colour-beast}}.",
+    "Die Effekthöhe beträgt {HOEHE_COLOUR_BEAST}.",
+    "{{fact:assessment_colour-beast}}",
+    "[trocken]",
+    "Stempel: Umlabelt.",
+    "Zähler: eins zu null für die alten Kamellen."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Platz vier",
+   "intent": "Vorstellung Golden Phoenix",
+   "function": "product",
+   "graphics": "Beweisblatt: Links Golden Phoenix, Rechts Weco Goldfinger. Stempel: UMLABELT",
+   "spoken": [
+    "Platz vier: Golden Phoenix.",
+    "Hier bekommt ihr eine {{fact:effekt_golden-phoenix}}.",
+    "Das Kaliber ist {EFFEKTMASSE_GOLDEN_PHOENIX} groß.",
+    "Sie schießt {{fact:shots_golden-phoenix}}.",
+    "{{fact:assessment_golden-phoenix}}",
+    "Die Brenndauer wird auf dem Karton wieder in Metern angegeben.",
+    "Stempel: Umlabelt.",
+    "Zähler: zwei zu null."
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Platz drei",
+   "intent": "Vorstellung Power Circus",
+   "function": "product",
+   "graphics": "Beweisblatt: Links Power Circus, Rechts Weco Starboy. Stempel: UNKLAR",
+   "spoken": [
+    "Platz drei ist Power Circus.",
+    "Das ist eine {{fact:effekt_power-circus}}.",
+    "Sie hat {{fact:shots_power-circus}} und eine Effektmasse von {EFFEKTMASSE_POWER_CIRCUS}.",
+    "{{fact:assessment_power-circus}}",
+    "Die Daten weichen vom Starboy ab, also bleibt es spannend.",
+    "Stempel: Unklar.",
+    "Zähler: zwei zu null zu eins."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Platz zwei",
+   "intent": "Vorstellung Wonderland",
+   "function": "product",
+   "graphics": "Beweisblatt: Wonderland. Stempel: NEU",
+   "spoken": [
+    "Platz zwei: Wonderland.",
+    "Das ist eine {{fact:effekt_wonderland}}.",
+    "Sie hat {{fact:shots_wonderland}} und {HOEHE_WONDERLAND} Höhe.",
+    "Die Effektmasse liegt bei {{fact:effektmasse_wonderland}}.",
+    "{{fact:assessment_wonderland}}",
+    "Endlich mal was Frisches im Regal.",
+    "Stempel: Neu.",
+    "Zähler: zwei zu eins zu eins."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Platz eins",
+   "intent": "Vorstellung Plasma Pulse",
+   "function": "product",
+   "graphics": "Beweisblatt: Plasma Pulse. Stempel: NEU",
+   "spoken": [
+    "Platz eins ist Plasma Pulse.",
+    "Eine {{fact:effekt_plasma-pulse}} mit {{fact:shots_plasma-pulse}}.",
+    "Das Kaliber ist {{fact:kaliber_plasma-pulse}}.",
+    "{{fact:assessment_plasma-pulse}}",
+    "Die Optik erinnert stark an Pyromould.",
+    "Hier steht wieder achtzig Meter statt Sekunden auf dem Karton.",
+    "Stempel: Neu.",
+    "Zähler: zwei zu zwei zu eins."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Klassiker",
+   "intent": "Schnelldurchlauf Klassiker",
+   "function": "comparison",
+   "graphics": "Schneller Bildwechsel der Klassiker",
+   "spoken": [
+    "[schneller]",
+    "Bei den Klassikern ist Poison wieder am Start, eine {{fact:effekt_poison}}.",
+    "{{fact:assessment_poison}}",
+    "Hyperion ist eine {{fact:effekt_hyperion}} und {{fact:assessment_hyperion}}",
+    "Heavy Metal Reloaded ist eine {{fact:effekt_heavy-metal-reloaded}}.",
+    "{{fact:assessment_heavy-metal-reloaded}}",
+    "Hornito ist eine {{fact:effekt_hornito}}.",
+    "{{fact:assessment_hornito}}",
+    "Schweizer Vulkane sind {{fact:effekt_schweizer-vulkane}}.",
+    "{{fact:assessment_schweizer-vulkane}}",
+    "Bei den Raketen gibt es Camelot, Night Hawk und Ivanhoe.",
+    "{{fact:assessment_camelot}}",
+    "{{fact:assessment_night-hawk}}",
+    "{{fact:assessment_ivanhoe}}"
+   ]
+  },
+  {
+   "scene_id": "S10",
+   "title": "Rückblick",
+   "intent": "Zusammenfassung und China-Kontext",
+   "function": "callback",
+   "graphics": "Ampel-Zähler Endergebnis. Einblendung: China Raketen-Verbot",
+   "spoken": [
+    "Zwei echte Neuheiten gegen zwei Umlabelungen.",
+    "Dass es so wenige Raketen gibt, liegt an der Explosion in China.",
+    "In Hunan herrscht Produktionsverbot.",
+    "Deshalb kramt ALDI die alten Sets wieder raus.",
+    "Die achtzig Meter auf dem Plasma-Pulse-Karton klären wir im nächsten Short beim Test-Abbrand."
+   ]
+  },
+  {
+   "scene_id": "S11",
+   "title": "Frage",
+   "intent": "Zuschauerbindung",
+   "function": "cta",
+   "graphics": "Power Circus Bild mit Fragezeichen",
+   "spoken": [
+    "Welchen Stempel drückt ihr auf Power Circus?",
+    "Schreibt es mir in die Kommentare, meine Freunde.",
+    "Die beste Antwort zeige ich im nächsten Video."
+   ]
+  },
+  {
+   "scene_id": "S12",
+   "title": "Abschluss",
+   "intent": "Verabschiedung",
+   "function": "outro",
+   "graphics": "Endscreen mit Abo-Button",
+   "spoken": [
+    "Vergesst nicht: abonnieren, liken und Schwarzpulver inhalieren.",
+    "Euer Marvin von MEsc."
+   ]
+  }
+ ]
+}

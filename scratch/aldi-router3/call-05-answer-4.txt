@@ -1,0 +1,244 @@
+{
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "title": "Einstieg",
+      "intent": "Den Etiketten-Widerspruch als offene Frage setzen und die Schleife bis Platz eins spannen",
+      "function": "hook",
+      "graphics": "Makro auf einen Karton in der ALDI-Vitrine, Finger fährt über die Zeile mit der Brenndauer; danach Schwenk über fünf Kartons, keiner davon beschriftet",
+      "spoken": [
+        "Auf einem Karton in der ALDI-Vitrine steht die Brenndauer in Metern. [VERIFY]",
+        "Brenndauer in Metern.",
+        "Das ist keine Zeit. Das ist eine Länge.",
+        "Fünf Artikel nennt ALDI dort neu.",
+        "Bei einem davon glaube ich das nicht mehr. [VERIFY]",
+        "Den hebe ich mir bis Platz eins auf."
+      ]
+    },
+    {
+      "scene_id": "S02",
+      "title": "Mitglieder-Hinweis",
+      "intent": "Kurzer Hinweis an die Mitglieder, ohne Versprechen",
+      "function": "cta",
+      "graphics": "Einblender mit dem Kanal-Logo, darunter die fünf Beweisblätter als kleine Kacheln",
+      "spoken": [
+        "Kurz an die Mitglieder.",
+        "Die Etiketten-Fotos zu allen fünf Kartons liegen für euch gesammelt bereit.",
+        "Wer später dazukommt, findet sie im Kanal."
+      ]
+    },
+    {
+      "scene_id": "S03",
+      "title": "Regeln und Lücken",
+      "intent": "Die Stempel-Mechanik erklären und alle fehlenden Angaben einmal benennen",
+      "function": "context",
+      "graphics": "Drei Stempel nacheinander: Neu, Umlabelt, Unklar; oben rechts der Ampel-Zähler; Einblendungen 'Preise offen', 'Nord offen', 'Quelle: Vitrine ALDI Süd, 10.11.2026'; Karte von Hunan mit dem Vermerk 'NZZ'",
+      "spoken": [
+        "Ich habe drei Stempel: Neu, Umlabelt, Unklar.",
+        "Jeder Karton bekommt einen, und nach jedem Artikel steht die Bilanz im Bild.",
+        "Die Vitrine steht seit dem 10.11.2026 im Süden, gefilmt in Selfkant-Tüddern. [VERIFY]",
+        "Das ist der jährliche Termin Mitte November, kein Leak.",
+        "Preise nennt die Vitrine keine.",
+        "ALDI Nord fehlt noch komplett, der Prospekt kommt später.",
+        "Diese Lücken sage ich einmal. Danach heißen sie nur noch: weiter offen.",
+        "Und die dünne Raketenauswahl hat einen Grund weit weg von hier.",
+        "In China gilt nach einer Explosion in Hunan ein Produktionsverbot für Raketen. [VERIFY]",
+        "In Liuyang gab es Tote und Verletzte. [VERIFY]",
+        "Daraus mache ich keine Sprüche.",
+        "Verkauft wird vom 29. bis 31.12.2026, ab 18, Kleinstfeuerwerk F1 ab 12. [VERIFY]"
+      ]
+    },
+    {
+      "scene_id": "S04",
+      "title": "Platz fünf: Colour Beast",
+      "intent": "Die Fontänen-Kombination gegen die Weco Prisma stellen und den ersten Stempel drücken",
+      "function": "product",
+      "graphics": "Beweisblatt links: Fontänen-Kombination, Brenndauer, Höhe, Schuss und Kaliber als offene Felder; rechts die Weco Prisma von 2015; Stempel 'Umlabelt' fällt",
+      "spoken": [
+        "Platz fünf: Colour Beast.",
+        "Eine Fontänen-Kombination mit {{fact:duration_colour-beast}} Brenndauer und {{fact:height_colour-beast}} Höhe.",
+        "Schusszahl, Kaliber und Effektmasse stehen nicht auf dem Karton.",
+        "Text und Maße passen auf die Weco Prisma von 2015. [VERIFY]",
+        "Sehr wahrscheinlich dasselbe Produkt, nur mit neuem Namen. [VERIFY]",
+        "Stempel: Umlabelt.",
+        "Zähler: null neu, eins umlabelt, null unklar."
+      ]
+    },
+    {
+      "scene_id": "S05",
+      "title": "Platz vier: Power Circus",
+      "intent": "Zeigen, dass die Optik nach Starboy aussieht, die Werte aber nicht passen",
+      "function": "product",
+      "graphics": "Beweisblatt links: Schuss, Kaliber, Effektmasse, Brenndauer, Höhe; rechts die Weco Starboy mit ihren abweichenden Werten; Stempel 'Unklar' schwebt über dem Karton",
+      "spoken": [
+        "Platz vier: Power Circus.",
+        "{{fact:shots_power-circus}} Schuss, {{fact:kaliber_power-circus}}, {{fact:effektmasse_power-circus}} Effektmasse.",
+        "Brenndauer {{fact:duration_power-circus}}, Höhe {{fact:height_power-circus}}.",
+        "Die Optik erinnert an die Weco Starboy. [VERIFY]",
+        "Die Werte passen aber nicht zusammen, das steht im Beweisblatt.",
+        "Eine Umlabelung ist nicht bestätigt. [VERIFY]",
+        "Stempel: Unklar.",
+        "Zähler: null neu, eins umlabelt, einer unklar."
+      ]
+    },
+    {
+      "scene_id": "S06",
+      "title": "Platz drei: Wonderland",
+      "intent": "Den ersten echten Neuheiten-Kandidaten vorstellen, mit Vorbehalt",
+      "function": "product",
+      "graphics": "Beweisblatt links: Schuss, Kaliber, Effektmasse, Brenndauer, Höhe; rechts ein leeres Feld mit Fragezeichen; Stempel 'Neu' mit kleinem Zusatz 'unter Vorbehalt'",
+      "spoken": [
+        "Platz drei: Wonderland.",
+        "{{fact:shots_wonderland}} Schuss, {{fact:kaliber_wonderland}}, {{fact:effektmasse_wonderland}} Effektmasse.",
+        "{{fact:duration_wonderland}} Brenndauer, {{fact:height_wonderland}} Höhe.",
+        "Feuertopf-Glitter, laut Forum komplett neu. [VERIFY]",
+        "Das Urteil fällt erst nach dem Funktionstest.",
+        "Stempel: Neu, unter Vorbehalt.",
+        "Zähler: eins neu, eins umlabelt, einer unklar."
+      ]
+    },
+    {
+      "scene_id": "S07",
+      "title": "Platz zwei: Plasma Pulse",
+      "intent": "Den Karton aus dem Einstieg auflösen und den Etikettenfehler benennen",
+      "function": "product",
+      "graphics": "Beweisblatt links: Schuss, Kaliber, Brenndauer, Höhe, Effektmasse offen; rechts die Pyromould-Optik im Vergleich; Makro auf die Zeile mit der Längenangabe",
+      "spoken": [
+        "Platz zwei: Plasma Pulse.",
+        "{{fact:shots_plasma-pulse}} Schuss, {{fact:kaliber_plasma-pulse}}.",
+        "Brenndauer {{fact:duration_plasma-pulse}}, Höhe {{fact:height_plasma-pulse}}.",
+        "Und jetzt der Karton aus dem Einstieg. [Blick in die Kamera]",
+        "Da steht eine Länge, wo Sekunden hingehören. [VERIFY]",
+        "Die Effektmasse nennt der Karton nicht.",
+        "Die Optik erinnert an Pyromould. [VERIFY]",
+        "Laut Forum ist der Artikel neu, das Etikett ist es nicht. [VERIFY]",
+        "Stempel: Neu, mit Fragezeichen.",
+        "Zähler: zwei neu, eins umlabelt, einer unklar."
+      ]
+    },
+    {
+      "scene_id": "S08",
+      "title": "Platz eins: Golden Phoenix",
+      "intent": "Die Schleife aus dem Einstieg auflösen: der Karton mit den alten Daten",
+      "function": "product",
+      "graphics": "Beweisblatt links: Schuss, Kaliber, Brenndauer, Höhe, Effektmasse offen; rechts Weco 2019 und Goldfinger; Stempel 'Umlabelt' fällt hart auf den Karton",
+      "spoken": [
+        "Platz eins: Golden Phoenix.",
+        "{{fact:shots_golden-phoenix}} Schuss, {{fact:kaliber_golden-phoenix}}, als Fächer.",
+        "{{fact:duration_golden-phoenix}} Brenndauer, {{fact:height_golden-phoenix}} Höhe.",
+        "Und hier die Auflösung von vorhin. [2 s Pause]",
+        "Das Beweisblatt sagt: {{fact:assessment_golden-phoenix}}",
+        "Die Richtung der Umlabelung lasse ich offen, solange sie nicht belegt ist. [VERIFY]",
+        "Stempel: Umlabelt.",
+        "Zähler: zwei neu, zwei umlabelt, einer unklar."
+      ]
+    },
+    {
+      "scene_id": "S09",
+      "title": "Bilanz",
+      "intent": "Die Ampel nach den fünf Kartons zusammenfassen",
+      "function": "comparison",
+      "graphics": "Ampel-Grafik mit drei Feldern, darunter die fünf Artikelnamen einsortiert; Einblendung 'Stand: Vitrine, nicht Test'",
+      "spoken": [
+        "Fünf Kartons, drei Stempel, eine Bilanz.",
+        "Zwei Kandidaten für echt neu, zwei wahrscheinlich umetikettiert, einer offen.",
+        "Das ist die Ampel nach der Vitrine, nicht nach dem Test.",
+        "Und genau dazu sagt ALDI in der Vitrine nichts. [VERIFY]"
+      ]
+    },
+    {
+      "scene_id": "S10",
+      "title": "Schnelldurchlauf",
+      "intent": "Die Klassiker und Rückkehrer in einem Zug zeigen, ohne Datenblatt-Listen",
+      "function": "facts",
+      "graphics": "Acht Kacheln mit Artikelnamen, je eine Zeile Vorjahresnotiz; unten dauerhaft eingeblendet 'weiter offen'",
+      "spoken": [
+        "Acht Klassiker und Rückkehrer, im Schnelldurchlauf. [schneller]",
+        "Poison ist wieder da, als Zerleger-Batterie mit tiefer Zerlegung. [VERIFY]",
+        "Hyperion steht in der Vitrine, ein Nutzer würde sie wieder kaufen. [VERIFY]",
+        "Heavy Metal Reloaded gibt es bei Süd, bei Nord laut Forum gestrichen. [VERIFY]",
+        "Hornito ist eine Fontänen-Batterie, Nutzer finden sie schwächer als die alte Pegasus. [VERIFY]",
+        "Schweizer Vulkane holen viele, wenn Lidl ausverkauft ist. [VERIFY]",
+        "Camelot hat jetzt zehn normale Raketen, früher war es das Goliath-Set. [VERIFY]",
+        "Night Hawk hieß früher Lancelot, davor Indianapolis. [VERIFY]",
+        "Ivanhoe war mal das Tanga-Set. [VERIFY]",
+        "Bei den Raketensets sagt das Forum: schwächer geworden. [VERIFY]",
+        "Preise? Weiter offen."
+      ]
+    },
+    {
+      "scene_id": "S11",
+      "title": "Was fehlt",
+      "intent": "Gestrichene Artikel und offene Listen zeigen",
+      "function": "facts",
+      "graphics": "Zwei durchgestrichene Kacheln für Spin Master und Art of Light; daneben fünf leere Kacheln mit den Namen der Vorjahres-Batterien und Fragezeichen",
+      "spoken": [
+        "Zwei Dinge fehlen in der Vitrine komplett.",
+        "Spin Master mit Stormy Flash ist nach einem Jahr wieder raus. [VERIFY]",
+        "Leuchtfeuerwerk wie Art of Light findet kein Nutzer mehr. [VERIFY]",
+        "Jugendfeuerwerk und Knallsortimente: Status offen.",
+        "Ob die großen Süd-Batterien vom Vorjahr wiederkommen, weiß ich nicht.",
+        "Kopernikus, Swordsman, Skyblaze, Rockstar, Time Machine: alle offen.",
+        "Das muss der Prospekt beantworten."
+      ]
+    },
+    {
+      "scene_id": "S12",
+      "title": "Sicherheit und Termine",
+      "intent": "Termine, Altersgrenzen und lokale Regeln klarstellen, Preise offen halten",
+      "function": "context",
+      "graphics": "Kalenderblatt 29. bis 31.12.2026; Einblendung '18+' und 'F1 ab 12'; Karte mit eingezeichneten Böllerverbotszonen; Hinweis 'Preise ändern sich bis zum Prospekt'",
+      "spoken": [
+        "Bevor du losziehst, drei Dinge.",
+        "Verkauf vom 29. bis 31.12.2026, ab 18, F1 ab 12. [VERIFY]",
+        "Böllerverbotszonen sind lokal, also vorher nachsehen.",
+        "Nur im Freien, mit Abstand, nichts in der Hand anzünden.",
+        "Und der Vorjahrespreis ist nicht der Preis von diesem Jahr.",
+        "Im Vorjahr hingen falsche Preisschilder. [VERIFY]",
+        "[CONDITIONAL: needs approval]",
+        "Wenn in der Beschreibung Links stehen, sind sie als Affiliate gekennzeichnet.",
+        "[/CONDITIONAL]"
+      ]
+    },
+    {
+      "scene_id": "S13",
+      "title": "Rückblick",
+      "intent": "Den Einstieg mit neuem Wissen wieder aufrufen und einen zitierbaren Satz setzen",
+      "function": "callback",
+      "graphics": "Split-Screen: links der Karton mit der Längenangabe, rechts der Karton mit der Brenndauer in Metern; darunter die Ampel-Grafik",
+      "spoken": [
+        "Zurück zum Anfang.",
+        "Bei Plasma Pulse steht die Brenndauer in Metern, bei Golden Phoenix auch. [VERIFY]",
+        "Zwei kaputte Etiketten, ein alter Artikel, ein offener Fall.",
+        "Wer 2026/27 bei ALDI kauft, bekommt oft einen alten Namen mit neuem Aufdruck. [VERIFY]",
+        "Mehr gibt die Vitrine nicht her."
+      ]
+    },
+    {
+      "scene_id": "S14",
+      "title": "Kommentar-Frage",
+      "intent": "Die Zuschauer selbst stempeln lassen",
+      "function": "cta",
+      "graphics": "Drei Stempel als Auswahlbuttons im Bild, darunter der Karton von Power Circus",
+      "spoken": [
+        "Welchen Stempel drückt ihr auf Power Circus?",
+        "Neu, umlabelt oder unklar?",
+        "Schreibt es in die Kommentare. Die beste Antwort zeige ich im nächsten Short."
+      ]
+    },
+    {
+      "scene_id": "S15",
+      "title": "Verabschiedung",
+      "intent": "Catchphrase setzen und auf den Short verweisen",
+      "function": "outro",
+      "graphics": "Endscreen mit den fünf Beweisblättern als Vorschau, Abo-Button unten rechts",
+      "spoken": [
+        "Meine Freunde, das war's.",
+        "Abonnieren, liken und Schwarzpulver inhalieren.",
+        "[CONDITIONAL: needs approval]",
+        "Im Short zu Plasma Pulse löse ich den Stempel mit echtem Abbrand auf.",
+        "[/CONDITIONAL]"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+[
+  {
+    "promise": "Ich zeige dir, welche der fünf ALDI-Süd-Neuheiten wirklich frisch sind und bei welchen du nur alten Wein in neuen Schläuchen kaufst, inklusive dem Beweisblatt aus den Etikettendaten.",
+    "stakes": "Wer blind kauft, greift dieses Jahr ins Regal und erwischt Batterien, die schon vor sieben Jahren als 'neu' verkauft wurden – du verschwendest dein Budget für alte Effekte.",
+    "central_question": "Wie viele der fünf angeblichen Neuheiten in der ALDI-Süd-Vitrine sind echte Innovationen und wie viele sind nur umetikettierte Altartikel?",
+    "mechanic": "Das Beweisblatt-System: Jeder Artikel bekommt einen Stempel – 'Neu', 'Umlabelt' oder 'Unklar' – basierend auf dem Abgleich von NEM, Schusszahl und Kaliber mit alten Weco-Daten.",
+    "payoff": "Die finale Ampel-Bilanz zeigt das wahre Gesicht der Vitrine 2026/27: Nur ein Bruchteil ist wirklich neu, der Rest ist geschicktes Marketing.",
+    "beats": [
+      {
+        "scene_id": "Einstieg",
+        "function": "Hook",
+        "covers": [
+          "ALDI Süd Vitrine 2026/27",
+          "Plasma Pulse 80m Fehler"
+        ],
+        "question": "Was geht ab Pyros, warum stehen auf den neuen ALDI-Kartons Daten von vor sieben Jahren?",
+        "reveal": "Die Plasma Pulse wird als Neuheit gefeiert, aber der Karton druckt '80m' statt Sekunden – ein krasser Widerspruch in den offiziellen Daten.",
+        "emotion": "neugier",
+        "intensity": 8,
+        "opens": [
+          "Preise",
+          "Nord-Sortiment",
+          "Colour-Beast-Herkunft"
+        ],
+        "closes": [],
+        "bridge": "Bevor wir die Stempel rausholen, müssen wir klären, nach welchen Regeln ALDI dieses Jahr spielt."
+      },
+      {
+        "scene_id": "Zahlen",
+        "function": "Kontext",
+        "covers": [
+          "Verkaufstermine 29.–31.12.2026",
+          "18+ Regel",
+          "Preise offen"
+        ],
+        "question": "Wann dürft ihr zuschlagen und was kosten die Teile?",
+        "reveal": "Die Vitrine nennt noch keine Preise, aber wir wissen: Der Verkauf startet am 29.12. und das Ausverkaufsrisiko ist am ersten Tag extrem hoch.",
+        "emotion": "ernst",
+        "intensity": 4,
+        "opens": [],
+        "closes": [],
+        "bridge": "Aber jetzt zum ersten Beweisblatt – und da stinkt etwas gewaltig."
+      },
+      {
+        "scene_id": "Vergleich",
+        "function": "Analyse",
+        "covers": [
+          "Golden Phoenix",
+          "Weco Goldfinger"
+        ],
+        "question": "Ist die Golden Phoenix wirklich die Wiedergeburt eines Klassikers?",
+        "reveal": "Stempel: 'Umlabelt'. Die Golden Phoenix ist eine Weco-Neuheit von 2019, die auch als Goldfinger bekannt ist.",
+        "emotion": "skepsis",
+        "intensity": 6,
+        "opens": [],
+        "closes": [],
+        "bridge": "Wenn das schon ein alter Bekannter ist, was ist dann mit dem 'Beast' im Sortiment?"
+      },
+      {
+        "scene_id": "Vergleich",
+        "function": "Analyse",
+        "covers": [
+          "Colour Beast",
+          "Weco Prisma 2015"
+        ],
+        "question": "Wie neu kann ein Artikel sein, dessen Daten exakt zu einem Produkt von 2015 passen?",
+        "reveal": "Stempel: 'Umlabelt'. Das Colour Beast ist mit extrem hoher Wahrscheinlichkeit die Weco Prisma von vor elf Jahren.",
+        "emotion": "überraschung",
+        "intensity": 7,
+        "opens": [],
+        "closes": [
+          "Colour-Beast-Herkunft"
+        ],
+        "bridge": "Zwei Fakes entlarvt. Aber gibt es überhaupt echte Lichtblicke in der Vitrine?"
+      },
+      {
+        "scene_id": "Vergleich",
+        "function": "Analyse",
+        "covers": [
+          "Wonderland",
+          "NEM 392g"
+        ],
+        "question": "Ist die Wonderland die Rettung für alle, die wirklich etwas Neues suchen?",
+        "reveal": "Stempel: 'Neu'. Die Daten von 89 Schuss und 392g NEM lassen sich bisher keinem alten Artikel zuordnen.",
+        "emotion": "stolz",
+        "intensity": 8,
+        "opens": [],
+        "closes": [],
+        "bridge": "Ein echter Treffer! Doch bei der nächsten XXL-Batterie tappen wir noch im Dunkeln."
+      },
+      {
+        "scene_id": "Vergleich",
+        "function": "Analyse",
+        "covers": [
+          "Power Circus",
+          "Weco Starboy"
+        ],
+        "question": "Ist die Power Circus nur eine Starboy mit Identitätskrise?",
+        "reveal": "Stempel: 'Unklar'. Die Optik schreit Starboy, aber die Daten bei Schuss und NEM weichen leicht ab.",
+        "emotion": "skepsis",
+        "intensity": 6,
+        "opens": [],
+        "closes": [],
+        "bridge": "Während wir hier rätseln, rennt der Rest des Sortiments im Schnelldurchlauf an uns vorbei."
+      },
+      {
+        "scene_id": "Vergleich",
+        "function": "Schnelldurchlauf",
+        "covers": [
+          "Poison",
+          "Hyperion",
+          "Heavy Metal Reloaded",
+          "Hornito",
+          "Schweizer Vulkane",
+          "Camelot",
+          "Night Hawk",
+          "Ivanhoe"
+        ],
+        "question": "Was passiert mit den Klassikern wie Poison und den Raketensets?",
+        "reveal": "Die Poison bleibt stabil, aber die Raketensets wie Camelot und Night Hawk werden laut Forum von Jahr zu Jahr schwächer.",
+        "emotion": "ernst",
+        "intensity": 5,
+        "opens": [],
+        "closes": [
+          "Preise"
+        ],
+        "bridge": "Alles gesehen, alles gestempelt. Zeit für die finale Abrechnung, meine Freunde."
+      },
+      {
+        "scene_id": "Abschluss",
+        "function": "Vergleich",
+        "covers": [
+          "Ampel-Zähler Finale",
+          "Kommentar-Aufruf"
+        ],
+        "question": "Welchen Stempel drückt ihr auf die Power Circus?",
+        "reveal": "Die Bilanz: Nur eine echte Neuheit, zwei klare Umlabelungen und zwei Wackelkandidaten. ALDI Süd setzt 2026 massiv auf Recycling.",
+        "emotion": "erleichterung",
+        "intensity": 9,
+        "opens": [],
+        "closes": [
+          "Nord-Sortiment"
+        ],
+        "bridge": "Abonnieren, liken und Schwarzpulver inhalieren. Wir sehen uns beim Prospekt-Check!"
+      }
+    ]
+  }
+]
