@@ -16,3 +16,19 @@ Density (value floor sweep, kept 0.55): 0.0 -> 348 placed, strict 39.7; 0.55 -> 
 Longest voiced stretch without a visual change: 28 s (first measure, silences counted) -> 2.5 s.
 SpokenTruth on the 24 real takes found two defects the synthetic data hid (words of absent scenes counted as omissions,
 a word aligned against a number crashed a conflict); both fixed and tested.
+
+# Iteration log: real take, rendered (2026-11-14/15)
+
+Pipeline: `--opportunities --graphics-feel clean`; the Opportunity Engine's choices are realised by the
+scene composer (`opportunity_engine/domain/scenes.py`) as `scene` graphics (28 clean parts,
+`docs/opportunity-engine/scene-parts.md`). Composer notes and cues are in the app log
+("Scene composer note", "Scene composed"); a plan-only run (`--stages pacing,broll,edit_plan,layer4
+--no-render`) takes ~3 min and shows them.
+
+| # | change | scene parts on the real edit | finding |
+| --- | --- | --- | --- |
+| r1 | first full run + Resolve render (8:42) | 36 drawn (+ 10 legacy auto-brief wishes) | parts render clean; gaps of 10-60 s; Seven Kings block missed (scene border cut its introduction); recogniser spellings ("Dragonfire", "Lidl.de slash Feuerwerk minus Vorbestellung") and rounded numbers ("rund 6 Gramm", "1,5 Kilogramm") never matched; comic auto-brief stickers/title still drawn; full-screen search would hide the real page recording; 1 s flash of the speaker between two screen-recording covers |
+| p1-p6 | fuzzy names, blocks start at the spoken introduction, rounded numbers within 12/20 %, brief URLs/amounts/rule notes, bridge to brief totals, comparison scenes composed as a whole, full-screen parts give way to footage, only owner wishes kept, cover seal 0.8 -> 1.5 s | 36 -> 63 | all 5 product blocks; S12 chart -> table -> comment prompt; S13 cost card + rule stamp + Lidl Plus notice (brief wording); S14 waterfall to 694,70 € (said "70 cent", total taken from the brief) |
+
+Pipeline finding: speech recognition failed for 3 of 24 takes under parallel load (error text not
+logged: `whisperx_engine._guarded`); a retry alone succeeded. A retry policy is worth adding.

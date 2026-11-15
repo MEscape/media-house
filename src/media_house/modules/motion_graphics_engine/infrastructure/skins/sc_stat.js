@@ -48,7 +48,12 @@ SKINS.sc_stat = (P, K, tl) => {
   UI.enter(tl, card, t.inAt, "rise", { d: 0.6 });
   UI.enter(tl, lab, t.inAt + 0.12, "mask", { d: 0.5 });
   const countAt = Math.max(t.inAt + 0.1, t.imp - 0.55), countD = Math.min(0.85, Math.max(0.35, t.exitAt - countAt - 0.3));
-  UI.roll(tl, num, 0, val.num, countAt, countD, { dec: val.dec, grouped: val.grouped, pre: approx + (val.pre || "") });
+  if ((val.pre || "").trim()) {   // "über 50": a bound, not a count: it is set, never counted from 0
+    num.textContent = shown;
+    UI.enter(tl, num, countAt, "maskUp", { d: 0.55 });
+  } else {
+    UI.roll(tl, num, 0, val.num, countAt, countD, { dec: val.dec, grouped: val.grouped, pre: approx + (val.pre || "") });
+  }
   UI.enter(tl, un, countAt + countD * 0.6, "rise", { d: 0.4, dy: 8 });
   tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "expo.out", immediateRender: false }, t.inAt + 0.2);
   tl.fromTo(lit, { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out", immediateRender: false }, countAt + countD * 0.7);

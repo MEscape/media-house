@@ -94,7 +94,7 @@ SKINS.sc_cart = (P, K, tl) => {
   const addSeg = UI.el({ left: prevW + "px", top: "0px", width: addW + "px", height: "8px", background: T.accent, transformOrigin: "0 50%" }, track);
   y += 8 + 14;
   const foot = UI.el({ left: pad + "px", top: y + "px", width: inner + "px", height: "22px" }, tb);
-  UI.text(foot, "vorher " + UI.money(from), { left: "0px", top: "0px", fontSize: "16px", color: T.ink3, fontFamily: UI.F.regular, fontVariantNumeric: "tabular-nums" });
+  if (from > 0) UI.text(foot, "vorher " + UI.money(from), { left: "0px", top: "0px", fontSize: "16px", color: T.ink3, fontFamily: UI.F.regular, fontVariantNumeric: "tabular-nums" });
   if (max) UI.text(foot, "Limit " + UI.money(max), { left: "0px", width: inner + "px", textAlign: "right", top: "0px", fontSize: "16px", color: T.ink3, fontFamily: UI.F.regular, fontVariantNumeric: "tabular-nums" });
 
   /* choreography: card and header settle, the item slides in, the total rolls on the beat */

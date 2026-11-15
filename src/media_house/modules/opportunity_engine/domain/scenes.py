@@ -54,6 +54,12 @@ STAGE: dict[str, str] = {
     "search": "full", "two_lane": "full", "matrix": "full", "scatter": "full",
     "waterfall": "full", "leaderboard": "full", "lineup": "full", "title": "full",
 }  # fmt: skip
+#: How long a part must have been on screen before a later one may cut it short (its payoff
+#: lands late: the result of a computation, the last bar).
+MIN_SEEN: dict[str, float] = {
+    "equation": 3.8, "bars": 3.0, "stat": 2.8, "barcode": 3.2, "stopwatch": 2.8, "cart": 2.6,
+    "waterfall": 5.0, "two_lane": 8.0, "matrix": 5.0, "scatter": 6.0, "rank": 2.0,
+}  # fmt: skip
 #: Side parts that sit on the left of the speaker (pictures, the basket); the rest right.
 LEFT_PARTS = frozenset({"packshot", "cart", "silhouette", "price_ladder", "clock", "stamp"})
 
@@ -714,6 +720,10 @@ class SceneComposer:
     def _rule_notes(self, s: SpeechScene) -> None:
         """The brief's note on an amount ("39,95 € (gleiche Batterie mehrfach: nur einmal)"),
         stamped when the speaker states it ("... passiert das Ganze nur einmalig")."""
+        if any(
+            x.component == "stamp" and x.reason.startswith("the brief's rule") for x in self.cues
+        ):
+            return
         for label, cell in self.d.amounts.items():
             m = re.search(r"\(([^):]{3,40}):\s*([^)]{3,24})\)", cell)
             if m is None:
@@ -741,6 +751,11 @@ class SceneComposer:
             ask = m.group(1).strip(" ,.")
             if len(ask.split()) > 7:
                 continue
+            # a dependent clause becomes the question ("was dir wichtiger ist" -> "Was ist dir
+            # wichtiger")
+            q = re.match(r"^(was|wer|welche[rsn]?|wie)\s+(.+?)\s+(ist|sind)$", ask, re.IGNORECASE)
+            if q is not None:
+                ask = f"{q.group(1)} {q.group(3)} {q.group(2)}"
             self.add("keyword", sent[0], {"text": ask[:1].upper() + ask[1:] + "?", "eyebrow": "Schreib's in die Kommentare"},
                      priority=0.72, reason="the question to the viewer", scene=s.scene_id,
                      duration=max(3.0, sent[-1].end - sent[0].start + 1.0))  # fmt: skip
@@ -1176,7 +1191,14 @@ def _scatter(
     if len(pts) < 3 or any(x.component == "scatter" for x in cmp.cues) or cmp.named(s) < 3:
         return
     sents = cmp.w.sentences(s.start, s.end)
-    hit = sents[0][0] if sents else w  # from the first sentence of the comparison scene
+    hit = sents[0][0] if sents else w
+    first_named = min(
+        (x for x in (cmp.name_at(p.name, s.start, s.end) for p in pts) if x is not None),
+        key=lambda x: x.start,
+        default=None,
+    )
+    if first_named is not None:  # the chart opens shortly before the first product is named
+        hit = (cmp.w.between(first_named.start - 2.5, first_named.start) or [first_named])[0]
     stop = cmp.w.find_any(("dazwischen",), s.start, s.end)
     named = {p.name: cmp.name_at(p.name, s.start, s.end) for p in pts}
     beats = [w2.start for p in pts if (w2 := named[p.name]) is not None]
@@ -1418,7 +1440,20 @@ def _two_lane(
     if old is None:
         return
     text = " ".join(x.text for x in old)
-    steps = [t.strip(" .") for t in text.split(":", 1)[-1].split(",") if t.strip(" .")]
+    if ":" not in text and "," not in text:
+        # "Bisher lief das Ganze so ab. Prospekt checken, früh aufstehen, ...": the list is
+        # the next sentence
+        listing = next(
+            (sents[i + 1] for i, x in enumerate(sents) if x is old and i + 1 < len(sents)), None
+        )
+        if listing is not None:
+            old = [*old, *listing]
+            text = " ".join(x.text for x in listing)
+    steps = [
+        " ".join(t.strip(" .").split()[:3])
+        for t in re.split(r",|\bund\b", text.split(":", 1)[-1])
+        if t.strip(" .")
+    ]
     events_old: list[Json] = [{"date": "", "text": t[:28]} for t in steps[:4]]
     days = spoken_days(cmp, s)
     events_new: list[Json] = []
@@ -1455,7 +1490,7 @@ def _two_lane(
         scene=s.scene_id,
         beats=old_beats[: len(events_old)] + beats,
         opp=c.opportunity_id,
-        duration=min(16.0, end - start.start),
+        duration=min(24.0, end - start.start),
     )
 
 
@@ -1481,8 +1516,15 @@ def spoken_days(cmp: SceneComposer, s: SpeechScene) -> list[tuple[int, int, Spee
             key=lambda d: d[2].start,
             default=None,
         )
+        prv = max(
+            (d for d in dates if 0 < w.start - d[2].start <= 4.0),
+            key=lambda d: d[2].start,
+            default=None,
+        )
         if nxt is not None:
             out.append((int(m.group(1)), nxt[1], w))
+        elif prv is not None and int(m.group(1)) > prv[0]:  # "vom 9. November bis zum 22."
+            out.append((int(m.group(1)), prv[1], w))
     return sorted(out, key=lambda d: d[2].start)
 
 
@@ -1576,7 +1618,15 @@ def _stat_number(
             if cell and not any(
                 x.component == "toast" and x.scene_id == s.scene_id for x in cmp.cues
             ):
-                cmp.add("toast", word, {"text": fact.attribute, "sub": cell, "icon": "truck"}, priority=0.7,
+                seg = next(
+                    (
+                        t.strip()
+                        for t in cell.split(",")
+                        if de_number(n.value) in t.replace(".", ",")
+                    ),
+                    cell,
+                )
+                cmp.add("toast", word, {"text": fact.attribute, "sub": seg, "icon": "truck"}, priority=0.7,
                         reason="the brief's rule for this amount, verbatim", scene=s.scene_id, duration=4.2)  # fmt: skip
             continue
         if any(
@@ -1694,7 +1744,7 @@ def _place(c: SceneCue, kept: list[SceneCue]) -> SceneCue | None:
         # an earlier, already seen part makes room: cut it short (only side/band parts)
         trimmable = all(
             k.at < cand.at
-            and cand.at - k.at >= (3.0 if k.stage == "full" else 2.0)
+            and cand.at - k.at >= MIN_SEEN.get(k.component, 3.0 if k.stage == "full" else 2.0)
             and (k.stage == "full") == (cand.stage == "full")
             for k in clash
         )
