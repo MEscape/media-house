@@ -94,3 +94,32 @@ Packshots for tests: `C:\Users\L14\Downloads\yt-video\03_pck\*.png`.
 | leaderboard | full | `{title, categories: [{label, winner, value}]}` |
 | lineup | full | `{title?, products: [{name, price?}]}` + N images side by side |
 | title | full | `{title, sub?, eyebrow?}` |
+
+## How a new project gets its parts (nothing here is Lidl- or fireworks-specific)
+
+The composer reads the brief's facts table (a product table with one column per attribute, or
+Brief-to-Cut's key/value table `shots_<product> | 100 Schuss`) and decides each part from what a
+column IS, by its unit and shape:
+
+| column | part when the speaker says the value in the product's block |
+| --- | --- |
+| price (EUR) | packshot with price + running basket (`cart`) |
+| count (no unit: "Schuss", "Teile") | `stat`, compared with every product |
+| measure (m, mm, mAh, GB ...) | `bars` of all products, current lit |
+| duration (s, min, h) | `stopwatch` |
+| value per unit ("X pro Y") | `bars`, marked as derived (≈) |
+| rate ("... pro Sekunde") | `barcode`, against the product named next to it |
+| total the table also divides ("X" with "X pro Y" and "Y") | `equation` X ÷ Y ≈ X pro Y |
+
+Product blocks are found where the speech first names a product and states at least two of its
+facts; block numbers follow the table. Comparison scenes (three or more products named) get the
+2x2 map (a per-unit column against a rate, else the first two columns), the table of all shared
+columns with the winners (cheapest price, most of everything else) and, when the brief gives
+product types, a spectrum between the types of the two ends. Without pictures, prices or types the
+matching parts are simply not drawn. Tested on the Lidl take (55 parts) and the ALDI Brief-to-Cut
+draft (29 parts from its key/value table, no prices).
+
+What still assumes German speech: phrase lists for dates ("bis zum", "geliefert"), forward
+references ("gleich mehr"), comment prompts ("Kommentare"), legal lines ("ab 18"), rounding words
+("rund", "fast") and the unit words of comparisons ("Sekunden", "Meter"). A brief in another
+language needs those lists (they sit together at the top of `scenes.py`).

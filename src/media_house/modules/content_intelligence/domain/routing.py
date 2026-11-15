@@ -87,6 +87,15 @@ MODEL_CATALOG: Final[dict[tuple[str, str], ProviderCostSpec]] = {
     ("gemini", "gemini-3.5-flash-lite"): ProviderCostSpec(
         0.0, 0.0, 1_000_000, 16_000, True, True, True
     ),
+    # Free-tier flash models seen on a real key (2026-11-15). 20 requests per model per day, and
+    # 503 "high demand" spikes: use them with failover, never as the only route.
+    ("gemini", "gemini-3.8-flash"): ProviderCostSpec(0.0, 0.0, 1_000_000, 16_000, True, True, True),
+    ("gemini", "gemini-3.7-flash"): ProviderCostSpec(0.0, 0.0, 1_000_000, 16_000, True, True, True),
+    ("gemini", "gemini-3.6-flash"): ProviderCostSpec(0.0, 0.0, 1_000_000, 16_000, True, True, True),
+    ("gemini", "gemini-3.5-flash"): ProviderCostSpec(0.0, 0.0, 1_000_000, 16_000, True, True, True),
+    ("gemini", "gemini-3-flash-preview"): ProviderCostSpec(
+        0.0, 0.0, 1_000_000, 16_000, True, True, True
+    ),
     ("gemini", "gemini-2.5-pro"): ProviderCostSpec(
         1.25, 5.00, 1_000_000, 16_000, True, True, False
     ),
@@ -94,6 +103,11 @@ MODEL_CATALOG: Final[dict[tuple[str, str], ProviderCostSpec]] = {
     ("groq", "openai/gpt-oss-120b"): ProviderCostSpec(0.0, 0.0, 128_000, 16_000, True, False, True),
     ("groq", "llama-3.3-70b-versatile"): ProviderCostSpec(
         0.0, 0.0, 128_000, 16_000, True, False, True
+    ),
+    # Groq's free plan rejects large requests (413 above roughly 6-8k tokens): short prompts only.
+    ("groq", "qwen/qwen3.8-27b"): ProviderCostSpec(0.0, 0.0, 131_072, 16_000, True, False, True),
+    ("openrouter", "google/gemma-4-31b-it:free"): ProviderCostSpec(
+        0.0, 0.0, 262_144, 16_000, True, True, True
     ),
     ("groq", "llama-3.1-8b-instant"): ProviderCostSpec(0.0, 0.0, 128_000, 8_192, True, False, True),
     # Cerebras (fast free inference)
@@ -175,9 +189,10 @@ _REMOTE_MATRICES: Final[dict[tuple[AiPreset, TaskProfile], tuple[tuple[str, str]
         ("cerebras", "gpt-oss-120b"),
     ),
     (AiPreset.BALANCED, TaskProfile.CREATIVE_LONGFORM): (
+        ("gemini", "gemini-3.8-flash"),
         ("gemini", "gemini-2.5-flash"),
         ("openrouter", "anthropic/claude-3.5-haiku"),
-        ("groq", "llama-3.3-70b-versatile"),
+        ("gemini", "gemini-3.7-flash"),
         ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
         ("gemini", "gemini-3.5-flash-lite"),
         ("openrouter", "openrouter/free"),
@@ -231,8 +246,14 @@ _REMOTE_MATRICES: Final[dict[tuple[AiPreset, TaskProfile], tuple[tuple[str, str]
         ("openrouter", "openrouter/free"),
     ),
     (AiPreset.FREE_ONLY, TaskProfile.CREATIVE_LONGFORM): (
+        # Measured 2026-11-15 on the ALDI script prompt (docs/script-craft/research.md section 10):
+        # the first route returned a script that passed every check; the Gemini models are good
+        # but limited to 20 requests a day each.
         ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
-        ("groq", "llama-3.3-70b-versatile"),
+        ("gemini", "gemini-3.8-flash"),
+        ("gemini", "gemini-3.7-flash"),
+        ("gemini", "gemini-3-flash-preview"),
+        ("openrouter", "google/gemma-4-31b-it:free"),
         ("gemini", "gemini-3.5-flash-lite"),
         ("openrouter", "openrouter/free"),
     ),

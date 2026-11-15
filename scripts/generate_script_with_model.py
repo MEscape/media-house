@@ -1,26 +1,39 @@
-"""Write the concepts and the script of a brief with a real hosted model, then score them.
+"""Write the concepts and the script of a brief through the app's own AI router, then score them.
 
-Example (key in the Windows user variable ``MEDIA_HOUSE_SECRET_GEMINI_API_KEY``):
+Example (keys as ``MEDIA_HOUSE_SECRET_<PROVIDER>_API_KEY`` in the environment):
     uv run --no-sync --extra documents python scripts/generate_script_with_model.py \
-        --brief "<brief.pdf>" --client ALDI --year 2026 --provider gemini \
-        --model gemini-3.8-flash --output scratch/aldi-gemini
+        --brief "<brief.pdf>" --client ALDI --year 2026 --preset free_only \
+        --output scratch/aldi-router --allow-remote-ai
 
-The brief text IS SENT to the provider (``--allow-remote-ai`` is required). Nothing else is.
-The script goes through the same steps as the app (Brainstorm, ChooseConcept, GenerateScript with
-its revision pass); the result and the craft report are written to ``--output``.
+The brief text IS SENT to the providers the router picks (``--allow-remote-ai`` is required).
+Routing, failover, circuit breakers and the spend ledger are the app's (``AiRouter``,
+creative-longform profile); the steps are the app's (Brainstorm, ChooseConcept, GenerateScript
+with its revision pass). Every prompt and raw answer goes to ``--output``; the craft report is
+printed. ``--route provider:model`` forces one route for the creative profile.
 """
 
 import argparse
+import io
 import json
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 from media_house.core.domain import json_codec
 from media_house.core.infrastructure.system_clock import SystemClock
-from media_house.modules.content_intelligence.application.generation import ConfiguredTextGenerator
-from media_house.modules.content_intelligence.domain.config import provider_llm_settings
+from media_house.modules.content_intelligence.application.contracts import TaskProfile
+from media_house.modules.content_intelligence.application.generation import RouterTextGenerator
+from media_house.modules.content_intelligence.application.router import (
+    AiRouter,
+    AiRouterConfig,
+    TextGenerationOutcome,
+)
+from media_house.modules.content_intelligence.domain.config import LLM_PROVIDERS
 from media_house.modules.content_intelligence.infrastructure.loopback_llm import LoopbackChatModel
+from media_house.modules.content_intelligence.infrastructure.transformers_llm import (
+    TransformersLanguageModel,
+)
 from media_house.modules.production_project.application.brief_step import ExtractBrief
 from media_house.modules.production_project.application.projects import ProjectCatalog
 from media_house.modules.production_project.application.story_step import (
@@ -37,10 +50,11 @@ from media_house.modules.style_memory.application.library import SeedStyleMemory
 from media_house.modules.style_memory.application.memory import RecordPreference
 from media_house.modules.style_memory.infrastructure.sqlite_store import SqliteStyleStore
 from media_house.shared.concurrency import CancellationToken
-from media_house.shared.errors import Err, ExternalSystemError, Ok
+from media_house.shared.errors import Err, Ok
+from media_house.shared.types.ai import AiPreset
 
 
-def value(result: object) -> object:
+def value(result: Any) -> Any:
     if isinstance(result, Err):
         raise RuntimeError(result.error.user_message)
     if not isinstance(result, Ok):
@@ -48,82 +62,90 @@ def value(result: object) -> object:
     return result.value
 
 
-class LoggedGenerator:
-    """Passes every call through and keeps each prompt and raw answer in the output folder.
+class LoggedRouter(RouterTextGenerator):
+    """The app's router bridge, keeping every prompt and raw answer in the output folder."""
 
-    Several models may be given: a model that is refused (free-tier quota) is skipped and the
-    next one answers. The model of each call is written next to its answer."""
-
-    def __init__(self, inners: list[ConfiguredTextGenerator], folder: Path) -> None:
-        self._inners = inners
-        self._current = 0
+    def __init__(self, router: AiRouter, folder: Path) -> None:
+        super().__init__(router)
         self._folder = folder
         self._count = 0
 
-    def identity(self) -> str:
-        return self._inners[self._current].identity()
-
-    def unavailable(self) -> str | None:
-        return self._inners[self._current].unavailable()
-
-    def generate(self, system: str, user: str, cancellation: CancellationToken) -> str:
+    def generate_for_task(
+        self,
+        profile: TaskProfile,
+        system: str,
+        user: str,
+        cancellation: CancellationToken,
+        **kw: Any,
+    ) -> TextGenerationOutcome:
         self._count += 1
-        (self._folder / f"call-{self._count:02d}-prompt.txt").write_text(
-            f"{system}\n\n=====\n\n{user}", encoding="utf-8"
+        n = self._count
+        (self._folder / f"call-{n:02d}-prompt.txt").write_text(
+            f"{profile.value}\n{system}\n\n=====\n\n{user}", encoding="utf-8"
         )
-        while True:
-            inner = self._inners[self._current]
-            try:
-                answer = inner.generate(system, user, cancellation)
-            except ExternalSystemError as exc:
-                limited = "rate limit" in exc.user_message.casefold()
-                if not limited or self._current + 1 >= len(self._inners):
-                    raise
-                print(f"  call {self._count}: {inner.identity()} refused, switching model")
-                self._current += 1
-                continue
-            (self._folder / f"call-{self._count:02d}-answer.txt").write_text(
-                f"<!-- {inner.identity()} -->\n{answer}", encoding="utf-8"
+        validator = kw.pop("validator", None)
+        seen: list[str] = []
+
+        def spy(text: str) -> str | None:
+            (self._folder / f"call-{n:02d}-answer-{len(seen) + 1}.txt").write_text(
+                text, encoding="utf-8"
             )
-            return answer
+            problem: str | None = validator(text) if callable(validator) else None
+            seen.append(problem or "ok")
+            if problem:
+                print(f"    answer {len(seen)} refused: {problem[:140]}")
+            return problem
+
+        outcome = super().generate_for_task(
+            profile, system, user, cancellation, validator=spy, **kw
+        )
+        print(f"  call {n} [{profile.value}]: {outcome.provenance.model} ({len(seen)} answer(s))")
+        return outcome
 
 
 def main() -> int:
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--brief", type=Path, required=True)
     parser.add_argument("--client", default="")
     parser.add_argument("--year", type=int, default=2026)
     parser.add_argument("--format", default="ranking")
-    parser.add_argument("--provider", default="gemini")
-    parser.add_argument(
-        "--model", required=True, help="one model id, or several separated by commas (fallbacks)"
-    )
+    parser.add_argument("--preset", default="free_only", choices=[p.value for p in AiPreset])
+    parser.add_argument("--route", default="", help="force provider:model for the creative profile")
     parser.add_argument("--concept", type=int, default=1)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--allow-remote-ai", action="store_true")
     args = parser.parse_args()
     if not args.allow_remote_ai:
-        print("The brief text is sent to the provider: add --allow-remote-ai to confirm.")
+        print("The brief text is sent to hosted providers: add --allow-remote-ai to confirm.")
         return 2
     out: Path = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
 
-    model = LoopbackChatModel(
-        secret=lambda name: os.environ.get(f"MEDIA_HOUSE_SECRET_{name.upper()}")
+    secrets = {
+        p.api_key_secret
+        for p in LLM_PROVIDERS.values()
+        if p.api_key_secret and os.environ.get(f"MEDIA_HOUSE_SECRET_{p.api_key_secret.upper()}")
+    }
+    print("keys present for:", ", ".join(sorted(s.replace("_api_key", "") for s in secrets)))
+    overrides = {TaskProfile.CREATIVE_LONGFORM.value: args.route} if args.route else None
+    router = AiRouter(
+        TransformersLanguageModel(out / "models"),
+        LoopbackChatModel(lambda name: os.environ.get(f"MEDIA_HOUSE_SECRET_{name.upper()}")),
+        config=AiRouterConfig(
+            preset=AiPreset(args.preset), fallback_to_local=False, task_overrides=overrides
+        ),
+        available_secrets=secrets,
     )
-    generator = LoggedGenerator(
-        [
-            ConfiguredTextGenerator(
-                model, provider_llm_settings(args.provider, name.strip(), max_attempts=2)
-            )
-            for name in args.model.split(",")
-        ],
-        out,
-    )
-    if (why := generator.unavailable()) is not None:
-        print(f"Model not usable: {why}")
+    generator = LoggedRouter(router, out)
+    profile = TaskProfile.CREATIVE_LONGFORM
+    routes = " > ".join(f"{c.provider}:{c.model}" for c in router.routes_for(profile))
+    print("creative routes:", routes)
+    if (why := generator.unavailable(profile)) is not None:
+        print(f"No usable route: {why}")
         return 1
+
     clock = SystemClock()
     projects = ProjectCatalog(SqliteProjectStore(out / "production_project.db"), clock)
     style_store = SqliteStyleStore(out / "style_memory.db")
@@ -134,40 +156,35 @@ def main() -> int:
     created = value(
         projects.create(
             ProjectSettings(
-                "",
-                args.brief.stem,
-                args.client,
-                args.format,
-                args.year,
-                remote_ai_allowed=True,
+                "", args.brief.stem, args.client, args.format, args.year, remote_ai_allowed=True
             )
         )
     )
-    pid = created.project_id  # type: ignore[attr-defined]
+    pid = created.project_id
     value(ExtractBrief(projects, style, clock, None).execute(pid, text))
     token = CancellationToken()
     project = value(Brainstorm(projects, style, clock, generator).execute(pid, cancellation=token))
-    concepts = project.concepts  # type: ignore[attr-defined]
+    concepts = project.concepts
     (out / "concepts.json").write_text(
         json.dumps(json_codec.encode(concepts), ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print("concept generator:", project.generated[-1].generator)  # type: ignore[attr-defined]
+    print("concepts by:", project.generated[-1].generator)
     value(
         ChooseConcept(projects, recorder, clock).execute(pid, concepts[args.concept - 1].concept_id)
     )
     project = value(
         GenerateScript(projects, style, clock, generator).execute(pid, cancellation=token)
     )
-    (out / "transcript-modell.md").write_text(project.script, encoding="utf-8")  # type: ignore[attr-defined]
-    record = project.generated[-1]  # type: ignore[attr-defined]
-    print("script generator:", record.generator)
-    report = value(LintScript(projects, style).execute(pid))
-    craft = report.craft  # type: ignore[attr-defined]
+    (out / "transcript-modell.md").write_text(project.script, encoding="utf-8")
+    print("script by:", project.generated[-1].generator)
+    craft = value(LintScript(projects, style).execute(pid)).craft
     print(f"craft {craft.score}/100 -> {craft.verdict}")
     for c in craft.criteria:
         print(f"  {c.key:<13}{c.score:>4}  {c.evidence}")
-    audit = [a for a in projects.audit(pid) if a.action == "generate_script"]  # type: ignore[attr-defined]
+    audit = [a for a in projects.audit(pid) if a.action == "generate_script"]
     print("audit:", audit[-1].detail if audit else "-")
+    status = router.status()
+    print(f"router: {status.total_calls} calls, daily spend ${status.daily_spend_usd:.4f}")
     return 0
 
 
