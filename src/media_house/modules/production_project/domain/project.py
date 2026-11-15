@@ -37,8 +37,9 @@ class ProjectSettings:
     #: The format profile (``ranking``, ``brochure_review``, ``generic`` ...).
     format: str
     year: int
-    #: Confidential mode: nothing leaves the machine unless ``remote_ai_allowed``.
-    confidential: bool = True
+    #: Confidential mode: nothing leaves the machine unless ``remote_ai_allowed``. Off by default
+    #: (owner decision 2026-11-15: briefings may go to hosted models, NDA material included).
+    confidential: bool = False
     remote_ai_allowed: bool = False
     sponsored: bool = True
     competitors: tuple[str, ...] = ()
@@ -86,6 +87,8 @@ class Project:
     # --- the story -------------------------------------------------------------------------------
     concepts: tuple[StoryConcept, ...] = ()
     chosen_concept: str = ""
+    #: The story plan the script was written to (JSON of ``domain.blueprint``), "" = none.
+    blueprint: str = ""
     script: str = ""
     script_versions: tuple[ScriptVersion, ...] = ()
     facts: tuple[Fact, ...] = ()

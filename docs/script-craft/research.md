@@ -198,8 +198,7 @@ What the first real runs showed (observed, ALDI brief):
 | Model invented opinion ("mein absoluter Favorit", "die Community ist sich einig") | Unsupported claim in the creator's voice | Prompt rule: no invented opinion; the creator's verdict is a slot |
 | Answers sometimes stop mid-JSON at about 2000 characters (preview model) | Wasted attempt | Unfixed: the retry loop handles it, costs quota |
 
-**Still not shown:** a complete model script that passed validation, so no craft score of real
-model output exists yet. The one good observed line is the hook: "Auf diesem Karton der Golden
+**Not shown at that point:** a complete model script that passed validation (section 10 has it). The one good observed line is the hook: "Auf diesem Karton der Golden
 Phoenix steht vierzig Meter Brenndauer. Das ist keine Zeit. Das ist eine Streckenlänge." (a model
 wrote it, same pattern as the creator's v4 opening). Retry after the daily quota resets
 (midnight Pacific = 09:00 CET) or with another provider.
@@ -287,3 +286,103 @@ adjust three rules, so they are no longer independent evidence for the scorer.
 
 Retention (no YouTube Analytics), voice, facial expression, gestures, editing of the other
 creators (no video fetched), whether the techniques cause better retention.
+
+## 10. Through the app's AI router (2026-11-15)
+
+The app has a task router (`content_intelligence/application/router.py`: profiles, failover,
+circuit breakers, spend ledger). The script steps now use it the intended way.
+
+**What changed in the integration**
+
+| Change | Where |
+| --- | --- |
+| Concepts, script, revision and scene rewrite run as `TaskProfile.CREATIVE_LONGFORM` | `story_step.py` (already set by the router work; kept) |
+| Every attempt goes through the router, and a failed attempt tells the next one the exact problem (before: the first attempt failed over models silently, later ones skipped the router and the profile) | `structured.generate_structured` |
+| The model that really answered is recorded (before: the audit named the default route's model, not the one used) | `used=` out-list, audit/`Generated.generator` |
+| Brief -> story plan computed in code (hook material, resolution, full scenes, fast-forward, data gaps), handed to the model as a proposal | `domain/dramaturgy.py`, `prompts.py` (PROMPT_VERSION b2c-6) |
+| Creative routes updated with models verified on the owner's keys; Gemini 3.x flash models added to the cost catalog as free (before: unknown => priced as paid) | `domain/routing.py` |
+| Per-scene word targets when the script is too short | `craft._length` |
+
+**Model benchmark** (one real prompt of 58k characters = the ALDI brief, one request per model; the
+free tiers allow few per day, so this is one sample, not a ranking):
+
+| Model (route) | Result |
+| --- | --- |
+| OpenRouter `nvidia/nemotron-3-ultra-550b-a55b:free` | valid script in 142 s, 16 scenes, 0 unknown fact keys, all 13 products named; staccato (89 % of sentences ≤6 words); craft 75 |
+| Gemini `3.8-flash` / `3.7-flash` | 503 "high demand" / daily quota gone at that moment; later runs: 3.8-flash wrote the best script so far |
+| Groq `gpt-oss-120b`, `qwen3.8-27b` | refused: **HTTP 413, Groq's free plan rejects requests of this size** (a 20,000-character test already fails). Fine for short tasks, not for the full brief prompt. |
+| OpenRouter `gemma-4-31b-it:free` | rate limit; `inkling-2-small:free` denied for this key |
+
+**End-to-end through the router** (`scripts/generate_script_with_model.py --preset free_only`, ALDI PDF):
+
+| Run | Route used | Craft | Notes |
+| --- | --- | --- | --- |
+| 1 | concepts nemotron; script gemini-3.5-flash-lite (after answers refused for broken JSON and an unsupported superlative) | 85 revise | 3.8 min of 12-20; the model **copied the example sentence** from the prompt rules into the hook |
+| 2 (after: examples removed from the rules, year/number rule, dramaturgy) | concepts nemotron; script nemotron refused (invented price "3,99 Euro", superlative), gemini-3.8-flash accepted; revision by nemotron | **89 ship** | 7.7 min of 12-20 (length 41); hook, counter, resolution and delivery directions present |
+
+**What the scorer does not see (read the script before using it).** Run 2 still contains
+statements a person must check: "Zehn Schuss, Standardkaliber" for a rocket set, "Kein Doppelknall
+mehr, kein Dreischlag" (a detail of another product), an invented members' note ("Eure exklusiven
+Abgleiche sind online"). The fact and claim gates catch numbers and superlatives, not every
+mixed-up detail. "ship" means the craft rules pass; it does not mean fact-checked.
+
+**Open and flagged**
+* Length: models stop at 4-8 minutes when 12-20 are asked. One revision pass with per-scene
+  targets is in place; a scene-by-scene second stage (write each scene with its own budget) would
+  fix length reliably and also fit Groq's size limit, at the cost of 12-17 requests per script.
+* Privacy: `check_allowed` judges the identity of the first route. If the first route is local and
+  a later one hosted, a confidential project could still reach a hosted model through failover. The
+  router has no per-project "local only" switch yet.
+* Provider terms: `docs/overhaul/ai-providers.md` says Gemini's free tier and OpenRouter's free
+  models are not for NDA material. The ALDI video is independent (no sponsor), so it was used.
+
+## 11. What holds attention: second research pass and the blueprint (2026-11-15)
+
+Owner decisions that shaped this pass: length is **not** a goal (target minutes no longer reach the
+prompt, the lint or the score; the estimate is still shown), facts must be checked against the
+brief and the panel values, privacy is no constraint (briefings, NDA included, may go to hosted
+models; `ProjectSettings.confidential` now defaults to off).
+
+### 11.1 Evidence, by strength
+
+| Claim | Strength | Source |
+| --- | --- | --- |
+| Curiosity comes from a gap between what one knows and wants to know on a specific topic; it needs some prior knowledge, the gap must look closeable, and it grows as the answer gets closer. A story can be seen as a chain of such gaps. | **Theory** (peer-reviewed, text and lab settings; not tested on video) | Loewenstein 1994, ["The demand for, and avoidance of, information"](https://www.cmu.edu/dietrich/sds/docs/loewenstein/demandavoidance.pdf); [summary](https://concepts.dsebastien.net/concept/information-gap-theory/) |
+| The share still watching after 30 s is YouTube's own measure of an intro | **Platform fact** | YouTube retention report, as cited by [AIR](https://air.io/en/youtube-hacks/advanced-retention-editing-cutting-patterns-that-keep-viewers-past-minute-8) |
+| Open a curiosity loop within the first 30 s that closes later; keep it subtle, not a cliffhanger in every part | Practitioner heuristic | [1of10](https://1of10.com/blog/how-to-hook-viewers-in-the-first-30-seconds-of-a-youtube-video), [outlierkit](https://outlierkit.com/resources/youtube-hooks-and-retention/) |
+| Something new every ~6-20 s (information, emotion, picture, stakes); a re-hook every 30-90 s | Practitioner heuristic, no cited method | [AIR](https://air.io/en/youtube-hacks/advanced-retention-editing-cutting-patterns-that-keep-viewers-past-minute-8) |
+| Promise, keep it, make the next one; spell out what the viewer gains or loses; escalate toward a payoff | Practitioner heuristic | [1of10 storytelling](https://1of10.com/blog/storytelling-techniques-top-youtubers-use-to-keep-viewers-hooked), [outlierkit methods](https://outlierkit.com/resources/youtube-scriptwriting-methods-compared/) |
+| Do not open on "Hey guys, today I...": open on a result or action | Practitioner heuristic | [1of10](https://1of10.com/blog/how-to-hook-viewers-in-the-first-30-seconds-of-a-youtube-video) |
+
+No controlled study of these on video was found. Numbers such as "65 % at 30 s" or "6-20 s" come
+from tool-vendor blogs without method: the code uses them only as soft thresholds, and the
+retention curve in YouTube Studio remains the only real test.
+
+### 11.2 What the three creators add (section 9) to that list
+
+* SELTIX: claim, then a turn ("doch/tatsächlich"), then escalating questions, then the method
+  ("um das herauszufinden"), then the greeting. Questions are 10 % of all sentences.
+* PyroPhoenix: speed through expertise: skip what is known, cross-reference relabels, a verdict per
+  product in one sentence.
+* MESC (owner's v4): rule system first, running counter, one loop resolved in the second half,
+  fast-forward for the minor items, a tone change marked in the text.
+
+### 11.3 What was built from it
+
+| Attention driver | Where it lives |
+| --- | --- |
+| **Plan before text**: promise, stakes, central question, one repeating mechanic; per scene the question it answers, what it reveals, feeling, intensity, loops opened/closed, and the bridge to the next scene | `domain/blueprint.py`, stage 1 of `GenerateScript` (model, checked in code: hook opens a loop, every loop closed later, products all covered, ≥3 feelings, never 4 in a row, intensity climbs, a bridge per scene); stored in `Project.blueprint`; the script prompt is bound to it |
+| Where the tension is in the material (hook candidate, resolution, fast-forward vs full scene, gaps said once) | `domain/dramaturgy.py` |
+| Feelings become delivery (pause before a resolution, calm tone for the serious, dry for humour) | blueprint block in the script prompt, `craft.delivery` |
+| Stakes named early; a new event at least every 45 s; questions as share of sentences | `craft.curiosity` (stakes), `craft.momentum` (longest stretch, soft threshold), question share |
+| Facts: every number, product detail and source claim checked against the brief and the panel values, per product | `domain/grounding.py` (blocker: a number that is not the product's, a fact reference of another product; warning: a detail that belongs to another product, a source the brief does not have, a word the brief never uses) |
+
+### 11.4 Not done / honest limits
+
+* The blueprint checks structure, not whether the plan is *good*. A person still decides.
+* The grounding check sees numbers, number words, product attribution and unfamiliar words. It
+  cannot see a sentence that is wrong in a way no word shows ("das ist eine harmlose Batterie"
+  about a loud one).
+* Re-hook cadence is estimated from word counts at the creator's speaking rate, not from the
+  video; the picture track (cuts, B-roll, cards) carries the other half of attention and is
+  planned elsewhere in the pipeline.

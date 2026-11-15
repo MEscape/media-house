@@ -25,6 +25,7 @@ from media_house.modules.production_project.domain.script import (
 )
 from media_house.modules.production_project.domain.script_tools import (
     DEFAULT_WPM,
+    SceneLength,
     estimate_lengths,
     total_seconds,
     words,
@@ -37,6 +38,8 @@ SHIP_FROM: Final = 75
 REVISE_FROM: Final = 55
 #: A script below this in a gate criterion is never "ship".
 GATE_BELOW: Final = 40
+#: Longest wanted stretch without something new (seconds).
+STRETCH_SECONDS: Final = 45.0
 GATE_KEYS: Final = ("hook", "spoken", "variety", "length")
 
 _PLACEHOLDER = re.compile(r"\{\{fact:[^}]*\}\}|\{[A-Z][A-Z0-9_]*\}")
@@ -186,6 +189,18 @@ _LOOP_CLOSE = _rx(
     r"\berinnerst du dich\b",
     r"\bauflösung\b",
     r"\bjetzt weißt du\b",
+)
+#: The viewer is told what they win or lose ("damit du", "bevor du", "sonst", "spart").
+_STAKES = _rx(
+    r"\bdamit (du|ihr)\b",
+    r"\bbevor (du|ihr)\b",
+    r"\bsonst\b",
+    r"\bverpasst\b",
+    r"\bspar\w*\b",
+    r"\bfehlkauf\b",
+    r"\bwenn (du|ihr)\b",
+    r"\bdu (weißt|siehst|erfährst|bekommst)\b",
+    r"\blohnt\b",
 )
 _COUNTER = _rx(
     r"\bzähler\b",
@@ -365,13 +380,13 @@ def evaluate_script(
         _variety(script, items),
         _rhythm(items),
         _curiosity(script, items, minutes),
-        _momentum(script, items),
+        _momentum(script, items, wpm),
         _concreteness(items),
         _filler(items),
         _delivery(script, items, delivery),
     ]
     if target_minutes[1] > 0:
-        criteria.append(_length(minutes, target_minutes))
+        criteria.append(_length(minutes, target_minutes, lengths, script, wpm))
     total_weight = sum(c.weight for c in criteria)
     score = round(sum(c.score * c.weight for c in criteria) / total_weight)
     verdict = "ship" if score >= SHIP_FROM else "revise" if score >= REVISE_FROM else "rewrite"
@@ -679,7 +694,9 @@ def _curiosity(script: Script, items: list[_S], minutes: float) -> Criterion:
     opened = bool(_LOOP_OPEN.search(early) or "?" in early)
     closed = bool(_LOOP_CLOSE.search(late)) or any(s.function == "callback" for s in script.scenes)
     ladder = bool(_COUNTER.search(" ".join(i.clean for i in items)))
-    score = (35 if opened else 0) + (25 if closed else 0) + (15 if ladder else 0)
+    stakes = bool(_STAKES.search(early))
+    score = (30 if opened else 0) + (20 if closed else 0) + (10 if ladder else 0)
+    score += 15 if stakes else 0
     share = questions / len(items)
     # Real videos (captions): SELTIX 10 %, PyroPhoenix 8.5 %, MESC 3.4 % of sentences are questions.
     score += (
@@ -697,6 +714,7 @@ def _curiosity(script: Script, items: list[_S], minutes: float) -> Criterion:
         "Schleife früh geöffnet" if opened else "keine Schleife in den ersten 25 %",
         "am Ende aufgelöst" if closed else "am Ende nichts aufgelöst",
         "Zähler/Leiter" if ladder else "kein Zähler/keine Leiter",
+        "Einsatz früh genannt" if stakes else "früh kein Einsatz (was gewinne/verpasse ich?)",
         f"{questions} Fragen ({share:.1%} der Sätze) in {minutes:.1f} min",
     ]
     passages: list[Passage] = []
@@ -705,8 +723,8 @@ def _curiosity(script: Script, items: list[_S], minutes: float) -> Criterion:
             _passage(
                 items[min(len(items) - 1, 2)],
                 "Nichts im ersten Viertel gibt einen Grund, bis zum Ende zu bleiben.",
-                "Öffne früh eine Frage, die erst später beantwortet wird "
-                "(„Bei einer davon hab ich zweimal hingeschaut. Welche? Gleich.“).",
+                "Öffne früh eine Frage, die erst später beantwortet wird (kündige an, dass etwas "
+                "dich stutzig gemacht hat, ohne es zu nennen) und löse sie auf.",
             )
         )
     if opened and not closed:
@@ -727,7 +745,7 @@ def _curiosity(script: Script, items: list[_S], minutes: float) -> Criterion:
     )
 
 
-def _momentum(script: Script, items: list[_S]) -> Criterion:
+def _momentum(script: Script, items: list[_S], wpm: float) -> Criterion:
     stale: list[Passage] = []
     for scene in script.scenes:
         first = next((i for i in items if i.scene is scene), None)
@@ -737,7 +755,7 @@ def _momentum(script: Script, items: list[_S]) -> Criterion:
                     first,
                     "Ankündigung statt Inhalt: der Übergang sagt nur, dass es weitergeht.",
                     "Beginne mit dem Neuen selbst (Zahl, Widerspruch, Frage) und verbinde es "
-                    "mit dem Satz davor („Und die nächste ist ein Fall für die Lupe.“).",
+                    "mit dem Satz davor, statt den Wechsel anzukündigen.",
                 )
             )
     dead: list[Passage] = []
@@ -761,15 +779,49 @@ def _momentum(script: Script, items: list[_S]) -> Criterion:
                     "(ein überraschendes Detail, eine Frage an den Zuschauer).",
                 )
             )
+    longest, gap_at = _longest_stretch(items, wpm)
+    slow: list[Passage] = []
+    if longest > STRETCH_SECONDS:
+        slow.append(
+            _passage(
+                gap_at,
+                f"{longest:.0f} s ohne etwas Neues (Frage, Wendung, Zahl, Bild, Hinweis).",
+                "Alle 30 bis 45 Sekunden muss etwas Neues geschehen: eine Wendung, eine neue "
+                "Frage, ein Zwischenstand oder eine Überraschung.",
+            )
+        )
     score = 100 - min(54, 18 * len(stale)) - min(36, 12 * len(dead))
+    score -= min(30, 10 * max(0, round((longest - STRETCH_SECONDS) / 15)))
     return Criterion(
         "momentum",
         "Übergänge und Tempo",
         2,
         _clamp(score),
-        f"{len(stale)} Ankündigungs-Übergänge, {len(dead)} Szenen ohne Ereignis.",
-        tuple([*stale, *dead][:6]),
+        f"{len(stale)} Ankündigungs-Übergänge, {len(dead)} Szenen ohne Ereignis, längste Strecke "
+        f"ohne etwas Neues {longest:.0f} s (Richtwert {STRETCH_SECONDS:.0f} s).",
+        tuple([*stale, *dead, *slow][:6]),
     )
+
+
+def _longest_stretch(items: list[_S], wpm: float) -> tuple[float, _S]:
+    """Seconds between two "attention events" (question, turn, number, comparison, promise or a
+    very short punch line); practitioner heuristic, not a measured retention figure."""
+    longest, start, run = 0.0, items[0], 0.0
+    for item in items:
+        run += item.n_words / wpm * 60.0 + 0.25
+        event = bool(
+            "?" in item.sentence.text
+            or _CONTRAST.search(item.clean)
+            or _NUMBER.search(item.clean)
+            or _ANALOGY.search(item.clean)
+            or _LOOP_OPEN.search(item.clean)
+            or item.n_words <= 3
+        )
+        if event:
+            if run > longest:
+                longest, start = run, items[max(0, items.index(item) - 1)]
+            run = 0.0
+    return longest, start
 
 
 def _concreteness(items: list[_S]) -> Criterion:
@@ -892,7 +944,17 @@ def _delivery(
     )
 
 
-def _length(minutes: float, target: tuple[float, float]) -> Criterion:
+#: How much of the wanted length a scene should carry, by its function (hook and outro are short).
+_SCENE_SHARE = {"hook": 0.5, "cta": 0.4, "outro": 0.4, "callback": 0.6, "pick": 0.6}
+
+
+def _length(
+    minutes: float,
+    target: tuple[float, float],
+    lengths: tuple[SceneLength, ...],
+    script: Script,
+    wpm: float,
+) -> Criterion:
     low, high = target
     if low <= minutes <= high:
         score = 100.0
@@ -900,15 +962,37 @@ def _length(minutes: float, target: tuple[float, float]) -> Criterion:
         score = 100 * (minutes / low) ** 2
     else:
         score = 100 * (high / minutes) ** 2
-    advice: tuple[Passage, ...] = ()
+    advice: list[Passage] = []
     if minutes < low:
-        advice = (
+        wanted = low * wpm
+        weights = [_SCENE_SHARE.get(s.function, 1.0) for s in script.scenes]
+        total = sum(weights) or 1.0
+        gaps = sorted(
+            (
+                (round(wanted * w / total) - item.words, s.scene_id, round(wanted * w / total))
+                for s, w, item in zip(script.scenes, weights, lengths, strict=True)
+            ),
+            reverse=True,
+        )
+        advice.append(
             Passage(
                 "",
                 "",
                 f"Der Text trägt etwa {minutes:.1f} min, Ziel {low:g} bis {high:g}.",
-                "Nicht strecken: mehr Material zeigen, tiefer in die stärksten Punkte gehen.",
-            ),
+                "Nicht strecken: das Besondere jedes Artikels ausführen (Zahl mit Bild, die "
+                "eigene Reaktion, der Zwischenstand), keine Wiederholung und keine Vorbehalte.",
+            )
+        )
+        by_id = {item.scene_id: item.words for item in lengths}
+        advice.extend(
+            Passage(
+                scene_id,
+                "",
+                f"nur {by_id[scene_id]} Wörter, gewünscht etwa {goal}",
+                f"Auf etwa {goal} Wörter ausbauen.",
+            )
+            for gap, scene_id, goal in gaps[:6]
+            if gap > 15
         )
     return Criterion(
         "length",
@@ -916,5 +1000,5 @@ def _length(minutes: float, target: tuple[float, float]) -> Criterion:
         1,
         _clamp(score),
         f"geschätzt {minutes:.1f} min, Ziel {low:g} bis {high:g} min.",
-        advice,
+        tuple(advice),
     )

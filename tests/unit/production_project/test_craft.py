@@ -14,7 +14,7 @@ from media_house.modules.production_project.domain.script import parse_script
 from media_house.modules.production_project.domain.script_tools import render_script
 from media_house.shared.concurrency import CancellationToken
 from media_house.shared.errors import Ok
-from tests.unit.production_project.fakes import FakeEvidence, ScriptedGenerator
+from tests.unit.production_project.fakes import FakeEvidence, ScriptedGenerator, blueprint_json
 from tests.unit.production_project.world import build_world
 
 FIXTURE = Path(__file__).resolve().parents[2] / "fixtures" / "brief_to_cut" / "lidl_brief.txt"
@@ -174,7 +174,7 @@ def _model_json(world_script: str, first_scene_spoken: list[str]) -> str:
 
 WEAK_HOOK = ["Hallo und herzlich willkommen, heute geht es um die Angebote dieser Woche."]
 STRONG_HOOK = [
-    "80 Meter Brenndauer. Das steht auf diesem Karton.",
+    "{{fact:product_count}} Batterien. Das steht auf diesem Karton.",
     "Meter! Ich hab nachgeprüft, was davon stimmt. Welche Angabe gleich?",
 ]
 
@@ -193,6 +193,13 @@ def _project(model: ScriptedGenerator | None) -> tuple[object, str]:
     return world, pid
 
 
+def _names() -> list[str]:
+    world, pid = _project(None)
+    opened = world.workflow.open_project(pid)  # type: ignore[attr-defined]
+    assert isinstance(opened, Ok)
+    return [f.value for f in opened.value.facts if f.kind == "product"]
+
+
 def _baseline_script() -> str:
     world, pid = _project(None)
     generated = world.workflow.generate_script(pid)  # type: ignore[attr-defined]
@@ -204,25 +211,26 @@ def _baseline_script() -> str:
 def test_revision_pass_with_findings_replaces_a_weaker_first_draft() -> None:
     base = _baseline_script()
     weak, strong = _model_json(base, WEAK_HOOK), _model_json(base, STRONG_HOOK)
-    model = ScriptedGenerator([weak, strong])
+    model = ScriptedGenerator([blueprint_json(_names()), weak, strong])
     world, pid = _project(model)
     result = world.workflow.generate_script(pid, cancellation=CancellationToken())  # type: ignore[attr-defined]
     assert isinstance(result, Ok)
-    assert len(model.prompts) == 2, "one draft, one revision"
-    assert "PRÜFBERICHT" in model.prompts[1][1] and "Einstieg" in model.prompts[1][1]
-    assert "HANDWERK DES SPRECHTEXTS" in model.prompts[0][0]
-    assert "80 Meter Brenndauer" in result.value.script
+    assert len(model.prompts) == 3, "plan, one draft, one revision"
+    assert "PRÜFBERICHT" in model.prompts[2][1] and "Einstieg" in model.prompts[2][1]
+    assert "HANDWERK DES SPRECHTEXTS" in model.prompts[1][0]
+    assert "STORY-PLAN" in model.prompts[1][1]
+    assert "Das steht auf diesem Karton" in result.value.script
     assert result.value.generated[-1].generator == "local-test"
 
 
 def test_revision_that_is_not_better_is_discarded() -> None:
     base = _baseline_script()
     first, worse = _model_json(base, STRONG_HOOK), _model_json(base, WEAK_HOOK)
-    model = ScriptedGenerator([first, worse])
+    model = ScriptedGenerator([blueprint_json(_names()), first, worse])
     world, pid = _project(model)
     result = world.workflow.generate_script(pid, cancellation=CancellationToken())  # type: ignore[attr-defined]
     assert isinstance(result, Ok)
-    assert "80 Meter Brenndauer" in result.value.script
+    assert "Das steht auf diesem Karton" in result.value.script
     assert "herzlich willkommen" not in result.value.script
     assert spoken_script(result.value).scenes
 
@@ -230,9 +238,21 @@ def test_revision_that_is_not_better_is_discarded() -> None:
 def test_briefing_words_in_spoken_text_make_the_model_try_again() -> None:
     base = _baseline_script()
     leaky = _model_json(base, ["Laut Briefing gibt es 80 Meter Brenndauer."])
-    model = ScriptedGenerator([leaky])
+    model = ScriptedGenerator([blueprint_json(_names()), leaky])
     world, pid = _project(model)
     result = world.workflow.generate_script(pid, cancellation=CancellationToken())  # type: ignore[attr-defined]
     assert isinstance(result, Ok)
-    assert "nie „Briefing“" in model.prompts[1][1]
+    assert "nie „Briefing“" in model.prompts[2][1]
     assert result.value.generated[-1].generator == "deterministic"
+
+
+def test_short_script_gets_word_targets_for_its_thinnest_scenes() -> None:
+    report = evaluate_script(parse_script(SPOKEN), target_minutes=(10.0, 12.0))
+    length = report.criterion("length")
+    assert length is not None
+    scene_passages = [p for p in length.passages if p.scene_id]
+    assert scene_passages and all("Wörter" in p.problem for p in scene_passages)
+    # the hook and the closing scene are asked for less than a product scene
+    goals = {p.scene_id: int(p.fix.split("etwa ")[1].split()[0]) for p in scene_passages}
+    assert goals.get("S03", 0) > goals.get("S05", 10**6)
+    assert "S03" in feedback_for_model(report)

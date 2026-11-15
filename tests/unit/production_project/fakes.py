@@ -144,3 +144,65 @@ class FakeTimelines:
         if found is None:
             return Err(NotFoundError("none", user_message="Keine Timeline."))
         return Ok(found)
+
+
+def blueprint_json(product_names: Sequence[str]) -> str:
+    """A story plan that passes ``blueprint_problems``: hook opens a loop, a later scene closes
+    it, every product is covered, feelings vary, intensity climbs to the end."""
+    import json
+
+    emotions = ["neugier", "überraschung", "spannung", "humor", "ernst", "erleichterung", "stolz"]
+    beats = [
+        {
+            "scene_id": "S01",
+            "function": "hook",
+            "covers": [],
+            "question": "Was stimmt hier nicht?",
+            "reveal": "Ein auffälliges Detail",
+            "emotion": "neugier",
+            "intensity": 4,
+            "opens": ["L1: Welche Angabe stimmt nicht?"],
+            "closes": [],
+            "bridge": "Gleich zeigt sich, welche.",
+        }
+    ]
+    for k, name in enumerate(product_names, start=2):
+        beats.append(
+            {
+                "scene_id": f"S{k:02d}",
+                "function": "product",
+                "covers": [name],
+                "question": f"Was ist an {name} besonders?",
+                "reveal": f"Die Daten von {name}",
+                "emotion": emotions[k % len(emotions)],
+                "intensity": min(5, 2 + k // 2),
+                "opens": [],
+                "closes": ["L1"] if k == len(product_names) + 1 else [],
+                "bridge": "Weiter zum nächsten.",
+            }
+        )
+    beats.append(
+        {
+            "scene_id": f"S{len(beats) + 1:02d}",
+            "function": "outro",
+            "covers": [],
+            "question": "Was bleibt am Ende?",
+            "reveal": "Das Ergebnis",
+            "emotion": "stolz",
+            "intensity": 5,
+            "opens": [],
+            "closes": [],
+            "bridge": "",
+        }
+    )
+    return json.dumps(
+        {
+            "promise": "Du weißt am Ende, was wirklich neu ist.",
+            "stakes": "Du kaufst sonst nach dem Namen statt nach den Daten.",
+            "central_question": "Wie viel ist wirklich neu?",
+            "mechanic": "Ein Zähler, der nur bei belegten Neuheiten steigt.",
+            "payoff": "Das Ergebnis, das man zitieren kann.",
+            "beats": beats,
+        },
+        ensure_ascii=False,
+    )

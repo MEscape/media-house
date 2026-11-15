@@ -20,6 +20,7 @@ from tests.unit.production_project.fakes import (
     FakeRunner,
     FakeTimelines,
     ScriptedGenerator,
+    blueprint_json,
 )
 from tests.unit.production_project.world import build_world
 
@@ -42,7 +43,7 @@ def test_model_script_with_missing_products_is_repaired_then_falls_back_safely()
             ]
         }
     )
-    model = ScriptedGenerator([response])
+    model = ScriptedGenerator([blueprint_json(["Alpha", "Beta"]), response])
     world = build_world(FakeEvidence({}, {}), model)
     created = world.workflow.create_project(
         ProjectSettings("video", "Video", "Lidl", "ranking", 2026)
@@ -55,7 +56,9 @@ def test_model_script_with_missing_products_is_repaired_then_falls_back_safely()
     assert isinstance(world.workflow.choose_concept(pid, concepts.value.concepts[0].concept_id), Ok)
     generated = world.workflow.generate_script(pid, cancellation=CancellationToken())
     assert isinstance(generated, Ok)
-    assert len(model.prompts) == 3
+    # the plan names the wrong products (three attempts, then the script goes on without a plan),
+    # then three script attempts
+    assert len(model.prompts) == 6
     assert "Artikel fehlen" in model.prompts[-1][1]
     assert generated.value.generated[-1].generator == "deterministic"
 

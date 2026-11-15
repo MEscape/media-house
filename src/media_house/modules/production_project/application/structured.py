@@ -78,6 +78,7 @@ def generate_structured[T](
     attempts: int = 3,
     validate: Callable[[T], str] | None = None,
     profile: TaskProfile = TaskProfile.REASONING_EDITORIAL,
+    used: list[str] | None = None,
 ) -> Result[T, ModelUnusable]:
     """Ask, parse strictly, and validate inside cross-provider failover + repair retries."""
 
@@ -107,13 +108,16 @@ def generate_structured[T](
         cancellation.raise_if_cancelled()
         try:
             if task_gen is not None:
-                answer = task_gen.generate_for_task(
+                outcome = task_gen.generate_for_task(
                     profile,
                     system,
                     prompt,
                     cancellation,
                     validator=_validate_text,
-                ).text
+                )
+                answer = outcome.text
+                if used is not None:
+                    used.append(f"{outcome.provenance.provider}:{outcome.provenance.model}")
             else:
                 answer = generator.generate(system, prompt, cancellation)
         except ExternalSystemError as exc:

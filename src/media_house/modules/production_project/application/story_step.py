@@ -31,6 +31,13 @@ from media_house.modules.production_project.application.views import (
     style_facts_of,
     style_with_brief_target,
 )
+from media_house.modules.production_project.domain.blueprint import (
+    LlmBlueprint,
+    blueprint_problems,
+    blueprint_to_json,
+    normalize_blueprint,
+    render_blueprint,
+)
 from media_house.modules.production_project.domain.brief import Source
 from media_house.modules.production_project.domain.compliance import Override
 from media_house.modules.production_project.domain.concepts import (
@@ -71,6 +78,7 @@ from media_house.modules.production_project.domain.prompts import (
     LlmConcepts,
     LlmScene,
     LlmScript,
+    blueprint_prompt,
     concepts_prompt,
     deterministic_concepts,
     revision_user,
@@ -192,6 +200,7 @@ class Brainstorm:
         concepts: list[StoryConcept] = []
         generator = _INFO
         note = ""
+        used: list[str] = []
         if self._generator is not None and cancellation is not None:
             allowed = check_allowed(project.settings, self._generator)
             if isinstance(allowed, Err):
@@ -215,9 +224,10 @@ class Brainstorm:
                     LlmConcepts,
                     cancellation,
                     profile=TaskProfile.CREATIVE_LONGFORM,
+                    used=used,
                 )
                 if isinstance(answer, Ok):
-                    generator = self._generator.identity()
+                    generator = used[-1] if used else self._generator.identity()
                     concepts = [
                         c
                         for k, raw in enumerate(answer.value.concepts)
@@ -370,6 +380,8 @@ class GenerateScript:
         style = style_with_brief_target(project, style_facts_of(guidance))
         refined = ""
         fallback = ""
+        blueprint_json = ""
+        used: list[str] = []
         if use_model and concept and self._generator is not None and cancellation is not None:
             allowed = check_allowed(project.settings, self._generator)
             if isinstance(allowed, Err):
@@ -377,6 +389,36 @@ class GenerateScript:
                     return Err(allowed.error)
             else:
                 fmt = guidance.profile.format(project.settings.format)
+                dramaturgy = render_dramaturgy(plan_dramaturgy(project.facts))
+                plan_system, plan_user = blueprint_prompt(
+                    guidance=guidance.render(),
+                    brief=project.brief,
+                    rows=rows,
+                    concept=concept,
+                    ideas=project.ideas,
+                    dramaturgy=dramaturgy,
+                )
+                names = [r.name for r in rows]
+                planned = generate_structured(
+                    self._generator,
+                    plan_system,
+                    plan_user,
+                    LlmBlueprint,
+                    cancellation,
+                    validate=lambda b: "; ".join(
+                        blueprint_problems(normalize_blueprint(b), names)[:6]
+                    ),
+                    profile=TaskProfile.CREATIVE_LONGFORM,
+                )
+                blueprint_text = ""
+                if isinstance(planned, Ok):
+                    plan = normalize_blueprint(planned.value)
+                    blueprint_text = render_blueprint(plan)
+                    blueprint_json = blueprint_to_json(plan)
+                    planned_scenes = len(plan.beats)
+                else:
+                    fallback += f" plan: {planned.error.reason[:200]}"
+                    planned_scenes = 0
                 system, user = script_prompt(
                     guidance=guidance.render(),
                     brief=project.brief,
@@ -388,10 +430,16 @@ class GenerateScript:
                     brief_text=project.brief_text,
                     target_minutes=style.target_minutes,
                     wpm=style.wpm or DEFAULT_WPM,
-                    dramaturgy=render_dramaturgy(plan_dramaturgy(project.facts)),
+                    dramaturgy=dramaturgy,
+                    blueprint=blueprint_text,
                 )
 
                 def valid(candidate: LlmScript) -> str:
+                    if planned_scenes and len(candidate.scenes) < planned_scenes - 1:
+                        return (
+                            f"Der Story-Plan hat {planned_scenes} Szenen; das Skript muss ihm "
+                            f"folgen, es hat nur {len(candidate.scenes)}."
+                        )
                     return _script_problem(candidate, project, guidance)
 
                 answer = generate_structured(
@@ -402,12 +450,13 @@ class GenerateScript:
                     cancellation,
                     validate=valid,
                     profile=TaskProfile.CREATIVE_LONGFORM,
+                    used=used,
                 )
                 if isinstance(answer, Ok) and answer.value.scenes:
                     candidate = script_from_specs(specs_of(answer.value))
                     if _fact_refs_exist(candidate, project):
                         script = candidate
-                        generator = self._generator.identity()
+                        generator = used[-1] if used else self._generator.identity()
                         script, refined = _refine(
                             self._generator,
                             (system, user),
@@ -421,6 +470,7 @@ class GenerateScript:
                         fallback = " fallback: the model's script uses fact keys that do not exist"
                 elif isinstance(answer, Err):
                     fallback = f" fallback: {answer.error.reason[:300]}"
+        script_from_model = script is not None
         if script is None:
             catch = guidance.profile.catchphrases[0] if guidance.profile.catchphrases else ""
             script = scaffold_script(
@@ -461,10 +511,13 @@ class GenerateScript:
             changed = replace(
                 with_script(p, text, f"Erzeugt ({generator})", now=now),
                 slots=ensure_slots(p.slots, text),
+                blueprint=blueprint_json if script_from_model else p.blueprint,
             )
             return stamp(changed, record)
 
         note = f"{generator} craft={craft.score}/{craft.verdict}{refined}{fallback}"
+        plan_note = f" plan={'yes' if blueprint_json else 'no'}"
+        note += plan_note
         return self._projects.update(project_id, apply, audit=("generate_script", note))
 
 

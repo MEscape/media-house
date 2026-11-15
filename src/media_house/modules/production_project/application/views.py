@@ -9,6 +9,7 @@ from media_house.modules.production_project.domain.compliance import (
     LintContext,
     RuleKind,
     RuleSet,
+    Stage,
     TimelineFacts,
     apply_overrides,
     compile_rules,
@@ -16,7 +17,9 @@ from media_house.modules.production_project.domain.compliance import (
     qc_timeline,
 )
 from media_house.modules.production_project.domain.craft import CraftReport, evaluate_script
-from media_house.modules.production_project.domain.facts import ProductRow, number_of, products
+from media_house.modules.production_project.domain.facts import ProductRow, products
+from media_house.modules.production_project.domain.grounding import BLOCKER, check_grounding
+from media_house.modules.production_project.domain.numbers import fold
 from media_house.modules.production_project.domain.project import Project
 from media_house.modules.production_project.domain.script import Script, parse_script
 from media_house.modules.production_project.domain.script_tools import (
@@ -27,6 +30,7 @@ from media_house.modules.production_project.domain.script_tools import (
     total_seconds,
 )
 from media_house.modules.production_project.domain.slots import fill_values
+from media_house.modules.production_project.domain.values import Severity
 from media_house.modules.style_memory.application.contracts import Guidance
 
 _COUNT_WORDS = {2: "zwei", 3: "drei", 4: "vier", 5: "fünf", 6: "sechs", 7: "sieben"}
@@ -122,14 +126,30 @@ class ScriptReport:
 
 
 def style_with_brief_target(project: Project, style: StyleFacts) -> StyleFacts:
-    """The style, with the target length the brief states (it beats the format's default)."""
-    facts = {fact.key: fact for fact in project.facts}
-    low_fact, high_fact = facts.get("target_minutes_min"), facts.get("target_minutes_max")
-    if low_fact is not None and high_fact is not None:
-        low, high = number_of(low_fact), number_of(high_fact)
-        if low is not None and high is not None and 0 < low <= high:
-            return replace(style, target_minutes=(float(low), float(high)))
-    return style
+    """The style as the checks and prompts use it.
+
+    Length is NOT a goal (owner decision 2026-11-15: "length is not important"): neither the
+    brief's nor the format's target minutes reach the prompt, the lint or the craft score, so a
+    script is never stretched or cut to fit. The estimated length is still measured and shown.
+    """
+    return replace(style, target_minutes=(0.0, 0.0))
+
+
+def grounding_findings(spoken: Script, project: Project) -> tuple[Finding, ...]:
+    """What the script says against the brief and the panel, per product (domain/grounding)."""
+    return tuple(
+        Finding(
+            f"grounding.{i.kind}:{i.scene_id}:{fold(i.quote)[:40].replace(' ', '-')}",
+            f"grounding.{i.kind}",
+            Stage.SCRIPT,
+            Severity.BLOCKER if i.severity == BLOCKER else Severity.WARNING,
+            i.scene_id,
+            i.quote,
+            i.message,
+            i.fix,
+        )
+        for i in check_grounding(spoken, project.facts, project.brief_text)
+    )
 
 
 def craft_report(project: Project, style: StyleFacts) -> CraftReport:
@@ -153,7 +173,10 @@ def script_report(project: Project, style: StyleFacts) -> ScriptReport:
         wpm=style.wpm or DEFAULT_WPM,
         target_minutes=style.target_minutes,
     )
-    found = lint_script(spoken, ctx, estimated_seconds=seconds)
+    found = (
+        *lint_script(spoken, ctx, estimated_seconds=seconds),
+        *grounding_findings(spoken, project),
+    )
     craft = evaluate_script(
         spoken, wpm=style.wpm or DEFAULT_WPM, target_minutes=style.target_minutes
     )

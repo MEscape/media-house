@@ -3,6 +3,7 @@ codec, real folder and document adapters, fake model and fake analysis."""
 
 import json
 import zipfile
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -200,7 +201,9 @@ def test_a_model_answer_is_validated_repaired_and_the_scaffold_catches_a_failure
 def test_a_confidential_project_never_sends_text_to_a_remote_model() -> None:
     remote = ScriptedGenerator(["{}"], identity="openai-compatible-chat@api.example.test")
     world = build_world(no_evidence(), remote)
-    pid = start(world).project_id
+    created = ok(world.workflow.create_project(replace(SETTINGS, confidential=True)))
+    pid = created.project_id
+    ok(world.workflow.extract_brief(pid, FIXTURE.read_text(encoding="utf-8")))
 
     from media_house.shared.concurrency import CancellationToken
 
