@@ -38,6 +38,51 @@ Numbers, no celebration. What is built, what it measured, what is not done.
 8. **Frame-level compliance audit** (OCR + VLM of rendered frames); only the number-integrity function exists (tested, not run on a render).
 9. Face mosaic tracking, brand scan of archive/prospekt, PII blur rendering.
 
+
+## Pass 2 (2026-11-14/15): scene parts, scene composer, three rendered videos
+
+The planner's choices now reach the screen. New since pass 1 (commits `f03cbeb` .. latest):
+
+| piece | where | state |
+| --- | --- | --- |
+| graphic kind `scene`: component + JSON spec, drawn by scene code | `motion_graphics_engine/domain/scene_parts.py`, `presets.py`, `layout.py`, `skins.py` | tests `test_scene_parts.py` |
+| 28 clean parts on one design system (`scene_kit.js`): stat, cart, price ladder, bars (ghost delta), spec card, rank, equation, stopwatch, barcode, spectrum, redaction, clock, stamp, date chip, toast, packshot, silhouette, keyword, url bar, source tag, search (full-screen typed search UI), two-lane timeline, matrix, 2x2 scatter, waterfall, leaderboard, line-up, title | `infrastructure/skins/sc_*.js`, contract `scene-parts.md` | every part previewed on real data and fuzzed (`scripts/layer5/skin_preview.py`, `snap.py`) |
+| scene composer: plan choices -> parts filled from the VERIFIED facts table, anchored on the spoken word (fully in 2 frames before it), beats on later words, lanes (left, right, band, full) without overlap, minimum time before a trim, full-screen parts give way to footage | `opportunity_engine/domain/scenes.py`, `brief_tables.py` | tests `test_scenes.py`; notes in the app log |
+| pipeline: `--opportunities` sends `scene` orders, legacy rank/price/card graphics and the automatic brief's guesses off, library cut-outs for packshots | `media_pipeline/application/layer4_inputs.py` | |
+
+### Rendered results (Lidl x Nico, real takes, Resolve Studio render, 8:42 incl. intro/outro)
+
+| run | scene parts drawn | parts per minute of speech | speech covered by a part | longest stretch without a part | notes |
+| --- | --- | --- | --- | --- | --- |
+| r1 | 36 (+10 comic auto-brief stickers) | 4.4 | ~25 % | ~60 s | Seven Kings block missed, spellings and rounded numbers unmatched |
+| r2 | 53 | 6.5 | ~40 % | 44.6 s (cold open on footage) | all 5 blocks; payoffs trimmed; two small text bugs |
+| r3 | 55 | 6.7 | 42 % | 44.6 s (cold open on footage) | final of this pass: `C:\Users\L14\mh-opp-out\r3\r3.mp4` |
+
+The uncovered time is mostly the archive cold open and the intro (footage), and talking passages
+without a fact (S12 tail, S13 explanation, S16 farewell). Loudness of the delivery: -14.0 LUFS,
+true peak -1.5 dBTP.
+
+### Numbers on screen
+
+Every number a part shows comes from the brief's table (or a sum of its rows), never from the
+recogniser; it is shown only when the speaker states it in the block of its own product (unit
+must match; rounded speech "rund 6 Gramm" within 12/20 %). Example check of r2/r3 frames:
+1.183 g ÷ 187 Schuss ≈ 6,3 g; basket 79,99 -> 169,98 -> 259,97 -> 359,96 -> 494,95 €; 494,95 € +
+199,75 € = 694,70 € (the speaker said "70 cent"; the bridge takes the brief's total).
+The take itself differs from the script in places (e.g. "die günstigste von den 4" instead of "der
+fünf"); the graphics follow the table, the divergence is the owner's to judge.
+
+### Still open (honest)
+
+1. The cold open title, keyword lines and the end are plain on the talking picture; the brief's
+   alarm-clock "04:30" is not in the recorded take, so the opening clock motif cannot be anchored.
+2. Coverage 42 %: passages without facts stay on the talking head (single 1080p camera: a tighter
+   crop would be soft; second angle or reaction inserts would help: see the gap report).
+3. Screen recording: shown as a card with the address typed over it; event-level sync of the
+   recording to "anklicken / Warenkorb" (screen_recording_intelligence) is not wired yet.
+4. Speech recognition failed for 3 of 24 takes under parallel load (now retried once, reason logged).
+5. Not reviewed by a person: sound of the graphics, overall pacing at 8:42 against the 7:30 target.
+
 ## Open owner decisions
 
 API use for Lidl footage (kept local), density profile and its gated entries (D4), `craft.feel=clean` as default (D9),

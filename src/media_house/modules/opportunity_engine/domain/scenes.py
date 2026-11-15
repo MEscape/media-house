@@ -727,6 +727,11 @@ class SceneComposer:
         for sent in self.w.sentences(s.start, s.end):
             text = " ".join(x.text for x in sent).strip()
             if re.search(r"\bab 18\b", text) and len(sent) <= 14:
+                # the spoken lead-in ("Und wie immer") is not part of the notice
+                text = re.sub(
+                    r"^(und\s+)?(wie immer|natürlich|übrigens)[,:]?\s+", "", text, flags=re.I
+                )
+                text = text[:1].upper() + text[1:]
                 self.add("keyword", sent[0], {"text": text.rstrip("."), "eyebrow": "Hinweis"}, priority=0.82,
                          reason="legal line (minimum hold 3 s)", scene=s.scene_id,
                          duration=max(3.5, sent[-1].end - sent[0].start + 1.0))  # fmt: skip
