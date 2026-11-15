@@ -921,7 +921,7 @@ def _walkthrough(p: _Placed, said: Sequence[Line], texts: Sequence[ScreenText]) 
     timed = sorted((t for t in texts if t.first >= start_at), key=lambda t: t.first)
     cursor = start_at
     out: list[AutoCover] = []
-    for line in said:
+    for k, line in enumerate(said):
         want = {w[:5] for w in _words(line.text) if len(w) >= 5}
         best: tuple[int, float] | None = None
         for t in timed:
@@ -932,7 +932,8 @@ def _walkthrough(p: _Placed, said: Sequence[Line], texts: Sequence[ScreenText]) 
                 best = (hits, t.first)
         if best is not None:
             cursor = max(cursor, best[1] - _STEP_LEAD)
-        length = line.end - line.start
+        # a step holds until the next line starts: the page stays on screen in the pauses
+        length = (said[k + 1].start if k + 1 < len(said) else line.end) - line.start
         room = max(0.0, p.footage.duration - cursor) if p.footage.duration else length
         seconds = round(min(length, room), 3)
         if seconds <= 0:
