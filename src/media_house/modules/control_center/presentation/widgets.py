@@ -3,15 +3,17 @@ through the ``role`` / ``status`` properties; no widget carries a stylesheet."""
 
 from collections.abc import Sequence
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QHeaderView,
     QLabel,
     QTableWidget,
     QTableWidgetItem,
-    QVBoxLayout,
     QWidget,
 )
+
+from media_house.presentation.components.studio import PageHeader
 
 #: Status levels the theme colours. A status is always shown WITH its text, never colour alone.
 OK, WARN, ERROR, INFO, NEUTRAL = "ok", "warn", "error", "info", "neutral"
@@ -19,6 +21,7 @@ OK, WARN, ERROR, INFO, NEUTRAL = "ok", "warn", "error", "info", "neutral"
 
 def label(text: str = "", role: str = "", *, wrap: bool = False) -> QLabel:
     widget = QLabel(text)
+    widget.setTextFormat(Qt.TextFormat.PlainText)
     if role:
         widget.setProperty("role", role)
     widget.setWordWrap(wrap)
@@ -41,13 +44,7 @@ def status_chip(level: str, text: str) -> QLabel:
 
 
 def page_header(title: str, subtitle: str) -> QWidget:
-    header = QWidget()
-    layout = QVBoxLayout(header)
-    layout.setContentsMargins(0, 0, 0, 4)
-    layout.setSpacing(2)
-    layout.addWidget(label(title, "title"))
-    layout.addWidget(label(subtitle, "muted", wrap=True))
-    return header
+    return PageHeader(title, subtitle)
 
 
 def table(headers: Sequence[str], accessible_name: str) -> QTableWidget:
@@ -60,7 +57,7 @@ def table(headers: Sequence[str], accessible_name: str) -> QTableWidget:
     widget.setAlternatingRowColors(True)
     widget.setWordWrap(False)
     widget.verticalHeader().setVisible(False)
-    widget.verticalHeader().setDefaultSectionSize(24)
+    widget.verticalHeader().setDefaultSectionSize(36)
     widget.horizontalHeader().setStretchLastSection(True)
     widget.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
     return widget

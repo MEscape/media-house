@@ -55,12 +55,26 @@ class DesktopSession:
 
         self.theme = ThemeManager(app, application.settings.ui.theme)
         registry = UiRegistry()
+
+        def request_quit() -> None:
+            if self.window is not None:
+                self.window.close()
+            else:
+                app.quit()
+
         CoreUiContributor(
             theme=self.theme,
             runner=self.jobs,
-            quit_app=app.quit,
+            quit_app=request_quit,
             version=__version__,
             parent_provider=lambda: self.window,
+            configuration=(
+                ("Version", __version__),
+                ("Environment", application.settings.environment.value),
+                ("Background workers", str(application.settings.concurrency.max_workers)),
+                ("Log folder", str(application.paths.log_dir)),
+                ("Configuration file", str(application.paths.settings_file)),
+            ),
         ).contribute(registry)
         for contributor in container.resolve_all(UiContributor):
             contributor.contribute(registry)
@@ -76,6 +90,7 @@ class DesktopSession:
             title=f"{strings.APP_TITLE}{suffix}",
             status=self.status,
             state_store=state_store,
+            jobs=self.jobs,
         )
         # Ctrl+Q / app.quit() do not always deliver a close event to the window.
         window = self.window

@@ -6,7 +6,7 @@ answer them without a modal dialog.
 
 from collections.abc import Sequence
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QComboBox,
     QFormLayout,
@@ -65,6 +65,8 @@ def _bulleted(items: Sequence[str]) -> str:
 
 
 class ReviewView(QWidget):
+    import_requested = Signal()
+
     def __init__(self, viewmodel: ReviewViewModel) -> None:
         super().__init__()
         self._vm = viewmodel
@@ -73,7 +75,10 @@ class ReviewView(QWidget):
         # --- top bar ------------------------------------------------------------------------
         self.anchor = QComboBox()
         self.anchor.setAccessibleName(strings.ANCHOR_LABEL)
-        self.anchor.setMinimumContentsLength(28)
+        self.anchor.setMinimumContentsLength(16)
+        self.anchor.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+        )
         self.anchor.setPlaceholderText(strings.ANCHOR_PLACEHOLDER)
         self.reviewer = QLineEdit()
         self.reviewer.setAccessibleName(strings.REVIEWER_LABEL)
@@ -136,6 +141,10 @@ class ReviewView(QWidget):
         self.detail = QStackedWidget()
         self.detail.addWidget(self.detail_empty)
         self.detail.addWidget(self.tabs)
+        self.import_button = QPushButton("Open Media Library to import a recording…")
+        self.import_button.setProperty("role", "primary")
+        self.import_button.clicked.connect(self.import_requested.emit)
+        self.import_button.hide()
 
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.addWidget(left)
@@ -150,6 +159,7 @@ class ReviewView(QWidget):
         layout.addWidget(page_header(strings.REVIEW_TITLE, strings.REVIEW_SUBTITLE))
         layout.addLayout(bar)
         layout.addWidget(self.error)
+        layout.addWidget(self.import_button, 0, Qt.AlignmentFlag.AlignLeft)
         layout.addWidget(splitter, 1)
 
         # view -> view model
@@ -417,6 +427,13 @@ class ReviewView(QWidget):
         self.anchor.blockSignals(False)
         self.sessions_empty.setText(strings.ANCHOR_PLACEHOLDER if anchors else strings.ANCHOR_EMPTY)
         self.anchor.setEnabled(bool(anchors))
+        self.import_button.setVisible(not anchors)
+        self.detail_empty.setText(
+            strings.NEED_SESSION
+            if anchors
+            else "Import an original recording in Media Library. "
+            "Run the production workflow to create a timeline and review session."
+        )
 
     def _show_profiles(self, profiles: Sequence[ExportProfile]) -> None:
         self._profiles = list(profiles)

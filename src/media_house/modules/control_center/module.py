@@ -4,7 +4,12 @@ Every service it uses is another module's public contract, resolved lazily when 
 opened (after the desktop bootstrap registered ``UiJobRunner`` / ``StatusReporter``).
 """
 
-from media_house.core.modules import Container
+from media_house.core.modules import Container, DependencyError
+from media_house.modules.content_intelligence.application.contracts import (
+    AiRouterStatus,
+    AiStatusProvider,
+)
+from media_house.modules.control_center.application.project_workspace import ProjectWorkspace
 from media_house.modules.control_center.application.resolve_status import CheckResolveStatus
 from media_house.modules.control_center.application.review_workspace import ReviewWorkspace
 from media_house.modules.control_center.application.sound_library import SoundLibraryService
@@ -12,6 +17,9 @@ from media_house.modules.control_center.application.thumbnail_studio import Thum
 from media_house.modules.control_center.presentation.contributor import ControlCenterUiContributor
 from media_house.modules.control_center.presentation.viewmodels.brief_to_cut_viewmodel import (
     BriefToCutViewModel,
+)
+from media_house.modules.control_center.presentation.viewmodels.project_workspace_viewmodel import (
+    ProjectWorkspaceViewModel,
 )
 from media_house.modules.control_center.presentation.viewmodels.resolve_viewmodel import (
     ResolveViewModel,
@@ -80,9 +88,12 @@ class ControlCenterModule:
                     _review_workspace(c), c.resolve(UiJobRunner), c.resolve(StatusReporter)
                 ),
                 brief_to_cut=lambda: BriefToCutViewModel(
-                    c.resolve(ProductionWorkflow),
+                    lambda: c.resolve(ProductionWorkflow),
                     c.resolve(UiJobRunner),
                     c.resolve(StatusReporter),
+                ),
+                projects=lambda: ProjectWorkspaceViewModel(
+                    ProjectWorkspace(lambda: c.resolve(ProductionWorkflow)), c.resolve(UiJobRunner)
                 ),
                 style_review=lambda: StyleReviewViewModel(
                     c.resolve(StyleReview), c.resolve(UiJobRunner)
@@ -98,8 +109,17 @@ class ControlCenterModule:
                     c.resolve(UiJobRunner),
                     c.resolve(StatusReporter),
                 ),
+                ai_status=lambda: _optional_ai_status(c),
             ),
         )
+
+
+def _optional_ai_status(c: Container) -> AiRouterStatus | None:
+    try:
+        provider = c.resolve(AiStatusProvider)
+    except DependencyError:
+        return None
+    return provider.status()
 
 
 def _review_workspace(c: Container) -> ReviewWorkspace:

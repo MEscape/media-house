@@ -11,6 +11,7 @@ from typing import Protocol
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QWidget
 
+from media_house.presentation.qt.studio_context import StudioContext
 from media_house.shared.errors import ConfigurationError
 
 
@@ -31,6 +32,12 @@ class ViewContribution:
     id: str
     title: str
     factory: Callable[[], QWidget]
+    group: str = ""
+    order: int = 100
+    description: str = ""
+    advanced: bool = False
+    requires_project: bool = False
+    close_guard: Callable[[], bool] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,6 +57,7 @@ class UiRegistry:
         self._actions: list[ActionContribution] = []
         self._views: list[ViewContribution] = []
         self._docks: list[DockContribution] = []
+        self.context = StudioContext()
 
     @property
     def actions(self) -> tuple[ActionContribution, ...]:

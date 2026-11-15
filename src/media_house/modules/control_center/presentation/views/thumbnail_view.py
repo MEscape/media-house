@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QSplitter,
     QVBoxLayout,
     QWidget,
@@ -26,12 +27,15 @@ from media_house.modules.control_center.application.thumbnail_studio import (
     StudioCatalogue,
     ThumbnailForm,
     VariantRow,
+    brief_of,
 )
 from media_house.modules.control_center.presentation import strings
 from media_house.modules.control_center.presentation.viewmodels.thumbnail_viewmodel import (
     ThumbnailViewModel,
 )
 from media_house.modules.control_center.presentation.widgets import label, page_header
+from media_house.presentation.components.studio import Disclosure, Spacing
+from media_house.shared.errors import InvariantViolation
 
 _ICON = QSize(160, 90)
 _ROLE_ID = Qt.ItemDataRole.UserRole
@@ -45,6 +49,9 @@ class PreviewLabel(QLabel):
         self.setProperty("role", "preview")
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setMinimumSize(minimum)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+        self.setWordWrap(True)
+        self.setTextFormat(Qt.TextFormat.PlainText)
         self.setAccessibleName(accessible_name)
         self._pixmap = QPixmap()
 
@@ -61,7 +68,7 @@ class PreviewLabel(QLabel):
 
     def _fit(self) -> None:
         if self._pixmap.isNull():
-            self.clear()
+            self.setText("Your thumbnail preview\nDesign a variant to see it here.")
             return
         self.setPixmap(
             self._pixmap.scaled(
@@ -103,8 +110,10 @@ class ThumbnailView(QWidget):
         self._vm = viewmodel
         #: A reaction just uploaded: selected once the refreshed catalogue arrives.
         self._pending_reaction = ""
+        self._is_busy = False
         self._build()
         self._wire()
+        self._update_actions()
 
     # --- layout --------------------------------------------------------------------------------
 
@@ -150,6 +159,7 @@ class ThumbnailView(QWidget):
         self.device_button = QLineEdit("In den Warenkorb")
         self.device_screen = _combo(strings.THUMB_DEVICE_SCREEN)
         device_form = QFormLayout(self.device)
+        device_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         device_form.addRow(strings.THUMB_DEVICE_PRODUCT, self.device_product)
         device_form.addRow(strings.THUMB_DEVICE_NAME, self.device_name)
         device_form.addRow(strings.THUMB_DEVICE_PRICE, self.device_price)
@@ -166,6 +176,8 @@ class ThumbnailView(QWidget):
         self.export_button.setEnabled(False)
 
         form = QFormLayout()
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        form.setSpacing(Spacing.CONTROL)
         form.addRow(strings.THUMB_VIDEO, self.video)
         headline = QVBoxLayout()
         headline.addWidget(self.line1)
@@ -175,63 +187,114 @@ class ThumbnailView(QWidget):
         alt = QHBoxLayout()
         alt.addWidget(self.alt1)
         alt.addWidget(self.alt2)
-        form.addRow(strings.THUMB_ALT, alt)
         reaction_row = QHBoxLayout()
-        reaction_row.addWidget(self.reaction, 1)
         reaction_row.addWidget(self.upload_reaction)
         reaction_row.addWidget(self.from_footage)
         reaction = QVBoxLayout()
+        reaction.addWidget(self.reaction)
         reaction.addLayout(reaction_row)
         reaction.addWidget(self.flip)
         reaction.addWidget(self.candidates)
         form.addRow(strings.THUMB_REACTION, reaction)
-        products = QVBoxLayout()
+        product_options = QWidget()
+        products = QVBoxLayout(product_options)
+        products.setContentsMargins(0, 0, 0, 0)
         products.addWidget(self.products)
         products.addWidget(self.import_picture)
-        form.addRow(strings.THUMB_PRODUCTS, products)
-        form.addRow(strings.THUMB_LOGO, self.logo)
-        form.addRow(self.device)
-        form.addRow(strings.THUMB_BADGE, self.badge)
-        form.addRow(strings.THUMB_PLATE, self.plate)
-        buttons = QHBoxLayout()
+        self.product_options = Disclosure("Product images", product_options)
+        self.product_options.toggle.setToolTip(strings.THUMB_PRODUCTS)
+        self.product_options.toggle.setAccessibleDescription(strings.THUMB_PRODUCTS)
+        form.addRow(self.product_options)
+        options = QWidget()
+        advanced = QFormLayout(options)
+        advanced.setContentsMargins(0, 0, 0, 0)
+        advanced.setSpacing(Spacing.CONTROL)
+        advanced.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        advanced.addRow(strings.THUMB_ALT, alt)
+        advanced.addRow(strings.THUMB_LOGO, self.logo)
+        advanced.addRow(self.device)
+        advanced.addRow(strings.THUMB_BADGE, self.badge)
+        advanced.addRow(strings.THUMB_PLATE, self.plate)
+        self.more_options = Disclosure("More design options", options)
+        form.addRow(self.more_options)
+        buttons = QVBoxLayout()
+        buttons.setSpacing(Spacing.SMALL)
         buttons.addWidget(self.design_button)
         buttons.addWidget(self.export_button)
-        form.addRow(buttons)
         brief = QWidget()
         brief.setLayout(form)
+        self._brief_fields = brief
+        for field, name in (
+            (self.line1, "Headline, first line"),
+            (self.line2, "Headline, second line (optional)"),
+            (self.alt1, "Alternate headline, first line"),
+            (self.alt2, "Alternate headline, second line"),
+            (self.device_name, "Product name"),
+            (self.device_price, "Product price"),
+            (self.device_button, "Shop button text"),
+            (self.badge, "Story badge (optional)"),
+        ):
+            field.setAccessibleName(name)
+        for fields, field_layout, target in (
+            (form, headline, self.line1),
+            (form, reaction, self.reaction),
+            (advanced, alt, self.alt1),
+        ):
+            field_label = fields.labelForField(field_layout)
+            if isinstance(field_label, QLabel):
+                field_label.setBuddy(target)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(brief)
+        controls = QWidget()
+        controls.setMinimumWidth(340)
+        controls_layout = QVBoxLayout(controls)
+        controls_layout.setContentsMargins(0, 0, 0, 0)
+        controls_layout.setSpacing(Spacing.CONTROL)
+        controls_layout.addWidget(scroll, 1)
+        self.form_hint = label("", "muted", wrap=True)
+        controls_layout.addWidget(self.form_hint)
+        controls_layout.addLayout(buttons)
 
-        self.preview = PreviewLabel(QSize(480, 270), strings.THUMB_TITLE)
-        self.feed = PreviewLabel(QSize(320, 180), strings.THUMB_FEED)
-        self.feed.setFixedSize(320, 180)
+        self.preview = PreviewLabel(QSize(240, 135), strings.THUMB_TITLE)
+        self.preview.show_file(None)
+        self.feed = PreviewLabel(QSize(160, 90), strings.THUMB_FEED)
+        self.feed.setMaximumSize(320, 180)
         self.variant_list = QListWidget()
         self.variant_list.setAccessibleName(strings.THUMB_VARIANTS)
         self.variant_list.setMaximumHeight(110)
         self.issues = label("", "note", wrap=True)
+        self.issues.hide()
         self.empty = label(strings.THUMB_EMPTY, "empty", wrap=True)
         right = QVBoxLayout()
         right.addWidget(self.preview, 1)
         right.addWidget(self.empty)
-        feed_row = QHBoxLayout()
-        feed_box = QVBoxLayout()
+        feed_row = QVBoxLayout()
+        self._feed_box = QWidget()
+        feed_box = QVBoxLayout(self._feed_box)
+        feed_box.setContentsMargins(0, 0, 0, 0)
         feed_box.addWidget(label(strings.THUMB_FEED, "muted"))
         feed_box.addWidget(self.feed)
-        feed_row.addLayout(feed_box)
+        feed_row.addWidget(self._feed_box)
         variants = QVBoxLayout()
         variants.addWidget(label(strings.THUMB_VARIANTS, "heading"))
         variants.addWidget(self.variant_list)
         variants.addWidget(self.issues)
-        feed_row.addLayout(variants, 1)
-        right.addLayout(feed_row)
+        feed_row.addLayout(variants)
+        self._result_details = QWidget()
+        self._result_details.setLayout(feed_row)
+        self._result_details.hide()
+        right.addWidget(self._result_details)
         result = QWidget()
         result.setLayout(right)
 
-        splitter = QSplitter()
-        splitter.addWidget(scroll)
-        splitter.addWidget(result)
-        splitter.setStretchFactor(1, 1)
+        self._splitter = QSplitter()
+        self._splitter.setChildrenCollapsible(False)
+        self._splitter.addWidget(controls)
+        self._splitter.addWidget(result)
+        self._splitter.setStretchFactor(0, 1)
+        self._splitter.setStretchFactor(1, 2)
+        self._splitter.setSizes([360, 720])
 
         self.error = label("", "alert", wrap=True)
         self.error.hide()
@@ -242,7 +305,7 @@ class ThumbnailView(QWidget):
         layout.addWidget(page_header(strings.THUMB_TITLE, strings.THUMB_SUBTITLE))
         layout.addWidget(self.error)
         layout.addWidget(self.progress)
-        layout.addWidget(splitter, 1)
+        layout.addWidget(self._splitter, 1)
 
     def _wire(self) -> None:
         self.upload_reaction.clicked.connect(self._upload_reaction)
@@ -255,6 +318,14 @@ class ThumbnailView(QWidget):
         self.export_button.clicked.connect(self._export)
         self.variant_list.currentRowChanged.connect(self._show_variant)
         self.device_product.currentIndexChanged.connect(self._name_device)
+        for field in self.findChildren(QLineEdit):
+            field.textChanged.connect(self._update_actions)
+        for combo in self.findChildren(QComboBox):
+            combo.currentIndexChanged.connect(self._update_actions)
+        for check in self.findChildren(QCheckBox):
+            check.toggled.connect(self._update_actions)
+        self.device.toggled.connect(self._update_actions)
+        self.products.itemChanged.connect(self._update_actions)
 
         self._vm.catalogue_changed.connect(self._show_catalogue)
         self._vm.candidates_changed.connect(self._show_candidates)
@@ -263,6 +334,46 @@ class ThumbnailView(QWidget):
         self._vm.busy_changed.connect(self._busy)
         self._vm.progress_changed.connect(self._progress)
         self._vm.error_changed.connect(self._show_error)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 (Qt API)
+        super().resizeEvent(event)
+        self._adapt_layout()
+
+    def _adapt_layout(self) -> None:
+        compact = self.width() < 700
+        orientation = Qt.Orientation.Vertical if compact else Qt.Orientation.Horizontal
+        if self._splitter.orientation() != orientation:
+            self._splitter.setOrientation(orientation)
+            self._splitter.setSizes([360, 220] if compact else [360, 720])
+        self._feed_box.setVisible(self.width() >= 1100 and self.preview.has_picture())
+
+    def _update_actions(self) -> None:
+        message = ""
+        try:
+            brief_of(self.form())
+        except InvariantViolation as error:
+            message = error.user_message
+        self.design_button.setEnabled(not self._is_busy and not message)
+        self.design_button.setToolTip(message or "Create thumbnail variants from your choices.")
+        self.design_button.setAccessibleDescription(message)
+        self.from_footage.setEnabled(not self._is_busy and bool(self.video.currentData()))
+        self.from_footage.setToolTip(
+            "Choose a video first." if not self.video.currentData() else "Find reaction moments."
+        )
+        self._brief_fields.setEnabled(not self._is_busy)
+        row = self._current_variant()
+        self.export_button.setVisible(row is not None)
+        self.export_button.setEnabled(not self._is_busy and bool(row and row.asset_id))
+        self.export_button.setToolTip(
+            "Export the selected finished variant."
+            if row and row.asset_id
+            else "A finished variant is needed before export."
+        )
+        self.form_hint.setText(
+            "Working… Your choices are preserved."
+            if self._is_busy
+            else message or "Ready to design. Your source pictures stay unchanged."
+        )
 
     # --- the brief -----------------------------------------------------------------------------
 
@@ -359,6 +470,7 @@ class ThumbnailView(QWidget):
             if row.path:
                 item.setIcon(QIcon(row.path))
             self.products.addItem(item)
+        self._update_actions()
 
     def _show_candidates(self, rows: tuple[AssetRow, ...]) -> None:
         self.candidates.clear()
@@ -380,6 +492,8 @@ class ThumbnailView(QWidget):
             self.variant_list.addItem(text)
         if rows:
             self.variant_list.setCurrentRow(0)
+        self._result_details.setVisible(bool(rows))
+        self._adapt_layout()
 
     def _current_variant(self) -> VariantRow | None:
         index = self.variant_list.currentRow()
@@ -393,11 +507,13 @@ class ThumbnailView(QWidget):
         self.feed.show_file(path)
         self.empty.setVisible(not self.preview.has_picture())
         self.issues.setText("\n".join(row.issues) if row else "")
-        self.export_button.setEnabled(bool(row and row.asset_id))
+        self.issues.setVisible(bool(row and row.issues))
+        self._update_actions()
+        self._adapt_layout()
 
     def _busy(self, busy: bool) -> None:
-        self.design_button.setEnabled(not busy)
-        self.from_footage.setEnabled(not busy)
+        self._is_busy = busy
+        self._update_actions()
         self.progress.setVisible(busy)
         if busy:
             self.progress.setRange(0, 0)

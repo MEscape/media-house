@@ -307,7 +307,7 @@ def _phone(
             logo = im.convert("RGBA").resize((66, 66), Image.Resampling.LANCZOS)
         screen.paste(logo, (20, 40), logo)
         sd.rounded_rectangle([102, 52, sw - 22, 96], 22, fill=(0xEC, 0xEE, 0xF1))
-        sd.text((122, 60), "Feuerwerk", font=small, fill=(110, 112, 118))
+        sd.text((122, 60), "Suchen", font=small, fill=(110, 112, 118))
         top = 118
     if scene.device_screen is not None:  # the real shop page, cover-fit into a banner
         with Image.open(scene.device_screen) as im:

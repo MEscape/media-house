@@ -48,7 +48,7 @@ class JobListModel(QAbstractListModel):
         if not index.isValid() or not 0 <= index.row() < len(self._rows):
             return None
         row = self._rows[index.row()]
-        if role == Qt.ItemDataRole.DisplayRole:
+        if role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
             return row.text
         if role == JOB_ID_ROLE:
             return row.job_id
@@ -65,6 +65,8 @@ class JobListModel(QAbstractListModel):
 
     def _on_progress(self, handle: JobHandle[object], progress: JobProgress) -> None:
         text = f"{progress.current}/{progress.total}" if progress.total else str(progress.current)
+        if progress.message:
+            text = f"{text} · {progress.message}"
         self._update(handle.id, state=JobState.RUNNING, progress=text)
 
     def _on_started(self, handle: JobHandle[object]) -> None:

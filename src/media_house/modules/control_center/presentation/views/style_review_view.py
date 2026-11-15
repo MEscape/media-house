@@ -3,7 +3,14 @@
 from collections.abc import Sequence
 from typing import Any
 
-from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QHeaderView,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from media_house.modules.control_center.presentation import strings
 from media_house.modules.control_center.presentation.viewmodels.style_review_viewmodel import (
@@ -22,8 +29,23 @@ class StyleReviewView(QWidget):
         self._message = label("", "muted")
         layout.addWidget(self._message)
         self._table = table(strings.B2C_STYLE_HEADERS, strings.B2C_STYLE_TITLE)
+        self._table.setWordWrap(True)
+        for column in (1, 2, 3, 4, 6):
+            self._table.setColumnHidden(column, True)
+        self._table.horizontalHeader().setStretchLastSection(False)
+        self._table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        self._table.horizontalHeader().setSectionResizeMode(
+            5, QHeaderView.ResizeMode.ResizeToContents
+        )
+        self._table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        self._table.horizontalHeader().sectionResized.connect(
+            lambda *_args: self._table.resizeRowsToContents()
+        )
         layout.addWidget(self._table, 1)
+        self._detail = label("Wähle eine Regel, um ihren Kontext zu prüfen.", "muted", wrap=True)
+        layout.addWidget(self._detail)
         row = QHBoxLayout()
+        self._selection_actions: list[QPushButton] = []
         for text, action in (
             (strings.B2C_STYLE_APPROVE, self._approve),
             (strings.B2C_STYLE_REJECT, self._reject),
@@ -34,11 +56,27 @@ class StyleReviewView(QWidget):
             button = QPushButton(text)
             button.setAccessibleName(text)
             button.clicked.connect(action)
+            if text != strings.B2C_STYLE_REFRESH:
+                button.setEnabled(False)
+                self._selection_actions.append(button)
             row.addWidget(button)
         row.addStretch(1)
         layout.addLayout(row)
         viewmodel.rules_changed.connect(self._show)
         viewmodel.message_changed.connect(self._message.setText)
+        self._table.currentCellChanged.connect(lambda *_args: self._selection_changed())
+
+    def _selection_changed(self) -> None:
+        rule = self._current()
+        for button in self._selection_actions:
+            button.setEnabled(rule is not None)
+        self._detail.setText(
+            f"{rule.category.value} · {rule.strength.value} · "
+            f"{rule.scope.value} {rule.scope_key} · Konfidenz {rule.confidence:.0%} · "
+            f"{'Gesperrt' if rule.locked else 'Nicht gesperrt'}"
+            if rule is not None
+            else "Wähle eine Regel, um ihren Kontext zu prüfen."
+        )
 
     def _current(self) -> Any:
         row = self._table.currentRow()
@@ -58,7 +96,16 @@ class StyleReviewView(QWidget):
 
     def _delete(self) -> None:
         if (rule := self._current()) is not None:
-            self._vm.delete(rule.rule_id)
+            answer = QMessageBox.question(
+                self,
+                "Stilregel löschen?",
+                f"Diese Regel wird dauerhaft gelöscht:\n\n{rule.text}\n\n"
+                "Das Löschen kann nicht rückgängig gemacht werden.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer is QMessageBox.StandardButton.Yes:
+                self._vm.delete(rule.rule_id)
 
     def _show(self, rows: Sequence[Any]) -> None:
         self._rows = list(rows)
@@ -77,3 +124,6 @@ class StyleReviewView(QWidget):
                 for r in self._rows
             ],
         )
+        self._table.horizontalHeader().setStretchLastSection(False)
+        self._table.resizeRowsToContents()
+        self._selection_changed()

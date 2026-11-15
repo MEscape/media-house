@@ -17,7 +17,14 @@ class MediaLibraryUiContributor:
 
     def contribute(self, registry: UiRegistry) -> None:
         registry.add_view(
-            ViewContribution("media_library.main", strings.NAV_TITLE, self._create_view)
+            ViewContribution(
+                "media_library.main",
+                strings.NAV_TITLE,
+                self._create_view,
+                group="Create",
+                order=10,
+                description="Find, import and inspect your media assets",
+            )
         )
         registry.add_action(
             ActionContribution(

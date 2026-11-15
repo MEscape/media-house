@@ -1,7 +1,7 @@
 """User-facing strings for the Workspace module."""
 
 NAV_TITLE = "Workspaces"
-MENU = "Workspace"
+MENU = "Tools"
 ACTION_REFRESH = "Refresh Workspaces"
 ACTION_VERIFY = "Verify Workspaces"
 NAME_PLACEHOLDER = "New workspace name"

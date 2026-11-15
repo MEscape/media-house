@@ -6,6 +6,7 @@ import pytest
 from PySide6.QtWidgets import QPushButton, QTreeWidget, QTreeWidgetItem
 from pytestqt.qtbot import QtBot
 
+from media_house.modules.control_center.application.catalogue import all_modules
 from media_house.modules.control_center.application.resolve_status import CheckResolveStatus
 from media_house.modules.control_center.application.sound_library import SoundLibraryService
 from media_house.modules.control_center.presentation.contributor import (
@@ -108,7 +109,7 @@ class TestPipelinePage:
         qtbot.addWidget(view)
         tree = view.tree
         assert tree.topLevelItemCount() == 7
-        assert sum(node(tree, i).childCount() for i in range(7)) == 36
+        assert sum(node(tree, i).childCount() for i in range(7)) == len(all_modules())
         assert view.detail.currentWidget() is view.empty
 
         layer2 = node(tree, 1)

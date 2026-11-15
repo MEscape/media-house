@@ -16,14 +16,24 @@ class WorkspaceUiContributor:
         self._viewmodel: WorkspaceViewModel | None = None
 
     def contribute(self, registry: UiRegistry) -> None:
-        registry.add_view(ViewContribution("workspace.main", strings.NAV_TITLE, self._create_view))
+        registry.add_view(
+            ViewContribution(
+                "workspace.main",
+                "Example workspaces",
+                self._create_view,
+                group="Tools",
+                order=90,
+                description="Example records and cancellable consistency checks",
+                advanced=True,
+            )
+        )
         registry.add_action(
             ActionContribution(
                 "workspace.refresh",
                 strings.ACTION_REFRESH,
                 strings.MENU,
                 lambda: self._vm().refresh(),
-                shortcut="F5",
+                shortcut="Ctrl+Alt+R",
             ),
         )
         registry.add_action(

@@ -18,6 +18,7 @@ from media_house.modules.workspace.presentation.models.workspace_list_model impo
 from media_house.modules.workspace.presentation.viewmodels.workspace_viewmodel import (
     WorkspaceViewModel,
 )
+from media_house.presentation.components.studio import PageHeader
 
 
 class WorkspaceView(QWidget):
@@ -54,6 +55,12 @@ class WorkspaceView(QWidget):
         actions.addWidget(self._cancel)
         actions.addWidget(self._progress, 1)
         layout = QVBoxLayout(self)
+        layout.addWidget(
+            PageHeader(
+                "Example workspaces",
+                "A reference utility for named records and background consistency checks.",
+            )
+        )
         layout.addLayout(form)
         layout.addWidget(self._error)
         layout.addWidget(self._list, 1)

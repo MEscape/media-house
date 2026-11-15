@@ -140,11 +140,27 @@ def test_design_sends_the_brief_and_shows_the_variants(
 
 
 def test_a_refused_brief_shows_the_reason(page: ThumbnailView, studio: FakeStudio) -> None:
-    studio.design_error = "Write the headline: one or two short lines."
+    page.line1.setText("A headline")
+    studio.design_error = "The selected source image is no longer available."
     page.design_button.click()
     assert page.error.isVisibleTo(page)
     assert page.error.text() == studio.design_error
     assert not page.export_button.isEnabled()
+
+
+def test_missing_headline_is_explained_before_starting_a_job(
+    page: ThumbnailView, studio: FakeStudio
+) -> None:
+    assert not page.design_button.isEnabled()
+    assert "headline" in page.form_hint.text()
+    page.design_button.click()
+    assert not any(call[0] == "design" for call in studio.calls)
+    page.line1.setText("An idea")
+    assert page.design_button.isEnabled()
+    page._busy(True)
+    page.line1.clear()
+    page._busy(False)
+    assert not page.design_button.isEnabled()
 
 
 def test_an_uploaded_reaction_joins_the_collection_and_is_selected(
@@ -162,3 +178,16 @@ def test_footage_moments_can_be_picked_as_reaction(page: ThumbnailView, studio: 
     assert ("suggest", ("vid",)) in studio.calls
     assert page.candidates.count() == 1
     assert page.candidates.item(0).toolTip() == "face 40% of frame"
+
+
+def test_optional_design_choices_keep_their_values_when_collapsed(page: ThumbnailView) -> None:
+    assert page.more_options.content.isHidden()
+    assert page.product_options.content.isHidden()
+    page.more_options.toggle.click()
+    assert not page.more_options.content.isHidden()
+    page.alt1.setText("Another headline")
+    page.badge.setText("04:30")
+    page.more_options.toggle.click()
+    assert page.more_options.content.isHidden()
+    assert page.form().alt_line1 == "Another headline"
+    assert page.form().badge == "04:30"

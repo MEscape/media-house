@@ -12,6 +12,9 @@ SOURCES (nothing here is invented; re-check them when a module changes):
   non-presentation source on 2026-11-09.
 * Layer grouping: as requested for the control center. Note that ``ARCHITECTURE.md`` lists
   ``audio_improvement`` and ``video_improvement`` under Layer 1; here they sit with Layer 2.
+
+The Spoken Truth, Screen Recording Intelligence, Opportunity Engine and Style Gate entries,
+including their contract dependencies, were checked against their current source on 2026-11-14.
 """
 
 from collections.abc import Mapping
@@ -228,6 +231,34 @@ LAYERS: tuple[LayerEntry, ...] = (
                 task=PipelineTask("content_analysis", "gpu", needs=("audio_analysis",)),
             ),
             _m(
+                "spoken_truth",
+                "Spoken Truth",
+                "Compares recognised words with an optional script while preserving what was "
+                "actually said; supplies word anchors, scenes, divergences and number conflicts.",
+                (
+                    "Number-word recognition is German only.",
+                    "Divergence classification depends on recogniser confidence and similarity; "
+                    "the script never silently replaces confident recognised speech.",
+                    "Analyses supplied words only: no transcription, media processing or storage.",
+                ),
+                reads=(),
+            ),
+            _m(
+                "screen_recording_intelligence",
+                "Screen Recording Intelligence",
+                "Measures captured interfaces and OCR text to plan page crops, narration sync, "
+                "retiming, virtual camera movement and privacy masks.",
+                (
+                    "Narration alignment has no hand-labelled real-recording accuracy measurement.",
+                    "Cursor paths and clicks are inferred from sampled frames; they are not exact "
+                    "input-event recordings.",
+                    "Blur masks are plans, not rendered protection. Missing OCR produces a hard "
+                    "failure because personal data and payment screens remain unchecked.",
+                ),
+                reads=(),
+                status=_GAPS,
+            ),
+            _m(
                 "audio_visual_alignment",
                 "Audio-Visual Alignment",
                 "Relates what is heard to what is seen from existing analyses, with timing and "
@@ -259,6 +290,21 @@ LAYERS: tuple[LayerEntry, ...] = (
         "Layer 3 - Editorial",
         "Story, rhythm, supporting footage, continuity, framing and the edit plan.",
         (
+            _m(
+                "opportunity_engine",
+                "Opportunity Engine",
+                "Plans where visuals help across the spoken timeline, with word anchors, a "
+                "number ledger, explicit selection reasons and missing-asset or capability gaps.",
+                (
+                    "Signals use German rules; timing against real recognised takes is unmeasured.",
+                    "Evaluation uses a script-derived timeline and partly shared brief-fit data; "
+                    "independent validation needs a second brief.",
+                    "Nothing renders here. Items marked build_component still need implementation; "
+                    "the default suggester loads brief-specific catalogue and inventory files.",
+                ),
+                reads=("spoken_truth",),
+                status=_GAPS,
+            ),
             _m(
                 "story_architecture",
                 "Story Architecture",
@@ -730,6 +776,20 @@ LAYERS: tuple[LayerEntry, ...] = (
         "Quality report, revisions, final polish, renders, export validation and export.",
         (
             _m(
+                "style_gate",
+                "Style Gate",
+                "Checks scene-code style facts against professional-graphics rules, exempting "
+                "brand moments, and calibrates reference examples against a failing baseline.",
+                (
+                    "Only rule detection exists; reference-board embedding classification and "
+                    "a calibrated visual-model judge are not built.",
+                    "Overshoot and comic styling are inferred from scene code, not measured "
+                    "on rendered frames.",
+                ),
+                reads=(),
+                status=_GAPS,
+            ),
+            _m(
                 "quality_control",
                 "Quality Control",
                 "Looks at a built timeline (and a preview render when given) and reports what is "
@@ -882,6 +942,7 @@ LAYERS: tuple[LayerEntry, ...] = (
                             _LIB,
                             "motion_graphics_engine",
                             "music_and_sound_design",
+                            "opportunity_engine",
                             "pacing_intelligence",
                             "proxy_manager",
                             "quality_control",

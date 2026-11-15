@@ -12,13 +12,6 @@ from media_house.modules.workspace.application.list_workspaces import ListWorksp
 from media_house.modules.workspace.application.verify_workspaces import VerifyWorkspaces
 from media_house.modules.workspace.domain.repository import WorkspaceRepository
 from media_house.modules.workspace.infrastructure.sqlite_repository import SqliteWorkspaceRepository
-from media_house.modules.workspace.presentation.contributor import WorkspaceUiContributor
-from media_house.modules.workspace.presentation.viewmodels.workspace_viewmodel import (
-    WorkspaceViewModel,
-)
-from media_house.presentation.extension import UiContributor
-from media_house.presentation.qt.job_bridge import UiJobRunner
-from media_house.presentation.qt.status import StatusReporter
 from media_house.shared.events import EventPublisher
 from media_house.shared.filesystem import AppPaths
 
@@ -58,17 +51,5 @@ class WorkspaceModule:
             ),
         )
         # UI: resolved lazily, after the desktop bootstrap registered UiJobRunner/StatusReporter.
-        container.add_to_collection(
-            UiContributor,
-            lambda c: WorkspaceUiContributor(lambda: _build_viewmodel(c)),
-        )
-
-
-def _build_viewmodel(container: Container) -> WorkspaceViewModel:
-    return WorkspaceViewModel(
-        container.resolve(CreateWorkspace),
-        container.resolve(ListWorkspaces),
-        container.resolve(VerifyWorkspaces),
-        container.resolve(UiJobRunner),
-        container.resolve(StatusReporter),
-    )
+        # The demonstration UI is no longer registered in the production desktop. Keep its
+        # application services and existing database available for compatibility.

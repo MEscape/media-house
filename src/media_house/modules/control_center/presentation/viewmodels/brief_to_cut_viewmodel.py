@@ -8,10 +8,15 @@ from typing import Any
 
 from PySide6.QtCore import QObject, Signal
 
+from media_house.modules.control_center.application.production_guidance import (
+    describe_workflow,
+)
 from media_house.modules.control_center.presentation import strings
 from media_house.modules.production_project.application.contracts import (
     FlagKind,
+    GateReport,
     ProductionWorkflow,
+    Project,
     ProjectSettings,
     Resolution,
     RewriteProposal,
@@ -36,25 +41,35 @@ class BriefToCutViewModel(QObject):
     message_changed = Signal(str)  # empty clears
     busy_changed = Signal(bool)
     operation_changed = Signal(str)
+    guidance_changed = Signal(object)  # ProductionGuidance
+    brief_saved = Signal()
 
     def __init__(
         self,
-        workflow: ProductionWorkflow,
+        workflow: ProductionWorkflow | Callable[[], ProductionWorkflow],
         jobs: UiJobRunner,
         status: StatusReporter,
         parent: QObject | None = None,
     ) -> None:
         super().__init__(parent)
-        self._workflow = workflow
+        self._workflow_source = workflow
         self._jobs = jobs
         self._status = status
         self._project_id = ""
         self._pending = 0
         self._report_serial = 0
+        self._project: Project | None = None
+        self._gate: GateReport | None = None
+        self.guidance = describe_workflow(None)
 
     @property
     def project_id(self) -> str:
         return self._project_id
+
+    @property
+    def _workflow(self) -> ProductionWorkflow:
+        source = self._workflow_source
+        return source() if callable(source) else source
 
     # --- plumbing -------------------------------------------------------------------------------
     def _run(self, name: str, work: Work, on_ok: Callable[[Any], None] | None = None) -> None:
@@ -85,7 +100,11 @@ class BriefToCutViewModel(QObject):
 
     def _updated(self, project: Any) -> None:
         self._project_id = project.project_id
+        self._project = project
+        self._gate = None
+        self.guidance = describe_workflow(project)
         self.project_changed.emit(project)
+        self.guidance_changed.emit(self.guidance)
 
     def _on_project(self, work: Callable[[JobContext, str], Any], name: str) -> None:
         if not self._project_id:
@@ -142,6 +161,7 @@ class BriefToCutViewModel(QObject):
 
     def _extracted(self, report: Any) -> None:
         self._updated(report.project)
+        self.brief_saved.emit()
         if report.model_note:
             self.message_changed.emit(strings.B2C_MODEL_NOTE.format(note=report.model_note))
 
@@ -298,8 +318,14 @@ class BriefToCutViewModel(QObject):
         self._run(
             "Prüfen",
             lambda _c: self._workflow.check_gate(pid),
-            lambda report: self.gate_changed.emit(report),
+            self._checked,
         )
+
+    def _checked(self, report: GateReport) -> None:
+        self._gate = report
+        self.guidance = describe_workflow(self._project, report)
+        self.gate_changed.emit(report)
+        self.guidance_changed.emit(self.guidance)
 
     def export_package(self, root: Path) -> None:
         if not self._project_id:

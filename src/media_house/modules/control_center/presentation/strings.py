@@ -1,11 +1,25 @@
 """User-facing strings of the Control Center pages."""
 
-MENU = "Control Center"
+MENU = "Tools"
+
+PROJECT_ARTIFACT_LABELS = {
+    "brief": "Brief",
+    "risks": "Risk review",
+    "concepts": "Concepts",
+    "facts": "Facts",
+    "slots": "Script fields",
+    "script": "Script",
+    "graphics intent": "Visual direction",
+    "requirements": "Material plan",
+    "context": "Production context",
+    "metadata": "Video metadata",
+    "kurzkonzept": "Concept summary",
+}
 
 # --- pipeline overview -------------------------------------------------------------------------
-NAV_PIPELINE = "Pipeline Overview"
-PIPELINE_TITLE = "Pipeline Overview"
-PIPELINE_SUBTITLE = "Six layers, {modules} modules. Select a module for its details."
+NAV_PIPELINE = "Processing reference"
+PIPELINE_TITLE = "Processing reference"
+PIPELINE_SUBTITLE = "Explore {modules} processing modules, their requirements and known limits."
 PIPELINE_TREE = "Layers and modules"
 COL_MODULE = "Module"
 COL_STATUS = "Status"
@@ -36,7 +50,9 @@ DEPS_SOURCE = (
 # --- DaVinci Resolve ---------------------------------------------------------------------------
 NAV_RESOLVE = "DaVinci Resolve"
 RESOLVE_TITLE = "DaVinci Resolve"
-RESOLVE_SUBTITLE = "Connection status read through resolve_adapter. Testing changes nothing."
+RESOLVE_SUBTITLE = (
+    "Connect your editor and check which operations are available. Checking makes no changes."
+)
 BUTTON_TEST_CONNECTION = "Test connection"
 ACTION_TEST_CONNECTION = "Test Resolve Connection"
 RESOLVE_NOT_CHECKED = "Not checked yet. Use “Test connection”."
@@ -69,8 +85,8 @@ COL_REASON = "Why"
 NAV_SOUNDS = "Sound Library"
 SOUNDS_TITLE = "Sound Library"
 SOUNDS_SUBTITLE = (
-    "Music and effects from the owner's library (music_and_sound_design). The planner only "
-    "selects sounds cleared for commercial use."
+    "Find music and effects for your video. Only sounds cleared for commercial use enter "
+    "automated production."
 )
 BUTTON_REFRESH = "Refresh"
 BUTTON_IMPORT_MANIFEST = "Import manifest…"
@@ -119,9 +135,10 @@ IMPORT_FAILED = "Import failed: {message}"
 
 # --- review workspace --------------------------------------------------------------------------
 NAV_REVIEW = "Review"
-REVIEW_TITLE = "Review Workspace"
+REVIEW_TITLE = "Review & delivery"
 REVIEW_SUBTITLE = (
-    "Review sessions kept by review_orchestrator. Every change below is recorded with your name."
+    "Review the edit, resolve feedback and authorize delivery. "
+    "Every decision is recorded with your name."
 )
 ANCHOR_LABEL = "Recording"
 ANCHOR_PLACEHOLDER = "Choose the recording under review"
@@ -270,9 +287,9 @@ THUMB_SAVE_FILTER = "JPEG (*.jpg)"
 # --- Brief to Cut (the wizard; German copy, informal "du") -------------------------------------
 NAV_BRIEF_TO_CUT = "Brief to Cut"
 NAV_STYLE_REVIEW = "Dein Stil"
-B2C_TITLE = "Brief to Cut"
-B2C_SUBTITLE = "Vom Briefing zum fertig geschnittenen Video, in deinem Stil."
-B2C_STEPS = ("1 Briefing", "2 KI-Analyse", "3 Story & Script", "4 Material", "5 Finalisierung")
+B2C_TITLE = "Dein Videoprojekt"
+B2C_SUBTITLE = "Von deiner Idee zur Produktion. Ein klarer nächster Schritt für jede Phase."
+B2C_STEPS = ("1 Briefing", "2 Risiken", "3 Story & Script", "4 Material", "5 Paket")
 B2C_PROJECT = "Projekt"
 B2C_NEW_PROJECT = "Neues Projekt"
 B2C_PROJECT_TITLE = "Titel"

@@ -204,3 +204,21 @@ def test_submitting_from_a_worker_thread_is_rejected_loudly(runner: UiJobRunner)
     thread.join()
     assert len(errors) == 1
     assert "UI thread" in str(errors[0])
+
+
+def test_job_list_keeps_real_operation_details_with_progress_counts(
+    qtbot: QtBot,
+    runner: UiJobRunner,
+) -> None:
+    model = JobListModel(runner)
+    finished: list[bool] = []
+
+    def work(ctx: JobContext) -> None:
+        ctx.progress.report(2, 10, "Reading the next recording")
+
+    runner.submit("Inspect media", work, on_finished=lambda: finished.append(True))
+    qtbot.waitUntil(lambda: bool(finished), timeout=3000)
+    display = str(model.index(0).data())
+    assert "2/10" in display
+    assert "Reading the next recording" in display
+    assert "%" not in display
