@@ -1,0 +1,7534 @@
+{
+  "platform": "offscreen",
+  "device_pixel_ratio": 1.0,
+  "text_contrast_ratios": {
+    "light": {
+      "body_on_surface": 14.63,
+      "muted_on_background": 5.45,
+      "primary_label": 6.41,
+      "selected_label": 6.49,
+      "success_label": 5.13,
+      "warning_label": 4.77,
+      "error_label": 4.95
+    },
+    "dark": {
+      "body_on_surface": 13.84,
+      "muted_on_background": 7.35,
+      "primary_label": 9.03,
+      "selected_label": 8.4,
+      "success_label": 7.38,
+      "warning_label": 7.75,
+      "error_label": 6.36
+    }
+  },
+  "scope": "Real native Qt widgets; isolated temporary SQLite home; deterministic data",
+  "limitations": [
+    "Offscreen capture does not test operating-system chrome or native file dialogs.",
+    "Geometry findings are candidates requiring visual review, not automatic failures.",
+    "No external Resolve, model generation, rendering, or real-footage quality claim."
+  ],
+  "captures": [
+    {
+      "capture": "no-project-home-light-1280x720.png",
+      "state": "no-project-home",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "no-project-editor-light-1280x720.png",
+      "state": "no-project-editor",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "no-project-home-dark-1280x720.png",
+      "state": "no-project-home",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "no-project-editor-dark-1280x720.png",
+      "state": "no-project-editor",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "empty-project-light-1280x720.png",
+      "state": "empty-project",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "empty-project-dark-1280x720.png",
+      "state": "empty-project",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-home-light-1000x680.png",
+      "state": "control_center-home",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-projects-light-1000x680.png",
+      "state": "control_center-projects",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-brief_to_cut-light-1000x680.png",
+      "state": "control_center-brief_to_cut",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media_library-main-light-1000x680.png",
+      "state": "media_library-main",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-thumbnail-light-1000x680.png",
+      "state": "control_center-thumbnail",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-sounds-light-1000x680.png",
+      "state": "control_center-sounds",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-review-light-1000x680.png",
+      "state": "control_center-review",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "core-settings-light-1000x680.png",
+      "state": "core-settings",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-resolve-light-1000x680.png",
+      "state": "control_center-resolve",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-style_review-light-1000x680.png",
+      "state": "control_center-style_review",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-pipeline-light-1000x680.png",
+      "state": "control_center-pipeline",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-home-light-1280x720.png",
+      "state": "control_center-home",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-projects-light-1280x720.png",
+      "state": "control_center-projects",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-brief_to_cut-light-1280x720.png",
+      "state": "control_center-brief_to_cut",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media_library-main-light-1280x720.png",
+      "state": "media_library-main",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-thumbnail-light-1280x720.png",
+      "state": "control_center-thumbnail",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-sounds-light-1280x720.png",
+      "state": "control_center-sounds",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-review-light-1280x720.png",
+      "state": "control_center-review",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "core-settings-light-1280x720.png",
+      "state": "core-settings",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-resolve-light-1280x720.png",
+      "state": "control_center-resolve",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-style_review-light-1280x720.png",
+      "state": "control_center-style_review",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-pipeline-light-1280x720.png",
+      "state": "control_center-pipeline",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-home-light-1440x900.png",
+      "state": "control_center-home",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-projects-light-1440x900.png",
+      "state": "control_center-projects",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-brief_to_cut-light-1440x900.png",
+      "state": "control_center-brief_to_cut",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media_library-main-light-1440x900.png",
+      "state": "media_library-main",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-thumbnail-light-1440x900.png",
+      "state": "control_center-thumbnail",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-sounds-light-1440x900.png",
+      "state": "control_center-sounds",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-review-light-1440x900.png",
+      "state": "control_center-review",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "core-settings-light-1440x900.png",
+      "state": "core-settings",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-resolve-light-1440x900.png",
+      "state": "control_center-resolve",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-style_review-light-1440x900.png",
+      "state": "control_center-style_review",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-pipeline-light-1440x900.png",
+      "state": "control_center-pipeline",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-home-light-1920x1080.png",
+      "state": "control_center-home",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-projects-light-1920x1080.png",
+      "state": "control_center-projects",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-brief_to_cut-light-1920x1080.png",
+      "state": "control_center-brief_to_cut",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media_library-main-light-1920x1080.png",
+      "state": "media_library-main",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-thumbnail-light-1920x1080.png",
+      "state": "control_center-thumbnail",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-sounds-light-1920x1080.png",
+      "state": "control_center-sounds",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-review-light-1920x1080.png",
+      "state": "control_center-review",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "core-settings-light-1920x1080.png",
+      "state": "core-settings",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-resolve-light-1920x1080.png",
+      "state": "control_center-resolve",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-style_review-light-1920x1080.png",
+      "state": "control_center-style_review",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-pipeline-light-1920x1080.png",
+      "state": "control_center-pipeline",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-home-light-2560x1440.png",
+      "state": "control_center-home",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-projects-light-2560x1440.png",
+      "state": "control_center-projects",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-brief_to_cut-light-2560x1440.png",
+      "state": "control_center-brief_to_cut",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media_library-main-light-2560x1440.png",
+      "state": "media_library-main",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-thumbnail-light-2560x1440.png",
+      "state": "control_center-thumbnail",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-sounds-light-2560x1440.png",
+      "state": "control_center-sounds",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-review-light-2560x1440.png",
+      "state": "control_center-review",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "core-settings-light-2560x1440.png",
+      "state": "core-settings",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-resolve-light-2560x1440.png",
+      "state": "control_center-resolve",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-style_review-light-2560x1440.png",
+      "state": "control_center-style_review",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-pipeline-light-2560x1440.png",
+      "state": "control_center-pipeline",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-1-light-1000x680.png",
+      "state": "project-step-1",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-2-light-1000x680.png",
+      "state": "project-step-2",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-3-light-1000x680.png",
+      "state": "project-step-3",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-4-light-1000x680.png",
+      "state": "project-step-4",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-5-light-1000x680.png",
+      "state": "project-step-5",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-1-light-1000x680.png",
+      "state": "story-tab-1",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-2-light-1000x680.png",
+      "state": "story-tab-2",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-3-light-1000x680.png",
+      "state": "story-tab-3",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-4-light-1000x680.png",
+      "state": "story-tab-4",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-5-light-1000x680.png",
+      "state": "story-tab-5",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-6-light-1000x680.png",
+      "state": "story-tab-6",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "script-versions-checks-light-1000x680.png",
+      "state": "script-versions-checks",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "context-trials-light-1000x680.png",
+      "state": "context-trials",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "scene-rewrite-light-1000x680.png",
+      "state": "scene-rewrite",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        460,
+        580
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-1-light-1000x680.png",
+      "state": "brief-stage-1",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-2-light-1000x680.png",
+      "state": "brief-stage-2",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-3-light-1000x680.png",
+      "state": "brief-stage-3",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-evidence-light-1000x680.png",
+      "state": "brief-evidence",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-light-1000x680.png",
+      "state": "new-project",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        480,
+        329
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-details-light-1000x680.png",
+      "state": "new-project-details",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        480,
+        515
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "thumbnail-advanced-light-1000x680.png",
+      "state": "thumbnail-advanced",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-1-light-1280x720.png",
+      "state": "project-step-1",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-2-light-1280x720.png",
+      "state": "project-step-2",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-3-light-1280x720.png",
+      "state": "project-step-3",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-4-light-1280x720.png",
+      "state": "project-step-4",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-5-light-1280x720.png",
+      "state": "project-step-5",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-1-light-1280x720.png",
+      "state": "story-tab-1",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-2-light-1280x720.png",
+      "state": "story-tab-2",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-3-light-1280x720.png",
+      "state": "story-tab-3",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-4-light-1280x720.png",
+      "state": "story-tab-4",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-5-light-1280x720.png",
+      "state": "story-tab-5",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-6-light-1280x720.png",
+      "state": "story-tab-6",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "script-versions-checks-light-1280x720.png",
+      "state": "script-versions-checks",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "context-trials-light-1280x720.png",
+      "state": "context-trials",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "scene-rewrite-light-1280x720.png",
+      "state": "scene-rewrite",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        460,
+        580
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-1-light-1280x720.png",
+      "state": "brief-stage-1",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-2-light-1280x720.png",
+      "state": "brief-stage-2",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-3-light-1280x720.png",
+      "state": "brief-stage-3",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-evidence-light-1280x720.png",
+      "state": "brief-evidence",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-light-1280x720.png",
+      "state": "new-project",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        480,
+        329
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-details-light-1280x720.png",
+      "state": "new-project-details",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        480,
+        515
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "thumbnail-advanced-light-1280x720.png",
+      "state": "thumbnail-advanced",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-1-light-1440x900.png",
+      "state": "project-step-1",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-2-light-1440x900.png",
+      "state": "project-step-2",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-3-light-1440x900.png",
+      "state": "project-step-3",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-4-light-1440x900.png",
+      "state": "project-step-4",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-5-light-1440x900.png",
+      "state": "project-step-5",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-1-light-1440x900.png",
+      "state": "story-tab-1",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-2-light-1440x900.png",
+      "state": "story-tab-2",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-3-light-1440x900.png",
+      "state": "story-tab-3",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-4-light-1440x900.png",
+      "state": "story-tab-4",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-5-light-1440x900.png",
+      "state": "story-tab-5",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-6-light-1440x900.png",
+      "state": "story-tab-6",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "script-versions-checks-light-1440x900.png",
+      "state": "script-versions-checks",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "context-trials-light-1440x900.png",
+      "state": "context-trials",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "scene-rewrite-light-1440x900.png",
+      "state": "scene-rewrite",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-1-light-1440x900.png",
+      "state": "brief-stage-1",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-2-light-1440x900.png",
+      "state": "brief-stage-2",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-3-light-1440x900.png",
+      "state": "brief-stage-3",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-evidence-light-1440x900.png",
+      "state": "brief-evidence",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-light-1440x900.png",
+      "state": "new-project",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        480,
+        329
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-details-light-1440x900.png",
+      "state": "new-project-details",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        480,
+        515
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "thumbnail-advanced-light-1440x900.png",
+      "state": "thumbnail-advanced",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-1-light-1920x1080.png",
+      "state": "project-step-1",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-2-light-1920x1080.png",
+      "state": "project-step-2",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-3-light-1920x1080.png",
+      "state": "project-step-3",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-4-light-1920x1080.png",
+      "state": "project-step-4",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-5-light-1920x1080.png",
+      "state": "project-step-5",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-1-light-1920x1080.png",
+      "state": "story-tab-1",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-2-light-1920x1080.png",
+      "state": "story-tab-2",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-3-light-1920x1080.png",
+      "state": "story-tab-3",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-4-light-1920x1080.png",
+      "state": "story-tab-4",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-5-light-1920x1080.png",
+      "state": "story-tab-5",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-6-light-1920x1080.png",
+      "state": "story-tab-6",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "script-versions-checks-light-1920x1080.png",
+      "state": "script-versions-checks",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "context-trials-light-1920x1080.png",
+      "state": "context-trials",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "scene-rewrite-light-1920x1080.png",
+      "state": "scene-rewrite",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-1-light-1920x1080.png",
+      "state": "brief-stage-1",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-2-light-1920x1080.png",
+      "state": "brief-stage-2",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-3-light-1920x1080.png",
+      "state": "brief-stage-3",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-evidence-light-1920x1080.png",
+      "state": "brief-evidence",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-light-1920x1080.png",
+      "state": "new-project",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        480,
+        329
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-details-light-1920x1080.png",
+      "state": "new-project-details",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        480,
+        515
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "thumbnail-advanced-light-1920x1080.png",
+      "state": "thumbnail-advanced",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-1-light-2560x1440.png",
+      "state": "project-step-1",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-2-light-2560x1440.png",
+      "state": "project-step-2",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-3-light-2560x1440.png",
+      "state": "project-step-3",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-4-light-2560x1440.png",
+      "state": "project-step-4",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-5-light-2560x1440.png",
+      "state": "project-step-5",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-1-light-2560x1440.png",
+      "state": "story-tab-1",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-2-light-2560x1440.png",
+      "state": "story-tab-2",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-3-light-2560x1440.png",
+      "state": "story-tab-3",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-4-light-2560x1440.png",
+      "state": "story-tab-4",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-5-light-2560x1440.png",
+      "state": "story-tab-5",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-6-light-2560x1440.png",
+      "state": "story-tab-6",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "script-versions-checks-light-2560x1440.png",
+      "state": "script-versions-checks",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "context-trials-light-2560x1440.png",
+      "state": "context-trials",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "scene-rewrite-light-2560x1440.png",
+      "state": "scene-rewrite",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-1-light-2560x1440.png",
+      "state": "brief-stage-1",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-2-light-2560x1440.png",
+      "state": "brief-stage-2",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-3-light-2560x1440.png",
+      "state": "brief-stage-3",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-evidence-light-2560x1440.png",
+      "state": "brief-evidence",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-light-2560x1440.png",
+      "state": "new-project",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        480,
+        329
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-details-light-2560x1440.png",
+      "state": "new-project-details",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        480,
+        515
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "thumbnail-advanced-light-2560x1440.png",
+      "state": "thumbnail-advanced",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-home-dark-1000x680.png",
+      "state": "control_center-home",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-projects-dark-1000x680.png",
+      "state": "control_center-projects",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-brief_to_cut-dark-1000x680.png",
+      "state": "control_center-brief_to_cut",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media_library-main-dark-1000x680.png",
+      "state": "media_library-main",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-thumbnail-dark-1000x680.png",
+      "state": "control_center-thumbnail",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-sounds-dark-1000x680.png",
+      "state": "control_center-sounds",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-review-dark-1000x680.png",
+      "state": "control_center-review",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "core-settings-dark-1000x680.png",
+      "state": "core-settings",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-resolve-dark-1000x680.png",
+      "state": "control_center-resolve",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-style_review-dark-1000x680.png",
+      "state": "control_center-style_review",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-pipeline-dark-1000x680.png",
+      "state": "control_center-pipeline",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-home-dark-1280x720.png",
+      "state": "control_center-home",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-projects-dark-1280x720.png",
+      "state": "control_center-projects",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-brief_to_cut-dark-1280x720.png",
+      "state": "control_center-brief_to_cut",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media_library-main-dark-1280x720.png",
+      "state": "media_library-main",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-thumbnail-dark-1280x720.png",
+      "state": "control_center-thumbnail",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-sounds-dark-1280x720.png",
+      "state": "control_center-sounds",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-review-dark-1280x720.png",
+      "state": "control_center-review",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "core-settings-dark-1280x720.png",
+      "state": "core-settings",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-resolve-dark-1280x720.png",
+      "state": "control_center-resolve",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-style_review-dark-1280x720.png",
+      "state": "control_center-style_review",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-pipeline-dark-1280x720.png",
+      "state": "control_center-pipeline",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-home-dark-1440x900.png",
+      "state": "control_center-home",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-projects-dark-1440x900.png",
+      "state": "control_center-projects",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-brief_to_cut-dark-1440x900.png",
+      "state": "control_center-brief_to_cut",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media_library-main-dark-1440x900.png",
+      "state": "media_library-main",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-thumbnail-dark-1440x900.png",
+      "state": "control_center-thumbnail",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-sounds-dark-1440x900.png",
+      "state": "control_center-sounds",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-review-dark-1440x900.png",
+      "state": "control_center-review",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "core-settings-dark-1440x900.png",
+      "state": "core-settings",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-resolve-dark-1440x900.png",
+      "state": "control_center-resolve",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-style_review-dark-1440x900.png",
+      "state": "control_center-style_review",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-pipeline-dark-1440x900.png",
+      "state": "control_center-pipeline",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-home-dark-1920x1080.png",
+      "state": "control_center-home",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-projects-dark-1920x1080.png",
+      "state": "control_center-projects",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-brief_to_cut-dark-1920x1080.png",
+      "state": "control_center-brief_to_cut",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media_library-main-dark-1920x1080.png",
+      "state": "media_library-main",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-thumbnail-dark-1920x1080.png",
+      "state": "control_center-thumbnail",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-sounds-dark-1920x1080.png",
+      "state": "control_center-sounds",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-review-dark-1920x1080.png",
+      "state": "control_center-review",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "core-settings-dark-1920x1080.png",
+      "state": "core-settings",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-resolve-dark-1920x1080.png",
+      "state": "control_center-resolve",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-style_review-dark-1920x1080.png",
+      "state": "control_center-style_review",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-pipeline-dark-1920x1080.png",
+      "state": "control_center-pipeline",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-home-dark-2560x1440.png",
+      "state": "control_center-home",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-projects-dark-2560x1440.png",
+      "state": "control_center-projects",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-brief_to_cut-dark-2560x1440.png",
+      "state": "control_center-brief_to_cut",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media_library-main-dark-2560x1440.png",
+      "state": "media_library-main",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-thumbnail-dark-2560x1440.png",
+      "state": "control_center-thumbnail",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-sounds-dark-2560x1440.png",
+      "state": "control_center-sounds",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-review-dark-2560x1440.png",
+      "state": "control_center-review",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "core-settings-dark-2560x1440.png",
+      "state": "core-settings",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-resolve-dark-2560x1440.png",
+      "state": "control_center-resolve",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-style_review-dark-2560x1440.png",
+      "state": "control_center-style_review",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "control_center-pipeline-dark-2560x1440.png",
+      "state": "control_center-pipeline",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-1-dark-1000x680.png",
+      "state": "project-step-1",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-2-dark-1000x680.png",
+      "state": "project-step-2",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-3-dark-1000x680.png",
+      "state": "project-step-3",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-4-dark-1000x680.png",
+      "state": "project-step-4",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-5-dark-1000x680.png",
+      "state": "project-step-5",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-1-dark-1000x680.png",
+      "state": "story-tab-1",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-2-dark-1000x680.png",
+      "state": "story-tab-2",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-3-dark-1000x680.png",
+      "state": "story-tab-3",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-4-dark-1000x680.png",
+      "state": "story-tab-4",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-5-dark-1000x680.png",
+      "state": "story-tab-5",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-6-dark-1000x680.png",
+      "state": "story-tab-6",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "script-versions-checks-dark-1000x680.png",
+      "state": "script-versions-checks",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "context-trials-dark-1000x680.png",
+      "state": "context-trials",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "scene-rewrite-dark-1000x680.png",
+      "state": "scene-rewrite",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        460,
+        580
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-1-dark-1000x680.png",
+      "state": "brief-stage-1",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-2-dark-1000x680.png",
+      "state": "brief-stage-2",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-3-dark-1000x680.png",
+      "state": "brief-stage-3",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-evidence-dark-1000x680.png",
+      "state": "brief-evidence",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-dark-1000x680.png",
+      "state": "new-project",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        480,
+        329
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-details-dark-1000x680.png",
+      "state": "new-project-details",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        480,
+        515
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "thumbnail-advanced-dark-1000x680.png",
+      "state": "thumbnail-advanced",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-1-dark-1280x720.png",
+      "state": "project-step-1",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-2-dark-1280x720.png",
+      "state": "project-step-2",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-3-dark-1280x720.png",
+      "state": "project-step-3",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-4-dark-1280x720.png",
+      "state": "project-step-4",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-5-dark-1280x720.png",
+      "state": "project-step-5",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-1-dark-1280x720.png",
+      "state": "story-tab-1",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-2-dark-1280x720.png",
+      "state": "story-tab-2",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-3-dark-1280x720.png",
+      "state": "story-tab-3",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-4-dark-1280x720.png",
+      "state": "story-tab-4",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-5-dark-1280x720.png",
+      "state": "story-tab-5",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-6-dark-1280x720.png",
+      "state": "story-tab-6",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "script-versions-checks-dark-1280x720.png",
+      "state": "script-versions-checks",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "context-trials-dark-1280x720.png",
+      "state": "context-trials",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "scene-rewrite-dark-1280x720.png",
+      "state": "scene-rewrite",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        460,
+        580
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-1-dark-1280x720.png",
+      "state": "brief-stage-1",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-2-dark-1280x720.png",
+      "state": "brief-stage-2",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-3-dark-1280x720.png",
+      "state": "brief-stage-3",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-evidence-dark-1280x720.png",
+      "state": "brief-evidence",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-dark-1280x720.png",
+      "state": "new-project",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        480,
+        329
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-details-dark-1280x720.png",
+      "state": "new-project-details",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        480,
+        515
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "thumbnail-advanced-dark-1280x720.png",
+      "state": "thumbnail-advanced",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-1-dark-1440x900.png",
+      "state": "project-step-1",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-2-dark-1440x900.png",
+      "state": "project-step-2",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-3-dark-1440x900.png",
+      "state": "project-step-3",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-4-dark-1440x900.png",
+      "state": "project-step-4",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-5-dark-1440x900.png",
+      "state": "project-step-5",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-1-dark-1440x900.png",
+      "state": "story-tab-1",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-2-dark-1440x900.png",
+      "state": "story-tab-2",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-3-dark-1440x900.png",
+      "state": "story-tab-3",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-4-dark-1440x900.png",
+      "state": "story-tab-4",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-5-dark-1440x900.png",
+      "state": "story-tab-5",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-6-dark-1440x900.png",
+      "state": "story-tab-6",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "script-versions-checks-dark-1440x900.png",
+      "state": "script-versions-checks",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "context-trials-dark-1440x900.png",
+      "state": "context-trials",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "scene-rewrite-dark-1440x900.png",
+      "state": "scene-rewrite",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-1-dark-1440x900.png",
+      "state": "brief-stage-1",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-2-dark-1440x900.png",
+      "state": "brief-stage-2",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-3-dark-1440x900.png",
+      "state": "brief-stage-3",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-evidence-dark-1440x900.png",
+      "state": "brief-evidence",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-dark-1440x900.png",
+      "state": "new-project",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        480,
+        329
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-details-dark-1440x900.png",
+      "state": "new-project-details",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        480,
+        515
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "thumbnail-advanced-dark-1440x900.png",
+      "state": "thumbnail-advanced",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-1-dark-1920x1080.png",
+      "state": "project-step-1",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-2-dark-1920x1080.png",
+      "state": "project-step-2",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-3-dark-1920x1080.png",
+      "state": "project-step-3",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-4-dark-1920x1080.png",
+      "state": "project-step-4",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-5-dark-1920x1080.png",
+      "state": "project-step-5",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-1-dark-1920x1080.png",
+      "state": "story-tab-1",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-2-dark-1920x1080.png",
+      "state": "story-tab-2",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-3-dark-1920x1080.png",
+      "state": "story-tab-3",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-4-dark-1920x1080.png",
+      "state": "story-tab-4",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-5-dark-1920x1080.png",
+      "state": "story-tab-5",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-6-dark-1920x1080.png",
+      "state": "story-tab-6",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "script-versions-checks-dark-1920x1080.png",
+      "state": "script-versions-checks",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "context-trials-dark-1920x1080.png",
+      "state": "context-trials",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "scene-rewrite-dark-1920x1080.png",
+      "state": "scene-rewrite",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-1-dark-1920x1080.png",
+      "state": "brief-stage-1",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-2-dark-1920x1080.png",
+      "state": "brief-stage-2",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-3-dark-1920x1080.png",
+      "state": "brief-stage-3",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-evidence-dark-1920x1080.png",
+      "state": "brief-evidence",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-dark-1920x1080.png",
+      "state": "new-project",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        480,
+        329
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-details-dark-1920x1080.png",
+      "state": "new-project-details",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        480,
+        515
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "thumbnail-advanced-dark-1920x1080.png",
+      "state": "thumbnail-advanced",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-1-dark-2560x1440.png",
+      "state": "project-step-1",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-2-dark-2560x1440.png",
+      "state": "project-step-2",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-3-dark-2560x1440.png",
+      "state": "project-step-3",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-4-dark-2560x1440.png",
+      "state": "project-step-4",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "project-step-5-dark-2560x1440.png",
+      "state": "project-step-5",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-1-dark-2560x1440.png",
+      "state": "story-tab-1",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-2-dark-2560x1440.png",
+      "state": "story-tab-2",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-3-dark-2560x1440.png",
+      "state": "story-tab-3",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-4-dark-2560x1440.png",
+      "state": "story-tab-4",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-5-dark-2560x1440.png",
+      "state": "story-tab-5",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "story-tab-6-dark-2560x1440.png",
+      "state": "story-tab-6",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "script-versions-checks-dark-2560x1440.png",
+      "state": "script-versions-checks",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "context-trials-dark-2560x1440.png",
+      "state": "context-trials",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        680,
+        480
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "scene-rewrite-dark-2560x1440.png",
+      "state": "scene-rewrite",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-1-dark-2560x1440.png",
+      "state": "brief-stage-1",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-2-dark-2560x1440.png",
+      "state": "brief-stage-2",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-stage-3-dark-2560x1440.png",
+      "state": "brief-stage-3",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "brief-evidence-dark-2560x1440.png",
+      "state": "brief-evidence",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-dark-2560x1440.png",
+      "state": "new-project",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        480,
+        329
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "new-project-details-dark-2560x1440.png",
+      "state": "new-project-details",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        480,
+        515
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "thumbnail-advanced-dark-2560x1440.png",
+      "state": "thumbnail-advanced",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "processing-started-dark-1280x720.png",
+      "state": "processing-started",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "missing-requirements-dark-1280x720.png",
+      "state": "missing-requirements",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "operation-failed-dark-1280x720.png",
+      "state": "operation-failed",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media-import-running-dark-1280x720.png",
+      "state": "media-import-running",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "navigate-during-import-dark-1280x720.png",
+      "state": "navigate-during-import",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media-imported-details-light-1000x680.png",
+      "state": "media-imported-details",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media-imported-details-light-1280x720.png",
+      "state": "media-imported-details",
+      "theme": "light",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media-imported-details-light-1440x900.png",
+      "state": "media-imported-details",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media-imported-details-light-1920x1080.png",
+      "state": "media-imported-details",
+      "theme": "light",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media-imported-details-light-2560x1440.png",
+      "state": "media-imported-details",
+      "theme": "light",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media-imported-details-dark-1000x680.png",
+      "state": "media-imported-details",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media-imported-details-dark-1280x720.png",
+      "state": "media-imported-details",
+      "theme": "dark",
+      "requested_window": [
+        1280,
+        720
+      ],
+      "actual_window": [
+        1280,
+        720
+      ],
+      "captured_widget": [
+        1280,
+        720
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media-imported-details-dark-1440x900.png",
+      "state": "media-imported-details",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media-imported-details-dark-1920x1080.png",
+      "state": "media-imported-details",
+      "theme": "dark",
+      "requested_window": [
+        1920,
+        1080
+      ],
+      "actual_window": [
+        1920,
+        1080
+      ],
+      "captured_widget": [
+        1920,
+        1080
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "media-imported-details-dark-2560x1440.png",
+      "state": "media-imported-details",
+      "theme": "dark",
+      "requested_window": [
+        2560,
+        1440
+      ],
+      "actual_window": [
+        2560,
+        1440
+      ],
+      "captured_widget": [
+        2560,
+        1440
+      ],
+      "compressed_primary_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    }
+  ]
+}
