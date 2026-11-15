@@ -1,0 +1,298 @@
+<!-- openai-compatible-chat/openai-chat-v1@generativelanguage.googleapis.com/gemini-3-flash-preview -->
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Hook und Neugier wecken",
+   "function": "hook",
+   "graphics": "Schnittbild der ALDI-Vitrine mit dem Text 'NEU?? ODER ALT?'",
+   "spoken": [
+    "Neu auf dem Karton.",
+    "Aber auch neu am Himmel?",
+    "Dieses Jahr gibt es bei ALDI so wenige Raketen wie nie.",
+    "Der Grund liegt {{fact:8.000}} Kilometer entfernt.",
+    "[2 s Pause]",
+    "Fünf Neuheiten stehen in der Vitrine.",
+    "Aber keine davon ist das, was sie scheint.",
+    "Bei einer davon hab ich zweimal hingeschaut.",
+    "Welche?",
+    "Siehst du gleich."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Begrüßung",
+   "intent": "Kanal-Identität etablieren",
+   "function": "context",
+   "graphics": "Creator im Studio, im Hintergrund Feuerwerks-Deko",
+   "spoken": [
+    "Was geht ab Pyros.",
+    "Schön, dass ihr wieder am Start seid, meine Freunde.",
+    "Die ALDI-Süd-Vitrine steht seit dem {{fact:2026-11-10}} in den Filialen.",
+    "Ich war für euch vor Ort und habe die Etiketten gescannt.",
+    "Wir trennen heute neue Namen von alten Bekannten.",
+    "Dazu gibt es die bittere Wahrheit über die Raketen-Flaute."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Hintergrund",
+   "intent": "Marktsituation erklären",
+   "function": "context",
+   "graphics": "Weltkarte mit Fluglinie von China nach Deutschland, Einblendung Zeitungsartikel über Hunan",
+   "spoken": [
+    "Warum sieht das Regal so leer aus?",
+    "In China gab es am {{fact:2026-05-04}} eine schwere Explosion in der Provinz Hunan.",
+    "Seitdem herrscht dort ein Produktionsverbot für Raketen.",
+    "Das trifft ALDI hart.",
+    "Die Auswahl ist so dünn wie ein nasser Zündfaden.",
+    "Preise nennt die Vitrine wie jedes Jahr noch nicht.",
+    "Wir müssen uns also an den Werten aus dem Vorjahr orientieren.",
+    "Aber Achtung: Experten rechnen mit Aufschlägen von bis zu {{fact:25}} Prozent."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Spielregeln",
+   "intent": "Format erklären",
+   "function": "context",
+   "graphics": "Leiter-Grafik von 13 bis 1",
+   "spoken": [
+    "Wir gehen heute die Liste von Platz {{fact:13}} bis zur Nummer {{fact:1}} durch.",
+    "Jeder Artikel legt eine Stufe drauf.",
+    "Dabei machen wir den Etiketten-Check.",
+    "Ich zeige euch genau, was eine echte Neuheit ist und wo nur ein neuer Aufkleber draufpappt.",
+    "Wer am Ende den besten Deal macht, erfahrt ihr jetzt."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Platz 13",
+   "intent": "Produktvorstellung Ivanhoe",
+   "function": "product",
+   "graphics": "Ivanhoe Raketenset, Einblendung 'Umlabelung: Tanga'",
+   "spoken": [
+    "Wir starten auf Platz {{fact:13}} mit dem Set Ivanhoe.",
+    "Das ist ein alter Bekannter.",
+    "Früher hieß das Teil Tanga.",
+    "Laut Forum ist der Effekt über die Jahre schwächer geworden.",
+    "Für einen Preis von vermutlich {{fact:historical_price_ivanhoe}} bekommt ihr hier Standard-Ware.",
+    "Nichts Besonderes.",
+    "Eher was für den frühen Abend."
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Platz 12",
+   "intent": "Produktvorstellung Night Hawk",
+   "function": "product",
+   "graphics": "Night Hawk Raketenset, Einblendung 'Früher: Lancelot / Indianapolis'",
+   "spoken": [
+    "Platz {{fact:12}} belegt das Set Night Hawk.",
+    "Hier stecken {{fact:15}} Raketen drin.",
+    "Früher hieß das Set mal Lancelot und davor Indianapolis.",
+    "Der Preis lag zuletzt bei {{fact:historical_price_night-hawk}}.",
+    "Die Community ist sich einig: Die Qualität sinkt.",
+    "Wer die alten Chargen kennt, wird hier enttäuscht sein."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Platz 11",
+   "intent": "Produktvorstellung Camelot",
+   "function": "product",
+   "graphics": "Camelot Raketenset, Vergleichsbild zum alten Goliath-Set",
+   "spoken": [
+    "Bei Camelot auf Platz {{fact:11}} müsst ihr ganz genau hinschauen.",
+    "Früher war das das legendäre Goliath-Set.",
+    "Da gab es noch Doppel- und Dreischlagraketen.",
+    "Jetzt sind es nur noch {{fact:10}} normale Raketen.",
+    "Für {{fact:historical_price_camelot}} ist das ein harter Rückschritt.",
+    "Die Packung sieht groß aus, aber der Inhalt ist geschrumpft."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Platz 10",
+   "intent": "Produktvorstellung Schweizer Vulkane",
+   "function": "product",
+   "graphics": "Schweizer Vulkane, Logo von Weco oder Bugano",
+   "spoken": [
+    "Die Schweizer Vulkane landen auf der {{fact:10}}.",
+    "Das ist die Rettung, wenn bei Lidl alles weg ist.",
+    "Welche Namen dieses Jahr genau draufstehen, bleibt offen.",
+    "Aber die Qualität aus der Schweiz ist meistens stabil.",
+    "Ein Muss für jeden Genießer, der auf edle Funken steht."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Platz 09",
+   "intent": "Produktvorstellung Hornito",
+   "function": "product",
+   "graphics": "Hornito Fontänen-Batterie",
+   "spoken": [
+    "Hornito schafft es auf Platz {{fact:09}}.",
+    "Eine reine Fontänen-Batterie für den kleinen Geldbeutel.",
+    "Im Vorjahr lag sie bei etwa {{fact:historical_price_parzival}}.",
+    "Viele von euch halten sie aber für schwächer als die alte Pegasus.",
+    "Ein netter Artikel zum Warmwerden.",
+    "Mehr aber auch nicht."
+   ]
+  },
+  {
+   "scene_id": "S10",
+   "title": "Platz 08",
+   "intent": "Produktvorstellung Heavy Metal Reloaded",
+   "function": "product",
+   "graphics": "Heavy Metal Reloaded, Einblendung 'Nur Süd?'",
+   "spoken": [
+    "Jetzt wird es massiv mit der Heavy Metal Reloaded.",
+    "{{fact:19}} Schuss pure Gewalt.",
+    "Aber Vorsicht, meine Freunde im Norden.",
+    "Laut Forum wurde sie bei ALDI Nord gestrichen.",
+    "Im Süden steht sie noch in der Vitrine.",
+    "Der Preis schreckt viele ab, aber der Effekt drückt ordentlich."
+   ]
+  },
+  {
+   "scene_id": "S11",
+   "title": "Platz 07",
+   "intent": "Produktvorstellung Hyperion",
+   "function": "product",
+   "graphics": "Hyperion Batterie",
+   "spoken": [
+    "Die Hyperion landet auf Platz {{fact:07}}.",
+    "{{fact:31}} Schuss pure Vorfreude.",
+    "Die Nutzer im Forum würden sie immer wieder kaufen.",
+    "Ein solider Allrounder für das Hauptfeuerwerk.",
+    "Hier macht ihr wenig falsch."
+   ]
+  },
+  {
+   "scene_id": "S12",
+   "title": "Platz 06",
+   "intent": "Produktvorstellung Poison",
+   "function": "product",
+   "graphics": "Poison Batterie, Preis-Leistungs-Stempel",
+   "spoken": [
+    "Der ewige König der Preis-Leistung: Die Poison.",
+    "Platz {{fact:06}} für diesen Klassiker.",
+    "{{fact:16}} Schuss mit einer Zerlegung, die sich gewaschen hat.",
+    "Letztes Jahr für unschlagbare {{fact:3,99 €}} zu haben.",
+    "Sie ist wieder im Sortiment.",
+    "Ein Pflichtkauf für jeden Einkaufswagen."
+   ]
+  },
+  {
+   "scene_id": "S13",
+   "title": "Platz 05",
+   "intent": "Produktvorstellung Colour Beast",
+   "function": "product",
+   "graphics": "Colour Beast, Einblendung 'Umlabelung: Weco Prisma (2015)'",
+   "spoken": [
+    "Jetzt kommen wir zu den 'Neuheiten'.",
+    "Das Colour Beast auf Platz {{fact:05}} ist ein Blender.",
+    "Es ist sehr wahrscheinlich die Weco Prisma von {{fact:2015}}.",
+    "Text und Maße auf dem Karton sind identisch.",
+    "{{fact:duration_colour-beast}} Sekunden Brenndauer bei {{fact:height_colour-beast}} Metern Höhe.",
+    "Nett anzusehen, aber eben nicht neu."
+   ]
+  },
+  {
+   "scene_id": "S14",
+   "title": "Platz 04",
+   "intent": "Produktvorstellung Golden Phoenix",
+   "function": "product",
+   "graphics": "Golden Phoenix, Einblendung 'Umlabelung: Goldfinger'",
+   "spoken": [
+    "Platz {{fact:04}} geht an die Golden Phoenix.",
+    "Sieht edel aus, ist aber auch ein alter Hut.",
+    "Das ist die Weco-Neuheit von {{fact:2019}}, bekannt als Goldfinger.",
+    "{{fact:shots_golden-phoenix}} Schuss aus {{fact:kaliber_golden-phoenix}} Millimeter Rohren.",
+    "Der Karton druckt fälschlicherweise {{fact:40 m}} Brenndauer.",
+    "Gemeint sind natürlich Sekunden.",
+    "Ein schöner Fächer, aber eben ein Relabel."
+   ]
+  },
+  {
+   "scene_id": "S15",
+   "title": "Platz 03",
+   "intent": "Produktvorstellung Power Circus",
+   "function": "product",
+   "graphics": "Power Circus, Vergleich mit Weco Starboy",
+   "spoken": [
+    "Die Power Circus landet auf dem Treppchen.",
+    "Sie sieht aus wie die Weco Starboy.",
+    "Aber Achtung: Die Daten weichen ab.",
+    "{{fact:shots_power-circus}} Schuss statt {{fact:50}}.",
+    "Und mit {{fact:effektmasse_power-circus}} Gramm NEM hat sie mehr Power.",
+    "Hier müssen wir den Verkaufstag abwarten.",
+    "Könnte eine exklusive Überraschung sein."
+   ]
+  },
+  {
+   "scene_id": "S16",
+   "title": "Platz 02",
+   "intent": "Produktvorstellung Wonderland",
+   "function": "product",
+   "graphics": "Wonderland Batterie, Stempel 'ECHTE NEUHEIT'",
+   "spoken": [
+    "Silber geht an die Wonderland.",
+    "Das ist laut Forum eine komplett neue Batterie.",
+    "{{fact:shots_wonderland}} Schuss Feuertopf-Glitter.",
+    "Mit {{fact:effektmasse_wonderland}} Gramm NEM ist das ein ordentliches Brett.",
+    "Sie schießt bis zu {{fact:height_wonderland}} Meter hoch.",
+    "Das wird einer der spannendsten Tests dieses Jahr."
+   ]
+  },
+  {
+   "scene_id": "S17",
+   "title": "Platz 01",
+   "intent": "Produktvorstellung Plasma Pulse",
+   "function": "product",
+   "graphics": "Plasma Pulse, Markierung des Fehlers '80m'",
+   "spoken": [
+    "Die Nummer {{fact:01}} ist die Plasma Pulse.",
+    "Hier hat ALDI den größten Bock geschossen.",
+    "Auf dem Karton steht {{fact:80 m}} Brenndauer.",
+    "Das ist keine Zeit, das ist eine Länge.",
+    "Gemeint sind {{fact:duration_plasma-pulse}} Sekunden.",
+    "{{fact:shots_plasma-pulse}} Schuss aus {{fact:kaliber_plasma-pulse}} Millimeter Kaliber.",
+    "Die Optik erinnert an die stabile Pyromould-Bauweise.",
+    "Das ist mein absoluter Favorit aus der Vitrine."
+   ]
+  },
+  {
+   "scene_id": "S18",
+   "title": "Zusammenfassung",
+   "intent": "Rückblick und Fehlteile",
+   "function": "callback",
+   "graphics": "Liste der gestrichenen Artikel (Spin Master, Art of Light)",
+   "spoken": [
+    "Was ist belegt, was bleibt offen?",
+    "Wir wissen jetzt: Viele Neuheiten sind nur umetikettiert.",
+    "Das Leuchtfeuerwerk-Set Art of Light scheint komplett gestrichen zu sein.",
+    "Auch die Spin Master ist raus.",
+    "Raketen-Fans müssen dieses Jahr ganz stark sein.",
+    "Der China-Engpass hinterlässt deutliche Spuren im Regal."
+   ]
+  },
+  {
+   "scene_id": "S19",
+   "title": "Abschluss",
+   "intent": "Interaktion und Catchphrase",
+   "function": "outro",
+   "graphics": "Endscreen mit Abo-Button",
+   "spoken": [
+    "Welche Batterie landet in eurem Einkaufswagen?",
+    "Schreibt es mir unten in die Kommentare.",
+    "Sobald der Prospekt da ist, mache ich euch das Preis-Update.",
+    "Wir sehen uns im nächsten Video.",
+    "Vergesst nicht zu abonnieren, liken und Schwarzpulver inhalieren.",
+    "Euer MEsc."
+   ]
+  }
+ ]
+}

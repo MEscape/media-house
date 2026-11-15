@@ -1,0 +1,69 @@
+[
+  {
+    "concept_id": "llm-1",
+    "logline": "Ein knallharter Umlabelungs-Check der fünf ALDI-Süd-Neuheiten deckt auf, welche Artikel wirklich neu sind und wo alte Produkte unter neuem Namen im Regal stehen.",
+    "hook": "Unter diesen fünf angeblichen Neuheiten bei ALDI ist eine Fächer-Batterie mit {{fact:shots_golden-phoenix}} Schuss, die in Wahrheit ein umbenannter Artikel aus früheren Jahren ist.",
+    "red_thread": "Der Neuheits-Detektor: Wir prüfen in jedem Abschnitt genau eine Neuheit auf Etikettendaten, Weco-Herkunft und Umlabelungs-Verdacht.",
+    "retention": [
+      "Entlarvungs-Zähler von eins bis fünf für Mogelpackungen",
+      "Neugier-Lücke zu den beiden einzig echten Neuheits-Kandidaten",
+      "Daten-Vergleichs-Leiter zwischen Vorjahres-Klassikern und neuen Kartons"
+    ],
+    "callback": "Am Ende greifen wir den peinlichen Druckfehler vom ersten Karton bei der finalen Kaufampel wieder auf.",
+    "why_you": "MEsc entlarvt seit Jahren Umlabelungen sofort und genießt bei der Pyrocrowd absolutes Vertrauen bei Sortiments-Analysen.",
+    "evidence": [
+      "rule:seed.never.unsupported_superlatives",
+      "rule:seed.hook.first_five_seconds",
+      "rule:seed.voice.spoken_short"
+    ],
+    "titles": [
+      "ALDI Feuerwerk Neuheiten: Die große Mogelpackung?",
+      "Neu oder umbenannt? Der ALDI Vitrinen-Check",
+      "ALDI Neuheiten enthüllt: Das steckt wirklich drin!"
+    ]
+  },
+  {
+    "concept_id": "llm-2",
+    "logline": "Ein akribischer Fakten-TÜV untersucht die fehlerhaften Verpackungsangaben und Brenndauern der neuen Vitrinen-Batterien vor dem Prospekt-Start.",
+    "hook": "Auf der Verpackung der {{fact:shots_plasma-pulse}} Schuss Batterie steht eine Druckangabe von {{fact:duration_plasma-pulse}}, obwohl dort eigentlich die Brenndauer in Sekunden hingehört.",
+    "red_thread": "Der Verpackungs-TÜV: Wir arbeiten uns von der fehlerhaftesten Hülle bis zur technisch genauesten Kennzeichnung durch das Vitrinen-Angebot.",
+    "retention": [
+      "Fehlersuch-Zähler für Druck- und Maßangaben auf den Batterien",
+      "Spannungsaufbau zur tatsächlichen Wirkung von {{fact:effekt_wonderland}}",
+      "Bewertungs-Stufen von Finger weg bis Pflichtkauf"
+    ],
+    "callback": "Beim Fazit vergleichen wir die gedruckte Effekthöhe von {{fact:height_golden-phoenix}} mit dem realen Abbrand-Eindruck.",
+    "why_you": "Marvin analysiert Pyromould-Optik und Kaliberwerte schneller als jeder Supermarkt-Prospekt.",
+    "evidence": [
+      "video:9etWVDZnyOs",
+      "rule:seed.structure.outro_catchphrase"
+    ],
+    "titles": [
+      "ALDI Feuerwerk: Extrem dreiste Druckfehler entdeckt!",
+      "Der Fakten-TÜV: ALDI Vitrine im Detail-Check",
+      "ALDI Batterien analysiert: Passt die Qualität?"
+    ]
+  },
+  {
+    "concept_id": "llm-3",
+    "logline": "Eine tiefgehende Sortiments-Analyse beleuchtet die Hintergründe zum geschrumpften Raketen-Angebot und vergleicht Vorjahrespreise für den Silvester-Einkauf.",
+    "hook": "Bei ALDI gibt es dieses Jahr ein Raketenset wie {{fact:historical_product_camelot}} für geschätzte {{fact:historical_price_camelot}}, aber Lieferprobleme verändern das gesamte Angebot.",
+    "red_thread": "Die Sortiments-Leiter: Wir steigen von den ausgedünnten Raketensets über die Fontänen bis zu den schweren Gold-Batterien auf.",
+    "retention": [
+      "Ursachen-Spurensuche für fehlende Leuchtfeuerwerk-Sets",
+      "Preis-Vergleichs-Treppe mit Vorjahreswerten wie {{fact:historical_price_dragons-breath-nico}}",
+      "Offene Neugier-Lücke bezüglich des ausstehenden ALDI-Nord-Prospekts"
+    ],
+    "callback": "Beim Einkaufsplan verweisen wir direkt auf den eng gesteckten Verkaufszeitraum {{fact:campaign_window}}.",
+    "why_you": "MEsc kombiniert Branchen-Hintergründe mit ehrlichen Einkaufs-Tipps direkt für Silvester-Käufer.",
+    "evidence": [
+      "video:t_BTkcPy5sw",
+      "rule:seed.never.thumbnails"
+    ],
+    "titles": [
+      "Warum fehlen die ALDI Raketen? Die Wahrheit!",
+      "ALDI Feuerwerk Sortiment: Lohnt sich der Einkauf?",
+      "Kaum Raketen bei ALDI: Alle Hintergründe & Alternativen"
+    ]
+  }
+]

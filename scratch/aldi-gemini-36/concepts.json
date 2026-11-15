@@ -1,0 +1,68 @@
+[
+  {
+    "concept_id": "llm-1",
+    "logline": "Ein detaillierter Enthüllungs-Check der ALDI Süd Vitrine 2026/27, der Stufe für Stufe aufdeckt, welche der fünf Neuheiten echte Neuheiten sind und welche nur umbenannte Altartikel.",
+    "hook": "Auf diesem Karton steht 80 Meter Brenndauer, meine Freunde, aber unter den fünf ALDI-Neuheiten ist fast alles eine alte Verpackung.",
+    "red_thread": "Der Umlabelungs-Prüfstand: In jedem Abschnitt wird ein Artikel aus der Vitrine gegenübergestellt und mit Etikettendaten entlarvt oder freigesprochen.",
+    "retention": [
+      "Neugier-Lücke: Welche zwei der fünf Artikel sind laut Daten wirklich echte Neuheiten?",
+      "Umlabelungs-Zähler: Ein eingeblendeter Stand, der zeigt, wie viele Mogelpackungen enttarnt wurden.",
+      "Preis-Spannung: Der Hinweis, dass alle aktuellen Preise noch offen sind und am Prospekt geprüft werden müssen."
+    ],
+    "callback": "Rückgriff auf den Klassiker Poison, der für {{fact:historical_product_poison}} im Vorjahr dabei war und wieder im Sortiment auftaucht.",
+    "why_you": "Passt perfekt zu MEsc, weil die Pyros für klare Kante bei Mogelpackungen und ehrliche Produkt-Recherchen einschalten.",
+    "evidence": [
+      "rule:seed.voice.spoken_short",
+      "rule:seed.structure.outro_catchphrase"
+    ],
+    "titles": [
+      "ALDI Feuerwerk 2026/27 Vitrine: Neuheit oder alte Mogelpackung?",
+      "Die ALDI Feuerwerk Vitrine im Check: Was ist wirklich neu?",
+      "Mogelpackung bei ALDI? Die 5 Neuheiten auf dem Prüfstand"
+    ]
+  },
+  {
+    "concept_id": "llm-2",
+    "logline": "Ein Faktencheck der Etikettenfehler und Druckpatzer auf den Verpackungen der neuen ALDI-Batterien direkt aus der Filial-Vitrine.",
+    "hook": "ALDI verkauft uns eine Batterie mit 80 Metern Brenndauer, und ich zeige euch jetzt genau den Fehler auf dem Etikett.",
+    "red_thread": "Der Fehler-Zähler: Wir arbeiten uns von Artikel zu Artikel durch die fünf Neuheiten und zählen jeden Verwirrpunkt auf den Kartons.",
+    "retention": [
+      "Verwirrungs-Lücke: Wie es zum Etikettendruck '80m' bei {{fact:effekt_plasma-pulse}} kam.",
+      "Werte-Leiter: Vergleich der Schusszahl wie {{fact:shots_plasma-pulse}} bei Plasma Pulse gegen {{fact:shots_wonderland}} bei Wonderland.",
+      "China-Vorschau: Erklärung, warum Raketensets bei ALDI dieses Jahr anders aussehen."
+    ],
+    "callback": "Anspielung auf die Vermutung zu Colour Beast, die sehr wahrscheinlich die Weco Prisma von 2015 ist.",
+    "why_you": "MEsc ist bekannt dafür, Verpackungen ganz genau auszulesen und Verkaufs-Tricks ungeschönt anzusprechen.",
+    "evidence": [
+      "rule:seed.hook.first_five_seconds",
+      "rule:seed.voice.scene_names_plain"
+    ],
+    "titles": [
+      "Der größte Etiketten-Fehler in der ALDI Feuerwerk Vitrine 2026/27",
+      "ALDI Feuerwerk Neuheiten: Die Druckfehler auf den Kartons",
+      "Fakten-Check ALDI Vitrine: Was steht wirklich auf den Batterien?"
+    ]
+  },
+  {
+    "concept_id": "llm-3",
+    "logline": "Eine Ursachen-Analyse des ALDI-Sortiments 2026/27, die den Mangel an Raketen auf die Ereignisse in China zurückführt und die Vitrinen-Artikel einordnet.",
+    "hook": "Dieses Jahr stehen bei ALDI so wenige Raketen im Regal wie nie, weil 8.000 Kilometer entfernt eine Fabrik gestoppt wurde.",
+    "red_thread": "Der Sortiments-Stresstest: Wir gehen Kategorie für Kategorie durch – von den Raketen über die Batterien bis zu den Vulkanen.",
+    "retention": [
+      "China-Enthüllung: Der Hintergrund zum Raketen-Produktionsverbot in Liuyang.",
+      "Nord-vs-Süd-Spannung: Die Erklärung, warum ALDI Nord noch komplett offen ist.",
+      "Auffüll-Logik: Warum Altartikel wie {{fact:effekt_camelot}} die Lücken füllen müssen."
+    ],
+    "callback": "Erwähnung der früheren Goliath-Raketensets im Vergleich zu den jetzigen Sets.",
+    "why_you": "MEsc bietet seinen Zuschauern echte Markt-Hintergründe und erklärt wissenschaftlich und sachlich, warum das Regal so aussieht.",
+    "evidence": [
+      "video:9etWVDZnyOs",
+      "rule:seed.never.unsupported_superlatives"
+    ],
+    "titles": [
+      "Warum fehlen die Raketen bei ALDI? Feuerwerk 2026/27 Analyse",
+      "ALDI Feuerwerk Vitrine 2026/27: Das steckt hinter dem Sortiment",
+      "Feuerwerk bei ALDI Süd: Warum es dieses Jahr anders aussieht"
+    ]
+  }
+]

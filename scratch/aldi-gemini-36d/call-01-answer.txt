@@ -1,0 +1,72 @@
+{
+ "concepts": [
+  {
+   "logline": "Wir unterziehen die fünf Vitrinen-Neuheiten von ALDI Süd einem genauen Etiketten-Abgleich mit Weco-Katalogen und decken auf, was wirklich neu ist.",
+   "hook": "Auf diesem Karton der Golden Phoenix steht 40 Meter Brenndauer, dabei meint Weco eigentlich 40 Sekunden!",
+   "red_thread": "Der Etiketten-TÜV: In jedem Abschnitt prüfen wir eine Neuheit anhand von vier festen Werten und ordnen sie am Ende in ein klares Ampelsystem ein.",
+   "retention": [
+    "Entlarvungs-Zähler für echte Neuheiten im Vergleich zu Umlabelungen",
+    "Neugier-Lücke beim unklaren Status der Power Circus",
+    "Kaliber-Leiter von {{fact:kaliber_plasma-pulse}} bis {{fact:kaliber_golden-phoenix}}"
+   ],
+   "callback": "Der fehlerhafte Aufdruck der Plasma Pulse wird im Gesamtfazit erneut als Symbol für die Vitrinen-Verwirrung aufgegriffen.",
+   "why_you": "MEsc bewahrt die Community vor Mogelpackungen und prüft Vitrinen-Angaben ohne Hype.",
+   "evidence": [
+    "rule:seed.hook.first_five_seconds",
+    "rule:seed.voice.spoken_short",
+    "rule:seed.voice.scene_names_plain",
+    "rule:seed.never.unsupported_superlatives"
+   ],
+   "titles": [
+    "ALDI Feuerwerk 2026/27 Vitrine: Die 5 Neuheiten im ETIKETTEN-CHECK!",
+    "Mogel-Packung bei ALDI? Wir prüfen alle Neuheiten aus der Vitrine",
+    "ALDI Feuerwerk 2026/27: Echtes Produkt oder Umlabelung?"
+   ]
+  },
+  {
+   "logline": "Wir untersuchen die Etikettenfehler auf den Vitrinen-Verpackungen von ALDI Süd und ordnen die Effekte nach Gramm NEM und Schusszahl ein.",
+   "hook": "ALDI druckt auf die Plasma Pulse 80 Meter statt 80 Sekunden Brenndauer und versteckt die wichtigsten Daten!",
+   "red_thread": "Der Datenfehler-Index: Wir arbeiten uns von der kleinsten Beschriftung ab bis zur größten Verwirrung durch das Sortiment und klären jede Angabe auf.",
+   "retention": [
+    "Fehler-Zähler der Verpackungsaufdrucke über das gesamte Sortiment",
+    "Schusszahl-Treppe von {{fact:shots_golden-phoenix}} bis {{fact:shots_plasma-pulse}}",
+    "Offener Preis-Check: Wir zeigen Vorjahreswerte und markieren fehlende Preise für das Prospekt-Update"
+   ],
+   "callback": "Die Verwirrung um die Brenndauer bei Golden Phoenix wird am Ende mit den Angaben der Colour Beast verglichen.",
+   "why_you": "MEsc analysiert Daten lückenlos und gibt Silvester-Käufern Orientierung noch bevor die Preise im Prospekt stehen.",
+   "evidence": [
+    "video:9etWVDZnyOs",
+    "rule:seed.structure.outro_catchphrase",
+    "rule:seed.voice.spoken_short",
+    "rule:seed.never.thumbnails"
+   ],
+   "titles": [
+    "Druckfehler-Chaos in der ALDI Vitrine 2026/27: Welche Artikel lohnen sich?",
+    "ALDI Feuerwerk 2026/27: Der große Daten- & Fakten-Check",
+    "ALDI Neuheiten 2026/27: Wirkliche Neuheit oder falscher Aufdruck?"
+   ]
+  },
+  {
+   "logline": "Wir klären die Hintergründe zum geschrumpften Raketen-Sortiment in der ALDI-Vitrine und prüfen alle verbleibenden Artikel.",
+   "hook": "Dieses Jahr gibt es bei ALDI deutlich weniger Raketenauswahl als sonst, und der Auslöser liegt 8.000 Kilometer entfernt.",
+   "red_thread": "Der Schwund-Report: Wir durchleuchten jede Kategorie einzeln und stellen fest, welche Produktgruppen abnehmen und wo umbenannte Altware steckt.",
+   "retention": [
+    "Kategorie-Countdown von Batterien über Vulkane bis zu den Raketensets",
+    "Hintergrund-Neugierlücke zur weltweiten Warenverfügbarkeit",
+    "Vergleichs-Leiter zwischen Altbeständen und aktuellen Auslagen"
+   ],
+   "callback": "Die Raketensets Camelot und Ivanhoe werden am Ende erneut als Beispiel für umbenannte Klassiker aufgegriffen.",
+   "why_you": "MEsc erklärt den Zuschauern die echten Gründe hinter dem Sortimentswechsel sachlich und direkt.",
+   "evidence": [
+    "video:bw7fkdSK1Vk",
+    "rule:seed.voice.spoken_short",
+    "rule:seed.voice.scene_names_plain"
+   ],
+   "titles": [
+    "Warum fehlen die Raketen bei ALDI? Der Feuerwerk-Check 2026/27",
+    "ALDI Feuerwerk 2026/27: Der Grund für das geschrumpfte Sortiment",
+    "Keine echten Raketen-Neuheiten bei ALDI? Das musst du wissen!"
+   ]
+  }
+ ]
+}

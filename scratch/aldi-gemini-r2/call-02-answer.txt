@@ -1,0 +1,54 @@
+<!-- openai-compatible-chat/openai-chat-v1@generativelanguage.googleapis.com/gemini-3-flash-preview -->
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Hook the viewer with the rocket ban and the China context.",
+   "function": "hook",
+   "graphics": "Map of China, zoom into Hunan province, text overlay: '8.000 km entfernt'.",
+   "spoken": [
+    "In China sind Fabriken explodiert.",
+    "Deshalb gibt es dieses Jahr bei ALDI deutlich weniger Raketen als sonst.",
+    "Der Grund liegt achttausend Kilometer entfernt in der Provinz Hunan.",
+    "Was geht ab Pyros.",
+    "Ich war für euch an der Vitrine in Selfkant-Tüddern.",
+    "Meine Freunde, wir machen heute den kompletten Echtheits-Check für das Sortiment zweitausendsechsundzwanzig."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Zahlen",
+   "intent": "Explain the context of the Vitrine and the missing prices.",
+   "function": "context",
+   "graphics": "Video of the ALDI Süd Vitrine from Nov 10, 2026. Text: 'Preise noch offen'.",
+   "spoken": [
+    "Die Vitrine steht seit dem zehnten November.",
+    "Das ist kein Leak, sondern ein jährlicher Termin.",
+    "Preise fehlen noch komplett.",
+    "Die stehen erst im Prospekt oder direkt am Verkaufstag fest.",
+    "Verkauft wird vom {{fact:campaign_window}}.",
+    "Denkt an die Regeln: F2 erst ab achtzehn Jahren.",
+    "Jugendfeuerwerk geht ab zwölf."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Spielregel",
+   "intent": "Explain the 'Umlabelungs-Check' mechanic.",
+   "function": "context",
+   "graphics": "Graphic showing a 'Neu' and an 'Alt' stamp. Counter: 'Umlabelungs-Zähler: 0'.",
+   "spoken": [
+    "Dieses Jahr gibt es fünf Neuheiten.",
+    "Aber Achtung: Viele davon sind nur umetikettiert.",
+    "Wir prüfen bei jedem Artikel das Kaliber und die Schusszahl.",
+    "Ich zeige euch, was wirklich neu ist und wo nur ein neuer Sticker draufklebt.",
+    "Dafür nutzen wir unseren Umlabelungs-Zähler.",
+    "Bei einer davon hab ich zweimal hingeschaut.",
+    "Welche? Siehst du gleich."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Mitglieder",
+   

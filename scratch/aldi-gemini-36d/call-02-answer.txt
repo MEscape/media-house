@@ -1,0 +1,225 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Zuschauer mit einem Aufdruckfehler sofort in das Thema ziehen",
+   "function": "hook",
+   "graphics": "Nahaufnahme der Verpackung von Golden Phoenix mit Markierung des Aufdrucks '40m Brenndauer'.",
+   "spoken": [
+    "Auf diesem Karton der Golden Phoenix steht vierzig Meter Brenndauer.",
+    "Das ist keine Zeit.",
+    "Das ist eine Streckenlänge.",
+    "[trocken]",
+    "Weco meinte auf der Verpackung eigentlich vierzig Sekunden.",
+    "Fünf angegebene Neuheiten stehen in der Vitrine von ALDI Süd.",
+    "Aber wie viele davon sind wirklich neu?"
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Kontext und Spielregeln",
+   "intent": "Begrüßung, Rahmenbedingungen klären und Prüfschema erklären",
+   "function": "context",
+   "graphics": "Einblendung ALDI Süd Vitrine 2026/27, Hinweistafel zu Verkaufsstart und Altersgrenzen.",
+   "spoken": [
+    "Was geht ab Pyros, willkommen zurück!",
+    "Ein kurzer Hinweis an alle Kanal-Mitglieder für den Support.",
+    "Die Vitrine steht seit dem zehnten November im Markt.",
+    "Das ist kein Leak.",
+    "Es ist der jährliche Termin.",
+    "Wir schicken heute jede Neuheit durch unseren Etiketten-TÜV.",
+    "Wir prüfen vier feste Werte:",
+    "Schusszahl, Kaliber, Effektmasse und Laufzeit.",
+    "Am Ende vergibt die Ampel grün für echte Neuheit, gelb für ähnlich und rot für Umlabelung.",
+    "Bei einer Batterie habe ich zweimal hingeschaut.",
+    "Welche das ist, siehst du gleich.",
+    "Die Preise fehlen in der Vitrine noch komplett.",
+    "Wir tragen sie nach, sobald der Prospekt da ist."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Platz 5: Colour Beast",
+   "intent": "Überprüfung von Colour Beast im Etiketten-TÜV",
+   "function": "product",
+   "graphics": "Beweisblatt Colour Beast vs. Weco Prisma aus 2015 mit Gegenüberstellung der Daten.",
+   "spoken": [
+    "[zeigt aufs Etikett]",
+    "Wir starten den Countdown mit Platz fünf: der Colour Beast.",
+    "Laut Verpackung handelt es sich um eine {{fact:effekt_colour-beast}}.",
+    "Die Laufzeit beträgt {{fact:duration_colour-beast}}.",
+    "Die Steighöhe liegt bei {{fact:height_colour-beast}}.",
+    "Das Kaliber ist {KALIBER_COLOUR_BEAST}.",
+    "Die Schusszahl bleibt {SHOTS_COLOUR_BEAST}.",
+    "Die Effektmasse ist {EFFEKTMASSE_COLOUR_BEAST}.",
+    "Der Text und die Maße sind identisch mit einem alten Bekannten.",
+    "Es ist sehr wahrscheinlich die Weco Prisma von zwei tausend fünfzehn [VERIFY].",
+    "Das Urteil im TÜV ist rot.",
+    "Ein altbekannter Artikel im neuen Gewand."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Platz 4: Power Circus",
+   "intent": "Prüfung der Power Circus und Vergleich mit Weco Starboy",
+   "function": "product",
+   "graphics": "Etikett der Power Circus im Vergleich zur Weco Starboy mit Abweichungen.",
+   "spoken": [
+    "Auf Platz vier folgt die Power Circus.",
+    "ALDI verspricht eine {{fact:effekt_power-circus}}.",
+    "Sie schießt {{fact:shots_power-circus}} aus einem Kaliber von {{fact:kaliber_power-circus}}.",
+    "Die Netto-Explosivstoffmasse beträgt {{fact:effektmasse_power-circus}}.",
+    "Ihre Laufzeit liegt bei {{fact:duration_power-circus}}.",
+    "Die Effekthöhe erreicht {{fact:height_power-circus}}.",
+    "Das entspricht der Höhe von einem Einfamilienhaus.",
+    "[sachlicher Ton]",
+    "Viele vermuteten die Weco Starboy dahinter.",
+    "Aber die Daten weichen deutlich ab.",
+    "Keine bestätigte Umlabelung.",
+    "Das ergibt gelb im Ampelsystem."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Platz 3: Golden Phoenix",
+   "intent": "Aufdeckung der Historie der Golden Phoenix",
+   "function": "product",
+   "graphics": "Historien-Timeline: Golden Phoenix (2026), Goldfinger und Weco-Neuheit von 2019.",
+   "spoken": [
+    "Platz drei belegt die Golden Phoenix.",
+    "Angegeben als {{fact:effekt_golden-phoenix}}.",
+    "Sie feuert {{fact:shots_golden-phoenix}} im mächtigen Kaliber von {{fact:kaliber_golden-phoenix}}.",
+    "Das Kaliber ist so breit wie ein Zwei-Euro-Stück.",
+    "Die Steighöhe wird mit {{fact:height_golden-phoenix}} angegeben.",
+    "Die Laufzeit beträgt {{fact:duration_golden-phoenix}}.",
+    "Die Effektmasse bleibt {EFFEKTMASSE_GOLDEN_PHOENIX}.",
+    "[2 s Pause]",
+    "Auch das ist kein neues Produkt.",
+    "Es ist eine Weco-Neuheit aus zwei tausend neunzehn.",
+    "Sie wurde bereits als Goldfinger verkauft [VERIFY].",
+    "Die rote Ampel leuchtet wieder."
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Platz 2: Plasma Pulse",
+   "intent": "Analyse der Plasma Pulse und Auflösung der Neugier-Lücke",
+   "function": "product",
+   "graphics": "Nahaufnahme der Plasma Pulse Verpackung mit Druckfehler '80m' und Pyromould-Optik.",
+   "spoken": [
+    "Hier ist die Batterie, bei der ich zweimal hingucken musste.",
+    "Platz zwei geht an die Plasma Pulse.",
+    "Sie bringt {{fact:shots_plasma-pulse}} im Kaliber von {{fact:kaliber_plasma-pulse}}.",
+    "Der Effekt ist eine {{fact:effekt_plasma-pulse}}.",
+    "Ihre Laufzeit beträgt {{fact:duration_plasma-pulse}}.",
+    "Die Effekthöhe liegt bei {{fact:height_plasma-pulse}}.",
+    "Die Netto-Explosivstoffmasse ist {EFFEKTMASSE_PLASMA_PULSE}.",
+    "Der Karton druckt achtzig Meter statt Sekunden.",
+    "Die Optik erinnert stark an Pyromould.",
+    "Laut Forum ist das eine echte Neuheit.",
+    "Ampelfarbe ist grün."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Platz 1: Wonderland",
+   "intent": "Präsentation des Testsiegers unter den Neuheiten",
+   "function": "product",
+   "graphics": "Datenblatt Wonderland mit voller Punktzahl im Ampelsystem (Grün).",
+   "spoken": [
+    "[Blick in die Kamera]",
+    "Platz eins holt sich die Wonderland.",
+    "Eine {{fact:effekt_wonderland}}.",
+    "Sie liefert {{fact:shots_wonderland}} aus einem Kaliber von {{fact:kaliber_wonderland}}.",
+    "Mit einer Effektmasse von {{fact:effektmasse_wonderland}}.",
+    "Das wiegt etwa so viel wie ein Brot.",
+    "Die Laufzeit beträgt {{fact:duration_wonderland}}.",
+    "Die Effekthöhe wird mit {{fact:height_wonderland}} angegeben.",
+    "Im Forum gilt sie als komplett neu.",
+    "Klare grüne Ampel.",
+    "Unser Testsieger der Vitrine."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Klassiker Schnelldurchlauf",
+   "intent": "Schneller Überblick über wiederkehrende Artikel",
+   "function": "facts",
+   "graphics": "Schnelle Abfolge der Klassiker: Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe.",
+   "spoken": [
+    "[schneller]",
+    "Schauen wir auf die Klassiker.",
+    "Die {{fact:historical_product_poison}} ist wieder da.",
+    "Mit tiefer Zerlegung und Salut.",
+    "Die {{fact:effekt_hyperion}} steht ebenfalls im Regal.",
+    "Die {{fact:effekt_heavy-metal-reloaded}} gibt es bei Süd.",
+    "Die {{fact:effekt_hornito}} ist wieder gelistet.",
+    "Die {{fact:effekt_schweizer-vulkane}} stehen bereit.",
+    "Bei den Raketen gibt es die {{fact:historical_product_camelot}}.",
+    "Dazu kommen die {{fact:historical_product_night-hawk}} und die {{fact:historical_product_ivanhoe}}.",
+    "Das Kaliber der Poison ist {KALIBER_POISON}.",
+    "Schusszahl ist {SHOTS_POISON}.",
+    "Effektmasse liegt bei {EFFEKTMASSE_POISON}.",
+    "Höhe erreicht {HOEHE_POISON}."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Rückblick und Streichliste",
+   "intent": "Einordnung der Veränderungen zum Vorjahr und Callback auf den Einstieg",
+   "function": "callback",
+   "graphics": "Gegenüberstellung 2025 vs. 2026, Einblendung gestrichener Sortimente.",
+   "spoken": [
+    "Was fehlt dieses Jahr?",
+    "Die Spin Master ist nach einem Jahr wieder raus.",
+    "Leuchtfeuerwerk-Sets wie Art of Light fehlen komplett.",
+    "Erinnerst du dich an den Etikettenfehler am Anfang?",
+    "Sowohl die Meter-Angabe der Laufzeit als auch alte Namen zeigen Verwirrung.",
+    "Von fünf Neuheiten sind nur zwei wirklich neu.",
+    "Zwei sind Umlabelungen.",
+    "Eine bleibt unklar."
+   ]
+  },
+  {
+   "scene_id": "S10",
+   "title": "Gesamtfazit",
+   "intent": "Zusammenfassendes Urteil über das ALDI Süd Vitrinen-Angebot",
+   "function": "pick",
+   "graphics": "Ampel-Übersichtstabelle aller 5 Neuheiten mit Endurteil.",
+   "spoken": [
+    "Das Vitrinen-Angebot zeigt wenig echtes Leuchtfeuerwerk.",
+    "Dafür gibt es zwei starke neue Batterien.",
+    "Wer echte Neuheiten sucht, greift zur Wonderland oder Plasma Pulse.",
+    "Wer alte Bekannte mag, nimmt die Klassiker.",
+    "Das beste Ergebnis erzielt die Wonderland."
+   ]
+  },
+  {
+   "scene_id": "S11",
+   "title": "Zuschauerbindung",
+   "intent": "Kommentar-Frage stellen und Community einbinden",
+   "function": "cta",
+   "graphics": "Einblendung der Frage 'Welche Neuheit landet in deinem Einkaufswagen?'",
+   "spoken": [
+    "Welche Neuheit landet in deinem Einkaufswagen?",
+    "Schreib mir deine Meinung direkt in die Kommentare, meine Freunde!",
+    "Sobald der Prospekt mit den Preisen da ist, folgt das Update."
+   ]
+  },
+  {
+   "scene_id": "S12",
+   "title": "Outro",
+   "intent": "Kanal-Abschied mit Catchphrase und Verweis auf den Endscreen",
+   "function": "outro",
+   "graphics": "Endscreen mit Videoempfehlungen und Abo-Button.",
+   "spoken": [
+    "Der F2-Verkauf läuft vom neunundzwanzigsten bis einunddreißigsten Dezember.",
+    "Denkt an die Volljährigkeit und haltet Sicherheitsabstände ein.",
+    "Vergesst nicht:",
+    "abonnieren, liken und Schwarzpulver inhalieren!",
+    "Bis zum nächsten Mal, ciao!"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,269 @@
+<!-- openai-compatible-chat/openai-chat-v1@generativelanguage.googleapis.com/gemini-3-flash-preview -->
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Hook und Neugier wecken",
+   "function": "hook",
+   "graphics": "Schnittbilder der ALDI-Süd-Vitrine, Nahaufnahme von Raketensets",
+   "spoken": [
+    "Neu auf dem Karton.",
+    "Aber auch neu am Himmel?",
+    "Dieses Jahr gibt es bei ALDI so wenige Raketen wie nie.",
+    "Der Grund liegt {ENTFERNUNG_CHINA} Kilometer entfernt.",
+    "Bei einer Neuheit habe ich zweimal hingeschaut.",
+    "Welche das ist, siehst du gleich."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Begrüßung",
+   "intent": "Zuschauerbindung und Kanal-Identität",
+   "function": "context",
+   "graphics": "Creator im Studio, Logo-Einblendung MEsc",
+   "spoken": [
+    "Was geht ab Pyros.",
+    "[Blick in die Kamera]",
+    "Willkommen bei MEsc, meine Freunde.",
+    "Bevor wir die Vitrine zerlegen, ein dicker Gruß an die Mitglieder.",
+    "Euer Support hält den Kanal am Brennen."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Zahlen",
+   "intent": "Rahmenbedingungen klären",
+   "function": "facts",
+   "graphics": "Text-Overlay: Verkauf {{fact:campaign_window}}, Preise offen",
+   "spoken": [
+    "Die Vitrine steht seit dem {DATUM_VITRINE}.",
+    "Wichtig für euch: Preise sind aktuell noch offen.",
+    "ALDI Nord hält sich auch noch bedeckt.",
+    "Der Verkauf startet am {{fact:campaign_window}}.",
+    "Denkt dran: Nur im Freien zünden und Abstand halten."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Regeln",
+   "intent": "Format erklären",
+   "function": "context",
+   "graphics": "Grafik einer Leiter mit 13 Stufen",
+   "spoken": [
+    "Wir gehen heute die Leiter hoch.",
+    "Von Platz {ZAHL_DREIZEHN} bis zur absoluten Nummer eins.",
+    "Jedes Produkt legt eine Schippe drauf.",
+    "Wir checken dabei ganz genau, was wirklich neu ist."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Platz 13",
+   "intent": "Produktvorstellung Ivanhoe",
+   "function": "product",
+   "graphics": "Produktbild Ivanhoe, Einblendung: {{fact:assessment_ivanhoe}}",
+   "spoken": [
+    "Auf Platz {ZAHL_DREIZEHN} landet das Set {{fact:historical_product_ivanhoe}}.",
+    "Das ist ein alter Bekannter.",
+    "{{fact:assessment_ivanhoe}}",
+    "Früher hieß das mal Tanga.",
+    "Für den schnellen Spaß okay, aber kein Highlight."
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Platz 12",
+   "intent": "Produktvorstellung Night Hawk",
+   "function": "product",
+   "graphics": "Produktbild Night Hawk, Einblendung: {{fact:assessment_night-hawk}}",
+   "spoken": [
+    "Weiter geht es mit {{fact:historical_product_night-hawk}}.",
+    "Hier stecken {STUECKZAHL_NIGHT_HAWK} Raketen drin.",
+    "{{fact:assessment_night-hawk}}",
+    "Die Community sagt, die Teile sind schwächer geworden.",
+    "Früher waren die als Indianapolis bekannt."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Platz 11",
+   "intent": "Produktvorstellung Camelot",
+   "function": "product",
+   "graphics": "Produktbild Camelot, Einblendung: {{fact:assessment_camelot}}",
+   "spoken": [
+    "Platz {ZAHL_ELF} belegt {{fact:historical_product_camelot}}.",
+    "Früher war das mal das Goliath-Set.",
+    "{{fact:assessment_camelot}}",
+    "Heute sind es leider nur noch normale Raketen.",
+    "Keine Doppel- oder Dreischlag-Power mehr."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Platz 10",
+   "intent": "Produktvorstellung Schweizer Vulkane",
+   "function": "product",
+   "graphics": "Produktbild Schweizer Vulkane, Einblendung: {{fact:assessment_schweizer-vulkane}}",
+   "spoken": [
+    "Die {{fact:effekt_schweizer-vulkane}} landen auf der Zehn.",
+    "{{fact:assessment_schweizer-vulkane}}",
+    "Ein solider Backup, falls Lidl schon leer ist.",
+    "Die genauen Namen der Vulkane sind noch offen."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Platz 9",
+   "intent": "Produktvorstellung Hornito",
+   "function": "product",
+   "graphics": "Produktbild Hornito, Einblendung: {{fact:assessment_hornito}}",
+   "spoken": [
+    "Platz {ZAHL_NEUN} ist die {{fact:effekt_hornito}}.",
+    "Das ist eine reine Fontänen-Batterie.",
+    "{{fact:assessment_hornito}}",
+    "Viele von euch vermissen die alte Pegasus.",
+    "Die hier kommt da wohl nicht ganz ran."
+   ]
+  },
+  {
+   "scene_id": "S10",
+   "title": "Platz 8",
+   "intent": "Produktvorstellung Heavy Metal Reloaded",
+   "function": "product",
+   "graphics": "Produktbild Heavy Metal Reloaded, Einblendung: {{fact:assessment_heavy-metal-reloaded}}",
+   "spoken": [
+    "Jetzt wird es lauter mit {{fact:effekt_heavy-metal-reloaded}}.",
+    "Sie hat {{fact:SHOTS_HEAVY_METAL_RELOADED}} Schuss.",
+    "{{fact:assessment_heavy-metal-reloaded}}",
+    "Bei Süd steht sie in der Vitrine.",
+    "Bei Nord ist sie laut Forum wohl rausgeflogen."
+   ]
+  },
+  {
+   "scene_id": "S11",
+   "title": "Platz 7",
+   "intent": "Produktvorstellung Hyperion",
+   "function": "product",
+   "graphics": "Produktbild Hyperion, Einblendung: {{fact:assessment_hyperion}}",
+   "spoken": [
+    "Die {{fact:effekt_hyperion}} schafft es auf Platz {ZAHL_SIEBEN}.",
+    "Sie hat {{fact:SHOTS_HYPERION}} Schuss.",
+    "{{fact:assessment_hyperion}}",
+    "Ein echter Klassiker, den viele wieder kaufen würden.",
+    "Die Qualität scheint hier stabil zu bleiben."
+   ]
+  },
+  {
+   "scene_id": "S12",
+   "title": "Platz 6",
+   "intent": "Produktvorstellung Poison",
+   "function": "product",
+   "graphics": "Produktbild Poison, Einblendung: {{fact:assessment_poison}}",
+   "spoken": [
+    "Der Preis-Leistungs-König {{fact:historical_product_poison}} auf der Sechs.",
+    "{{fact:assessment_poison}}",
+    "Letztes Jahr lag sie bei etwa {{fact:historical_price_parzival}}.",
+    "Tiefe Zerlegung und ordentlich Salut.",
+    "Die gehört in jeden Einkaufswagen."
+   ]
+  },
+  {
+   "scene_id": "S13",
+   "title": "Platz 5",
+   "intent": "Produktvorstellung Colour Beast",
+   "function": "product",
+   "graphics": "Produktbild Colour Beast, Einblendung: {{fact:assessment_colour-beast}}",
+   "spoken": [
+    "Wir knacken die Top Fünf mit {{fact:effekt_colour-beast}}.",
+    "Brenndauer liegt bei {{fact:duration_colour-beast}}.",
+    "{{fact:assessment_colour-beast}}",
+    "Sieht stark nach der Weco Prisma von {JAHR_PRISMA} aus.",
+    "Umetikettiert, aber trotzdem ein schöner Effekt."
+   ]
+  },
+  {
+   "scene_id": "S14",
+   "title": "Platz 4",
+   "intent": "Produktvorstellung Golden Phoenix",
+   "function": "product",
+   "graphics": "Produktbild Golden Phoenix, Einblendung: {{fact:assessment_golden-phoenix}}",
+   "spoken": [
+    "Platz {ZAHL_VIER} ist die {{fact:effekt_golden-phoenix}}.",
+    "Fette {{fact:kaliber_golden-phoenix}} Millimeter Kaliber.",
+    "{{fact:assessment_golden-phoenix}}",
+    "Das ist die Goldfinger von {JAHR_GOLDFINGER}.",
+    "Der Karton druckt hier fälschlicherweise achtzig Meter Brenndauer."
+   ]
+  },
+  {
+   "scene_id": "S15",
+   "title": "Platz 3",
+   "intent": "Produktvorstellung Power Circus",
+   "function": "product",
+   "graphics": "Produktbild Power Circus, Einblendung: {{fact:assessment_power-circus}}",
+   "spoken": [
+    "Bronze geht an den {{fact:effekt_power-circus}}.",
+    "Satte {{fact:effektmasse_power-circus}} Gramm NEM stecken hier drin.",
+    "{{fact:assessment_power-circus}}",
+    "Sieht der Starboy ähnlich, aber die Daten weichen ab.",
+    "Könnte eine exklusive Mischung sein."
+   ]
+  },
+  {
+   "scene_id": "S16",
+   "title": "Platz 2",
+   "intent": "Produktvorstellung Wonderland",
+   "function": "product",
+   "graphics": "Produktbild Wonderland, Einblendung: {{fact:assessment_wonderland}}",
+   "spoken": [
+    "Silber holt sich die {{fact:effekt_wonderland}}.",
+    "{{fact:shots_wonderland}} Schuss Feuertopf-Action.",
+    "{{fact:assessment_wonderland}}",
+    "Das ist mal eine echte Neuheit.",
+    "Die vierzig Meter Höhe klingen vielversprechend."
+   ]
+  },
+  {
+   "scene_id": "S17",
+   "title": "Platz 1",
+   "intent": "Produktvorstellung Plasma Pulse",
+   "function": "product",
+   "graphics": "Produktbild Plasma Pulse, Einblendung: {{fact:assessment_plasma-pulse}}",
+   "spoken": [
+    "Meine Nummer eins ist die {{fact:effekt_plasma-pulse}}.",
+    "{{fact:shots_plasma-pulse}} Schuss Blitzsterne.",
+    "{{fact:assessment_plasma-pulse}}",
+    "Die Optik erinnert stark an Pyromould.",
+    "Achtzig Sekunden Brenndauer sind eine Ansage."
+   ]
+  },
+  {
+   "scene_id": "S18",
+   "title": "Vergleich",
+   "intent": "Zusammenfassung und Callback",
+   "function": "callback",
+   "graphics": "Gegenüberstellung Neu vs. Alt",
+   "spoken": [
+    "Was ist belegt, was bleibt offen?",
+    "Viele Neuheiten sind eigentlich alte Bekannte.",
+    "Echte neue Ware haben wir nur bei Wonderland und Plasma Pulse.",
+    "Die Raketen-Flaute wegen China ist dieses Jahr deutlich spürbar."
+   ]
+  },
+  {
+   "scene_id": "S19",
+   "title": "Abschluss",
+   "intent": "Interaktion und Verabschiedung",
+   "function": "cta",
+   "graphics": "Endscreen mit Abo-Button",
+   "spoken": [
+    "Welches Teil landet in eurem Wagen?",
+    "Schreibt es mir in die Kommentare.",
+    "Sobald der Prospekt da ist, kommt das Preis-Update.",
+    "Abonnieren, liken und Schwarzpulver inhalieren.",
+    "Euer MEsc."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "concept_id": "llm-1",
+    "logline": "Wir nehmen die fünf ausgestellten Vitrinen-Neuheiten von ALDI Süd anhand der Packungsdaten unter die Lupe und entlarven, was wirklich neu ist und was nur umgelabelt wurde.",
+    "hook": "Auf dem Karton der Golden Phoenix steht 40 Meter Brenndauer, meine Freunde, aber darunter versteckt sich ein bekannter Weco-Fächer von 2019.",
+    "red_thread": "Die Umlabelungs-Prüfung: Wir jagen jeden der fünf Vitrinen-Artikel durch ein klares Prüfraster aus Schusszahl, Kaliber und NEM, um Schwindel von echten Neuheiten zu trennen.",
+    "retention": [
+      "Ampel-Zähler: Nach jedem Artikel schaltet die Grafik um (Grün = Neu, Gelb = Verdacht, Rot = Reines Relabel).",
+      "Neugier-Lücke: Wonderland und Plasma Pulse halten wir bis zum Schluss zurück, weil nur diese beiden echte Neuentwicklungen sein könnten.",
+      "Preis-Ausblick: Erklärung, warum die Vitrine keine Preise nennt und worauf wir beim Prospektstart achten müssen."
+    ],
+    "callback": "Der Verweis auf den Druckfehler der Golden Phoenix zu Beginn wird bei der Einstufung von Plasma Pulse mit ihren 80 Metern Brenndauer wieder aufgegriffen.",
+    "why_you": "MEsc analysiert jedes Jahr knallhart die Discounter-Ware ohne Werbe-Blabla und sagt der Pyro-Community direkt, wo Mogelpackungen lauern.",
+    "evidence": [
+      "rule:seed.hook.first_five_seconds",
+      "rule:seed.voice.spoken_short",
+      "rule:seed.structure.outro_catchphrase",
+      "video:9etWVDZnyOs"
+    ],
+    "titles": [
+      "ALDI Feuerwerk 2026: Fünf Neuheiten im Check – Was ist wirklich neu?",
+      "ALDI Süd Vitrine 2026/27: Neuheiten enttarnt! Echte Ware oder alter Wein?",
+      "Umlabelungs-Check ALDI 2026: Das steckt hinter den neuen Batterien!"
+    ]
+  },
+  {
+    "concept_id": "llm-2",
+    "logline": "Anhand skurriler Fehldrucke und technischer Daten auf den Vitrinen-Kartons decken wir auf, wie schlampig deklariert wurde und welche Leistung tatsächlich drinsteckt.",
+    "hook": "Auf dem Karton der neuen Plasma Pulse druckt ALDI 80 Meter statt 80 Sekunden, meine Freunde, und genau solche Pannen verraten die ganze Vitrine.",
+    "red_thread": "Die Kaliber- und Fehler-Leiter: Wir arbeiten uns vom kleinsten Kaliber mit {{fact:kaliber_plasma-pulse}} bis zum größten Kaliber mit {{fact:kaliber_golden-phoenix}} hoch und prüfen jeden einzelnen Druckfehler auf Plausibilität.",
+    "retention": [
+      "Fehler-Zähler: Eine Bildschirmeinblendung sammelt jeden dokumentierten Deklarationsfehler von 1 bis {GESAMTZAHL_FEHLER}.",
+      "Leiter-Mechanik: Steigende Schussgewichte von {{fact:effektmasse_wonderland}} bis {{fact:effektmasse_power-circus}} halten den Spannungsbogen oben.",
+      "Offene-Punkte-Box: Vorbereitung auf den Verkaufsstart am {{fact:campaign_window}} mit Hinweisen zu Abständen und Altersgrenzen."
+    ],
+    "callback": "Die zu Beginn belächelte '80 Meter'-Angabe wird beim Fazit zum Pyro-Mould-Karton nochmals als Symbol für die Vitrinen-Hektik herangezogen.",
+    "why_you": "Niemand liest die technischen Etiketten so pingelig und unterhaltsam aus wie MEsc, der sofort sieht, ob Schusszahl und NEM zusammenpassen.",
+    "evidence": [
+      "rule:seed.never.unsupported_superlatives",
+      "rule:seed.voice.scene_names_plain",
+      "rule:seed.structure.outro_catchphrase"
+    ],
+    "titles": [
+      "Krasse Druckfehler bei ALDI! Vitrine 2026/27 komplett analysiert",
+      "ALDI Süd Feuerwerk 2026: Was bedeuten diese Etiketten-Pannen?",
+      "Fehler-Check ALDI Vitrine: 80 Meter Brenndauer?! Daten & Fakten"
+    ]
+  },
+  {
+    "concept_id": "llm-3",
+    "logline": "Eine systematische Bestandsaufnahme der ALDI-Süd-Ausstellung zeigt das Missverhältnis zwischen neuen Verbundbatterien und den stark geschrumpften Raketen- und Leucht-Sortimenten.",
+    "hook": "ALDI stellt fünf Neuheiten ins Schaufenster, aber bei den Raketen stehen nur drei uralte Sets, meine Freunde, weil der Nachschub stockt.",
+    "red_thread": "Die Sortiments-Inventur: Wir gehen Abteilung für Abteilung durch – Neuheiten, Dauerbrenner wie Poison, die ausgedünnten Raketen und das fehlende Leuchtfeuerwerk.",
+    "retention": [
+      "Sortiments-Pegel: Nach jedem Segment wird eingeblendet, wie viele Artikel gegenüber dem Vorjahr noch übrig sind.",
+      "Wissens-Lücke: Warum Nico laut Forum bei Nord bleibt, Süd aber fast nur Weco zeigt, klären wir schrittweise bis zum Klassiker-Block.",
+      "Sicherheits-Check: Vorbereitung auf lokale Verbotszonen und die Regeln ab 18 Jahren für die Verkaufstage {{fact:campaign_window}}."
+    ],
+    "callback": "Die im Einstieg erwähnte Raketen-Lücke schließt sich beim Vorstellen von Camelot und Night Hawk, die als alte Bekannte bestätigt werden.",
+    "why_you": "MEsc liefert den Fans die unverzichtbare Silvester-Einkaufsplanung und ordnet Sortimentskürzungen ohne Beschönigung ein.",
+    "evidence": [
+      "video:t_BTkcPy5sw",
+      "rule:seed.voice.spoken_short",
+      "rule:seed.structure.outro_catchphrase"
+    ],
+    "titles": [
+      "ALDI Feuerwerk 2026/27: Große Sortiments-Inventur! Was fehlt dieses Jahr?",
+      "Vitrinen-Check ALDI Süd: Batterien hui, Raketen pfui – Ganze Übersicht!",
+      "ALDI Silvester 2026: Alle Vitrinen-Artikel im gnadenlosen Bestands-Check"
+    ]
+  }
+]

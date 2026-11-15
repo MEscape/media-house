@@ -1,0 +1,341 @@
+<!-- openai-compatible-chat/openai-chat-v1@generativelanguage.googleapis.com/gemini-3-flash-preview -->
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Hook the viewer with the rocket shortage and the labeling error.",
+   "function": "hook",
+   "graphics": "Split screen: Left side news report about China explosion, right side ALDI rocket sets Camelot, Night Hawk, Ivanhoe. Text overlay: 'RAKETEN-SCHOCK'.",
+   "spoken": [
+    "Dieses Jahr gibt es bei ALDI so wenige Raketen wie nie.",
+    "Der Grund liegt achttausend Kilometer entfernt in China.",
+    "Dort gab es eine heftige Explosion in der Provinz Hunan.",
+    "Das Produktionsverbot trifft uns jetzt direkt im Regal.",
+    "Auf einem Karton steht sogar achtzig Meter Brenndauer.",
+    "Das ist keine Zeit, das ist eine Länge.",
+    "Welche Artikel wirklich neu sind, klären wir jetzt."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Begrüßung",
+   "intent": "Channel intro and greeting.",
+   "function": "context",
+   "graphics": "Marvin in front of a firework background. Channel logo MEsc appears.",
+   "spoken": [
+    "Was geht ab Pyros.",
+    "Meine Freunde, schön dass ihr wieder am Start seid.",
+    "Wir nehmen heute das ALDI-Sortiment für Silvester zweitausendsechsundzwanzig auseinander.",
+    "Es ist wieder Zeit für den großen Check.",
+    "Wir schauen hinter die bunten Etiketten."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Regeln",
+   "intent": "Explain the Vitrine and the relabeling counter.",
+   "function": "context",
+   "graphics": "Footage of the ALDI Süd Vitrine in Selfkant-Tüddern. Overlay: 'Umlabelungs-Zähler: null'.",
+   "spoken": [
+    "Die Vitrine in Selfkant-Tüddern steht seit dem zehnten November.",
+    "Das ist kein Leak, sondern ein jährlicher Termin.",
+    "Wir wissen jetzt, was bei ALDI Süd kommt.",
+    "Bei ALDI Nord ist die Lage noch offen.",
+    "Dort erwarten wir wieder Nico-Artikel.",
+    "Aber Achtung: Preise gibt es in der Vitrine noch nicht.",
+    "Die kommen erst mit dem Prospekt.",
+    "Ich habe für euch den Umlabelungs-Zähler dabei.",
+    "Jedes Mal, wenn ALDI einen alten Artikel neu verpackt, macht es Klick.",
+    "Wir prüfen Kaliber, Schusszahl und die NEM."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Mitglieder",
+   "intent": "Thank members.",
+   "function": "context",
+   "graphics": "List of channel members scrolling.",
+   "spoken": [
+    "Bevor wir in das Ranking starten, ein kurzer Gruß an die Kanal-Mitglieder.",
+    "Danke für euren Support beim Schwarzpulver-Inhalieren.",
+    "Ihr macht diese tiefen Recherchen erst möglich."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Platz dreizehn",
+   "intent": "Show Ivanhoe as a relabeled set.",
+   "function": "product",
+   "graphics": "Ivanhoe packaging. Overlay: 'Umlabelungs-Zähler: eins'. Comparison with 'Tanga' set.",
+   "spoken": [
+    "Platz dreizehn belegt das Raketenset Ivanhoe.",
+    "Das ist ein alter Bekannter aus dem Forum.",
+    "Früher hieß dieses Set Tanga.",
+    "Es ist ein klassisches Beispiel für eine Umlabelung.",
+    "Wir haben hier {{fact:effekt_ivanhoe}}.",
+    "Die Schusszahl liegt bei {{fact:shots_ivanhoe}}.",
+    "Das Kaliber ist {KALIBER_IVANHOE}.",
+    "Die Effekthöhe wird mit {HOEHE_IVANHOE} angegeben.",
+    "Laut Community ist das Set über die Jahre schwächer geworden.",
+    "Es ist eher was für den frühen Abend.",
+    "Der Umlabelungs-Zähler springt auf eins."
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Platz zwölf",
+   "intent": "Show Night Hawk as a relabeled set.",
+   "function": "product",
+   "graphics": "Night Hawk packaging. Overlay: 'Umlabelungs-Zähler: zwei'. Comparison with 'Lancelot' and 'Indianapolis'.",
+   "spoken": [
+    "Platz zwölf geht an Night Hawk.",
+    "Das Set hieß früher Lancelot und davor Indianapolis.",
+    "Hier bekommt ihr {{fact:effekt_night-hawk}}.",
+    "Es sind insgesamt {{fact:historical_product_night-hawk}} enthalten.",
+    "Der Vorjahrespreis lag bei {{fact:historical_price_night-hawk}}.",
+    "Die Schusszahl ist {SHOTS_NIGHT_HAWK}.",
+    "Die Höhe liegt bei {HOEHE_NIGHT_HAWK}.",
+    "Viele Nutzer sagen, dass die Qualität nachgelassen hat.",
+    "Zählerstand: zwei."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Platz elf",
+   "intent": "Show Camelot as a relabeled set.",
+   "function": "product",
+   "graphics": "Camelot packaging. Overlay: 'Umlabelungs-Zähler: drei'. Comparison with 'Goliath' set.",
+   "spoken": [
+    "Platz elf ist das Raketenset Camelot.",
+    "Früher war das mal das Goliath-Set.",
+    "Damals gab es noch Doppel- und Dreischlagraketen.",
+    "Jetzt sind es nur noch zehn normale Raketen.",
+    "Der Effekt ist {{fact:effekt_camelot}}.",
+    "Die Schusszahl beträgt {{fact:shots_camelot}}.",
+    "Das Kaliber liegt bei {KALIBER_CAMELOT}.",
+    "Die Effekthöhe erreicht {HOEHE_CAMELOT}.",
+    "Der Preis lag letztes Jahr bei {{fact:historical_price_camelot}}.",
+    "Zählerstand: drei."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Platz zehn",
+   "intent": "Show Hornito fontäne.",
+   "function": "product",
+   "graphics": "Hornito packaging. Comparison with 'Pegasus'.",
+   "spoken": [
+    "Platz zehn belegt die Hornito.",
+    "Das ist eine {{fact:effekt_hornito}}.",
+    "Die Schusszahl ist {SHOTS_HORNITO}.",
+    "Das Kaliber liegt bei {KALIBER_HORNITO}.",
+    "Die Höhe wird mit {HOEHE_HORNITO} angegeben.",
+    "Nutzer halten sie für schwächer als die frühere Pegasus.",
+    "Letztes Jahr hat sie {{fact:historical_product_hornito}} gekostet.",
+    "Ein solider Artikel für den kleinen Geldbeutel."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Platz neun",
+   "intent": "Show Schweizer Vulkane.",
+   "function": "product",
+   "graphics": "Schweizer Vulkane packaging. Comparison with Lidl volcanoes.",
+   "spoken": [
+    "Platz neun sind die Schweizer Vulkane.",
+    "Das sind klassische {{fact:effekt_schweizer-vulkane}}.",
+    "Die Schusszahl ist {SHOTS_SCHWEIZER_VULKANE}.",
+    "Das Kaliber liegt bei {KALIBER_SCHWEIZER_VULKANE}.",
+    "Die Höhe erreicht {HOEHE_SCHWEIZER_VULKANE}.",
+    "Viele Pyros holen sie, wenn Lidl ausverkauft ist.",
+    "Die genauen Namen der Vulkane sind noch offen.",
+    "Ein Muss für jeden Vulkan-Fan."
+   ]
+  },
+  {
+   "scene_id": "S10",
+   "title": "Platz acht",
+   "intent": "Show Heavy Metal Reloaded.",
+   "function": "product",
+   "graphics": "Heavy Metal Reloaded packaging. Text: 'Bei Nord gestrichen?'.",
+   "spoken": [
+    "Platz acht ist die Heavy Metal Reloaded.",
+    "Das ist eine {{fact:effekt_heavy-metal-reloaded}}.",
+    "Sie hat {{fact:shots_heavy-metal-reloaded}}.",
+    "Das Kaliber ist {KALIBER_HEAVY_METAL_RELOADED}.",
+    "Die NEM liegt bei {EFFEKTMASSE_HEAVY_METAL_RELOADED}.",
+    "Die Höhe erreicht {HOEHE_HEAVY_METAL_RELOADED}.",
+    "In der Vitrine bei Süd ist sie dabei.",
+    "Aber Achtung: Bei Nord wurde sie laut Forum gestrichen.",
+    "Der Preis schreckt einige Nutzer ab."
+   ]
+  },
+  {
+   "scene_id": "S11",
+   "title": "Platz sieben",
+   "intent": "Show Hyperion.",
+   "function": "product",
+   "graphics": "Hyperion packaging.",
+   "spoken": [
+    "Platz sieben belegt die Hyperion.",
+    "Das ist eine {{fact:effekt_hyperion}}.",
+    "Sie hat {{fact:shots_hyperion}}.",
+    "Das Kaliber liegt bei {KALIBER_HYPERION}.",
+    "Die NEM beträgt {EFFEKTMASSE_HYPERION}.",
+    "Die Höhe wird mit {HOEHE_HYPERION} angegeben.",
+    "Forum-Nutzer würden sie immer wieder kaufen.",
+    "Ein echter Klassiker im ALDI-Regal."
+   ]
+  },
+  {
+   "scene_id": "S12",
+   "title": "Platz sechs",
+   "intent": "Show Poison.",
+   "function": "product",
+   "graphics": "Poison packaging. Text: 'Preis-Leistungs-König?'.",
+   "spoken": [
+    "Platz sechs ist die legendäre Poison.",
+    "Das ist eine {{fact:effekt_poison}}.",
+    "Sie hat {{fact:shots_poison}}.",
+    "Das Kaliber ist {KALIBER_POISON}.",
+    "Die NEM liegt bei {EFFEKTMASSE_POISON}.",
+    "Die Höhe erreicht {HOEHE_POISON}.",
+    "Sie hat eine tiefe Zerlegung und ein rot-grünes Bukett.",
+    "Der Vorjahrespreis lag bei {{fact:historical_price_parzival}}.",
+    "Sie ist wieder im Sortiment und bleibt ein Pflichtkauf."
+   ]
+  },
+  {
+   "scene_id": "S13",
+   "title": "Platz fünf",
+   "intent": "Show Colour Beast as a relabeled set.",
+   "function": "product",
+   "graphics": "Colour Beast packaging. Overlay: 'Umlabelungs-Zähler: vier'. Comparison with Weco Prisma 2015.",
+   "spoken": [
+    "Platz fünf ist die Colour Beast.",
+    "Das ist sehr wahrscheinlich die Weco Prisma von zweitausendfünfzehn.",
+    "Text und Maße passen perfekt zusammen.",
+    "Es ist eine {{fact:effekt_colour-beast}}.",
+    "Die Brenndauer liegt bei {{fact:duration_colour-beast}}.",
+    "Die Höhe erreicht {{fact:height_colour-beast}}.",
+    "Schusszahl und Kaliber sind noch offen.",
+    "Zählerstand: vier."
+   ]
+  },
+  {
+   "scene_id": "S14",
+   "title": "Platz vier",
+   "intent": "Show Golden Phoenix as a relabeled set.",
+   "function": "product",
+   "graphics": "Golden Phoenix packaging. Overlay: 'Umlabelungs-Zähler: fünf'. Comparison with Weco Goldfinger.",
+   "spoken": [
+    "Platz vier belegt die Golden Phoenix.",
+    "Das ist kein neues Produkt.",
+    "Es ist eine Weco-Neuheit von zweitausendneunzehn.",
+    "Sie wurde auch als Goldfinger verkauft.",
+    "Wir haben hier eine {{fact:effekt_golden-phoenix}}.",
+    "Sie hat {{fact:shots_golden-phoenix}} und ein Kaliber von {{fact:kaliber_golden-phoenix}}.",
+    "Die Brenndauer liegt bei {{fact:duration_golden-phoenix}}.",
+    "Die Höhe erreicht {{fact:height_golden-phoenix}}.",
+    "Auf dem Karton steht fälschlicherweise vierzig Meter Brenndauer.",
+    "Zählerstand: fünf."
+   ]
+  },
+  {
+   "scene_id": "S15",
+   "title": "Platz drei",
+   "intent": "Show Power Circus.",
+   "function": "product",
+   "graphics": "Power Circus packaging. Comparison with Weco Starboy.",
+   "spoken": [
+    "Platz drei ist die Power Circus.",
+    "Sie sieht aus wie die Weco Starboy.",
+    "Aber die Daten weichen leicht ab.",
+    "Wir haben hier {{fact:shots_power-circus}} und ein Kaliber von {{fact:kaliber_power-circus}}.",
+    "Die NEM liegt bei {{fact:effektmasse_power-circus}}.",
+    "Die Brenndauer beträgt {{fact:duration_power-circus}}.",
+    "Die Höhe erreicht {{fact:height_power-circus}}.",
+    "Der Effekt ist eine {{fact:effekt_power-circus}}.",
+    "Ob es eine echte Umlabelung ist, bleibt offen."
+   ]
+  },
+  {
+   "scene_id": "S16",
+   "title": "Platz zwei",
+   "intent": "Show Wonderland.",
+   "function": "product",
+   "graphics": "Wonderland packaging. Text: 'KOMPLETT NEU'.",
+   "spoken": [
+    "Platz zwei geht an die Wonderland.",
+    "Das ist laut Forum eine komplett neue Batterie.",
+    "Es ist eine {{fact:effekt_wonderland}}.",
+    "Sie hat {{fact:shots_wonderland}} und ein Kaliber von {{fact:kaliber_wonderland}}.",
+    "Die NEM liegt bei {{fact:effektmasse_wonderland}}.",
+    "Die Brenndauer beträgt {{fact:duration_wonderland}}.",
+    "Die Höhe erreicht {{fact:height_wonderland}}.",
+    "Das könnte ein echtes Highlight werden."
+   ]
+  },
+  {
+   "scene_id": "S17",
+   "title": "Platz eins",
+   "intent": "Show Plasma Pulse and resolve the labeling error.",
+   "function": "product",
+   "graphics": "Plasma Pulse packaging. Zoom on '80m' label. Text: 'DER FEHLER'.",
+   "spoken": [
+    "Platz eins ist die Plasma Pulse.",
+    "Das ist der Artikel mit dem fetten Fehler auf dem Karton.",
+    "Da steht achtzig Meter Brenndauer.",
+    "Das ist natürlich Quatsch.",
+    "Gemeint sind Sekunden.",
+    "Die Batterie hat {{fact:shots_plasma-pulse}} und ein Kaliber von {{fact:kaliber_plasma-pulse}}.",
+    "Die NEM ist noch offen.",
+    "Die Brenndauer liegt bei {{fact:duration_plasma-pulse}}.",
+    "Die Höhe erreicht {{fact:height_plasma-pulse}}.",
+    "Die Optik erinnert stark an Pyromould.",
+    "Das ist mein absoluter Favorit für dieses Jahr."
+   ]
+  },
+  {
+   "scene_id": "S18",
+   "title": "Rückblick",
+   "intent": "Summarize the findings and mention dates.",
+   "function": "callback",
+   "graphics": "Summary table of all 13 articles. Text: 'Verkauf: 29.12. - 31.12.'.",
+   "spoken": [
+    "Wir haben uns dreizehn Artikel angesehen.",
+    "Fünf davon werden als neu verkauft.",
+    "Aber unser Zähler zeigt: Vieles ist nur umetikettiert.",
+    "Die Raketenauswahl ist wegen der China-Krise extrem dünn.",
+    "Wir haben nur Camelot, Night Hawk und Ivanhoe.",
+    "Das ist deutlich weniger als sonst.",
+    "Merkt euch die Termine: Der Verkauf geht vom {{fact:campaign_window}}."
+   ]
+  },
+  {
+   "scene_id": "S19",
+   "title": "Frage",
+   "intent": "Engage the community.",
+   "function": "cta",
+   "graphics": "Marvin pointing to the comments section.",
+   "spoken": [
+    "Welche Neuheit hat euch am meisten überrascht?",
+    "Schreibt es mir in die Kommentare.",
+    "Ist es die Plasma Pulse oder doch die Wonderland?"
+   ]
+  },
+  {
+   "scene_id": "S20",
+   "title": "Abschluss",
+   "intent": "Final catchphrase and outro.",
+   "function": "outro",
+   "graphics": "Endscreen with social media links and previous videos.",
+   "spoken": [
+    "Vergesst nicht: abonnieren, liken und Schwarzpulver inhalieren.",
+    "Wir sehen uns im nächsten Video.",
+    "Haut rein."
+   ]
+  }
+ ]
+}

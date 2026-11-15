@@ -1,0 +1,56 @@
+<!-- openai-compatible-chat/openai-chat-v1@generativelanguage.googleapis.com/gemini-3-flash-preview -->
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Hook und Versprechen",
+   "function": "hook",
+   "graphics": "Plasma Pulse Karton mit Fokus auf '80m' Aufdruck",
+   "spoken": [
+    "Neu auf dem Karton. Aber auch neu am Himmel?",
+    "Bei einer Batterie steht 80 Meter Brenndauer statt Sekunden.",
+    "Wir klären heute, was ALDI euch verschweigt.",
+    "Was geht ab Pyros.",
+    "Die Vitrine steht und wir schauen uns jeden einzelnen Artikel an.",
+    "Meine Freunde, wir gehen heute die Leiter hoch.",
+    "Von Platz 13 bis zur Nummer 1.",
+    "Jede Stufe wird fetter."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Zahlen",
+   "intent": "Kontext und Regeln",
+   "function": "context",
+   "graphics": "Einblendung: Verkaufstermine {{fact:campaign_window}}, 18+ Regel, F1 ab 12",
+   "spoken": [
+    "Bevor wir zünden, die Spielregeln für dieses Jahr.",
+    "Wir checken die ALDI Süd Vitrine vom 10.11.2026.",
+    "Preise sind noch offen, die kommen erst im Prospekt.",
+    "Aber wir haben die harten Daten vom Etikett.",
+    "Ich zeige euch, was wirklich neu ist und was nur einen neuen Namen hat.",
+    "Dazu gibt es einen Zähler im Bild.",
+    "Wir arbeiten uns von den Raketen bis zu den fetten Verbund-Batterien vor.",
+    "Am Ende wissen wir, ob sich das Warten lohnt."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Mitglieder",
+   "intent": "Bindung",
+   "function": "cta",
+   "graphics": "Mitglieder-Badge Einblendung",
+   "spoken": [
+    "Kurzer Gruß an die Ehren-Pyros im Kanal-Abo.",
+    "Ihr seid der Grund, warum wir hier jedes Jahr die Vitrinen stürmen.",
+    "Wer noch nicht dabei ist: Klick den Button.",
+    "Jetzt geht es los mit Platz 13."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Platz 13",
+   "intent": "Produktvorstellung Ivanhoe",
+   "function": "product",
+   "graphics": "Ivanhoe Raketenset, Text: {{fact:effekt

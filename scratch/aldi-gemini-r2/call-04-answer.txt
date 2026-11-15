@@ -1,0 +1,61 @@
+<!-- openai-compatible-chat/openai-chat-v1@generativelanguage.googleapis.com/gemini-3-flash-preview -->
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Hook und Spannung aufbauen",
+   "function": "hook",
+   "graphics": "Nahaufnahme Plasma Pulse Etikett mit '80m' Markierung",
+   "spoken": [
+    "Auf diesem Karton steht achtzig Meter Brenndauer.",
+    "Das ist keine Zeit, das ist eine Länge.",
+    "ALDI zeigt neue Artikel, aber ich habe nachgeschaut, wie viele davon wirklich neu sind.",
+    "Fünf Neuheiten, und keine davon ist, was sie scheint?"
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Begrüßung",
+   "intent": "Zuschauerbindung und Kanal-Identität",
+   "function": "context",
+   "graphics": "MEsc Logo und Marvin im Bild",
+   "spoken": [
+    "Was geht ab Pyros.",
+    "Willkommen bei MEsc.",
+    "Ein fettes Danke an alle Kanal-Mitglieder, die diesen Wahnsinn hier unterstützen."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Regeln",
+   "intent": "Kontext zur Vitrine und China-Lage",
+   "function": "context",
+   "graphics": "Karte von China, Markierung Hunan, Text: Explosion 4. Mai 2026",
+   "spoken": [
+    "Wir checken heute die Vitrine von ALDI Süd.",
+    "Gesehen am zehnten November in Selfkant-Tüddern.",
+    "Wichtig: Die Preise sind noch offen.",
+    "In China gab es am vierten Mai eine Explosion in Hunan.",
+    "Deshalb gibt es dieses Jahr deutlich weniger Raketen als sonst.",
+    "Der Verkauf läuft vom {{fact:campaign_window}}.",
+    "Bei einer Neuheit hab ich zweimal hingeschaut.",
+    "Welche? Siehst du gleich."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Platz dreizehn",
+   "intent": "Vorstellung Ivanhoe",
+   "function": "product",
+   "graphics": "Ivanhoe Raketenset in der Vitrine",
+   "spoken": [
+    "Platz dreizehn: Ivanhoe.",
+    "{{fact:effekt_ivanhoe}}.",
+    "{SHOTS_IVANHOE} Raketen.",
+    "Früher hieß das Set Tanga.",
+    "{{fact:assessment_ivanhoe}}."
+   ]
+  },
+  {
+   "scene_id": "S05

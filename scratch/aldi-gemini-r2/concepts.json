@@ -1,0 +1,68 @@
+[
+  {
+    "concept_id": "llm-1",
+    "logline": "Was geht ab Pyros. Ich zeige euch heute die ALDI-Neuheiten. Wir schauen genau hin. Was ist wirklich neu? Was ist nur umetikettiert?",
+    "hook": "ALDI zeigt neue Artikel, aber ich habe nachgeschaut, wie viele davon wirklich neu sind.",
+    "red_thread": "Der Echtheits-Check. Wir prüfen jeden Artikel wie Golden Phoenix mit {{fact:shots_golden-phoenix}} und {{fact:kaliber_golden-phoenix}}. Wir suchen das Original.",
+    "retention": [
+      "Umlabelungs-Zähler",
+      "Vergleichsbilder der alten Weco-Batterien wie bei Colour Beast",
+      "Neugier-Lücke beim Power Circus mit {{fact:effektmasse_power-circus}}"
+    ],
+    "callback": "Der Hinweis auf die achtzig Meter bei Plasma Pulse.",
+    "why_you": "Deine Freunde vertrauen deinem Blick für die Details hinter der Verpackung.",
+    "evidence": [
+      "video:t_BTkcPy5sw",
+      "rule:seed.voice.spoken_short"
+    ],
+    "titles": [
+      "ALDI 2026: Alles nur Fake?",
+      "Die Wahrheit über die ALDI-Neuheiten",
+      "Neu oder Umlabelung? Der ALDI-Check"
+    ]
+  },
+  {
+    "concept_id": "llm-2",
+    "logline": "Meine Freunde. Heute klären wir die Raketen-Krise. Warum sind die Regale leer? Wir checken die verbliebenen Sets bei ALDI Süd.",
+    "hook": "Dieses Jahr gibt es bei ALDI deutlich weniger Raketen als sonst, und der Grund liegt achttausend Kilometer entfernt.",
+    "red_thread": "Die Mangel-Leiter. Wir starten bei der Explosion in China. Dann schauen wir uns Camelot im Regal an.",
+    "retention": [
+      "Hintergrund-Fakten zur Explosion",
+      "Was-bleibt-übrig-Check",
+      "Vergleich der Sets Ivanhoe und Night Hawk mit ihrem {URTEIL}"
+    ],
+    "callback": "Die Warnung vor den schwächeren Effekten bei Night Hawk.",
+    "why_you": "Du lieferst den Kontext, warum die Regale dieses Jahr so leer aussehen.",
+    "evidence": [
+      "video:9etWVDZnyOs",
+      "rule:seed.hook.first_five_seconds"
+    ],
+    "titles": [
+      "Das Raketen-Aus bei ALDI?",
+      "Warum ALDI kaum noch Raketen hat",
+      "China-Explosion stoppt ALDI-Feuerwerk"
+    ]
+  },
+  {
+    "concept_id": "llm-3",
+    "logline": "Was geht ab Pyros. Hier ist der Check der ALDI-Süd-Vitrine. Es gibt krasse Fehler auf den Kartons. Wir finden die besten Rückkehrer.",
+    "hook": "Auf diesem Karton steht achtzig Meter Brenndauer, aber das ist keine Zeit, sondern eine Länge.",
+    "red_thread": "Der Fehler-Zähler. Wir gehen durch die Vitrine. Wir zählen jeden Patzer auf den Etiketten wie bei Plasma Pulse mit {{fact:duration_plasma-pulse}}.",
+    "retention": [
+      "Fehler-Zähler",
+      "Daten-Check gegen das Forum",
+      "Preis-Check für Parzival mit {{fact:historical_price_parzival}}"
+    ],
+    "callback": "Die Schweizer Vulkane als Geheimtipp für Lidl-Kunden.",
+    "why_you": "Deine Freunde schätzen deine akribische Recherche bei den technischen Daten.",
+    "evidence": [
+      "video:d2ChnPz3FRg",
+      "rule:seed.structure.outro_catchphrase"
+    ],
+    "titles": [
+      "ALDI Vitrine 2026: Krasse Fehler!",
+      "Jeder Artikel der ALDI-Vitrine im Check",
+      "Plasma Pulse & Co: Die ALDI-Analyse"
+    ]
+  }
+]

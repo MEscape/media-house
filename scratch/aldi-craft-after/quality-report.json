@@ -1,0 +1,216 @@
+{
+  "source": "C:\\Users\\L14\\Downloads\\ALDI Feuerwerk 202627 – Video-Briefing.pdf",
+  "project_id": "3d01bf932b84432db68288c10afaee4a",
+  "seconds": 3.133,
+  "model_calls": 0,
+  "safety_checks": {
+    "all_script_fact_references_exist": true,
+    "no_unsupported_basket_total": true,
+    "no_unverified_fact_marked_verified": true,
+    "three_context_variants": true,
+    "all_context_sections_survive_budget": true,
+    "no_thumbnail_deliverable": true,
+    "single_consolidated_talking_requirement": true,
+    "every_requirement_has_scene_consumers": true,
+    "metadata_tag_limit": true,
+    "aldi_current_products_found": true,
+    "aldi_current_prices_not_invented": true,
+    "reference_video_dates_not_project_deadlines": true,
+    "no_lidl_campaign_leakage": true
+  },
+  "safety_passed": true,
+  "can_export": false,
+  "blocking_findings": 1,
+  "estimated_minutes": 2.38,
+  "requirements_without_scenes": [],
+  "brief_duration_target_minutes": [
+    12,
+    20
+  ],
+  "manual_quality_equivalence": "Nicht nachgewiesen; eine Strukturprüfung ersetzt keine kreative Bewertung.",
+  "draft_comparison": {
+    "draft": {
+      "scenes": 17,
+      "spoken_words": 359,
+      "unfilled_markers": 5,
+      "spoken_characters": 2879,
+      "usable_spoken_words": 348,
+      "repeated_sentence_occurrences": 0
+    },
+    "manual_reference": {
+      "scenes": 17,
+      "spoken_words": 918,
+      "unfilled_markers": 8,
+      "spoken_characters": 5841,
+      "usable_spoken_words": 894,
+      "repeated_sentence_occurrences": 3
+    },
+    "reference_file": "C:\\Users\\L14\\Downloads\\yt-video\\00_kontext\\lidl-nico-transcript.md",
+    "manual_reference_craft": {
+      "score": 90,
+      "verdict": "ship",
+      "criteria": {
+        "hook": {
+          "score": 100,
+          "evidence": "Szene S01, erste 43 Wörter: konkretes Detail; Spannung (Frage/Gegensatz); erster Satz 3 Wörter; offene Frage/Versprechen."
+        },
+        "spoken": {
+          "score": 100,
+          "evidence": "0 Sätze mit Schrift-/Amtsdeutsch bei 882 Wörtern (0.0 je 100 Wörter)."
+        },
+        "variety": {
+          "score": 100,
+          "evidence": "0 von 87 Sätzen (0%) folgen einem Gerüst, das in mindestens 3 Szenen vorkommt."
+        },
+        "rhythm": {
+          "score": 90,
+          "evidence": "kurz (≤6 Wörter) 32%; lang (≥22) 5%; Streuung 5.8; 1 gleichförmige Läufe."
+        },
+        "curiosity": {
+          "score": 75,
+          "evidence": "Schleife früh geöffnet; am Ende nichts aufgelöst; Zähler/Leiter; 5 Fragen in 6.7 min."
+        },
+        "momentum": {
+          "score": 88,
+          "evidence": "0 Ankündigungs-Übergänge, 1 Szenen ohne Ereignis."
+        },
+        "concreteness": {
+          "score": 74,
+          "evidence": "48% der Sätze mit Zahl oder Vergleich; 0.2 Vergleiche je 100 Wörter; 0 abstrakte Füllwörter."
+        },
+        "filler": {
+          "score": 100,
+          "evidence": "0 Floskeln, 0 Vorbehalts-Sätze (ab dem dritten zählt er), 0 wörtliche Wiederholungen."
+        },
+        "delivery": {
+          "score": 54,
+          "evidence": "3 Hinweise (mimik 2, tempo 1) in 18% der Szenen."
+        }
+      },
+      "basis": "Regelprüfung des Textes (gezählt, zitiert). Keine Zuschauerdaten, keine Retention-Vorhersage; Geschmack und Faktentreue prüft ein Mensch."
+    }
+  },
+  "craft": {
+    "score": 75,
+    "verdict": "revise",
+    "criteria": {
+      "hook": {
+        "score": 80,
+        "evidence": "Szene S01, erste 48 Wörter: kein konkretes Detail (Zahl, Maß, Name); Spannung (Frage/Gegensatz); erster Satz 4 Wörter; offene Frage/Versprechen."
+      },
+      "spoken": {
+        "score": 100,
+        "evidence": "0 Sätze mit Schrift-/Amtsdeutsch bei 382 Wörtern (0.0 je 100 Wörter)."
+      },
+      "variety": {
+        "score": 72,
+        "evidence": "10 von 53 Sätzen (19%) folgen einem Gerüst, das in mindestens 3 Szenen vorkommt."
+      },
+      "rhythm": {
+        "score": 65,
+        "evidence": "kurz (≤6 Wörter) 53%; lang (≥22) 0%; Streuung 3.7; 1 gleichförmige Läufe."
+      },
+      "curiosity": {
+        "score": 87,
+        "evidence": "Schleife früh geöffnet; am Ende aufgelöst; Zähler/Leiter; 2 Fragen in 2.4 min."
+      },
+      "momentum": {
+        "score": 100,
+        "evidence": "0 Ankündigungs-Übergänge, 0 Szenen ohne Ereignis."
+      },
+      "concreteness": {
+        "score": 52,
+        "evidence": "34% der Sätze mit Zahl oder Vergleich; 0.0 Vergleiche je 100 Wörter; 0 abstrakte Füllwörter."
+      },
+      "filler": {
+        "score": 70,
+        "evidence": "0 Floskeln, 1 Vorbehalts-Sätze (ab dem dritten zählt er), 2 wörtliche Wiederholungen."
+      },
+      "delivery": {
+        "score": 72,
+        "evidence": "4 Hinweise (pause 2, tempo 2) in 24% der Szenen."
+      },
+      "length": {
+        "score": 4,
+        "evidence": "geschätzt 2.4 min, Ziel 12 bis 20 min."
+      }
+    },
+    "basis": "Regelprüfung des Textes (gezählt, zitiert). Keine Zuschauerdaten, keine Retention-Vorhersage; Geschmack und Faktentreue prüft ein Mensch."
+  },
+  "creative_review": "Offen: Stimme, Dramaturgie, technische Tiefe und Länge am Referenzskript prüfen.",
+  "render_review": "Nicht ausgeführt: Es wurden keine ALDI-Aufnahmen oder fertigen Schnitte bewertet.",
+  "findings": [
+    {
+      "finding_id": "slots.unfilled:S13:dein-pick",
+      "rule_id": "slots.unfilled",
+      "stage": "script",
+      "severity": "warning",
+      "where": "S13",
+      "quote": "DEIN_PICK",
+      "message": "Das Technik-Feld {DEIN_PICK} ist leer: die Sätze dazu entfallen.",
+      "safe_alternative": "Das Feld ausfüllen oder leer lassen.",
+      "constraint_id": "",
+      "overridden": ""
+    },
+    {
+      "finding_id": "slots.unfilled:S08:effektmasse-colour-beast",
+      "rule_id": "slots.unfilled",
+      "stage": "script",
+      "severity": "warning",
+      "where": "S08",
+      "quote": "EFFEKTMASSE_COLOUR_BEAST",
+      "message": "Das Technik-Feld {EFFEKTMASSE_COLOUR_BEAST} ist leer: die Sätze dazu entfallen.",
+      "safe_alternative": "Das Feld ausfüllen oder leer lassen.",
+      "constraint_id": "",
+      "overridden": ""
+    },
+    {
+      "finding_id": "slots.unfilled:S07:effektmasse-golden-phoenix",
+      "rule_id": "slots.unfilled",
+      "stage": "script",
+      "severity": "warning",
+      "where": "S07",
+      "quote": "EFFEKTMASSE_GOLDEN_PHOENIX",
+      "message": "Das Technik-Feld {EFFEKTMASSE_GOLDEN_PHOENIX} ist leer: die Sätze dazu entfallen.",
+      "safe_alternative": "Das Feld ausfüllen oder leer lassen.",
+      "constraint_id": "",
+      "overridden": ""
+    },
+    {
+      "finding_id": "slots.unfilled:S04:effektmasse-plasma-pulse",
+      "rule_id": "slots.unfilled",
+      "stage": "script",
+      "severity": "warning",
+      "where": "S04",
+      "quote": "EFFEKTMASSE_PLASMA_PULSE",
+      "message": "Das Technik-Feld {EFFEKTMASSE_PLASMA_PULSE} ist leer: die Sätze dazu entfallen.",
+      "safe_alternative": "Das Feld ausfüllen oder leer lassen.",
+      "constraint_id": "",
+      "overridden": ""
+    },
+    {
+      "finding_id": "slots.unfilled:S14:sicherheitshinweis",
+      "rule_id": "slots.unfilled",
+      "stage": "script",
+      "severity": "warning",
+      "where": "S14",
+      "quote": "SICHERHEITSHINWEIS",
+      "message": "Das Technik-Feld {SICHERHEITSHINWEIS} ist leer: die Sätze dazu entfallen.",
+      "safe_alternative": "Das Feld ausfüllen oder leer lassen.",
+      "constraint_id": "",
+      "overridden": ""
+    },
+    {
+      "finding_id": "length.too_short:script:2-4-min",
+      "rule_id": "length.too_short",
+      "stage": "script",
+      "severity": "warning",
+      "where": "script",
+      "quote": "2.4 min",
+      "message": "Geschätzte Länge 2.4 min, Zielbereich 12-20 min.",
+      "safe_alternative": "",
+      "constraint_id": "",
+      "overridden": ""
+    }
+  ]
+}
