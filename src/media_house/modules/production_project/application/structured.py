@@ -81,13 +81,18 @@ def generate_structured[T](
 ) -> Result[T, ModelUnusable]:
     """Ask, parse strictly, and validate inside cross-provider failover + repair retries."""
 
+    #: The newest reason a route's answer was refused: the next attempt tells the model.
+    refused: list[str] = []
+
     def _validate_text(raw_text: str) -> str | None:
         try:
             decoded = json_codec.decode(schema, json.loads(extract_json(raw_text)))
             if validate is not None and (problem := validate(decoded)):
+                refused.append(problem)
                 return problem
             return None
         except (ValueError, TypeError) as exc:
+            refused.append(str(exc))
             return str(exc)
 
     task_gen: TaskTextGenerator | None = (
@@ -101,7 +106,7 @@ def generate_structured[T](
     for attempt in range(1, attempts + 1):
         cancellation.raise_if_cancelled()
         try:
-            if task_gen is not None and attempt == 1:
+            if task_gen is not None:
                 answer = task_gen.generate_for_task(
                     profile,
                     system,
@@ -112,7 +117,19 @@ def generate_structured[T](
             else:
                 answer = generator.generate(system, prompt, cancellation)
         except ExternalSystemError as exc:
-            return Err(ModelUnusable(exc.user_message))
+            if refused and attempt < attempts:
+                # Every route answered but none passed: ask again with the exact problem, as
+                # the plain path does (a different model alone does not fix a wrong key).
+                last = refused[-1]
+                refused.clear()
+                prompt = (
+                    f"{user}\n\nDeine letzte Antwort war ungültig ({last}). Antworte erneut NUR "
+                    f"mit gültigem JSON in genau dieser Form:\n{schema_hint(schema)}"
+                )
+                continue
+            return Err(
+                ModelUnusable(f"{exc.user_message} {refused[-1] if refused else ''}".strip())
+            )
         try:
             decoded = json_codec.decode(schema, json.loads(extract_json(answer)))
             if validate is not None and (problem := validate(decoded)):
