@@ -303,7 +303,14 @@ def _kept_span(
     if not near:
         return lo, hi
     _, p = min(near, key=lambda x: (x[0], x[1].start))
-    return p.start, min(p.end, p.start + (hi - lo))
+    # on over the next kept pieces (the edit cut the pauses between them) as long as asked
+    remaining, end = hi - lo, p.start
+    for q in sorted((q for q in own if q.start >= p.start), key=lambda q: q.start):
+        take = min(q.end - q.start, remaining)
+        end, remaining = q.start + take, remaining - take
+        if remaining <= 0:
+            break
+    return p.start, end
 
 
 def _end(p: Placement) -> Fraction:

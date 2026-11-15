@@ -886,7 +886,9 @@ def _cover(inputs: BriefInputs, text: _Text) -> tuple[tuple[AutoCover, ...], tup
                 continue
             end = lines[p.until].end if p.until is not None else stop
             cap = _COVER_SECONDS.get(p.footage.role, _CLIP_SECONDS)
-            footage_start = _in_point(p.footage, cap)
+            footage_start = _in_point(
+                p.footage, cap, inputs.screen_text.get(p.footage.asset_id, ())
+            )
             room = max(0.0, p.footage.duration - footage_start) if p.footage.duration else cap
             seconds = round(min(cap, end - start, room), 3)
             if seconds <= 0:
@@ -978,17 +980,34 @@ def _spread(starts: Sequence[float], end: float) -> list[float]:
     return out
 
 
-def _in_point(footage: Footage, seconds: float) -> float:
+def _in_point(footage: Footage, seconds: float, texts: Sequence[ScreenText] = ()) -> float:
     """Where to start: past a short opening shot of a screen recording (the recorder's own
-    window), else into the longest shot (settled for half a second when it is long enough)."""
+    window); for other footage that opens on an interface (a recorded video player: many words on
+    screen), at the first shot of the picture itself; else into the longest shot (settled for half
+    a second when it is long enough)."""
     shots = footage.shots
     if not shots:
         return 0.0
     if footage.role is Role.SCREEN:
         first = shots[0]
         return round(first[1], 3) if len(shots) > 1 and first[1] - first[0] < 5.0 else 0.0
+    words = {i: 0 for i in range(len(shots))}
+    for t in texts:
+        if t.shot in words:
+            words[t.shot] += 1
+    if texts and words.get(0, 0) >= _UI_WORDS:
+        k = 0
+        while k < len(shots) and words[k] >= _UI_WORDS:
+            k += 1
+        after = [s for s in shots[k:] if s[1] - s[0] >= min(seconds, 2.0)]
+        if after:
+            return round(after[0][0] + 0.3, 3)
     start, end = max(shots, key=lambda s: (s[1] - s[0], -s[0]))
     return round(start + 0.5 if end - start >= seconds + 0.5 else start, 3)
+
+
+#: Text items read in one shot from which it is an interface (a player, a browser), not a picture.
+_UI_WORDS: Final = 6
 
 
 # --- screen windows ------------------------------------------------------------------------------
