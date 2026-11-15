@@ -80,7 +80,9 @@ def place_wishes(
         if footage is None:
             out.issues.append(_issue(issue_id(), wish_id, f"no facts for {wish.footage_asset_id}"))
             continue
-        lo, hi = exact(wish.over_start), exact(wish.over_end)
+        lo, hi = _kept_span(
+            pieces, wish.over_asset_id, exact(wish.over_start), exact(wish.over_end)
+        )
         cursor = exact(wish.footage_start)
         budget = exact(wish.max_seconds)
         end_of_footage = (
@@ -221,7 +223,87 @@ def seal_covers(
             start_frame=first,
             duration_frames=max(1, frame_round(end, rate) - first),
         )
-    return [sealed.get(p.placement_id, p) for p in placements]
+    merged = _absorb_slivers([sealed.get(c.placement_id, c) for c in covers], evidence, rate)
+    out: list[Placement] = []
+    for p in placements:
+        got = merged.get(p.placement_id, p)
+        if isinstance(got, Placement):
+            out.append(got)
+    return out
+
+
+_DROP = object()
+
+
+def _absorb_slivers(
+    covers: Sequence[Placement], evidence: Mapping[str, AssetEvidence], rate: Rational
+) -> dict[str, object]:
+    """A cover piece of a few frames between two others is a flicker: the cover before it runs
+    on over its time (as far as its footage reaches) and the sliver is dropped."""
+    out: dict[str, object] = {c.placement_id: c for c in covers}
+    ordered = sorted(covers, key=lambda c: (to_fraction(c.timeline_start), c.placement_id))
+    prev: Placement | None = None
+    for c in ordered:
+        length = to_fraction(c.timeline_duration)
+        if (
+            prev is not None
+            and length < _SLIVER
+            and abs(_end(prev) - to_fraction(c.timeline_start)) < Fraction(1, 10)
+        ):
+            footage = evidence.get(prev.source.asset_id)
+            src_end = to_fraction(prev.source.end) + length
+            room = (
+                footage is None
+                or footage.source.duration is None
+                or src_end <= exact(footage.source.duration)
+            )
+            if footage is not None and room:
+                start = to_fraction(prev.timeline_start)
+                grown = replace(
+                    prev,
+                    source=make_range(
+                        footage.source,
+                        to_fraction(prev.source.start),
+                        src_end,
+                        prev.source.start_precision,
+                        prev.source.end_precision,
+                    ),
+                    timeline_duration=to_rational(to_fraction(prev.timeline_duration) + length),
+                    duration_frames=max(
+                        1,
+                        frame_round(start + to_fraction(prev.timeline_duration) + length, rate)
+                        - frame_round(start, rate),
+                    ),
+                )
+                out[prev.placement_id] = grown
+                out[c.placement_id] = _DROP
+                prev = grown
+                continue
+        prev = c
+    return out
+
+
+#: How far the speech a cover was asked over may have moved (trimmed by the edit) for the cover
+#: to follow it to the kept speech next to it.
+_FOLLOW = Fraction(6)
+#: A cover piece shorter than this is a flicker: the previous cover runs over it instead.
+_SLIVER = Fraction(7, 20)
+
+
+def _kept_span(
+    pieces: Sequence[Piece], asset_id: str, lo: Fraction, hi: Fraction
+) -> tuple[Fraction, Fraction]:
+    """The asked span, or, when the edit kept too little of it (a trimmed or retaken line), the
+    kept speech of the same recording nearest to it (within ``_FOLLOW``), as long as asked."""
+    own = [p for p in pieces if p.asset_id == asset_id and p.end - p.start >= _MIN_SECONDS]
+    if any(min(p.end, hi) - max(p.start, lo) >= _MIN_SECONDS for p in own):
+        return lo, hi
+    near = [(max(p.start - hi, lo - p.end, Fraction(0)), p) for p in own]
+    near = [(d, p) for d, p in near if d <= _FOLLOW]
+    if not near:
+        return lo, hi
+    _, p = min(near, key=lambda x: (x[0], x[1].start))
+    return p.start, min(p.end, p.start + (hi - lo))
 
 
 def _end(p: Placement) -> Fraction:
