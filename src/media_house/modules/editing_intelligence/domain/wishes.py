@@ -45,7 +45,8 @@ from media_house.modules.editing_intelligence.domain.values import (
 _MIN_SECONDS = Fraction(1, 2)
 #: A glimpse of the speaker shorter than this between cover and a cut (or two covers) is a
 #: flash frame, not a shot: the cover is stretched over it.
-_SEAL = Fraction(4, 5)
+#: A glimpse of the main picture shorter than this between covers reads as a flash: closed.
+_SEAL = Fraction(3, 2)
 
 
 @dataclass(slots=True)
@@ -184,13 +185,16 @@ def seal_covers(
         before = [_end(sealed[c.placement_id]) for c in covers[:i]] + [
             b for b in cuts if b <= start
         ]
+        footage = evidence.get(cover.source.asset_id)
         gap = start - max(before)
-        if 0 < gap <= _SEAL and src_start - gap >= 0:
-            start, src_start = start - gap, src_start - gap
+        length = exact(footage.source.duration) if footage and footage.source.duration else None
+        if 0 < gap <= _SEAL and (length is None or src_end + gap <= length):
+            # the cover starts earlier on the timeline but its footage never starts earlier: the
+            # frames before its in-point may be the recorder's own window, a slate, a take's start
+            start, src_end = start - gap, src_end + gap
         after = [to_fraction(c.timeline_start) for c in covers[i + 1 :]] + [
             b for b in cuts if b >= end
         ]
-        footage = evidence.get(cover.source.asset_id)
         room = (
             exact(footage.source.duration) - src_end
             if footage is not None and footage.source.duration is not None

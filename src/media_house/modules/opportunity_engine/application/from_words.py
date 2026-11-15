@@ -36,6 +36,9 @@ from media_house.modules.spoken_truth.application.contracts import (
     WordIn,
     parse_facts,
 )
+from media_house.shared.logging import get_logger
+
+_log = get_logger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,6 +67,8 @@ class SuggestCommand:
     fps: float = 25.0
     #: Products with a supplied picture (their names as the brief writes them).
     pictures: tuple[str, ...] = ()
+    #: Timeline windows where the edit shows footage over the speaker (start, end).
+    footage: tuple[tuple[float, float], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,7 +119,7 @@ def compose_scenes(
         for f in parse_facts(cmd.script_text)
     )
     tables = parse_brief_tables(cmd.script_text, {f.entity for f in facts if f.entity})
-    return SceneComposer(
+    composer = SceneComposer(
         ComposeInput(
             speech=speech,
             facts=facts,
@@ -123,5 +128,22 @@ def compose_scenes(
             labels=tables.labels,
             winners=tables.winners,
             titles=tables.titles,
+            urls=tables.urls,
+            amounts=tables.amounts,
+            footage=cmd.footage,
         )
-    ).compose()
+    )
+    cues = composer.compose()
+    for note in composer.notes:
+        _log.info("Scene composer note", note=note)
+    for c in cues:
+        _log.info(
+            "Scene composed",
+            part=c.component,
+            at=round(c.at, 2),
+            duration=round(c.duration, 2),
+            scene=c.scene_id or "",
+            lane=c.lane,
+            reason=c.reason,
+        )
+    return cues

@@ -14,6 +14,10 @@ class BriefTables:
     winners: tuple[tuple[str, str], ...] = ()
     #: (scene id, text) of on-screen titles the directions quote.
     titles: tuple[tuple[str | None, str], ...] = ()
+    #: Web addresses the brief names (``lidl.de/feuerwerk-vorbestellung``).
+    urls: tuple[str, ...] = ()
+    #: Two-column rows (label -> the value cell verbatim, with its notes in brackets).
+    amounts: dict[str, str] = field(default_factory=dict)
 
 
 _ROW = re.compile(r"^\|(.+)\|\s*$")
@@ -21,6 +25,7 @@ _SCENE = re.compile(r"^##\s+(S\d+)\b")
 #: "Titeltext ab Frame 1: „…“": the quote must follow the word closely (a later quote in the
 #: same line belongs to something else).
 _TITLE = re.compile(r"Titeltext[^„\"]{0,24}[„\"]([^“\"]+)[“\"]")
+_URL = re.compile(r"\b[a-z0-9-]+\.(?:de|com|net|org|eu|at|ch)(?:/[\w./-]*[\w/])?", re.IGNORECASE)
 _WINNERS = re.compile(r"^Kategorie-Sieger[^:]*:\s*(.+)$", re.IGNORECASE)
 
 
@@ -31,6 +36,7 @@ def _cells(line: str) -> list[str]:
 
 def parse_brief_tables(script: str, entities: set[str]) -> BriefTables:
     labels: dict[str, dict[str, str]] = {}
+    amounts: dict[str, str] = {}
     winners: list[tuple[str, str]] = []
     titles: list[tuple[str | None, str]] = []
     head: list[str] = []
@@ -56,8 +62,14 @@ def parse_brief_tables(script: str, entities: set[str]) -> BriefTables:
             head = cells
             continue
         name = cells[0]
+        if len(cells) == 2 and re.search(r"\d", cells[1]):
+            amounts[name] = cells[1]
         if name in entities:
             for h, cell in zip(head[1:], cells[1:], strict=False):
                 if cell and not re.search(r"\d", cell) and len(cell) <= 24:
                     labels.setdefault(name, {})[h] = cell
-    return BriefTables(labels=labels, winners=tuple(winners), titles=tuple(titles))
+    found = list(dict.fromkeys(m.group(0).rstrip(".,") for m in _URL.finditer(script)))
+    urls = tuple(u for u in found if not any(o != u and o.startswith(u) for o in found))
+    return BriefTables(
+        labels=labels, winners=tuple(winners), titles=tuple(titles), urls=urls, amounts=amounts
+    )

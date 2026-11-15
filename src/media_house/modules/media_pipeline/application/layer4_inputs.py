@@ -339,6 +339,11 @@ def graphics_brief(
         sponsored=sponsored,
         # the library's clean cut-out where one was made, else the supplied picture
         pictures={**(product_images or {}), **{name: cut for name, cut, _ in product_cards}},
+        footage=tuple(
+            (float(fr(c.timeline_start)), float(fr(c.timeline_end)))
+            for c in view.picture()
+            if c.layer >= 1
+        ),
     )
     if scenes:
         # The Opportunity Engine composed the graphics of the whole timeline from the verified
@@ -360,7 +365,9 @@ def graphics_brief(
             products=(),
             on_screen=on_screen_text(view, video),
             end_screen=end_screen,
-            orders=_merged(wished(heard, wishes), scenes),
+            # the automatic brief's guesses are what the composer replaces; the owner's own
+            # wishes (no reason) stay
+            orders=_merged(wished(heard, [w for w in wishes if not w.reason]), scenes),
         )
     by_section = {s.section_id: s.product_id for s in sections}
     timeline_words = _timeline_words(heard)
@@ -430,6 +437,7 @@ def opportunity_scenes(
     *,
     sponsored: bool,
     pictures: Mapping[str, str],
+    footage: tuple[tuple[float, float], ...] = (),
 ) -> tuple[GraphicOrder, ...]:
     """The Opportunity Engine's scene parts for the words of this edit (data-filled from the
     script's verified facts), as ``scene`` orders. Empty without a suggester or a script."""
@@ -444,7 +452,12 @@ def opportunity_scenes(
     )
     result = suggester.suggest(
         SuggestCommand(
-            "edit", timed, script_text=script_text, sponsored=sponsored, pictures=tuple(pictures)
+            "edit",
+            timed,
+            script_text=script_text,
+            sponsored=sponsored,
+            pictures=tuple(pictures),
+            footage=footage,
         )
     )
     out: list[GraphicOrder] = []
