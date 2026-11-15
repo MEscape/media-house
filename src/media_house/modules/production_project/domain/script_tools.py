@@ -186,7 +186,8 @@ def _title_of(scene: Scene) -> str:
 def _sentences_block(scene: Scene) -> list[str]:
     lines: list[str] = []
     open_tag = ""
-    for sentence in scene.sentences:
+    pending = list(scene.directions)
+    for position, sentence in enumerate(scene.sentences):
         wanted = _wrap_of(sentence)
         if wanted != open_tag:
             if open_tag:
@@ -194,8 +195,11 @@ def _sentences_block(scene: Scene) -> list[str]:
             if wanted:
                 lines.append(wanted)
             open_tag = wanted
+        while pending and pending[0].index <= position:
+            lines.append(f"[{pending.pop(0).text}]")
         suffix = " [VERIFY]" if sentence.verify else ""
         lines.append(f"{sentence.text}{suffix}")
+    lines.extend(f"[{d.text}]" for d in pending)
     if open_tag:
         lines.append(_close_of(open_tag))
     return lines

@@ -84,6 +84,15 @@ class ScriptSentence:
 
 
 @dataclass(frozen=True, slots=True)
+class Direction:
+    """A bracketed stage direction (``[2 s Pause]``, ``[ruhiger Ton]``, ``[VISUAL: ...]``): never
+    spoken. ``index`` is how many sentences of the scene come before it."""
+
+    index: int
+    text: str
+
+
+@dataclass(frozen=True, slots=True)
 class Scene:
     scene_id: str
     order: int
@@ -96,6 +105,8 @@ class Scene:
     #: What the scene does for the video (hook, context, product, comparison, facts, cta,
     #: callback, outro ...): free text, "" when the script does not say.
     function: str = ""
+    #: The stage directions in order of appearance (delivery and picture hints).
+    directions: tuple[Direction, ...] = ()
 
     @property
     def tags(self) -> tuple[str, ...]:
@@ -179,8 +190,12 @@ def _scene(
     lines: list[tuple[str, str | None, str]],
 ) -> Scene:
     sentences: list[ScriptSentence] = []
+    directions: list[Direction] = []
     for line, block, gated in lines:
         verify = bool(_VERIFY.search(line))
+        for found in _DIRECTION.findall(line):
+            if not (_VERIFY.fullmatch(found) or _PLACEHOLDER.fullmatch(found)):
+                directions.append(Direction(len(sentences), found[1:-1].strip()))
         cleaned = _DIRECTION.sub(" ", _PLACEHOLDER.sub(" ", line))
         parts: list[str] = []
         for part in _SENTENCE.split(" ".join(cleaned.split())):
@@ -221,6 +236,7 @@ def _scene(
         f"{hint.group(1)}-{hint.group(2)}" if hint else "",
         graphics,
         function,
+        tuple(directions),
     )
 
 

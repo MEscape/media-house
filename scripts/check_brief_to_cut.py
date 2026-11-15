@@ -40,6 +40,7 @@ from media_house.modules.production_project.application.story_step import (
     LintScript,
 )
 from media_house.modules.production_project.domain.compliance import tag_length
+from media_house.modules.production_project.domain.craft import evaluate_script
 from media_house.modules.production_project.domain.facts import products, referenced_keys
 from media_house.modules.production_project.domain.project import Project, ProjectSettings
 from media_house.modules.production_project.domain.script import parse_script
@@ -66,6 +67,16 @@ def write_json(path: Path, document: object) -> None:
         json.dumps(json_codec.encode(document), ensure_ascii=False, indent=2, allow_nan=False),
         encoding="utf-8",
     )
+
+
+def craft_summary(report: Any) -> dict[str, object]:
+    """Score, verdict and the counted evidence per criterion (rules in domain/craft.py)."""
+    return {
+        "score": report.score,
+        "verdict": report.verdict,
+        "criteria": {c.key: {"score": c.score, "evidence": c.evidence} for c in report.criteria},
+        "basis": report.basis,
+    }
 
 
 def metrics(text: str) -> dict[str, int]:
@@ -199,6 +210,9 @@ def run(args: argparse.Namespace) -> int:
         if scripts:
             comparison["manual_reference"] = metrics(scripts[0].read_text(encoding="utf-8"))
             comparison["reference_file"] = str(scripts[0])
+            comparison["manual_reference_craft"] = craft_summary(
+                evaluate_script(parse_script(scripts[0].read_text(encoding="utf-8")))
+            )
     quality = {
         "source": str(brief_path),
         "project_id": pid,
@@ -223,6 +237,7 @@ def run(args: argparse.Namespace) -> int:
             "Nicht nachgewiesen; eine Strukturprüfung ersetzt keine kreative Bewertung."
         ),
         "draft_comparison": comparison,
+        "craft": craft_summary(lint.craft) if lint.craft is not None else None,
         "creative_review": (
             "Offen: Stimme, Dramaturgie, technische Tiefe und Länge am Referenzskript prüfen."
         ),

@@ -47,6 +47,9 @@ from media_house.modules.production_project.domain.context import (
     RunMeasurements,
     Score,
 )
+from media_house.modules.production_project.domain.context import (
+    winner as evaluated_context_winner,
+)
 from media_house.modules.production_project.domain.documents import Block, BlockKind, Document
 from media_house.modules.production_project.domain.manifest import Manifest, ManifestEntry
 from media_house.modules.production_project.domain.material import AssetRequirement
@@ -275,6 +278,7 @@ __all__ = [
     "TranscriptLine",
     "YoutubeMetadata",
     "conform",
+    "evaluated_context_winner",
     "fact_rows",
     "parse_script",
     "pipeline_context",

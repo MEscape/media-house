@@ -54,12 +54,12 @@ class Classification:
 
 _NAME_HINTS: tuple[tuple[re.Pattern[str], Role, float], ...] = (
     (re.compile(r"talk|sprech|cam(?!era)|moderation|a-?roll"), Role.TALKING, 0.2),
-    (re.compile(r"gag|reaktion|react|wecker|blooper"), Role.GAGS, 0.3),
+    (re.compile(r"gag|reaktion|react|blooper"), Role.GAGS, 0.3),
     (re.compile(r"screen|scr\b|bildschirm|aufnahme-?pc|rec-?pc"), Role.SCREENREC, 0.25),
     (re.compile(r"pack|produkt|product|freisteller"), Role.PACKSHOT, 0.25),
     (re.compile(r"screenshot|fullpage|ganze-?seite"), Role.SCREENSHOT, 0.3),
     (re.compile(r"archiv|prospekt|alt\b|letztes"), Role.ARCHIVE, 0.25),
-    (re.compile(r"bg\b|background|hintergrund|nachthimmel|feuerwerk"), Role.BACKGROUND, 0.2),
+    (re.compile(r"bg\b|background|hintergrund"), Role.BACKGROUND, 0.2),
     (re.compile(r"logo"), Role.LOGO, 0.35),
     (re.compile(r"intro|outro|endscreen"), Role.BRAND, 0.4),
 )
@@ -122,7 +122,7 @@ def _video(e: FileEvidence, tags: set[str], add: Adder) -> None:
         add(Role.SCREENREC, 0.15, "Adresse im Bild")
     scenic = bool(tags & {"night_sky", "fireworks"}) and faces == 0
     if scenic:
-        add(Role.BACKGROUND, 0.65, "Nachthimmel oder Feuerwerk ohne Personen")
+        add(Role.BACKGROUND, 0.65, "Material ohne Personen")
         if e.duration >= 60:
             add(Role.BACKGROUND, 0.1, "lange Einstellung")
     if tags & {"crowd", "brochure", "prospect"} or faces >= 3:

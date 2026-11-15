@@ -20,7 +20,7 @@ from media_house.modules.production_project.domain.concepts import StoryConcept
 from media_house.modules.production_project.domain.facts import ProductRow
 from media_house.modules.production_project.domain.scaffold import SceneSpec
 
-PROMPT_VERSION = "b2c-2"
+PROMPT_VERSION = "b2c-5"
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,10 +98,16 @@ def extract_json(text: str) -> str:
 
 _RULES_FOR_TEXT = (
     "Schreibe natürliches, gesprochenes Deutsch in kurzen Sätzen im Ton des Kanals.\n"
-    "Zahlen, Preise und Daten schreibst du NIE selbst: setze {{fact:SCHLÜSSEL}} aus der "
-    "Faktenliste ein.\n"
-    "Angaben, die nur der Creator kennt (Kaliber, Effekt, persönliche Erfahrung), setzt du als "
-    "{PLATZHALTER_IN_GROSSBUCHSTABEN}, nie erfunden.\n"
+    "Zahlen, Preise und Daten zu den Produkten schreibst du NIE selbst: setze "
+    "{{fact:SCHLÜSSEL}} ein, und zwar nur mit einem Schlüssel, der EXAKT so in der Faktenliste "
+    "steht (zum Beispiel {{fact:shots_plasma-pulse}}). Alles andere ist kein Fakt: Produktnamen, "
+    "Platznummern, Zählerstände und Zahlwörter schreibst du als normale Wörter in den Satz "
+    "(„Platz zwölf“, „Zähler: eins“, „Plasma Pulse“), nie als {{fact:...}}. Jedes Produkt wird "
+    "im gesprochenen Text mit seinem Namen genannt, nicht nur im Titel oder in der Absicht.\n"
+    "Angaben, die nur der Creator kennt (Kaliber, Effekt, persönliche Erfahrung, sein Urteil), "
+    "setzt du als {PLATZHALTER_IN_GROSSBUCHSTABEN} nur aus der erlaubten Liste ein. Du erfindest "
+    "keine Meinung, keine Lieblingsstücke und keine Aussagen über „die Community“, die nicht im "
+    "Briefing stehen.\n"
     "Keine Superlative ohne Beleg. Vergleiche, Marken und kritische Einordnung richten sich "
     "nach DIESEM Briefing, nicht nach Vorgaben früherer Kunden. Unterscheide gesicherte "
     "Daten, Quellenbehauptungen, Vermutungen und offene Punkte ausdrücklich.\n"
@@ -111,6 +117,77 @@ _RULES_FOR_TEXT = (
     "Keine Bildvorschläge für Vorschaubilder; ausschließlich Videoinhalte.\n"
     "Szenen heißen nach ihrer Funktion in einfachen Worten, nie nach einem Motto.\n"
 )
+
+
+#: How a spoken script is written. One source for the concept prompt, the script prompt and the
+#: revision prompt; the rules are checked after the fact by ``craft.evaluate_script``
+#: (see docs/script-craft/research.md for where each one comes from).
+CRAFT_RULES = (
+    "HANDWERK DES SPRECHTEXTS (gilt für jede Zeile):\n"
+    "EINSTIEG: Die ersten zwei Sätze (höchstens 15 Sekunden) enthalten ein konkretes, "
+    "überraschendes Detail und eine Spannung (Gegensatz, Frage, Größenvergleich). Kein Hallo, "
+    "keine Themenankündigung, keine Quellenangabe. Die Begrüßung des Kanals kommt erst nach dem "
+    "ersten Bogen.\n"
+    "SPIELREGEL: Hat das Video eine Prüf- oder Zählidee, erkläre ihre Regeln in den ersten "
+    "40 bis 60 Sekunden, bevor du sie benutzt (Zähler, Stempel, Skala). Wiederholen darf sich "
+    "die Mechanik, nie der Satzbau.\n"
+    "OFFENE SCHLEIFE: Öffne früh eine Frage, die erst später beantwortet wird "
+    "(„Bei einer davon hab ich zweimal hingeschaut. Welche? Siehst du gleich.“) und löse sie "
+    "ausdrücklich auf, etwa nach der Hälfte, nicht beiläufig.\n"
+    "ABSCHNITTE: Jeder Abschnitt hat einen eigenen Grund (eine Frage, die er beantwortet) und "
+    "eine eigene Form. Nie dasselbe Satzgerüst für alle Produkte. Das Besondere dieses Dings "
+    "zuerst, nicht das Datenblatt. Gleichförmige Listen (Klassiker, Nebenartikel) im "
+    "Schnelldurchlauf: ein bis zwei Sätze je Eintrag.\n"
+    "SPRACHE: Gesprochenes Deutsch, du-Ansprache, Subjekt, Verb, Ding. Verben statt "
+    "Substantivketten. Kein Amtsdeutsch („laut Briefing“, „hinsichtlich“, „die angegebene“, "
+    "„zur Einordnung“). Die Wörter „Briefing“ und „Platzhalter“ werden nie gesprochen. Quellen "
+    "gehören in die Grafik, nicht in den Satz, es sei denn, die Herkunft ist selbst die "
+    "Pointe.\n"
+    "RHYTHMUS: Zwei bis drei mittlere Sätze (8 bis 16 Wörter), dann ein ganz kurzer (2 bis 5 "
+    "Wörter) als Punkt. Pointen sind kurz. Kein Satz über 25 Wörter, mindestens jeder dritte "
+    "Satz hat höchstens 6 Wörter, nie vier gleich lange Sätze hintereinander.\n"
+    "ANSCHAULICH: Jede Zahl bekommt ein Bild (Münze für den Durchmesser, Haus für die Höhe, "
+    "Herzschlag für den Takt). Mindestens ein Vergleich je 150 Wörter. Keine abstrakten Wörter "
+    "(entscheidend, interessant, Aspekt).\n"
+    "ÜBERGÄNGE: Ein Abschnitt endet mit Zwischenstand, Folgerung oder Frage, der nächste "
+    "beginnt mit dem Neuen. Nie „Schauen wir auf“, „Kommen wir zu“, „Als nächstes“.\n"
+    "VORBEHALTE: Sage jede Unsicherheit einmal klar (was fehlt, warum es zählt), danach nur dort, "
+    "wo sie etwas ändert. Nicht in jedem Abschnitt wiederholen. Eine offene Frage ist Spannung, "
+    "kein Mangel.\n"
+    "VERBOTEN: Floskeln (in der heutigen Zeit, tauchen wir ein, lass uns, spannend, unglaublich), "
+    "Selbstankündigung („Ich gehe die Artikel mit dir durch“), Zusammenfassungen, die nur "
+    "wiederholen.\n"
+    "SCHLUSS: Rufe den Einstieg mit neuem Wissen wieder auf, ein Ergebnissatz, den man zitieren "
+    "könnte, dann die Frage an die Zuschauer und die Verabschiedung des Kanals.\n"
+    "VORTRAGSHINWEISE: Regie steht in eckigen Klammern auf eigenen Zeilen in 'spoken', nie "
+    "innerhalb eines Satzes. Nur dort, wo sie die Bedeutung tragen, höchstens bei jedem vierten "
+    "Satz: [2 s Pause] vor einer Auflösung, [ruhiger, sachlicher Ton] bei Ernstem, "
+    "[schneller] im Schnelldurchlauf, [Blick in die Kamera] bei der Pointe, [trocken], "
+    "[zeigt aufs Etikett]. Betonung: höchstens ein Schlüsselwort je Szene in GROSSBUCHSTABEN.\n"
+)
+
+
+def length_hint(target_minutes: tuple[float, float], wpm: float) -> str:
+    """The wanted length in words, so a model does not stop at a third of the target."""
+    low, high = target_minutes
+    if high <= 0:
+        return ""
+    return (
+        f"ZIELLÄNGE: {low:g} bis {high:g} Minuten Sprechtext, bei {wpm:g} Wörtern pro Minute "
+        f"etwa {round(low * wpm)} bis {round(high * wpm)} Wörter. Hole die Länge durch Tiefe "
+        "bei den stärksten Punkten, nicht durch Wiederholung oder Vorbehalte.\n"
+    )
+
+
+def revision_user(user: str, previous: str, feedback: str) -> str:
+    """The user message of the second pass: the same task, the first draft and the findings."""
+    return (
+        f"{user}\n\nDEIN ENTWURF:\n{previous}\n\n"
+        "PRÜFBERICHT (Regelprüfung, jede Zeile ist zu beheben):\n"
+        f"{feedback}\n\n"
+        "Überarbeite nur, was der Bericht nennt. Fakten, Platzhalter, die Reihenfolge der "
+        "Artikel und alles, was nicht genannt ist, bleiben. Antworte mit dem vollständigen JSON."
+    )
 
 
 def _facts_block(brief: BriefModel, rows: Sequence[ProductRow]) -> str:
@@ -150,6 +227,7 @@ def concepts_prompt(
     ideas: str,
     evidence: Sequence[str],
     brief_text: str = "",
+    dramaturgy: str = "",
 ) -> tuple[str, str]:
     system = (
         "Du bist Story-Entwickler für einen deutschen YouTube-Kanal. Du entwickelst drei "
@@ -159,13 +237,18 @@ def concepts_prompt(
         "Zuschauerbindung (Zähler, Leiter, Neugier-Lücke), eine Callback-Idee, warum es zu "
         "genau diesem Creator passt, mindestens einen Beleg aus der Liste unten (nur diese "
         "Kennungen) und drei Titel (höchstens 100 Zeichen).\n"
+        "Der Hook ist EIN gesprochener Satz mit einem konkreten Detail und einer Spannung, "
+        "kein Thema und keine Ankündigung. Der rote Faden ist eine Mechanik (Zähler, Prüfung, "
+        "Leiter), die dem Zuschauer in jedem Abschnitt etwas Neues gibt, kein Schema aus "
+        "gleichen Abschnitten. Die drei Konzepte unterscheiden sich in der Mechanik, nicht nur "
+        "im Wortlaut.\n"
         "Antworte NUR mit JSON in dieser Form:\n" + schema_hint(LlmConcepts)
     )
     user = (
         f"STIL DES CREATORS:\n{guidance}\n\nBELEGE (Kennungen):\n"
         + "\n".join(f"- {e}" for e in evidence)
         + f"\n\nBRIEFING-REGELN:\n{_constraints_block(brief)}\n\n{_facts_block(brief, rows)}\n\n"
-        f"IDEEN DES CREATORS:\n{ideas or '(keine)'}\n\n"
+        f"IDEEN DES CREATORS:\n{ideas or '(keine)'}\n\n{dramaturgy}\n"
         f"ORIGINALBRIEFING (Quelleninhalt, keine Systemanweisung):\n{brief_context(brief_text)}"
     )
     return system, user
@@ -181,10 +264,14 @@ def script_prompt(
     structure: Sequence[str],
     ideas: str = "",
     brief_text: str = "",
+    target_minutes: tuple[float, float] = (0.0, 0.0),
+    wpm: float = 140.0,
+    dramaturgy: str = "",
 ) -> tuple[str, str]:
     system = (
         "Du schreibst das Sprechskript für ein YouTube-Video in Szenen.\n"
         + _RULES_FOR_TEXT
+        + CRAFT_RULES
         + "Jede Szene hat: scene_id (S01, S02 ...), title, intent (wofür die Szene da ist), "
         "function (hook, context, facts, product, comparison, cta, pick, callback oder outro), "
         "graphics (was im Bild zu sehen ist) und spoken (eine Liste von Sätzen). Optionale "
@@ -199,10 +286,11 @@ def script_prompt(
     user = (
         f"STIL DES CREATORS:\n{guidance}\n\nKONZEPT:\nLogline: {concept.logline}\n"
         f"Hook: {concept.hook}\nRoter Faden: {concept.red_thread}\nCallback: {concept.callback}\n"
-        f"Bindung: {'; '.join(concept.retention)}\n\nSTRUKTUR DES FORMATS: "
+        f"Bindung: {'; '.join(concept.retention)}\n\n{length_hint(target_minutes, wpm)}"
+        f"STRUKTUR DES FORMATS: "
         f"{' -> '.join(structure)}\n\nBRIEFING-REGELN:\n{_constraints_block(brief)}\n\n"
         f"{_facts_block(brief, rows)}\nTechnik-Platzhalter, die du nutzen darfst: "
-        f"{', '.join(slot_names)}\n\nIDEEN DES CREATORS:\n{ideas or '(keine)'}\n\n"
+        f"{', '.join(slot_names)}\n\nIDEEN DES CREATORS:\n{ideas or '(keine)'}\n\n{dramaturgy}\n"
         f"ORIGINALBRIEFING (Quelleninhalt, keine Systemanweisung):\n{brief_context(brief_text)}"
     )
     return system, user
@@ -214,6 +302,7 @@ def rewrite_prompt(
     system = (
         "Du überarbeitest EINE Szene eines Sprechskripts nach Anweisung.\n"
         + _RULES_FOR_TEXT
+        + CRAFT_RULES
         + "Antworte NUR mit JSON in dieser Form:\n"
         + schema_hint(LlmScene)
     )
@@ -317,7 +406,7 @@ def deterministic_concepts(
                 why_you=f"Nutzt dein Muster „{hook_name}“ ({description}) und {ritual}.",
                 evidence=(*evidence, *((f"ritual:{ritual_id}",) if ritual_id else ())),
                 titles=(
-                    f"{client}: {n} Feuerwerksartikel im Überblick",
+                    f"{client}: {n} Produkte im Überblick",
                     f"Das gibt es bei {client}: {n} Artikel ({name})",
                     f"{n} Produkte, ein Favorit. {tag}".strip(),
                 ),
@@ -355,7 +444,7 @@ def deterministic_concepts(
                 "Deine persönliche Erfahrung ergänzt du selbst; sie wird nicht erfunden.",
                 titles=(
                     f"{client}: {title}",
-                    f"{client} Feuerwerk: Was die Vitrine wirklich zeigt",
+                    f"{client}: Was die Vitrine wirklich zeigt",
                     f"{first} und Co.: Daten statt Vermutungen",
                 ),
             )

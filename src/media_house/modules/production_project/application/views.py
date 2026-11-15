@@ -15,6 +15,7 @@ from media_house.modules.production_project.domain.compliance import (
     lint_script,
     qc_timeline,
 )
+from media_house.modules.production_project.domain.craft import CraftReport, evaluate_script
 from media_house.modules.production_project.domain.facts import ProductRow, number_of, products
 from media_house.modules.production_project.domain.project import Project
 from media_house.modules.production_project.domain.script import Script, parse_script
@@ -116,16 +117,32 @@ class ScriptReport:
     findings: tuple[Finding, ...]
     lengths: tuple[SceneLength, ...]
     seconds: float
+    #: How the script sounds and holds attention (rules in ``domain/craft.py``); advisory.
+    craft: CraftReport | None = None
 
 
-def script_report(project: Project, style: StyleFacts) -> ScriptReport:
-    """The live lint of a script and its length estimate."""
+def style_with_brief_target(project: Project, style: StyleFacts) -> StyleFacts:
+    """The style, with the target length the brief states (it beats the format's default)."""
     facts = {fact.key: fact for fact in project.facts}
     low_fact, high_fact = facts.get("target_minutes_min"), facts.get("target_minutes_max")
     if low_fact is not None and high_fact is not None:
         low, high = number_of(low_fact), number_of(high_fact)
         if low is not None and high is not None and 0 < low <= high:
-            style = replace(style, target_minutes=(float(low), float(high)))
+            return replace(style, target_minutes=(float(low), float(high)))
+    return style
+
+
+def craft_report(project: Project, style: StyleFacts) -> CraftReport:
+    """The craft evaluation of the script as it will be spoken."""
+    style = style_with_brief_target(project, style)
+    return evaluate_script(
+        spoken_script(project), wpm=style.wpm or DEFAULT_WPM, target_minutes=style.target_minutes
+    )
+
+
+def script_report(project: Project, style: StyleFacts) -> ScriptReport:
+    """The live lint of a script and its length estimate."""
+    style = style_with_brief_target(project, style)
     spoken = spoken_script(project)
     lengths = lengths_of(project, style)
     seconds = total_seconds(lengths)
@@ -137,7 +154,10 @@ def script_report(project: Project, style: StyleFacts) -> ScriptReport:
         target_minutes=style.target_minutes,
     )
     found = lint_script(spoken, ctx, estimated_seconds=seconds)
-    return ScriptReport(apply_overrides(found, project.overrides), lengths, seconds)
+    craft = evaluate_script(
+        spoken, wpm=style.wpm or DEFAULT_WPM, target_minutes=style.target_minutes
+    )
+    return ScriptReport(apply_overrides(found, project.overrides), lengths, seconds, craft)
 
 
 def fact_map(facts: tuple[Fact, ...]) -> dict[str, Fact]:

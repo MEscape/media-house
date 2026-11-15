@@ -369,8 +369,8 @@ def _background(slug: str) -> AssetRequirement:
         slug,
         "background",
         Role.BACKGROUND,
-        "Feuerwerk im Hintergrund",
-        "Ein langes Video von Feuerwerk am Nachthimmel, ohne Personen.",
+        "Hintergrundvideo",
+        "Ein langes Video ohne Personen, das ruhig hinter Grafiken laufen kann.",
         (
             "Mindestens fünf Minuten am Stück.",
             "Nur eigenes Material oder mit Lizenznachweis.",

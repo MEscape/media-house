@@ -4,6 +4,14 @@ From a client brief and the creator's raw material to a fully prepared, complian
 YouTube project in the creator's style. Spec: the "Brief-to-Cut" implementation prompt.
 No thumbnails, no music or sound-effect requests, no auto-publishing.
 
+## Script craft (November 2026)
+
+Generated scripts are now written to a fixed craft (`prompts.CRAFT_RULES`), scored by rules
+(`domain/craft.py`, shown in the live lint as `ScriptReport.craft`) and revised once with the
+findings when a model wrote them. Research, diagnosis, scorecard and open limits:
+[docs/script-craft/research.md](script-craft/research.md). Score any transcript with
+`uv run --no-sync python scripts/evaluate_script_craft.py <file> --target 12 20 --passages`.
+
 ## ALDI audit and repair (November 2026)
 
 The original implementation was validated with a synthetic Lidl fixture. The supplied real ALDI

@@ -78,13 +78,13 @@ def _titles(i: MetadataInputs) -> tuple[str, ...]:
     ]
     n = len(products(i.facts))
     client = i.brief.client or "dem Kanal"
-    fallback = f"Das gibt es bei {client}: {n} Feuerwerksartikel" if n else f"{client}: Feuerwerk"
+    fallback = f"Das gibt es bei {client}: {n} Produkte" if n else f"{client}: {i.brief.campaign}"
     return tuple(safe[:5]) or (fallback[:MAX_TITLE],)
 
 
 def _hashtags(i: MetadataInputs) -> tuple[str, ...]:
     mandatory = [e.text for e in i.brief.mandatory if e.kind is ElementKind.HASHTAG]
-    extra = ["#Feuerwerk", "#Silvester"]
+    extra = [tag for tag in i.extra_tags if tag.startswith("#")]
     seen: dict[str, str] = {}
     for tag in (*mandatory, *extra):
         seen.setdefault(tag.casefold(), tag)
@@ -163,9 +163,7 @@ def _tags(i: MetadataInputs) -> tuple[str, ...]:
         *(r.name for r in products(i.facts)),
         i.brief.client,
         i.brief.campaign,
-        "Feuerwerk",
-        "Silvester",
-        *i.extra_tags,
+        *(t.lstrip("#") for t in i.extra_tags),
     ]
     tags: list[str] = []
     seen: set[str] = set()

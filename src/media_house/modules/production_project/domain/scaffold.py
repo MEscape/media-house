@@ -110,9 +110,8 @@ def _build(i: ScaffoldInputs) -> Script:
         "hook",
         "Titelkarte mit der Zahl der Produkte",
         [
-            concept.hook
-            if concept
-            else "Heute geht es um {{fact:product_count}} Feuerwerksartikel. {AUFHAENGER_HOOK}"
+            concept.hook if concept else "{{fact:product_count}} Produkte. {AUFHAENGER_HOOK}",
+            "[kurze Pause, Blick in die Kamera]",
         ],
     )
     scene(
@@ -122,13 +121,11 @@ def _build(i: ScaffoldInputs) -> Script:
         "context",
         "",
         [
-            "Ich gehe die Artikel mit dir durch: Was steht auf der Verpackung, "
-            "was lässt sich vergleichen und was ist noch offen?",
-            "Nicht jeder neue Name bedeutet automatisch einen neuen Effekt. "
-            "Dafür müssen Aufbau und Daten zusammenpassen."
+            "Mich interessiert, was auf der Verpackung steht und was sich damit vergleichen lässt.",
+            "Ein neuer Name sagt noch nichts über den Effekt."
             if editorial
-            else "Wir vergleichen die Artikel innerhalb dieses Angebots. "
-            "Nicht nur nach dem Preis: Entscheidend ist, was du am Himmel sehen willst.",
+            else "Wir vergleichen die Artikel nur untereinander. Der Preis ist ein Argument, "
+            "aber nicht das einzige: Es zählt, was du am Himmel sehen willst.",
         ],
     )
     scene(
@@ -153,11 +150,9 @@ def _build(i: ScaffoldInputs) -> Script:
                 []
                 if all_prices
                 else [
-                    "Aktuelle Preise liegen im Briefing noch nicht vor. "
-                    "Deshalb gibt es hier noch keine Preisrangliste "
-                    "und keine Kaufempfehlung nach Budget.",
-                    "Vorjahrespreise sind nur eine Orientierung für den Rückblick. "
-                    "Sie sind keine Zusage für diese Saison.",
+                    "Preise gibt es noch keine. Darum auch keine Preisrangliste, "
+                    "die trage ich nach, sobald sie da sind.",
+                    "Vorjahrespreise sind nur ein Anker, keine Zusage für diese Saison.",
                 ]
             ),
         ]
@@ -165,42 +160,52 @@ def _build(i: ScaffoldInputs) -> Script:
             "Die Angaben aus dem Briefing gleichen wir vor der Veröffentlichung mit den Quellen ab."
         ],
     )
-    for row in detail_rows:
+
+    def opener(k: int, n: int, name: str) -> str:
+        if k == 1:
+            return f"Los geht's mit {name}."
+        if k == n and n > 2:
+            return f"Zuletzt: {name}."
+        return (f"Nummer {k}: {name}.", f"Dann {name}.", f"{name} ist der nächste Kandidat.")[k % 3]
+
+    for k, row in enumerate(detail_rows, start=1):
         s = row.subject
+        details = [
+            "{{fact:" + f"{stem}_{s}" + "}}"
+            for stem in ("shots", "kaliber", "duration")
+            if f"{stem}_{s}" in known
+        ]
+        mass_line = (
+            f"Dazu {{{{fact:effektmasse_{s}}}}} Effektmasse. [VERIFY]"
+            if f"effektmasse_{s}" in known
+            else f"Effektmasse: {fact_or_slot('effektmasse', s, 'Gramm')}."
+        )
+        effect = source_description(f"effekt_{s}")
+        facts_lines = [
+            *([f"{', '.join(details)}. [VERIFY]"] if details else []),
+            *([f"Der Preis: {{{{fact:price_{s}}}}}."] if row.price is not None else []),
+            mass_line,
+            f"Der Effekt: {effect}. [VERIFY]"
+            if effect
+            else f"Der Effekt: {fact_or_slot('effekt', s)}.",
+        ]
+        note = source_description(f"assessment_{s}")
+        verdict = (
+            [f"{note} [VERIFY]"]
+            if note
+            else [f"Meine Einordnung zu {row.name}: {{{slot_key('einordnung', s)}}}."]
+        )
+        # The special thing first for every second article: no two scenes share one shape.
+        body = [*verdict, *facts_lines] if k % 2 == 0 and note else [*facts_lines, *verdict]
         scene(
             next(sid),
             row.name,
-            f"{row.name} vorstellen: Preis, Aufbau und Effekt.",
+            f"{row.name}: was daran besonders ist, mit Zahl und Bild.",
             "product",
             f"Packshot {row.name}; Datenkarte mit Quellenstatus. "
             + (f"Preis {{{{fact:price_{s}}}}}. " if row.price is not None else "Preis: offen. ")
             + "Nur vorhandene Werte zeigen; fehlende Angaben nicht ergänzen.",
-            [
-                f"Schauen wir auf {row.name}."
-                + (f" Der Preis: {{{{fact:price_{s}}}}}." if row.price is not None else ""),
-                f"Laut Briefing sind es {fact_or_slot('shots', s, 'Schuss')}. [VERIFY]",
-                "Das angegebene Kaliber liegt bei "
-                f"{fact_or_slot('kaliber', s, 'Millimetern')}. [VERIFY]",
-                f"Die Effektmasse: {fact_or_slot('effektmasse', s, 'Gramm')}. [VERIFY]",
-                *(
-                    [f"Die angegebene Brenndauer: {{{{fact:duration_{s}}}}}. [VERIFY]"]
-                    if f"duration_{s}" in known
-                    else []
-                ),
-                (
-                    f"Laut Briefing: {source_description(f'effekt_{s}')}. [VERIFY]"
-                    if source_description(f"effekt_{s}")
-                    else f"Der Effekt: {fact_or_slot('effekt', s)}."
-                ),
-                *(
-                    [
-                        "Zur Einordnung laut Briefing: "
-                        f"{source_description(f'assessment_{s}')} [VERIFY]"
-                    ]
-                    if source_description(f"assessment_{s}")
-                    else [f"Für die Einordnung von {row.name}: {{{slot_key('einordnung', s)}}}."]
-                ),
-            ],
+            [opener(k, len(detail_rows), row.name), *body],
         )
     if overview_rows:
         names = ", ".join(row.name for row in overview_rows)
@@ -211,11 +216,11 @@ def _build(i: ScaffoldInputs) -> Script:
             "product",
             "Übersicht mit allen Namen und Bildern; fehlende Daten als offen kennzeichnen",
             [
-                f"Außerdem nennt das Briefing diese Artikel: {names}. [VERIFY]",
-                "Für diese Übersicht liegen noch keine vollständigen aktuellen Daten vor. "
-                "Deshalb übernehme ich hier keine Schusszahlen oder Preise aus dem Vorjahr.",
-                "Sobald die aktuellen Angaben vorliegen, ergänzen wir den Vergleich. "
-                "Ob ein Artikel in deiner Region verfügbar ist, bleibt bis dahin offen.",
+                "[schneller, Schnelldurchlauf]",
+                f"Dazu kommen die Klassiker: {names}. [VERIFY]",
+                "Zu denen habe ich noch keine aktuellen Daten, also nehme ich nichts "
+                "aus dem Vorjahr mit.",
+                "Ob sie bei dir im Regal stehen, zeigt der Prospekt.",
             ],
         )
     scene(
@@ -231,11 +236,8 @@ def _build(i: ScaffoldInputs) -> Script:
         ]
         if all_prices
         else [
-            "Ein fairer Preisvergleich braucht aktuelle Preise. "
-            "Sobald sie vorliegen, können wir Kosten pro Schuss "
-            "und pro Gramm Effektmasse berechnen.",
-            "Bis dahin vergleiche ich die belegten Eigenschaften. "
-            "Eine niedrige Schusszahl bedeutet nicht automatisch weniger Wirkung.",
+            "Mit Preisen rechne ich dir Kosten pro Schuss und pro Gramm Effektmasse aus.",
+            "Bis dahin zählt, was belegt ist. Und wenig Schuss heißt nicht wenig Wirkung.",
         ],
     )
     scene(
@@ -253,8 +255,8 @@ def _build(i: ScaffoldInputs) -> Script:
         or [
             "Für den Technikvergleich brauchen wir Schusszahl, Kaliber und Effektmasse zusammen. "
             "Fehlen diese Angaben, bleibt die Bewertung offen.",
-            "Eine Ähnlichkeit auf dem Karton ist noch kein Beweis für eine Umlabelung. "
-            "Dafür müssen die Daten und die Herkunft überprüfbar zusammenpassen."
+            "Ein ähnlicher Karton ist noch kein Beweis für eine Umlabelung. "
+            "Dazu müssen Daten und Herkunft zusammenpassen."
             if editorial
             else "Wirkung und Aufbau zählen zusammen. Die Zahlen allein sagen noch nicht alles.",
         ],
@@ -272,11 +274,8 @@ def _build(i: ScaffoldInputs) -> Script:
         ]
         if online
         else [
-            "Das ist der aktuelle Stand, noch keine vollständige Marktübersicht. "
-            "Für eine endgültige Einordnung fehlen aktuelle Preise und bestätigte Listungen.",
-            "Wenn die Prospekte da sind, vergleichen wir die Regionen "
-            "und ergänzen die offenen Daten. "
-            "Eine fehlende Angabe ist dabei noch kein Beleg, dass ein Artikel gestrichen wurde.",
+            "Das ist der Stand heute. Die Prospekte bringen Preise und Regionen.",
+            "Und: Fehlt ein Artikel in der Vitrine, heißt das noch nicht, dass er gestrichen ist.",
         ],
     )
     if i.spedition_block:
@@ -314,7 +313,7 @@ def _build(i: ScaffoldInputs) -> Script:
         "Den Sicherheitshinweis sagen.",
         "facts",
         "",
-        [safety or "{SICHERHEITSHINWEIS}"],
+        ["[ruhiger, sachlicher Ton]", safety or "{SICHERHEITSHINWEIS}"],
     )
     scene(
         next(sid),
@@ -323,14 +322,15 @@ def _build(i: ScaffoldInputs) -> Script:
         "callback",
         "",
         [
-            "Neu auf dem Karton heißt also noch nicht automatisch neu am Himmel. "
-            "Entscheidend sind die belegten Daten. Alles andere bleibt bis zur Prüfung offen."
+            "[2 s Pause]",
+            "Neu auf dem Karton heißt also noch lange nicht neu am Himmel. "
+            "Was belegt ist, steht oben. Der Rest bleibt eine Frage, bis der Prospekt antwortet."
             if editorial
             else (
                 concept.callback
                 if concept and not concept.concept_id.startswith("det-")
                 else "{CALLBACK}"
-            )
+            ),
         ],
     )
     scene(
