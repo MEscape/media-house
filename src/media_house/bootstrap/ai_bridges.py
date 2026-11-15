@@ -19,7 +19,10 @@ from media_house.modules.revision_engine.application.contracts import RevisionAd
 from media_house.modules.screen_recording_intelligence.application.contracts import (
     ScreenSemanticSlot,
 )
-from media_house.modules.thumbnail_design.application.contracts import ThumbnailAdvisorSlot
+from media_house.modules.thumbnail_design.application.contracts import (
+    Advice,
+    ThumbnailAdvisorSlot,
+)
 from media_house.modules.video_intelligence.application.contracts import (
     RemoteVisionRegistry,
     VisionImageInput,
@@ -188,6 +191,119 @@ class _ThumbnailCopyBridge:
         )
 
 
+class _ThumbnailCreativeBridge:
+    """Creative-director advice for the Thumbnail Studio through the budgeted AI router."""
+
+    def __init__(self, container: Container) -> None:
+        self._container = container
+
+    def _json(
+        self,
+        profile: TaskProfile,
+        system: str,
+        payload: dict[str, object],
+        *,
+        picture: Path | None = None,
+        required: tuple[str, ...] = (),
+    ) -> Advice | None:
+        gen = _try_resolve(self._container, TaskTextGenerator)
+        if gen is None or not gen.is_enabled(profile) or gen.unavailable(profile) is not None:
+            return None
+        images: tuple[ImageFramePart, ...] = ()
+        if picture is not None:
+            encoded = _jpeg_base64(picture)
+            if encoded is None:
+                return None
+            images = (ImageFramePart(mime_type="image/jpeg", data_base64=encoded),)
+        try:
+            outcome = gen.generate_for_task(
+                profile,
+                system,
+                json.dumps(payload, sort_keys=True, ensure_ascii=False),
+                CancellationToken(),
+                images=images,
+                validator=json_object_validator(required_keys=required),
+                prompt_version="1",
+                schema_version="1",
+            )
+            parsed = json.loads(outcome.text)
+        except (MediaHouseError, ValueError, TypeError) as exc:
+            _log.debug("Thumbnail advice skipped", error=str(exc))
+            return None
+        return parsed if isinstance(parsed, dict) else None
+
+    def concepts(self, brief: Advice) -> Advice | None:
+        return self._json(
+            TaskProfile.CREATIVE_LONGFORM,
+            "You are the creative director of a German fireworks YouTube channel (MEsc). Write "
+            "thumbnail words for three different concepts. Words must be German, punchy, true to "
+            "the title, 1-2 lines, max 3 words and 14 characters per line. 'accent' is the one "
+            "word (or part of a word) to colour. 'hook' is one sentence on the curiosity gap. "
+            'Return JSON only: {"concepts": [{"lines": ["..."], "accent": "...", "hook": "..."}]}.',
+            dict(brief),
+            required=("concepts",),
+        )
+
+    def describe_reaction(self, picture: Path) -> Advice | None:
+        return self._json(
+            TaskProfile.VISION_MULTIMODAL,
+            "Describe the person's reaction for a thumbnail library. expression is one of "
+            "shocked, excited, pointing, confused, suspicious, thinking, laughing, smiling, "
+            "serious, disappointed, scared, neutral, other. gaze is where they look as seen in "
+            "the picture: camera, left, right, up, down. gesture: a few words or empty. "
+            'Return JSON only: {"expression": "...", "gaze": "...", "gesture": "..."}.',
+            {},
+            picture=picture,
+            required=("expression", "gaze"),
+        )
+
+    def describe_reference(self, picture: Path) -> Advice | None:
+        return self._json(
+            TaskProfile.VISION_MULTIMODAL,
+            "Analyse this YouTube thumbnail's design. face_side: left, right or none. "
+            "text_position: top or bottom. words: how many words of text. objects: how many "
+            "main objects. notes: up to 4 short reasons why it works. "
+            'Return JSON only: {"face_side": "...", "text_position": "...", "words": 0, '
+            '"objects": 0, "notes": ["..."]}.',
+            {},
+            picture=picture,
+            required=("face_side", "text_position"),
+        )
+
+    def critique(self, picture: Path, context: Advice) -> tuple[str, ...]:
+        advice = self._json(
+            TaskProfile.VISION_MULTIMODAL,
+            "You are a strict YouTube thumbnail critic. Look at the thumbnail as a phone viewer "
+            "would (small). Give up to 4 short, concrete notes on what is weak, confusing or "
+            "unreadable, and what to change. Do not predict click-through rates. "
+            'Return JSON only: {"notes": ["..."]}.',
+            dict(context),
+            picture=picture,
+            required=("notes",),
+        )
+        notes = advice.get("notes") if advice else None
+        if not isinstance(notes, list):
+            return ()
+        return tuple(str(n).strip() for n in notes[:4] if str(n).strip())
+
+
+def _jpeg_base64(path: Path, side: int = 768) -> str | None:
+    import base64
+    from io import BytesIO
+
+    from PIL import Image
+
+    try:
+        with Image.open(path) as im:
+            rgb = im.convert("RGB")
+    except OSError:
+        return None
+    rgb.thumbnail((side, side))
+    buffer = BytesIO()
+    rgb.save(buffer, format="JPEG", quality=85)
+    return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
 class _RevisionAdviceBridge:
     def __init__(self, container: Container) -> None:
         self._container = container
@@ -250,6 +366,7 @@ class AiBridgeModule:
             cap.advisor = _CaptionStylingBridge(container)
         if (thumb := _try_resolve(container, ThumbnailAdvisorSlot)) is not None:
             thumb.advisor = _ThumbnailCopyBridge(container)
+            thumb.creative = _ThumbnailCreativeBridge(container)
         if (rev := _try_resolve(container, RevisionAdvisorSlot)) is not None:
             rev.advisor = _RevisionAdviceBridge(container)
         if (scr := _try_resolve(container, ScreenSemanticSlot)) is not None:

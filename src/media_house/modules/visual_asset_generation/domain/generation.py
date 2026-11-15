@@ -21,6 +21,9 @@ class GenerationKind(StrEnum):
     CONCEPT_VISUAL = "concept_visual"
     DECORATIVE_BACKGROUND = "decorative_background"
     EXPLANATORY_ELEMENT = "explanatory_element"
+    #: The channel owner's own reaction poses, made ONLY from the owner's own photos (identity
+    #: references). Marked AI-generated like everything else; the owner approves each one.
+    CREATOR_REACTION = "creator_reaction"
     # Declared so they can be refused explicitly; never generated:
     LOGO = "logo"
     PRODUCT_PHOTO = "product_photo"
@@ -53,6 +56,8 @@ class GenerationRequest:
     seed: int | None = None
     #: The b-roll ``CoverageGap.gap_id`` this would close, if any.
     gap_id: str | None = None
+    #: Local reference pictures the generator must follow (identity of a creator reaction).
+    references: tuple[str, ...] = ()
 
     def to_config(self) -> dict[str, JsonValue]:
         return {
@@ -65,6 +70,7 @@ class GenerationRequest:
             "height": self.height,
             "seed": self.seed,
             "gap_id": self.gap_id,
+            "references": len(self.references),
         }
 
 
@@ -96,7 +102,9 @@ def generation_problems(request: GenerationRequest, existing_matches: int) -> tu
     problems: list[str] = []
     if request.kind in _REFUSED:
         problems.append(_REFUSED[request.kind])
-    if existing_matches > 0:
+    if request.kind is GenerationKind.CREATOR_REACTION and not request.references:
+        problems.append("a creator reaction is only made from the creator's own photos")
+    if existing_matches > 0 and request.kind is not GenerationKind.CREATOR_REACTION:
         problems.append(
             f"{existing_matches} existing library image(s) match the concept: reuse them"
         )

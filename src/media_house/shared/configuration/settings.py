@@ -87,6 +87,9 @@ class AiSettings(_Section):
     transcription_mode: Literal["auto", "local", "remote"] = "auto"
     image_generation_enabled: bool = False
     image_generation_provider: str = "auto"
+    #: Model for pictures made from reference photos (the owner's reaction poses). Nano Banana
+    #: 2.1 kept the face and haircut closest in the 2026-11-15 comparison (vs Gemini 3 Pro Image).
+    image_reference_model: str = "google/gemini-nano-banana-2.1"
 
     @field_validator("local_server_urls", mode="before")
     @classmethod

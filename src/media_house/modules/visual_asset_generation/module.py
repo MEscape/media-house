@@ -178,4 +178,5 @@ def _build_image_generator(settings: AppSettings) -> ImageGenerator:
         provider=provider,
         api_key_secret=f"{provider}_api_key",
         secret_lookup=lambda name: _secret(settings, name),
+        reference_model=ai.image_reference_model,
     )
