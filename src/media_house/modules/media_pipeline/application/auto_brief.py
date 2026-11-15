@@ -190,9 +190,14 @@ class AutoBriefer:
             )
         ]
         scene: dict[str, str] = {}
+        note: dict[str, str] = {}
         if script:
             parsed = parse_script(script)
             headings = {sc.scene_id: sc.heading for sc in parsed.scenes}
+            notes = {
+                sc.scene_id: " ".join([sc.intent, *(d.text for d in sc.directions)])
+                for sc in parsed.scenes
+            }
             votes: dict[str, dict[str, int]] = {}
             for m in conform(parsed, lines, list(recordings)).matches:
                 if m.scene_id:
@@ -201,6 +206,7 @@ class AutoBriefer:
             for asset_id, count in votes.items():
                 best = min(count, key=lambda sid: (-count[sid], sid))
                 scene[asset_id] = headings.get(best, "")
+                note[asset_id] = notes.get(best, "")
         return tuple(
             Line(
                 asset_id=ln.asset_id,
@@ -208,6 +214,7 @@ class AutoBriefer:
                 end=ln.end,
                 text=ln.text,
                 scene=scene.get(ln.asset_id, ""),
+                scene_note=note.get(ln.asset_id, ""),
             )
             for ln in lines
         )

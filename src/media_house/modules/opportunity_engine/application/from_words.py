@@ -77,6 +77,10 @@ class SuggestResult:
     suggestions: Suggestions
     #: The plan realised as data-filled scene parts on the timeline (``scenes``).
     scenes: tuple[SceneCue, ...] = ()
+    #: Sounds the script's stage directions ask for: (timeline seconds, library category).
+    sounds: tuple[tuple[float, str], ...] = ()
+    #: Optional AI advisory notes (empty when disabled/offline).
+    ai_notes: tuple[str, ...] = ()
 
 
 class SuggestFromWords:
@@ -105,15 +109,16 @@ class SuggestFromWords:
             )
         )
         speech = speech_from_truth(truth, fps=cmd.fps)
-        return SuggestResult(plan, suggest(plan, speech), compose_scenes(plan, speech, cmd))
+        scenes, sounds = compose_scenes(plan, speech, cmd)
+        return SuggestResult(plan, suggest(plan, speech), scenes, sounds)
 
 
 def compose_scenes(
     plan: OpportunityPlan, speech: Speech, cmd: SuggestCommand
-) -> tuple[SceneCue, ...]:
+) -> tuple[tuple[SceneCue, ...], tuple[tuple[float, str], ...]]:
     """The chosen opportunities as scene parts, filled from the verified facts of the script."""
     if not cmd.script_text:
-        return ()
+        return (), ()
     facts = tuple(
         FactIn(f.label, f.value, f.unit, f.entity, f.attribute)
         for f in parse_facts(cmd.script_text)
@@ -146,4 +151,4 @@ def compose_scenes(
             lane=c.lane,
             reason=c.reason,
         )
-    return cues
+    return cues, composer.sound_cues()

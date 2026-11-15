@@ -164,3 +164,21 @@ def test_bare_days_borrow_the_month_of_the_next_date() -> None:
     cmp = SceneComposer(ComposeInput(speech=speech, facts=FACTS, chosen=()))
     days = [(d, m) for d, m, _ in spoken_days(cmp, speech.scenes[0])]
     assert days == [(9, 11), (22, 11)]
+
+
+def test_parts_follow_the_unit_of_a_column_not_its_name() -> None:
+    facts = (
+        FactIn("A Kaliber", Decimal("15"), "mm", "Alpha One", "Kaliber"),
+        FactIn("B Kaliber", Decimal("20"), "mm", "Beta Two", "Kaliber"),
+        FactIn("A Laufzeit", Decimal("80"), "s", "Alpha One", "Laufzeit"),
+        FactIn("B Laufzeit", Decimal("40"), "s", "Beta Two", "Laufzeit"),
+    )
+    speech, words = _speech([("S1", 0.0, "Batterie eins: Alpha One. Kaliber 15 mm und 80 Sekunden.")])
+    nums = (_num(words, "15", "15", "mm", "S1"), _num(words, "80", "80", "s", "S1"))
+    speech = Speech(words=speech.words, scenes=speech.scenes, numbers=nums)
+    composer = SceneComposer(ComposeInput(speech=speech, facts=facts, chosen=()))
+    composer.compose()
+    parts = {c.component: c.spec for c in composer.cues}  # before scheduling thins them
+    bars = parts["bars"]
+    assert bars["title"] == "Kaliber" and bars["unit"] == "mm"
+    assert parts["stopwatch"] == {"seconds": 80, "label": "Laufzeit"}

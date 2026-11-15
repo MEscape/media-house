@@ -164,9 +164,60 @@ def _tokens_of(text: str, scenes: tuple[ScriptScene, ...]) -> list[ScriptToken]:
     return tokens
 
 
+#: Key prefixes of a key/value facts table (Brief-to-Cut writes ``shots_<product>``) -> the
+#: column name a product table would use.
+_KEY_ATTRIBUTES = {
+    "shots": "Schuss", "schuss": "Schuss", "duration": "Brenndauer", "dauer": "Brenndauer",
+    "height": "Effekthöhe", "hoehe": "Effekthöhe", "höhe": "Effekthöhe", "kaliber": "Kaliber",
+    "caliber": "Kaliber", "effektmasse": "Effektmenge", "nem": "Effektmenge",
+    "effektmenge": "Effektmenge", "price": "Preis", "preis": "Preis", "weight": "Gewicht",
+}  # fmt: skip
+_KEY_HEADERS = ("schlüssel", "key", "schluessel")
+#: A value cell: a number with at most a short unit ("100 Schuss", "15 mm", "79,99 €", "ca. 40 m").
+_VALUE_CELL = re.compile(r"^\s*(ca\.\s*|≈\s*|~\s*)?[\d.,]+\s*[^\W\d]{0,8}\.?\s*€?\s*$")
+
+
+def _key_value_facts(rows: list[list[str]]) -> list[Fact]:
+    """A key/value table (``| shots_plasma-pulse | 100 Schuss | S. 2 | nein |``): the product of a
+    slug is the value of its ``product_<slug>`` row; only the value column holds facts."""
+    names = {
+        key.partition("_")[2]: cells[1].strip()
+        for key, *_ in rows
+        for cells in [[key, *_]]
+        if key.casefold().startswith("product_") and len(cells) > 1
+    }
+    out: list[Fact] = []
+    for cells in rows:
+        if len(cells) < 2:
+            continue
+        prefix, sep, slug = cells[0].partition("_")
+        if not sep or prefix.casefold() == "product":
+            continue
+        if not _VALUE_CELL.match(cells[1]):
+            continue  # free text ("Neu laut Forum; Karton druckt 80m ...") is not a value
+        entity = names.get(slug, "")
+        attribute = _KEY_ATTRIBUTES.get(prefix.casefold(), prefix.replace("-", " ").capitalize())
+        for m in extract_mentions(cells[1].split()):
+            if m.unit in ("date", "time"):
+                continue
+            out.append(
+                Fact(
+                    label=f"{entity} {attribute}".strip() if entity else cells[0],
+                    value=m.value,
+                    unit=m.unit,
+                    entity=entity,
+                    attribute=attribute if entity else cells[0],
+                )
+            )
+            break
+    return out
+
+
 def parse_facts(text: str) -> tuple[Fact, ...]:
-    """Numbers from every markdown table: label = row name (+ column header for 2-D tables)."""
+    """Numbers from every markdown table: label = row name (+ column header for 2-D tables). A
+    key/value table (first header "Schlüssel") is read by its keys (``_key_value_facts``)."""
     facts: list[Fact] = []
+    kv_rows: list[list[str]] = []
     header: list[str] = []
     for line in text.splitlines():
         s = line.strip()
@@ -178,6 +229,9 @@ def parse_facts(text: str) -> tuple[Fact, ...]:
             continue
         if not header:
             header = cells
+            continue
+        if header[0].casefold() in _KEY_HEADERS:
+            kv_rows.append(cells)
             continue
         row_label = cells[0]
         two_d = len(header) > 2
@@ -195,6 +249,7 @@ def parse_facts(text: str) -> tuple[Fact, ...]:
                         attribute=col if two_d else row_label,
                     )
                 )
+    facts += _key_value_facts(kv_rows)
     return tuple(facts)
 
 

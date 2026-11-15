@@ -351,6 +351,13 @@ class SfxRule:
         choices=tuple(n.value for n in Need),
     )
     max_seconds: float = knob(3.0, "Longest effect", unit="s", min=0.05, max=30.0, step=0.05)
+    min_seconds: float = knob(0.0, "Shortest effect", unit="s", min=0.0, max=30.0, step=0.05)
+    role: str = knob(
+        "",
+        "Sound slot",
+        "Every moment with the same slot gets the same sound for the whole video (a pop, a short,"
+        " a medium and a long whoosh, an impact). Empty = the first category",
+    )
     soft: bool = knob(False, "Soft (may sit under speech)")
     gain_db: float = knob(0.0, "Extra gain", unit="dB", min=-24.0, max=12.0, step=0.5)
     prefer: tuple[str, ...] = knob(
@@ -377,6 +384,8 @@ def _rule(
     align: SfxAlign = SfxAlign.PEAK,
     need: Need = Need.OPTIONAL,
     max_seconds: float = 3.0,
+    min_seconds: float = 0.0,
+    role: str = "",
     soft: bool = False,
     gain_db: float = 0.0,
     prefer: tuple[str, ...] = (),
@@ -391,6 +400,8 @@ def _rule(
         align=align.value,
         need=need.value,
         max_seconds=max_seconds,
+        min_seconds=min_seconds,
+        role=role,
         soft=soft,
         gain_db=gain_db,
         prefer=prefer,
@@ -404,61 +415,91 @@ _NOT_HIT = ("bell", "glass", "wood", "metal", "soft", "punch", "explosion", "can
 _NOT_WHOOSH = ("sword", "cloth", "paper", "sand", "rocket", "magic", "tunnel", "vacuum", "windy")
 #: The words that say a sound fits (a hit lands, a whoosh passes, a pop is short and dry).
 _HIT = ("bass", "hit", "boom", "cinematic")
-_POP = ("pop", "notification")
 _WHOOSH = ("fast", "whoosh", "transition")
 
 
-#: Restraint by default: no rule for plain cuts or dissolves, high thresholds for captions.
+#: A video's whole sound vocabulary is a handful of slots, each ONE file for the whole video:
+#: ``pop`` (anything that appears), ``whoosh_short`` / ``whoosh_medium`` / ``whoosh_long`` (a
+#: small move, a transition, a full-screen change) and ``impact`` (a hit that lands). Restraint by
+#: default: no rule for plain cuts, dissolves, highlights or counters.
 _G, _T, _C, _E = EventSource.GRAPHICS, EventSource.TRANSITION, EventSource.CAPTION, EventSource.EDIT
+_SHORT, _MEDIUM, _LONG = (0.0, 0.9), (0.9, 1.9), (1.9, 3.6)
+_WH = ("whoosh", "swish_swipe")
 DEFAULT_RULES: Final = (
     _rule(_G, "rank_reveal", "rank reveal accent", ("impact", "cinematic_hit"),
-          need=Need.RECOMMENDED, prefer=_HIT, avoid=_NOT_HIT),
-    _rule(_G, "price_reveal", "price accent", ("pop", "ui_notification"), min_strength=0.7,
-          soft=True, prefer=("ding", "pop", "notification"), avoid=_NOT_UI),
+          need=Need.RECOMMENDED, prefer=_HIT, avoid=_NOT_HIT, role="impact"),
+    _rule(_G, "price_reveal", "price accent", ("pop",), min_strength=0.7, soft=True,
+          max_seconds=0.6, prefer=("dry", "pop"), avoid=_NOT_UI, role="pop"),
     _rule(_G, "pop_in", "graphic pops in", ("pop",), min_strength=0.8, soft=True, gain_db=-3.0,
-          prefer=_POP, avoid=_NOT_UI),
-    _rule(_G, "fly_in", "graphic flies in", ("whoosh", "swish_swipe"), min_strength=0.8,
-          soft=True, gain_db=-3.0, prefer=("small", "fast", "swoosh", "whoosh"),
-          avoid=_NOT_WHOOSH),
+          max_seconds=0.6, prefer=("dry", "pop"), avoid=_NOT_UI, role="pop"),
+    _rule(_G, "fly_in", "graphic flies in", _WH, min_strength=0.8, soft=True, gain_db=-3.0,
+          min_seconds=_SHORT[0], max_seconds=_SHORT[1], prefer=("small", "fast", "whoosh"),
+          avoid=_NOT_WHOOSH, role="whoosh_short"),
     _rule(_G, "drop", "object lands", ("impact", "pop"), min_strength=0.7, prefer=_HIT,
-          avoid=_NOT_HIT),
-    _rule(_G, "counter", "number counts", ("click", "countdown_beeps"), min_strength=0.85,
-          soft=True),
-    _rule(_G, "reveal", "product reveal", ("whoosh", "impact"), min_strength=0.7,
-          need=Need.RECOMMENDED, max_seconds=3.0, prefer=("cinematic", "whoosh", "fast"),
-          avoid=_NOT_WHOOSH),
-    _rule(_G, "showcase", "full-screen card", ("whoosh", "riser"), min_strength=0.7,
-          need=Need.RECOMMENDED, max_seconds=3.0, prefer=("cinematic", "whoosh", "fast"),
-          avoid=_NOT_WHOOSH),
+          avoid=_NOT_HIT, role="impact"),
+    _rule(_G, "reveal", "product reveal", _WH, min_strength=0.7, need=Need.RECOMMENDED,
+          min_seconds=_MEDIUM[0], max_seconds=_MEDIUM[1], prefer=("cinematic", "whoosh", "fast"),
+          avoid=_NOT_WHOOSH, role="whoosh_medium"),
+    _rule(_G, "showcase", "full-screen card", _WH, min_strength=0.7, need=Need.RECOMMENDED,
+          min_seconds=_LONG[0], max_seconds=_LONG[1], prefer=("cinematic", "whoosh", "fast"),
+          avoid=_NOT_WHOOSH, role="whoosh_long"),
     _rule(_G, "typing", "an address is typed", ("typewriter_keyboard",), min_strength=0.5,
           align=SfxAlign.START, soft=True, max_seconds=1.8),
-    _rule(_G, "flash", "pictures flash by", ("camera_shutter", "paper_page_turn"),
-          min_strength=0.5, soft=True, gain_db=-3.0),
-    _rule(_G, "highlight", "highlight accent", ("ui_notification", "click"), min_strength=0.85,
-          soft=True, gain_db=-3.0),
+    # what a scene part does, heard (media_pipeline maps each part to one of these)
+    _rule(_G, "register", "basket total changes", ("cash_register",), min_strength=0.6,
+          soft=True, gain_db=-4.0, max_seconds=1.6, role="register"),
+    _rule(_G, "counter", "a figure counts up", ("click", "ui_notification"), min_strength=0.6,
+          soft=True, gain_db=-6.0, max_seconds=0.5, prefer=("click", "tick", "select"),
+          avoid=_NOT_UI, role="tick"),
+    _rule(_G, "tick", "a clock or timer runs", ("click",), min_strength=0.6, soft=True,
+          gain_db=-6.0, max_seconds=0.5, prefer=("tick", "click"), avoid=_NOT_UI, role="tick"),
+    _rule(_G, "notify", "a chip or notice appears", ("ui_notification", "pop"),
+          min_strength=0.6, soft=True, gain_db=-5.0, max_seconds=1.2, avoid=_NOT_UI,
+          role="notify"),
     _rule(_G, "logo_sting", "channel sting", ("jingle_stinger",), min_strength=0.5,
           align=SfxAlign.START, need=Need.RECOMMENDED, max_seconds=8.0),
     # transition kinds exactly as transition_engine publishes them (``TransitionKind`` values)
-    _rule(_T, "zoom", "zoom transition", ("whoosh", "swish_swipe"), min_strength=0.6,
-          prefer=_WHOOSH, avoid=_NOT_WHOOSH),
-    _rule(_T, "whip_pan", "whip transition", ("whoosh", "swish_swipe"), min_strength=0.6,
-          prefer=_WHOOSH, avoid=_NOT_WHOOSH),
-    _rule(_T, "slide", "slide transition", ("swish_swipe",), min_strength=0.7, soft=True),
-    _rule(_T, "push", "push transition", ("swish_swipe",), min_strength=0.7, soft=True),
-    _rule(_T, "wipe", "wipe transition", ("swish_swipe",), min_strength=0.7, soft=True),
-    _rule(_T, "flash", "flash transition", ("cinematic_hit", "impact"), min_strength=0.8),
+    _rule(_T, "zoom", "zoom transition", _WH, min_strength=0.6, min_seconds=_MEDIUM[0],
+          max_seconds=_MEDIUM[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH, role="whoosh_medium"),
+    _rule(_T, "whip_pan", "whip transition", _WH, min_strength=0.6, min_seconds=_MEDIUM[0],
+          max_seconds=_MEDIUM[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH, role="whoosh_medium"),
+    _rule(_T, "slide", "slide transition", _WH, min_strength=0.7, soft=True,
+          min_seconds=_SHORT[0], max_seconds=_SHORT[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH,
+          role="whoosh_short"),
+    _rule(_T, "push", "push transition", _WH, min_strength=0.7, soft=True,
+          min_seconds=_SHORT[0], max_seconds=_SHORT[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH,
+          role="whoosh_short"),
+    _rule(_T, "wipe", "wipe transition", _WH, min_strength=0.7, soft=True,
+          min_seconds=_SHORT[0], max_seconds=_SHORT[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH,
+          role="whoosh_short"),
+    _rule(_T, "flash", "flash transition", ("cinematic_hit", "impact"), min_strength=0.8,
+          prefer=_HIT, avoid=_NOT_HIT, role="impact"),
     _rule(_T, "glitch", "glitch transition", ("glitch",), min_strength=0.6),
     _rule(_T, "zoom_tunnel", "zoom tunnel into the membership plug", ("whoosh",),
-          min_strength=0.5),
-    _rule(_T, "pixel_dissolve", "pixel dissolve into the end screen", ("swish_swipe", "whoosh"),
-          min_strength=0.5, soft=True, gain_db=-3.0),
+          min_strength=0.5, min_seconds=_LONG[0], max_seconds=_LONG[1], role="whoosh_long"),
+    _rule(_T, "pixel_dissolve", "pixel dissolve into the end screen", _WH, min_strength=0.5,
+          soft=True, gain_db=-3.0, min_seconds=_LONG[0], max_seconds=_LONG[1],
+          avoid=_NOT_WHOOSH, role="whoosh_long"),
     _rule(_C, "emoji", "emoji pop", ("pop",), min_strength=0.85, soft=True, gain_db=-4.0,
-          prefer=_POP, avoid=_NOT_UI),
+          max_seconds=0.6, prefer=("dry", "pop"), avoid=_NOT_UI, role="pop"),
     # a lighter, drier pop than the emoji's: a word is a smaller moment than a picture
-    _rule(_C, "keyword", "key word emphasis", ("pop", "click"), min_strength=0.9, soft=True,
-          gain_db=-6.0, prefer=("dry", "pop"), avoid=_NOT_UI),
-    _rule(_E, "section_change", "section change", ("whoosh", "swish_swipe"), min_strength=0.75,
-          prefer=_WHOOSH, avoid=_NOT_WHOOSH),
+    _rule(_C, "keyword", "key word emphasis", ("pop",), min_strength=0.9, soft=True,
+          gain_db=-6.0, max_seconds=0.6, prefer=("dry", "pop"), avoid=_NOT_UI, role="pop"),
+    # sounds the script's stage directions ask for (media_pipeline: ``direction_<category>``)
+    _rule(_E, "direction_record_scratch", "the script asks for a record scratch",
+          ("record_scratch",), min_strength=0.5, align=SfxAlign.START, need=Need.RECOMMENDED,
+          max_seconds=2.0),
+    _rule(_E, "direction_cash_register", "the script asks for a till", ("cash_register",),
+          min_strength=0.5, align=SfxAlign.START, max_seconds=2.0),
+    _rule(_E, "direction_crowd_cheer_applause", "the script asks for applause",
+          ("crowd_cheer_applause",), min_strength=0.5, align=SfxAlign.START, max_seconds=4.0),
+    _rule(_E, "direction_fail_buzzer", "the script asks for a buzzer", ("fail_buzzer",),
+          min_strength=0.5, align=SfxAlign.START, max_seconds=2.0),
+    _rule(_E, "direction_fireworks", "the script asks for fireworks", ("fireworks",),
+          min_strength=0.5, align=SfxAlign.START, max_seconds=4.0),
+    _rule(_E, "section_change", "section change", _WH, min_strength=0.75,
+          min_seconds=_LONG[0], max_seconds=_LONG[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH,
+          role="whoosh_long"),
     # a riser under speech with nothing shown is a promise the picture does not keep: only the
     # strongest editorial reveals get one (graphics bring their own)
     _rule(_E, "reveal", "editorial reveal", ("riser",), min_strength=0.95, align=SfxAlign.END,
@@ -709,7 +750,7 @@ PROFILES: Final[dict[str, SoundProfile]] = {
                 sfx_below_speech_lu=9.0,
                 sfx_strength_range_db=2.0,
             ),
-            sfx=replace(_BASE.sfx, max_per_minute=24.0, min_spacing_seconds=0.8),
+            sfx=replace(_BASE.sfx, max_per_minute=8.0, min_spacing_seconds=2.0),
         ),
         _format(
             "brochure_review",
@@ -809,7 +850,7 @@ PROFILES: Final[dict[str, SoundProfile]] = {
                 min_cue_seconds=2.0,
                 fade_out_seconds=0.5,
             ),
-            sfx=replace(_BASE.sfx, max_per_minute=12.0, min_spacing_seconds=1.0),
+            sfx=replace(_BASE.sfx, max_per_minute=10.0, min_spacing_seconds=1.5),
         ),
         _format(
             "shorts_product_test",
@@ -835,7 +876,7 @@ PROFILES: Final[dict[str, SoundProfile]] = {
                 min_cue_seconds=2.0,
                 fade_out_seconds=0.5,
             ),
-            sfx=replace(_BASE.sfx, max_per_minute=12.0, min_spacing_seconds=1.0),
+            sfx=replace(_BASE.sfx, max_per_minute=10.0, min_spacing_seconds=1.5),
         ),
         _format(
             "shorts_haul",
@@ -851,7 +892,7 @@ PROFILES: Final[dict[str, SoundProfile]] = {
                 min_cue_seconds=2.0,
                 fade_out_seconds=0.5,
             ),
-            sfx=replace(_BASE.sfx, max_per_minute=12.0, min_spacing_seconds=1.0),
+            sfx=replace(_BASE.sfx, max_per_minute=10.0, min_spacing_seconds=1.5),
         ),
     )
 }
@@ -860,6 +901,8 @@ DEFAULT_PROFILE: Final = "generic"
 #: The sources whose every moment gets an effect in a Short (the edit's own cues keep restraint).
 _SHORTS_SOURCES: Final = frozenset({_G.value, _T.value, _C.value})
 _SHORTS_MIN_STRENGTH: Final = 0.5
+#: A Short is dense, but a sound on every moment is noise: about one per four seconds.
+_SHORTS_PER_MINUTE: Final = 14.0
 
 
 def for_shorts(profile: SoundProfile) -> SoundProfile:
@@ -876,7 +919,8 @@ def for_shorts(profile: SoundProfile) -> SoundProfile:
         # a graphic that simply appears is a moment too
         rules += (
             _rule(_G, "cut", "graphic appears", ("pop",), min_strength=_SHORTS_MIN_STRENGTH,
-                  soft=True, gain_db=-3.0, prefer=_POP, avoid=_NOT_UI),
+                  soft=True, gain_db=-3.0, max_seconds=0.6, prefer=("dry", "pop"), avoid=_NOT_UI,
+                  role="pop"),
         )  # fmt: skip
     return replace(
         profile,
@@ -885,8 +929,8 @@ def for_shorts(profile: SoundProfile) -> SoundProfile:
         ),
         sfx=replace(
             profile.sfx,
-            max_per_minute=max(profile.sfx.max_per_minute, 40.0),
-            min_spacing_seconds=1.2,
+            max_per_minute=_SHORTS_PER_MINUTE,
+            min_spacing_seconds=1.8,
             under_speech="allow",
             one_sound_per_kind=True,
             rules=rules,

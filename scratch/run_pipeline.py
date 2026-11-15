@@ -178,7 +178,7 @@ from media_house.modules.visual_asset_generation.application.contracts import (
     ImageAdjuster,
 )
 from media_house.shared.concurrency import CancellationToken, JobContext, JobProgress
-from media_house.shared.configuration import Environment
+from media_house.shared.configuration import Environment, load_dotenv_file
 from media_house.shared.errors import Err
 
 EXIT_OK, EXIT_FAILED, EXIT_USAGE, EXIT_CANCELLED = 0, 1, 2, 130
@@ -871,6 +871,11 @@ def import_product_images(
     return dataclasses.replace(settings, product_images=tuple(named), product_cards=tuple(cards))
 
 
+#: Project folders (``04_arc``) whose recordings are footage to cover with, even when they carry
+#: speech (a screen recording of somebody else's video): never takes of the script.
+_NOT_SPEAKING = frozenset({"arc", "scr", "bg", "gfx"})
+
+
 def conform_to_script(
     app: Application,
     files: list[Path],
@@ -897,6 +902,8 @@ def conform_to_script(
             print(f"  ! {path.name}: no stored transcript (run the analysis first)")
             continue
         by_id[asset_id] = path
+        if path.parent.name.casefold().rpartition("_")[2] in _NOT_SPEAKING:
+            continue  # archive, screen and background footage never speak a script line
         lines += sentence_lines(
             asset_id,
             [(w.raw_word, w.start, w.end) for w in stored.value[0].transcript.words],
@@ -1532,10 +1539,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     token = CancellationToken()
     install_interrupt(token)
 
+    merged_env = {**load_dotenv_file(Path.cwd() / ".env"), **os.environ}  # noqa: TID251 - CLI entry point
     app = Application.start(
         StartupOptions(
             # Only secrets (API keys) come from the environment; they are held as SecretStr.
-            env={k: v for k, v in os.environ.items() if k.startswith("MEDIA_HOUSE_SECRET_")},  # noqa: TID251 - CLI entry point
+            env={k: v for k, v in merged_env.items() if k.startswith("MEDIA_HOUSE_SECRET_")},
             home=args.home,
             environment=Environment.DEVELOPMENT,
             shared_installs=True,  # models and HyperFrames are installed once per machine

@@ -129,6 +129,7 @@ from media_house.modules.media_pipeline.application.edit_view import (
 from media_house.modules.media_pipeline.application.layer4_inputs import (
     GraphicWish,
     caption_timeline,
+    direction_sounds,
     graphics_brief,
     soundtrack_timeline,
     sync_events,
@@ -356,7 +357,7 @@ class StageSettings:
     #: A story format name (``review``, ``tutorial`` ...); ``None`` keeps the planner's default.
     story_format: str | None = None
     #: Let a language model reword the story plan (off: the plan is fully deterministic).
-    story_llm: bool = False
+    story_llm: bool | None = None
     #: The creator's per-video context (``pipeline-context.md``), background for the story model.
     story_context: str = ""
     #: The owner's script: figure text on screen is grounded in it (a misheard date is repaired,
@@ -1670,6 +1671,13 @@ class ModuleExecutors:
             graphics=graphics,
             transitions=self._upstream(job, TaskKind.TRANSITIONS, TransitionPlan),
             captions=self._upstream(job, TaskKind.CAPTIONS, CaptionPlan),
+            extra=direction_sounds(
+                basis.view,
+                self._transcripts(job),
+                self._opportunities if s.opportunities else None,
+                s.opportunity_script,
+                sponsored=s.sponsored,
+            ),
         )
         style_profile = basis.style.style.profile
         # Music profiles share the channel's format names; ``None`` = by the story format.

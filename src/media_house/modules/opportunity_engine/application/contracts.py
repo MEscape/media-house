@@ -9,6 +9,10 @@ coverage of the draft timeline.
 
 from typing import Protocol
 
+from media_house.modules.opportunity_engine.application.advisor import (
+    OpportunityAdvisorSlot,
+    OpportunityScoringAdvisor,
+)
 from media_house.modules.opportunity_engine.application.from_words import (
     PlanningData,
     SuggestCommand,
@@ -73,8 +77,10 @@ __all__ = [
     "GraphicSuggestion",
     "IntegrityIssue",
     "Inventory",
+    "OpportunityAdvisorSlot",
     "OpportunityPlan",
     "OpportunityPlanner",
+    "OpportunityScoringAdvisor",
     "OpportunitySuggester",
     "PlanOpportunitiesCommand",
     "PlanOpportunitiesUseCase",

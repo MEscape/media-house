@@ -114,6 +114,16 @@ _GRAPHIC_REVEALS = {
     GraphicKind.URL_CARD: "typing",
 }
 _ENTRY_EVENTS = {"pop_in": "pop_in", "slide_in": "fly_in", "wipe_in": "fly_in"}
+#: A scene part's arrival as the ear should meet it (``None``: silent, a footnote): what the part
+#: DOES decides the sound, not a generic "flies in" for everything.
+_SCENE_SOUNDS: dict[str, str | None] = {
+    "rank": "rank_reveal", "packshot": "reveal", "silhouette": "fly_in", "cart": "register",
+    "stamp": "drop", "equation": "counter", "stat": "counter", "barcode": "counter",
+    "stopwatch": "tick", "clock": "tick", "bars": "fly_in", "spectrum": "fly_in",
+    "price_ladder": "fly_in", "spec_card": "fly_in", "date_chip": "notify", "toast": "notify",
+    "redaction": "pop_in", "url_bar": "typing", "search": "typing", "keyword": "pop_in",
+    "source_tag": None,
+}  # fmt: skip
 #: How far into its entry a graphic "appears" for the ear: a pop is heard when the shape starts
 #: to grow, not when it has settled (a share of start -> peak; the others land on arrival).
 _APPEARS = {"pop_in": 0.4, "price_reveal": 0.4}
@@ -485,6 +495,40 @@ def opportunity_scenes(
             )
         )
     return tuple(out)
+
+
+def direction_sounds(
+    view: EditView,
+    transcript: Transcripts,
+    suggester: OpportunitySuggester | None,
+    script_text: str,
+    *,
+    sponsored: bool,
+) -> tuple[SyncEvent, ...]:
+    """Sounds the script's stage directions ask for, at their moment in this edit ("[Record-
+    Scratch, Schnitt ins Studio]" -> a record scratch where the take reaches it)."""
+    if suggester is None or not script_text:
+        return ()
+    words = _timeline_words(section_words(view, transcript))
+    if len(words) < 2:
+        return ()
+    timed = tuple(
+        TimedWord(w, float(t), float(words[i + 1][1]) if i + 1 < len(words) else float(t) + 0.3)
+        for i, (w, t) in enumerate(words)
+    )
+    result = suggester.suggest(
+        SuggestCommand("edit", timed, script_text=script_text, sponsored=sponsored)
+    )
+    return tuple(
+        SyncEvent(
+            event_id=f"direction:{n}:{category}",
+            source=EventSource.EDIT,
+            kind=f"direction_{category}",
+            timeline_at=rat(Fraction(str(at))),
+            strength=0.9,
+        )
+        for n, (at, category) in enumerate(result.sounds)
+    )
 
 
 def opportunity_orders(
@@ -997,6 +1041,7 @@ def sync_events(
     graphics: GraphicsPlan | None = None,
     transitions: TransitionPlan | None = None,
     captions: CaptionPlan | None = None,
+    extra: Sequence[SyncEvent] = (),
 ) -> tuple[SyncEvent, ...]:
     """Every visual moment of the other Layer 4 plans (and the edit's own cue requests) in music's
     event vocabulary, in timeline order. Music decides which ones get a sound (with restraint)."""
@@ -1010,6 +1055,7 @@ def sync_events(
         )
         for e in view.effects_of(*_EDIT_SOUND_EVENTS)
     ]
+    found.extend(extra)
     if graphics is not None:
         found.extend(_graphic_events(graphics))
     if transitions is not None:
@@ -1044,6 +1090,17 @@ def _graphic_events(plan: GraphicsPlan) -> Iterable[SyncEvent]:
             request = item.request
             if request.kind is GraphicKind.CHART and request.content.chart is ChartKind.COUNTER:
                 kind = "counter"
+            elif request.kind is GraphicKind.SCENE:
+                part = request.content.headline
+                kind = (
+                    "typing"
+                    if part == "search"
+                    else "showcase"
+                    if request.content.variant == "full"
+                    else _SCENE_SOUNDS.get(part, "fly_in")
+                )
+                if kind is None:
+                    continue
             else:
                 entry = item.animation.motion.entry if item.animation else ""
                 kind = _GRAPHIC_REVEALS.get(request.kind) or _ENTRY_EVENTS.get(entry, entry)
@@ -1056,7 +1113,9 @@ def _graphic_events(plan: GraphicsPlan) -> Iterable[SyncEvent]:
                 span = fr(at) - fr(start)
                 at = rat(fr(start) + span * Fraction(_APPEARS[kind]).limit_denominator(100))
             reveal = event.kind is EventKind.ENTER_PEAK and (
-                kind in _GRAPHIC_REVEALS.values() or kind == "showcase"
+                kind in _GRAPHIC_REVEALS.values()
+                or kind == "showcase"
+                or item.request.kind is GraphicKind.SCENE
             )
             yield SyncEvent(
                 event_id=f"{event.graphic_id}:{event.kind.value}:{index}",

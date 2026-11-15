@@ -68,6 +68,9 @@ class Line:
     text: str
     #: The heading of the script scene its recording speaks ("" without a script).
     scene: str = ""
+    #: That scene's intent and stage directions ("Lidl-Ansturm aus dem Archiv"): what the
+    #: script wants to be seen while the line is spoken.
+    scene_note: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -781,6 +784,7 @@ def _cover(inputs: BriefInputs, text: _Text) -> tuple[tuple[AutoCover, ...], tup
     )
     placed: list[_Placed] = []
     used: set[str] = set()
+    spoken = frozenset(w for ws in text.words for w in ws)
 
     # The longest screen recording walks through where the speaker says "so sieht das aus".
     screens = sorted(
@@ -819,6 +823,28 @@ def _cover(inputs: BriefInputs, text: _Text) -> tuple[tuple[AutoCover, ...], tup
             if i not in covered and len(h := text.hits(tokens, i)) >= need
         ]
         if not scored:
+            # the script's direction for a scene names it ("Lidl-Ansturm aus dem Archiv"): over
+            # the first spoken line of that scene
+            noted = [
+                i
+                for i in range(len(lines))
+                if i not in covered
+                and lines[i].scene_note
+                and len(_note_hits(tokens, lines[i].scene_note, spoken)) >= 1
+            ]
+            if noted:
+                i = noted[0]
+                for k, clip in enumerate(clips[:3]):
+                    placed.append(
+                        _Placed(
+                            clip,
+                            i,
+                            min(0.6, 0.15 + 0.25 * k),
+                            f"the script's direction for its scene names it ({stem})",
+                        )
+                    )
+                    used.add(clip.asset_id)
+                covered.add(i)
             continue
         best = max(scored, key=lambda s: (s[0], -s[1]))
         why = f"its name ({stem}) is said"
@@ -872,6 +898,13 @@ def _cover(inputs: BriefInputs, text: _Text) -> tuple[tuple[AutoCover, ...], tup
             )
     unused = tuple(f.name for f in candidates if f.asset_id not in used)
     return tuple(out), unused
+
+
+def _note_hits(tokens: Sequence[tuple[str, ...]], note: str, spoken: frozenset[str]) -> list[int]:
+    """Token groups a scene's direction text names with a word of 6+ letters nobody says in the
+    video ("Ansturm"): a picture word of the script, not an everyday word ("Jahr")."""
+    words = [w for w in _words(note) if len(w) >= 6 and w not in spoken]
+    return [k for k, group in enumerate(tokens) if any(_hit(t, w) for t in group for w in words)]
 
 
 def _spread(starts: Sequence[float], end: float) -> list[float]:

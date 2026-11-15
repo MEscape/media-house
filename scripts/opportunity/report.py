@@ -101,8 +101,10 @@ def main() -> int:
         encoding="utf-8",
     )
     sug = suggest(plan, speech)
-    names = ("Pure Impact", "Dragon Fury", "Golden Empire", "Armageddon", "Seven Kings")
-    cues = compose_scenes(plan, speech, SuggestCommand("s", (), script_text=script, pictures=names))
+    from media_house.modules.spoken_truth.application.contracts import parse_facts
+
+    names = tuple(dict.fromkeys(f.entity for f in parse_facts(script) if f.entity))
+    cues, _ = compose_scenes(plan, speech, SuggestCommand("s", (), script_text=script, pictures=names))
     (out / "scenes.json").write_text(
         json.dumps([_jsonable(c) for c in cues], ensure_ascii=False, indent=1), encoding="utf-8"
     )

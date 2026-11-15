@@ -54,6 +54,14 @@ STAGE: dict[str, str] = {
     "search": "full", "two_lane": "full", "matrix": "full", "scatter": "full",
     "waterfall": "full", "leaderboard": "full", "lineup": "full", "title": "full",
 }  # fmt: skip
+#: Stage-direction words -> the sound library category they ask for.
+DIRECTION_SOUNDS: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("record-scratch", "record scratch", "plattenkratzer", "scratch"), "record_scratch"),
+    (("kasse", "kassenklingel", "ka-ching"), "cash_register"),
+    (("applaus", "jubel", "klatschen"), "crowd_cheer_applause"),
+    (("fail", "buzzer", "falsch-sound"), "fail_buzzer"),
+    (("feuerwerk knallt", "böller", "knall"), "fireworks"),
+)
 #: How long a part must have been on screen before a later one may cut it short (its payoff
 #: lands late: the result of a computation, the last bar).
 MIN_SEEN: dict[str, float] = {
@@ -142,7 +150,37 @@ _APPROX = frozenset(
     {"rund", "fast", "über", "knapp", "gute", "gut", "ungefähr", "etwa", "circa", "ca"}
 )
 
-UNIT_TEXT = {"EUR": "€", "g": "g", "m": "m", "s": "s", "": ""}
+#: Words that name a quantity of a unit in German speech (a comparison says "40 Sekunden mehr
+#: Laufzeit", "zehn Meter mehr Höhe").
+_UNIT_WORDS: dict[str, tuple[str, ...]] = {
+    "s": ("sekund", "laufzeit", "dauer", "länger"), "min": ("minut", "dauer"),
+    "m": ("meter", "höhe", "höher"), "g": ("gramm",), "kg": ("kilo",),
+}  # fmt: skip
+
+
+def column_head(attribute: str, unit: str) -> str:
+    """A table head: "Effektmenge pro Schuss" (g) -> "g/Schuss", "Schuss pro Sekunde" ->
+    "Schuss/s", a long compound -> its last part ("Effekthöhe" -> "Höhe")."""
+    head, sep, tail = attribute.partition(" pro ")
+    if sep:
+        short = {"sekunde": "s", "minute": "min", "stunde": "h"}.get(tail.casefold(), tail)
+        return f"{UNIT_TEXT.get(unit, unit) or head}/{short}"
+    return attribute  # a table head keeps the brief's own word
+
+
+def compound_tails(word: str) -> tuple[str, ...]:
+    """The last part of a German compound, capitalised ("Brenndauer" -> "Dauer",
+    "Effekthöhe" -> "Höhe"): what a speaker says for the column."""
+    low = word.casefold()
+    return tuple(low[-k:].capitalize() for k in (4, 5, 6) if len(low) > k + 3)
+
+
+def _with_unit(value: Decimal, unit: str) -> str:
+    text = UNIT_TEXT.get(unit, unit)
+    return de_number(value) + (f" {text}" if text else "")
+
+
+UNIT_TEXT = {"shots": "", "pcs": "", "EUR": "€", "g": "g", "m": "m", "s": "s", "": ""}
 
 
 def _distance(a: str, b: str) -> int:
@@ -257,7 +295,7 @@ class SceneComposer:
         found.sort(key=lambda p: p.scene.start if p.scene else 0.0)
         # the block number is the product's place in the brief's table (a block the speech
         # analysis misses must not renumber the others)
-        table = [name for name, q in self.products.items() if "Preis" in q.facts]
+        table = [name for name, q in self.products.items() if len(q.facts) >= 2]
         for i, p in enumerate(found, start=1):
             p.block = table.index(p.name) + 1 if p.name in table else i
         self.n_blocks = max(len(table), len(found))
@@ -344,6 +382,18 @@ class SceneComposer:
             )
         )
 
+    def sound_cues(self) -> tuple[tuple[float, str], ...]:
+        """Sounds the script's stage directions ask for ("[Record-Scratch, Schnitt ins Studio]"),
+        at the moment of the direction in the take, as a sound library category."""
+        out: list[tuple[float, str]] = []
+        for d in self.d.speech.directions:
+            low = d.text.casefold()
+            for words, category in DIRECTION_SOUNDS:
+                if any(w in low for w in words):
+                    out.append((round(d.time, 3), category))
+                    break
+        return tuple(out)
+
     def compose(self) -> tuple[SceneCue, ...]:
         for sc in self.d.speech.scenes:
             text = " ".join(w.text for w in self.w.between(sc.start, sc.end))
@@ -416,6 +466,13 @@ class SceneComposer:
                     reason="block intro (repeated block grammar)",
                     scene=sid,
                 )
+            if (
+                name_word is not None
+                and p.name in self.d.pictures
+                and not any(g.unit == "EUR" for g in p.facts.values())
+            ):  # no price in the brief: the product is shown when it is named
+                self.add("packshot", name_word.start + 0.6, {"name": p.name}, priority=0.9,
+                         reason="the product as it is named", scene=sid, products=(p.name,))  # fmt: skip
             seen: set[str] = set()
             for n, f in self._numbers_of(p, s):
                 if f.attribute in seen:
@@ -425,7 +482,8 @@ class SceneComposer:
                 if word is None:
                     continue
                 a = f.attribute
-                if a == "Preis":
+                kind_of = self.attribute_kind(p, f)
+                if kind_of == "price":
                     count += 1
                     before, total = total, total + f.value
                     if p.name in self.d.pictures:
@@ -453,13 +511,13 @@ class SceneComposer:
                         reason="running basket total (scoreboard)",
                         scene=sid,
                     )
-                elif a == "Schuss":
-                    rows = self._all("Schuss")
+                elif kind_of == "count":
+                    rows = self._all(a)
                     self.add(
                         "stat",
                         word,
                         {
-                            "label": "Schuss",
+                            "label": a,
                             "value": int(f.value),
                             "eyebrow": kind,
                             "compare": [
@@ -468,99 +526,119 @@ class SceneComposer:
                             ],
                         },
                         priority=0.8,
-                        reason="shots vs the other products",
+                        reason=f"{a} vs the other products",
                         scene=sid,
                         beats=[word.start + 1.3],
                     )
-                elif (
-                    a in ("Effektmenge",)
-                    and "Effektmenge pro Schuss" in p.facts
-                    and "Schuss" in p.facts
-                ):
-                    per = p.facts["Effektmenge pro Schuss"].value
-                    w2 = self.w.find_any(("pro Schuss",), word.start, word.start + 8.0)
-                    self.add(
-                        "equation",
-                        word,
-                        {
-                            "terms": [
-                                {"value": de_number(f.value) + " g", "label": "Effektmenge"},
-                                {"value": de_number(p.facts["Schuss"].value), "label": "Schuss"},
-                            ],
-                            "ops": ["÷"],
-                            "result": {"value": de_number(per) + " g", "label": "pro Schuss"},
-                            "approx": True,
-                        },
-                        priority=0.85,
-                        reason="the computation the speaker walks through",
-                        scene=sid,
-                        beats=[
-                            word.start,
-                            word.start + 1.0,
-                            (w2.start if w2 else word.start + 2.2),
-                        ],
+                elif kind_of == "total":
+                    per, by = self._ratio_parts(p, f)  # type: ignore[misc]
+                    exact = per.value == (f.value / by.value).quantize(per.value)
+                    tail = per.attribute.rsplit(" pro ", 1)[-1]
+                    w2 = self.w.find_any((f"pro {tail}",), word.start, word.start + 8.0)
+                    self.add("equation", word, {
+                        "terms": [{"value": _with_unit(f.value, f.unit), "label": a},
+                                  {"value": _with_unit(by.value, by.unit), "label": by.attribute}],
+                        "ops": ["÷"], "result": {"value": _with_unit(per.value, per.unit), "label": f"pro {tail}"},
+                        "approx": not exact},
+                        priority=0.85, reason="the computation the speaker walks through", scene=sid,
+                        beats=[word.start, word.start + 1.0, (w2.start if w2 else word.start + 2.2)])  # fmt: skip
+                elif kind_of in ("per", "measure"):
+                    rows = self._all(a)
+                    self.add("bars", word, {"title": a, "unit": UNIT_TEXT.get(f.unit, f.unit), "approx": kind_of == "per",
+                             "bars": [{"label": nm, "value": float(v), "current": nm == p.name} for nm, v in rows]},
+                             priority=0.8 if kind_of == "per" else 0.75, reason=f"{a} vs the others", scene=sid)  # fmt: skip
+                elif kind_of == "duration":
+                    seconds = int(
+                        f.value * (60 if f.unit == "min" else 3600 if f.unit == "h" else 1)
                     )
-                elif a == "Effektmenge pro Schuss":
-                    rows = self._all("Effektmenge pro Schuss")
                     self.add(
-                        "bars",
+                        "stopwatch",
                         word,
-                        {
-                            "title": "Effektmenge pro Schuss",
-                            "unit": "g",
-                            "approx": True,
-                            "bars": [
-                                {"label": nm, "value": float(v), "current": nm == p.name}
-                                for nm, v in rows
-                            ],
-                        },
-                        priority=0.8,
-                        reason="grams per shot vs the others",
-                        scene=sid,
-                    )
-                elif a == "Effekthöhe":
-                    rows = self._all("Effekthöhe")
-                    self.add(
-                        "bars",
-                        word,
-                        {
-                            "title": "Effekthöhe",
-                            "unit": "m",
-                            "bars": [
-                                {"label": nm, "value": float(v), "current": nm == p.name}
-                                for nm, v in rows
-                            ],
-                        },
+                        {"seconds": seconds, "label": a},
                         priority=0.75,
-                        reason="height vs the others",
+                        reason=a,
                         scene=sid,
                     )
-                elif a == "Brenndauer":
-                    spec2: dict[str, Json] = {"seconds": int(f.value), "label": "Brenndauer"}
-                    self.add("stopwatch", word, spec2, priority=0.75, reason="burn time", scene=sid)
-                elif a == "Schuss pro Sekunde":
-                    other = self._other_rate(p, word)
+                elif kind_of == "rate":
+                    other = self._other_rate(p, word, a)
                     spec3: dict[str, Json] = {
                         "rate": float(f.value),
                         "seconds": 3,
                         "label": p.name,
-                        "unit": "Schuss pro Sekunde",
+                        "unit": a,
                     }
                     beats: list[float] = []
                     if other is not None:
                         spec3["compare"] = {"label": other[0], "rate": float(other[1])}
                         beats = [word.start, other[2]]
-                    self.add(
-                        "barcode",
-                        word,
-                        spec3,
-                        priority=0.8,
-                        reason="shot rate made visible",
-                        scene=sid,
-                        beats=beats,
-                    )
+                    self.add("barcode", word, spec3, priority=0.8, reason=f"{a} made visible", scene=sid,
+                             beats=beats)  # fmt: skip
             self._handoff(p, self.blocks[i + 1] if i + 1 < len(self.blocks) else None)
             self._claims(s)
+
+    def unit_of(self, attribute: str) -> str:
+        return next((p.facts[attribute].unit for p in self.blocks if attribute in p.facts), "")
+
+    def table_columns(self) -> list[str]:
+        """The numeric columns every product has, counts and measures first, values per unit
+        and rates next, the price last (at most 6)."""
+        if not self.blocks:
+            return []
+        first = self.blocks[0]
+        shared = [a for a in first.facts if all(a in p.facts for p in self.blocks)]
+        order = {
+            "count": 0,
+            "measure": 1,
+            "duration": 2,
+            "per": 3,
+            "rate": 4,
+            "total": 5,
+            "price": 6,
+        }
+        kinds = {a: self.attribute_kind(first, first.facts[a]) for a in shared}
+        cols = sorted(shared, key=lambda a: (order.get(kinds[a], 9), shared.index(a)))
+        cols = [a for a in cols if kinds[a] != "total"]  # its per-unit column says it better
+        price = [a for a in cols if kinds[a] == "price"]
+        return [a for a in cols if kinds[a] != "price"][: 6 - len(price[:1])] + price[:1]
+
+    def two_measures(self) -> tuple[str, str] | None:
+        """Two measures per product for a 2x2 map: a value per unit (x) and a rate (y), else
+        the first two non-price columns."""
+        cols = self.table_columns()
+        if not self.blocks:
+            return None
+        first = self.blocks[0]
+        kinds = {a: self.attribute_kind(first, first.facts[a]) for a in cols}
+        per = [a for a in cols if kinds[a] == "per"]
+        rate = [a for a in cols if kinds[a] == "rate"]
+        if per and rate:
+            return per[0], rate[0]
+        rest = [a for a in cols if kinds[a] != "price"]
+        return (rest[0], rest[1]) if len(rest) >= 2 else None
+
+    def _ratio_parts(self, p: _Product, f: FactIn) -> tuple[FactIn, FactIn] | None:
+        """``f`` is a total the table also gives per unit ("Effektmenge" with "Effektmenge pro
+        Schuss" and "Schuss"): (the per-unit fact, the divisor fact)."""
+        for g in p.facts.values():
+            head, sep, tail = g.attribute.partition(" pro ")
+            if sep and head == f.attribute and tail in p.facts:
+                return g, p.facts[tail]
+        return None
+
+    def attribute_kind(self, p: _Product, f: FactIn) -> str:
+        """What a table column is, from its unit and its name alone: price (EUR), rate (per
+        second/minute), per (a value per unit), duration (s, min, h), total (a column the table
+        also divides), count (no unit), measure (any other unit)."""
+        a = f.attribute.casefold()
+        if f.unit == "EUR":
+            return "price"
+        if " pro " in a or "/" in a:
+            return "rate" if re.search(r"(sekunde|minute|stunde)$", a) else "per"
+        if f.unit in ("s", "min", "h"):
+            return "duration"
+        if self._ratio_parts(p, f) is not None:
+            return "total"
+        return "count" if f.unit in ("", "shots", "pcs") else "measure"
 
     def _word_of(self, n: SpeechNumber) -> SpeechWord | None:
         for wid in n.word_ids:
@@ -568,8 +646,9 @@ class SceneComposer:
                 return self.w.words[self.w.index[wid]]
         return None
 
-    def _other_rate(self, p: _Product, word: SpeechWord) -> tuple[str, Decimal, float] | None:
-        a = "Schuss pro Sekunde"
+    def _other_rate(
+        self, p: _Product, word: SpeechWord, a: str
+    ) -> tuple[str, Decimal, float] | None:
         for q in self.products.values():
             if q.name == p.name or a not in q.facts:
                 continue
@@ -590,9 +669,12 @@ class SceneComposer:
             if hit is None:
                 continue
             tail = " ".join(w.text for w in self.w.between(hit.start, hit.start + 7.0)).casefold()
-            for word, attr, unit in (("lauf", "Brenndauer", "s"), ("brenndauer", "Brenndauer", "s"),
-                                     ("höhe", "Effekthöhe", "m"), ("show", "Brenndauer", "s")):  # fmt: skip
-                if word in tail and attr in p.facts and attr in q.facts:
+            shared = [g for g in p.facts.values() if g.attribute in q.facts and g.unit != "EUR"]
+            for g in shared:
+                attr, unit = g.attribute, UNIT_TEXT.get(g.unit, g.unit)
+                said = [w for w in _UNIT_WORDS.get(g.unit, ()) if w in tail]
+                said += [t for t in re.findall(r"\w{5,}", attr.casefold()) if t[-5:] in tail]
+                if said:
                     self.add(
                         "bars",
                         hit,
@@ -775,7 +857,10 @@ class SceneComposer:
             # wichtiger")
             q = re.match(r"^(was|wer|welche[rsn]?|wie)\s+(.+?)\s+(ist|sind)$", ask, re.IGNORECASE)
             if q is not None:
-                ask = f"{q.group(1)} {q.group(3)} {q.group(2)}"
+                rest = q.group(2).split()
+                # "welcher Artikel dein Favorit ist" -> "welcher Artikel ist dein Favorit"
+                lead = rest[:1] if rest and rest[0][:1].isupper() else []
+                ask = " ".join([q.group(1), *lead, q.group(3), *rest[len(lead) :]])
             self.add("keyword", sent[0], {"text": ask[:1].upper() + ask[1:] + "?", "eyebrow": "Schreib's in die Kommentare"},
                      priority=0.72, reason="the question to the viewer", scene=s.scene_id,
                      duration=max(3.0, sent[-1].end - sent[0].start + 1.0))  # fmt: skip
@@ -1140,24 +1225,22 @@ def _matrix(
 ) -> None:
     if any(x.component == "matrix" for x in cmp.cues) or cmp.named(s) < 3:
         return
-    cols = [a for a in ("Schuss", "Effekthöhe", "Brenndauer", "Effektmenge pro Schuss", "Schuss pro Sekunde", "Preis")
-            if all(a in p.facts for p in cmp.blocks)]  # fmt: skip
+    cols = cmp.table_columns()
     if len(cmp.blocks) < 3 or len(cols) < 3:
         return
-    head = {"Effekthöhe": "Höhe", "Brenndauer": "Dauer", "Effektmenge pro Schuss": "g/Schuss",
-            "Schuss pro Sekunde": "Schuss/s"}  # fmt: skip
-    unit = {"Effekthöhe": " m", "Brenndauer": " s", "Effektmenge pro Schuss": " g", "Preis": " €"}
+    head = {a: column_head(a, cmp.unit_of(a)) for a in cols}
+    unit = {a: (" " + UNIT_TEXT.get(cmp.unit_of(a), cmp.unit_of(a))).rstrip() for a in cols}
     rows: list[Json] = []
     for p in cmp.blocks:
         row: list[Json] = [p.name]
         for a in cols:
             v = p.facts[a].value
-            row.append(money(v) if a == "Preis" else de_number(v) + unit.get(a, ""))
+            row.append(money(v) if cmp.unit_of(a) == "EUR" else de_number(v) + unit.get(a, ""))
         rows.append(row)
     winners: dict[str, Json] = {}
     for j, a in enumerate(cols):
         values = [p.facts[a].value for p in cmp.blocks]
-        best = min(values) if a == "Preis" else max(values)
+        best = min(values) if cmp.unit_of(a) == "EUR" else max(values)  # cheapest, else most
         winners[str(j)] = [i for i, v in enumerate(values) if v == best]  # ties share the win
     approx: list[Json] = [j for j, a in enumerate(cols) if "pro" in a]
     spec: dict[str, Json] = {
@@ -1174,8 +1257,7 @@ def _matrix(
         beats: list[Json] = []
         ats: list[float] = []
         for j, a in enumerate(cols):
-            word = cmp.w.find_any((head.get(a, a), a, {"Brenndauer": "Dauer", "Effekthöhe": "Höhe"}.get(a, a)),
-                                  start.start, s.end + 1.0)  # fmt: skip
+            word = cmp.w.find_any((head.get(a, a), a, *compound_tails(a)), start.start, s.end + 1.0)
             if word is not None:
                 ats.append(round(word.start - start.start, 3))
                 beats.append({"col": j, "at": ats[-1]})
@@ -1206,7 +1288,10 @@ def _matrix(
 def _scatter(
     cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
 ) -> None:
-    x_a, y_a = "Effektmenge pro Schuss", "Schuss pro Sekunde"
+    axes = cmp.two_measures()
+    if axes is None:
+        return
+    x_a, y_a = axes
     pts = [p for p in cmp.blocks if x_a in p.facts and y_a in p.facts]
     if len(pts) < 3 or any(x.component == "scatter" for x in cmp.cues) or cmp.named(s) < 3:
         return
@@ -1226,8 +1311,8 @@ def _scatter(
         "scatter",
         hit,
         {
-            "x": {"label": "Effektmenge pro Schuss", "unit": "g"},
-            "y": {"label": "Schuss pro Sekunde", "unit": ""},
+            "x": {"label": x_a, "unit": UNIT_TEXT.get(cmp.unit_of(x_a), cmp.unit_of(x_a))},
+            "y": {"label": y_a, "unit": UNIT_TEXT.get(cmp.unit_of(y_a), cmp.unit_of(y_a))},
             "points": [
                 {
                     "name": p.name,
@@ -1282,20 +1367,29 @@ def _leaderboard(
 def _spectrum(
     cmp: SceneComposer, c: Chosen, s: SpeechScene, w: SpeechWord, params: dict[str, str]
 ) -> None:
-    a = "Effektmenge pro Schuss"
+    axes = cmp.two_measures()
+    if axes is None:
+        return
+    a = axes[0]
     pts = [p for p in cmp.blocks if a in p.facts]
-    hit = cmp.w.find_any(("dazwischen",), s.start, s.end)
+    hit = cmp.w.find_any(("dazwischen", "in der Mitte", "Mittelmaß"), s.start, s.end)
     if hit is None or len(pts) < 3 or any(x.component == "spectrum" for x in cmp.cues):
         return
     lo = min(p.facts[a].value for p in pts)
     hi = max(p.facts[a].value for p in pts)
-    mid = next((p.name for p in pts if cmp._type(p.name).casefold() == "mitte"), "")
+    # the poles are the types the brief gives the two ends (no types: the measure's own ends)
+    low_p = min(pts, key=lambda p: p.facts[a].value)
+    high_p = max(pts, key=lambda p: p.facts[a].value)
+    left, right = cmp._type(low_p.name) or "weniger", cmp._type(high_p.name) or "mehr"
+    mid = next(
+        (p.name for p in pts if cmp._type(p.name) and cmp._type(p.name) not in (left, right)), ""
+    )
     cmp.add(
         "spectrum",
         hit,
         {
-            "left": "Teppich",
-            "right": "Bombette",
+            "left": left,
+            "right": right,
             "current": mid,
             "items": [
                 {
