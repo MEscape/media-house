@@ -85,6 +85,14 @@ def test_starts_with_default_modules_and_wires_everything(tmp_path: Path) -> Non
         assert container.resolve(EventPublisher) is container.resolve(EventBus)
         assert {m.name for m in application.modules} == {
             "workspace",
+            "control_center",
+            "production_project",
+            "style_memory",
+            "variant_runner",
+            "spoken_truth",
+            "screen_recording_intelligence",
+            "opportunity_engine",
+            "style_gate",
             "media_library",
             "visual_asset_generation",
             "thumbnail_design",
@@ -121,6 +129,7 @@ def test_starts_with_default_modules_and_wires_everything(tmp_path: Path) -> Non
             "broll_intelligence",
             "continuity_intelligence",
             "reframing_intelligence",
+            "ai_bridges",
         }
         # the real composition root wires both audio subsystems and their public contracts
         assert container.resolve(AudioImprover) is container.resolve(ImproveAudio)

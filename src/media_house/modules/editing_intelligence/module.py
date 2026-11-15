@@ -11,15 +11,23 @@ Pipelines and the GUI call the ``EditPlanner`` contract from a job.
 """
 
 from media_house.core.application.ports import Clock
-from media_house.core.modules import Container
+from media_house.core.modules import Container, DependencyError
 from media_house.modules.audio_intelligence.application.contracts import AudioCatalog
 from media_house.modules.audio_visual_alignment.application.contracts import AlignmentCatalog
 from media_house.modules.broll_intelligence.application.contracts import BrollCatalog
-from media_house.modules.content_intelligence.application.contracts import ContentCatalog
+from media_house.modules.content_intelligence.application.contracts import (
+    ContentCatalog,
+    TaskProfile,
+    TaskTextGenerator,
+)
 from media_house.modules.continuity_intelligence.application.contracts import ContinuityCatalog
 from media_house.modules.editing_intelligence.application.contracts import EditCatalog, EditPlanner
-from media_house.modules.editing_intelligence.application.plan_edit import PlanEdit
+from media_house.modules.editing_intelligence.application.plan_edit import Advisors, PlanEdit
 from media_house.modules.editing_intelligence.application.results import EditResults
+from media_house.modules.editing_intelligence.infrastructure.llm_advisors import (
+    LlmContinuityAdvisor,
+    LlmCoverageAdvisor,
+)
 from media_house.modules.media_inspection.application.contracts import InspectionCatalog
 from media_house.modules.media_library.application.contracts import MediaLibrary
 from media_house.modules.pacing_intelligence.application.contracts import PacingCatalog
@@ -48,6 +56,7 @@ class EditingIntelligenceModule:
                 c.resolve(InspectionCatalog),
                 c.resolve(AppPaths),
                 c.resolve(Clock),
+                advisors=_build_advisors(c),
                 pacing=c.resolve(PacingCatalog),
                 broll=c.resolve(BrollCatalog),
                 continuity=c.resolve(ContinuityCatalog),
@@ -57,3 +66,19 @@ class EditingIntelligenceModule:
         container.register_factory(EditPlanner, lambda c: c.resolve(PlanEdit))
         container.register_factory(EditResults, lambda c: EditResults(c.resolve(MediaLibrary)))
         container.register_factory(EditCatalog, lambda c: c.resolve(EditResults))
+
+
+def _build_advisors(container: Container) -> Advisors:
+    try:
+        generator = container.resolve(TaskTextGenerator)
+    except DependencyError:
+        return Advisors()
+    if (
+        not generator.is_enabled(TaskProfile.REASONING_EDITORIAL)
+        or generator.unavailable(TaskProfile.REASONING_EDITORIAL) is not None
+    ):
+        return Advisors()
+    return Advisors(
+        coverage=LlmCoverageAdvisor(generator),
+        continuity=LlmContinuityAdvisor(generator),
+    )

@@ -2,6 +2,10 @@
 
 from typing import Protocol
 
+from media_house.modules.screen_recording_intelligence.application.advisor import (
+    ScreenFrameSemanticPort,
+    ScreenSemanticSlot,
+)
 from media_house.modules.screen_recording_intelligence.application.plan_recording import (
     PlanRecordingCommand,
     PlanScreenRecording,
@@ -39,7 +43,9 @@ __all__ = [
     "PlaySegment",
     "RecordingPlan",
     "Rect",
+    "ScreenFrameSemanticPort",
     "ScreenRecordingPlanner",
+    "ScreenSemanticSlot",
     "SyncPoint",
     "UiEvent",
 ]

@@ -96,7 +96,7 @@ def test_brief_import_never_waits_for_a_model_and_downstream_artifacts_are_groun
     assert isinstance(created, Ok)
     pid = created.value.project_id
     extracted = world.workflow.extract_brief(
-        pid, editorial_brief(), cancellation=CancellationToken()
+        pid, editorial_brief(), use_model=False, cancellation=CancellationToken()
     )
     assert isinstance(extracted, Ok)
     assert generator.prompts == []

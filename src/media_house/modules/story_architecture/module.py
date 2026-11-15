@@ -10,12 +10,13 @@ Pipelines and the GUI call the ``StoryPlanner`` contract from a job.
 """
 
 from media_house.core.application.ports import Clock
-from media_house.core.modules import Container
+from media_house.core.modules import Container, DependencyError
 from media_house.modules.asset_relationships.application.contracts import RelationshipCatalog
 from media_house.modules.audio_visual_alignment.application.contracts import AlignmentCatalog
 from media_house.modules.content_intelligence.application.contracts import (
     ContentAnalyzer,
     ContentCatalog,
+    TaskTextGenerator,
     TextGenerator,
 )
 from media_house.modules.media_library.application.contracts import MediaLibrary
@@ -43,8 +44,16 @@ class StoryArchitectureModule:
                 c.resolve(Clock),
                 c.resolve(TextGenerator),
                 c.resolve(RelationshipCatalog),
+                task_generator=_optional_task_generator(c),
             ),
         )
         container.register_factory(StoryPlanner, lambda c: c.resolve(PlanStory))
         container.register_factory(StoryResults, lambda c: StoryResults(c.resolve(MediaLibrary)))
         container.register_factory(StoryCatalog, lambda c: c.resolve(StoryResults))
+
+
+def _optional_task_generator(container: Container) -> TaskTextGenerator | None:
+    try:
+        return container.resolve(TaskTextGenerator)
+    except DependencyError:
+        return None

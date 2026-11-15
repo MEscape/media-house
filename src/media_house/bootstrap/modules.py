@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 
+from media_house.bootstrap.ai_bridges import AiBridgeModule
 from media_house.bootstrap.variant_runner import VariantRunnerModule
 from media_house.core.modules import ApplicationModule
 from media_house.modules.asset_relationships.module import AssetRelationshipsModule
@@ -34,8 +35,10 @@ from media_house.modules.resolve_adapter.module import ResolveAdapterModule
 from media_house.modules.resolve_export.module import ResolveExportModule
 from media_house.modules.review_orchestrator.module import ReviewOrchestratorModule
 from media_house.modules.revision_engine.module import RevisionEngineModule
+from media_house.modules.screen_recording_intelligence.module import (
+    ScreenRecordingIntelligenceModule,
+)
 from media_house.modules.spoken_truth.module import SpokenTruthModule
-from media_house.modules.screen_recording_intelligence.module import ScreenRecordingIntelligenceModule
 from media_house.modules.story_architecture.module import StoryArchitectureModule
 from media_house.modules.style_gate.module import StyleGateModule
 from media_house.modules.style_memory.module import StyleMemoryModule
@@ -97,4 +100,5 @@ def installed_modules() -> Sequence[ApplicationModule]:
         RenderManagerModule(),
         ExportValidationModule(),
         ResolveExportModule(),
+        AiBridgeModule(),
     )

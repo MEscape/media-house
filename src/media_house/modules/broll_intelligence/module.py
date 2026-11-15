@@ -8,7 +8,7 @@ the ``BrollCatalog`` contract. Pipelines and the GUI call ``BrollAnalyzer`` from
 """
 
 from media_house.core.application.ports import Clock
-from media_house.core.modules import Container
+from media_house.core.modules import Container, DependencyError
 from media_house.modules.asset_relationships.application.contracts import RelationshipCatalog
 from media_house.modules.audio_intelligence.application.contracts import AudioCatalog
 from media_house.modules.audio_visual_alignment.application.contracts import AlignmentCatalog
@@ -24,6 +24,7 @@ from media_house.modules.broll_intelligence.application.retrieval import Retriev
 from media_house.modules.broll_intelligence.infrastructure.numpy_vectors import NumpyVectorIndexer
 from media_house.modules.content_intelligence.application.contracts import (
     ContentCatalog,
+    TaskTextGenerator,
     TextEncoder,
 )
 from media_house.modules.media_library.application.contracts import MediaLibrary
@@ -56,7 +57,10 @@ class BrollIntelligenceModule:
         container.register_factory(
             Retriever,
             lambda c: Retriever(
-                c.resolve(VisualTextEncoder), c.resolve(TextEncoder), c.resolve(VectorIndexer)
+                c.resolve(VisualTextEncoder),
+                c.resolve(TextEncoder),
+                c.resolve(VectorIndexer),
+                generator=_optional_task_generator(c),
             ),
         )
         container.register_factory(
@@ -80,3 +84,10 @@ class BrollIntelligenceModule:
         container.register_factory(BrollAnalyzer, lambda c: c.resolve(AnalyzeBroll))
         container.register_factory(BrollResults, lambda c: BrollResults(c.resolve(MediaLibrary)))
         container.register_factory(BrollCatalog, lambda c: c.resolve(BrollResults))
+
+
+def _optional_task_generator(container: Container) -> TaskTextGenerator | None:
+    try:
+        return container.resolve(TaskTextGenerator)
+    except DependencyError:
+        return None

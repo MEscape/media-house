@@ -30,6 +30,8 @@ from media_house.modules.content_intelligence.application.contracts import (
     ContentAnalysis,
     ContentAnalyzer,
     ContentCatalog,
+    TaskProfile,
+    TaskTextGenerator,
     TextGenerator,
 )
 from media_house.modules.content_intelligence.application.contracts import (
@@ -104,8 +106,9 @@ class PlanStoryCommand:
     acquire: Acquire = Acquire.STORED
     #: Read stored alignments to attach shots to visual opportunities.
     use_alignment: bool = True
-    #: Let a language model reword section purposes and the main message (grounded, checked).
-    llm: bool = False
+    #: Let a language model reword section purposes and the main message (``None`` = auto when
+    #: a healthy model tier is available, ``True`` = require/report if missing, ``False`` = off).
+    llm: bool | None = False
     #: What the creator's brief says about this video, given to the model as background. Part of
     #: the model's identity, so a changed context never serves a cached reply of another one.
     context: str = ""
@@ -147,6 +150,7 @@ class PlanStory:
         clock: Clock,
         generator: TextGenerator | None = None,
         relationships: RelationshipCatalog | None = None,
+        task_generator: TaskTextGenerator | None = None,
     ) -> None:
         self._library = library
         self._content = content
@@ -155,6 +159,7 @@ class PlanStory:
         self._clock = clock
         self._generator = generator
         self._relationships = relationships
+        self._task_generator = task_generator
         self._documents = DerivedDocuments(library, paths)
 
     def execute(
@@ -215,7 +220,7 @@ class PlanStory:
             )
         except NothingToPlan as exc:
             return Err(exc)
-        if command.llm:
+        if command.llm is True or (command.llm is None and llm_id is not None):
             plan = self._refine(plan, tuple(gathered.value.facts), llm_id, ctx, command.context)
         problems = validate_plan(plan, gathered.value.known)
         if problems:
@@ -374,14 +379,36 @@ class PlanStory:
         return None
 
     # --- identity -------------------------------------------------------------------------
+    def _active_generator(self) -> tuple[TaskTextGenerator | None, TextGenerator | None]:
+        if self._task_generator is not None and self._task_generator.is_enabled(
+            TaskProfile.CREATIVE_LONGFORM
+        ):
+            return self._task_generator, self._generator
+        return None, self._generator
+
+    def _llm_unavailable(self) -> str | None:
+        task_gen, gen = self._active_generator()
+        if task_gen is not None:
+            return task_gen.unavailable(TaskProfile.CREATIVE_LONGFORM)
+        if gen is not None:
+            return gen.unavailable()
+        return "no language model is configured"
+
     def _llm_identity(self, command: PlanStoryCommand) -> str | None:
         """The model's identity if one will really run, else ``None`` (the plan is then keyed and
         labelled as the deterministic one, never as a model's)."""
-        if not command.llm or self._generator is None:
+        if command.llm is False:
             return None
-        if self._generator.unavailable() is not None:
+        task_gen, gen = self._active_generator()
+        if task_gen is None and gen is None:
             return None
-        identity = self._generator.identity()
+        if self._llm_unavailable() is not None:
+            return None
+        identity = (
+            task_gen.identity(TaskProfile.CREATIVE_LONGFORM)
+            if task_gen is not None
+            else gen.identity()  # type: ignore[union-attr]
+        )
         if command.context.strip():
             digest = hashlib.sha256(command.context.strip().encode("utf-8")).hexdigest()[:8]
             return f"{identity}+context:{digest}"
@@ -400,7 +427,7 @@ class PlanStory:
             "config": json.loads(json.dumps(command.config.fingerprint())),
             # Asking for a model that cannot run is a different outcome (it carries the stage
             # report saying so) from never asking, so the two are stored apart.
-            "llm_requested": command.llm,
+            "llm_requested": True if command.llm is True else (llm_id is not None),
             "llm": {"model": llm_id, "prompt": PROMPT_VERSION} if llm_id else None,
             "versions": {
                 "planner": PLANNER_VERSION,
@@ -434,9 +461,10 @@ class PlanStory:
         ctx: JobContext,
         context: str = "",
     ) -> StoryPlan:
-        if self._generator is None:
+        task_gen, gen = self._active_generator()
+        if task_gen is None and gen is None:
             return _with_stage(plan, StageState.NOT_AVAILABLE, "no language model is configured")
-        why = self._generator.unavailable()
+        why = self._llm_unavailable()
         if why is not None or llm_id is None:
             _log.info("Language model not available, keeping the deterministic wording", reason=why)
             return _with_stage(plan, StageState.NOT_AVAILABLE, why or "language model unavailable")
@@ -445,7 +473,18 @@ class PlanStory:
         try:
             for request in build_requests(plan, facts, context):
                 ctx.raise_if_cancelled()
-                reply = self._generator.generate(request.system, request.user, ctx.cancellation)
+                if task_gen is not None:
+                    reply = task_gen.generate_for_task(
+                        TaskProfile.CREATIVE_LONGFORM,
+                        request.system,
+                        request.user,
+                        ctx.cancellation,
+                        prompt_version=str(PROMPT_VERSION),
+                    ).text
+                elif gen is not None:
+                    reply = gen.generate(request.system, request.user, ctx.cancellation)
+                else:
+                    break
                 calls += 1
                 outcome = apply_reply(current, request, reply, facts)
                 current, accepted, rejected = (

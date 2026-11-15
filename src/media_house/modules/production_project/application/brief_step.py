@@ -6,7 +6,10 @@ from datetime import date
 from pathlib import Path
 
 from media_house.core.application.ports import Clock
-from media_house.modules.content_intelligence.application.contracts import TextGenerator
+from media_house.modules.content_intelligence.application.contracts import (
+    TaskProfile,
+    TextGenerator,
+)
 from media_house.modules.production_project.application.ports import (
     BriefReader,
     DocumentExporter,
@@ -15,6 +18,7 @@ from media_house.modules.production_project.application.projects import ProjectC
 from media_house.modules.production_project.application.structured import (
     check_allowed,
     generate_structured,
+    should_use_model,
 )
 from media_house.modules.production_project.application.views import (
     parsed_script,
@@ -125,7 +129,7 @@ class ExtractBrief:
         *,
         ideas: str = "",
         links: tuple[str, ...] = (),
-        use_model: bool = False,
+        use_model: bool | None = None,
         cancellation: CancellationToken | None = None,
     ) -> Result[ExtractReport, NotFoundError | ConflictError | ValidationError]:
         if not text.strip():
@@ -141,8 +145,9 @@ class ExtractBrief:
         generator = "deterministic"
         if cancellation is not None:
             cancellation.raise_if_cancelled()
-        if use_model and self._generator is not None and cancellation is not None:
-            allowed = check_allowed(settings, self._generator)
+        gen = self._generator
+        if should_use_model(use_model, gen) and gen is not None and cancellation is not None:
+            allowed = check_allowed(settings, gen)
             if isinstance(allowed, Err):
                 note = (
                     allowed.error.user_message
@@ -152,13 +157,18 @@ class ExtractBrief:
             else:
                 system, user = brief_items_prompt(text)
                 answer = generate_structured(
-                    self._generator, system, user, LlmBriefItems, cancellation
+                    gen,
+                    system,
+                    user,
+                    LlmBriefItems,
+                    cancellation,
+                    profile=TaskProfile.REASONING_EDITORIAL,
                 )
                 if isinstance(answer, Err):
                     note = answer.error.reason
                 else:
                     brief, added = _merge_model_items(brief, answer.value, text)
-                    generator = self._generator.identity()
+                    generator = gen.identity()
         guidance = self._style.guidance(GuidanceQuery(Task.CONTEXT, settings.format))
         facts = derive(
             brief.facts, (*standard_formulas(brief.facts), *spec_ratio_formulas(brief.facts))

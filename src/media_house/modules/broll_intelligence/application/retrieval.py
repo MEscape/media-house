@@ -13,6 +13,7 @@ A model that is unavailable (library or files missing, a different embedding mod
 embedded the footage) costs only its own signal; the result records why.
 """
 
+import json
 from dataclasses import dataclass, field
 
 from media_house.modules.broll_intelligence.application.pool import PoolBuild
@@ -29,7 +30,12 @@ from media_house.modules.broll_intelligence.domain.retrieve import (
     lexical_candidates,
 )
 from media_house.modules.broll_intelligence.domain.select import SIMILAR
-from media_house.modules.content_intelligence.application.contracts import TextEncoder
+from media_house.modules.content_intelligence.application.contracts import (
+    TaskProfile,
+    TaskTextGenerator,
+    TextEncoder,
+    json_object_validator,
+)
 from media_house.modules.video_intelligence.application.contracts import VisualTextEncoder
 from media_house.shared.concurrency import CancellationToken
 from media_house.shared.errors import MediaHouseError
@@ -56,13 +62,25 @@ def query_text(target: TargetFact) -> str:
     return f"{base} {names}".strip()[:_QUERY_CHARS]
 
 
+_EXPAND_SYSTEM = (
+    "Expand video B-roll search queries into concrete visual keywords. "
+    'Return JSON only: {"queries": {"<target_id>": "keyword1 keyword2 keyword3"}}.'
+)
+
+
 class Retriever:
     def __init__(
-        self, visual: VisualTextEncoder, text: TextEncoder, vectors: VectorIndexer
+        self,
+        visual: VisualTextEncoder,
+        text: TextEncoder,
+        vectors: VectorIndexer,
+        *,
+        generator: TaskTextGenerator | None = None,
     ) -> None:
         self._visual = visual
         self._text = text
         self._vectors = vectors
+        self._generator = generator
 
     def run(
         self,
@@ -72,6 +90,7 @@ class Retriever:
         cancellation: CancellationToken,
     ) -> Retrieved:
         out = Retrieved()
+        expanded_queries = self._expand_queries(targets, cancellation)
         lexical = lexical_candidates(build_index(pool.shots), targets, profile.max_candidates)
         out.lexical = lexical
         rows = {s.key: i for i, s in enumerate(pool.shots)}
@@ -87,7 +106,15 @@ class Retriever:
                 index = self._vectors.build(pool.packed, pool.dimension)
                 visual_model = pool.embedding_model
                 visual_keys = self._visual_matches(
-                    targets, pool, index, profile, matches, lexical, rows, cancellation
+                    targets,
+                    pool,
+                    index,
+                    profile,
+                    matches,
+                    lexical,
+                    rows,
+                    cancellation,
+                    expanded_queries=expanded_queries,
                 )
             except (MediaHouseError, RuntimeError, OSError) as exc:
                 _log.warning("Picture search failed", reason=str(exc))
@@ -103,7 +130,15 @@ class Retriever:
             for t in targets
         }
         text_model = self._text_matches(
-            targets, pool, keys, rows, matches, profile, out.notes, cancellation
+            targets,
+            pool,
+            keys,
+            rows,
+            matches,
+            profile,
+            out.notes,
+            cancellation,
+            expanded_queries=expanded_queries,
         )
 
         union = list(dict.fromkeys(k for ks in keys.values() for k in ks))
@@ -135,6 +170,52 @@ class Retriever:
             )
         return None
 
+    def _expand_queries(
+        self, targets: list[TargetFact], cancellation: CancellationToken
+    ) -> dict[str, str]:
+        if (
+            self._generator is None
+            or not targets
+            or not self._generator.is_enabled(TaskProfile.FAST_STRUCTURED)
+            or self._generator.unavailable(TaskProfile.FAST_STRUCTURED) is not None
+        ):
+            return {}
+        items = [
+            {
+                "target_id": t.target_id,
+                "query": query_text(t),
+                "purpose": t.purpose,
+            }
+            for t in targets[:20]
+            if query_text(t)
+        ]
+        if not items:
+            return {}
+        try:
+            outcome = self._generator.generate_for_task(
+                TaskProfile.FAST_STRUCTURED,
+                _EXPAND_SYSTEM,
+                json.dumps({"targets": items}, sort_keys=True),
+                cancellation,
+                validator=json_object_validator(required_keys=("queries",)),
+                prompt_version="1",
+                schema_version="1",
+            )
+            parsed = json.loads(outcome.text)
+        except (MediaHouseError, ValueError, TypeError) as exc:
+            _log.debug("B-roll query expansion fell back to raw text", error=str(exc))
+            return {}
+        raw = parsed.get("queries") if isinstance(parsed, dict) else None
+        if not isinstance(raw, dict):
+            return {}
+        expanded: dict[str, str] = {}
+        for t in targets:
+            base = query_text(t)
+            extra = raw.get(t.target_id)
+            if isinstance(extra, str) and extra.strip():
+                expanded[t.target_id] = f"{base} {extra.strip()}".strip()[:_QUERY_CHARS]
+        return expanded
+
     def _visual_matches(
         self,
         targets: list[TargetFact],
@@ -145,8 +226,11 @@ class Retriever:
         lexical: dict[str, tuple[str, ...]],
         rows: dict[str, int],
         cancellation: CancellationToken,
+        *,
+        expanded_queries: dict[str, str] | None = None,
     ) -> dict[str, list[str]]:
-        askers = [(t, query_text(t)) for t in targets]
+        lookup = expanded_queries or {}
+        askers = [(t, lookup.get(t.target_id) or query_text(t)) for t in targets]
         askers = [(t, q) for t, q in askers if q]
         vectors = self._visual.embed([q for _, q in askers], cancellation)
         found: dict[str, list[str]] = {}
@@ -181,13 +265,16 @@ class Retriever:
         profile: BrollProfile,
         notes: list[str],
         cancellation: CancellationToken,
+        *,
+        expanded_queries: dict[str, str] | None = None,
     ) -> str | None:
+        lookup = expanded_queries or {}
         wanted: dict[str, list[str]] = {}
         for target in targets:
             described = [k for k in keys[target.target_id] if pool.shots[rows[k]].description][
                 :TEXT_REFINE
             ]
-            if described and query_text(target):
+            if described and (lookup.get(target.target_id) or query_text(target)):
                 wanted[target.target_id] = described
         if not wanted:
             return None
@@ -196,7 +283,11 @@ class Retriever:
             notes.append(f"text_unavailable: {problem}")
             return None
         try:
-            asks = {t.target_id: query_text(t) for t in targets if t.target_id in wanted}
+            asks = {
+                t.target_id: (lookup.get(t.target_id) or query_text(t))
+                for t in targets
+                if t.target_id in wanted
+            }
             descriptions = sorted(
                 {pool.shots[rows[k]].description or "" for ks in wanted.values() for k in ks}
             )

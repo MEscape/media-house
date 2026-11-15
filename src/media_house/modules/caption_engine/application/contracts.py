@@ -21,6 +21,10 @@ Blocking calls (rendering runs Chrome through HyperFrames): run them as jobs.
 
 from typing import Protocol
 
+from media_house.modules.caption_engine.application.advisor import (
+    CaptionAdvisorSlot,
+    CaptionStylingAdvisor,
+)
 from media_house.modules.caption_engine.application.plan_captions import (
     LIMITATIONS,
     PlanCaptionsCommand,
@@ -141,6 +145,7 @@ __all__ = [
     "Action",
     "Animation",
     "AnimationIntent",
+    "CaptionAdvisorSlot",
     "CaptionCatalog",
     "CaptionClip",
     "CaptionConfig",
@@ -151,6 +156,7 @@ __all__ = [
     "CaptionPlanner",
     "CaptionProfile",
     "CaptionSegment",
+    "CaptionStylingAdvisor",
     "CaptionTimeline",
     "CaptionWord",
     "Cue",

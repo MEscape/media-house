@@ -7,6 +7,8 @@ adapter. No render is made here: a ``PreviewProvider`` (default: none) supplies 
 revalidation looks at.
 """
 
+from dataclasses import replace
+
 from media_house.core.application.ports import Clock
 from media_house.core.modules import Container
 from media_house.modules.audio_mix_engine.application.contracts import AudioMixer, MixCatalog
@@ -24,10 +26,14 @@ from media_house.modules.review_orchestrator.application.contracts import (
     ReviewCatalog,
     ReviewSessions,
 )
+from media_house.modules.revision_engine.application.advisor import RevisionAdvisorSlot
 from media_house.modules.revision_engine.application.contracts import (
+    PlanResult,
+    PlanRevisionCommand,
     RevisionCatalog,
     RevisionDecider,
     RevisionExecutorService,
+    RevisionFailure,
     RevisionPlanner,
     RollbackPlanner,
 )
@@ -55,8 +61,29 @@ from media_house.modules.timeline_builder.application.contracts import (
     TimelineBuilder,
     TimelineEditor,
 )
+from media_house.shared.concurrency import JobContext
+from media_house.shared.errors import Ok, Result
 from media_house.shared.events import EventPublisher
 from media_house.shared.filesystem import AppPaths
+
+
+class _AdvisedRevisionPlanner:
+    def __init__(self, inner: PlanRevisions, slot: RevisionAdvisorSlot) -> None:
+        self._inner = inner
+        self._slot = slot
+
+    def execute(
+        self, command: PlanRevisionCommand, ctx: JobContext
+    ) -> Result[PlanResult, RevisionFailure]:
+        result = self._inner.execute(command, ctx)
+        if not isinstance(result, Ok) or self._slot.advisor is None:
+            return result
+        issues = tuple(s.reason for s in result.value.plan.skipped[:8])
+        hints = self._slot.advisor.suggest_fixes(tuple(command.feedback), issues)
+        if not hints:
+            return result
+        updated_plan = replace(result.value.plan, warnings=(*result.value.plan.warnings, *hints))
+        return Ok(replace(result.value, plan=updated_plan))
 
 
 class RevisionEngineModule:
@@ -66,6 +93,7 @@ class RevisionEngineModule:
         self._previews = previews
 
     def register(self, container: Container) -> None:
+        container.register_factory(RevisionAdvisorSlot, lambda _c: RevisionAdvisorSlot())
         container.register_instance(PreviewProvider, self._previews or NoPreview())
         container.register_factory(
             ManualChangeSync, lambda c: ResolveReadBack(c.resolve(ResolveSynchronizer))
@@ -130,7 +158,12 @@ class RevisionEngineModule:
                 c.resolve(Clock),
             ),
         )
-        container.register_factory(RevisionPlanner, lambda c: c.resolve(PlanRevisions))
+        container.register_factory(
+            RevisionPlanner,
+            lambda c: _AdvisedRevisionPlanner(
+                c.resolve(PlanRevisions), c.resolve(RevisionAdvisorSlot)
+            ),
+        )
         container.register_factory(RevisionDecider, lambda c: c.resolve(DecideRevisions))
         container.register_factory(RevisionExecutorService, lambda c: c.resolve(ExecuteRevisions))
         container.register_factory(RollbackPlanner, lambda c: c.resolve(PlanRollback))

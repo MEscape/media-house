@@ -10,7 +10,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from media_house.core.domain import json_codec
-from media_house.modules.content_intelligence.application.contracts import TextGenerator
+from media_house.modules.content_intelligence.application.contracts import (
+    TaskProfile,
+    TaskTextGenerator,
+    TextGenerator,
+)
 from media_house.modules.production_project.domain.project import ProjectSettings
 from media_house.modules.production_project.domain.prompts import extract_json, schema_hint
 from media_house.shared.concurrency import CancellationToken
@@ -55,6 +59,15 @@ def check_allowed(
     return Ok(None)
 
 
+def should_use_model(use_model: bool | None, generator: TextGenerator | None) -> bool:
+    """Resolve explicit boolean or policy-driven ``None`` (``auto``) model activation."""
+    if use_model is not None:
+        return use_model
+    if generator is None:
+        return False
+    return generator.unavailable() is None
+
+
 def generate_structured[T](
     generator: TextGenerator,
     system: str,
@@ -64,14 +77,40 @@ def generate_structured[T](
     *,
     attempts: int = 3,
     validate: Callable[[T], str] | None = None,
+    profile: TaskProfile = TaskProfile.REASONING_EDITORIAL,
 ) -> Result[T, ModelUnusable]:
-    """Ask, parse strictly, and on a bad answer ask again with the error."""
+    """Ask, parse strictly, and validate inside cross-provider failover + repair retries."""
+
+    def _validate_text(raw_text: str) -> str | None:
+        try:
+            decoded = json_codec.decode(schema, json.loads(extract_json(raw_text)))
+            if validate is not None and (problem := validate(decoded)):
+                return problem
+            return None
+        except (ValueError, TypeError) as exc:
+            return str(exc)
+
+    task_gen: TaskTextGenerator | None = (
+        generator  # type: ignore[assignment]
+        if callable(getattr(generator, "generate_for_task", None))
+        else None
+    )
+
     prompt = user
     last = "keine Antwort"
     for attempt in range(1, attempts + 1):
         cancellation.raise_if_cancelled()
         try:
-            answer = generator.generate(system, prompt, cancellation)
+            if task_gen is not None and attempt == 1:
+                answer = task_gen.generate_for_task(
+                    profile,
+                    system,
+                    prompt,
+                    cancellation,
+                    validator=_validate_text,
+                ).text
+            else:
+                answer = generator.generate(system, prompt, cancellation)
         except ExternalSystemError as exc:
             return Err(ModelUnusable(exc.user_message))
         try:

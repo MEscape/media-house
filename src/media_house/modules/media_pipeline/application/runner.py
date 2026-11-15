@@ -27,6 +27,7 @@ from typing import Any
 
 from media_house.modules.media_pipeline.application.singleflight import SingleFlight
 from media_house.modules.media_pipeline.application.tasks import (
+    GpuPressureTracker,
     NullObserver,
     RunObserver,
     TaskExecutor,
@@ -85,6 +86,7 @@ class GraphRunner:
         flight: SingleFlight | None = None,
         scope: Hashable = None,
         clock: Callable[[], float] = time.perf_counter,
+        gpu_pressure: GpuPressureTracker | None = None,
     ) -> None:
         self._executors = executors
         self._capacity = {**DEFAULT_CAPACITY, **(capacity or {})}
@@ -101,6 +103,7 @@ class GraphRunner:
         self._flight = flight
         self._scope = scope
         self._clock = clock
+        self._gpu_pressure = gpu_pressure
 
     def run(
         self,
@@ -177,6 +180,8 @@ class GraphRunner:
                         continue
                     pending.remove(tid)
                     in_lane[spec.lane] += 1
+                    if spec.lane is Lane.GPU and self._gpu_pressure is not None:
+                        self._gpu_pressure.acquire()
                     peak[spec.lane] = max(peak[spec.lane], in_lane[spec.lane])
                     peak_total = max(peak_total, len(running) + 1)
                     started = self._clock() - t0
@@ -199,7 +204,10 @@ class GraphRunner:
                     done, _ = wait(watched, timeout=0.2, return_when=FIRST_COMPLETED)
                     for run_future in [f for f in running if f in done]:
                         tid = running.pop(run_future)
-                        in_lane[graph[tid].lane] -= 1
+                        finished_lane = graph[tid].lane
+                        in_lane[finished_lane] -= 1
+                        if finished_lane is Lane.GPU and self._gpu_pressure is not None:
+                            self._gpu_pressure.release()
                         finish(run_future.result())
                     for peek_future in [f for f in peeking if f in done]:
                         tid = peeking.pop(peek_future)

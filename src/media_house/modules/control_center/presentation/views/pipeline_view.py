@@ -128,6 +128,13 @@ class PipelineView(QWidget):
         splitter.setStretchFactor(1, 2)
         splitter.setChildrenCollapsible(False)
 
+        self.ai_chip = status_chip("neutral", "")
+        self.ai_detail = label("", "muted", wrap=True)
+        ai_row = QHBoxLayout()
+        ai_row.setSpacing(8)
+        ai_row.addWidget(self.ai_chip)
+        ai_row.addWidget(self.ai_detail, 1)
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 12, 12, 12)
         layout.setSpacing(8)
@@ -137,12 +144,19 @@ class PipelineView(QWidget):
                 strings.PIPELINE_SUBTITLE.format(modules=viewmodel.module_count),
             )
         )
+        layout.addLayout(ai_row)
         layout.addWidget(label(VALIDATION_NOTE, "note", wrap=True))
         layout.addWidget(splitter, 1)
 
         self.tree.currentItemChanged.connect(self._on_current)
         self._vm.module_selected.connect(self._show)
+        self._vm.ai_status_changed.connect(self._update_ai_status)
+        self._update_ai_status()
         self._show(self._vm.selected)
+
+    def _update_ai_status(self) -> None:
+        set_status(self.ai_chip, self._vm.ai_chip_level, self._vm.ai_chip_text)
+        self.ai_detail.setText(self._vm.ai_summary)
 
     def _on_current(self, item: QTreeWidgetItem | None, _previous: object) -> None:
         name = item.data(0, MODULE_ROLE) if item is not None else None

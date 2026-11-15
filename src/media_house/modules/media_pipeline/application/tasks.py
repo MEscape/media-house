@@ -1,5 +1,6 @@
 """What an executor receives and returns, and what the runner records about every task."""
 
+import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Protocol
@@ -7,6 +8,7 @@ from typing import Protocol
 from media_house.modules.media_library.application.contracts import JsonValue
 from media_house.modules.media_pipeline.domain.values import Lane, TaskId, TaskStatus
 from media_house.shared.concurrency import JobContext, JobProgress
+from media_house.shared.types.ai import GpuPressureSnapshot
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,6 +78,30 @@ class RunObserver(Protocol):
     def task_progress(self, task_id: TaskId, progress: JobProgress) -> None: ...
 
     def task_finished(self, record: TaskRecord) -> None: ...
+
+
+class GpuPressureTracker:
+    """Thread-safe active GPU lane pressure counter shared with AI device profilers."""
+
+    def __init__(self, bytes_per_gpu_task: int = 2 * 1024**3) -> None:
+        self._lock = threading.Lock()
+        self._active_gpu_tasks = 0
+        self._bytes_per_gpu_task = max(0, bytes_per_gpu_task)
+
+    def acquire(self) -> None:
+        with self._lock:
+            self._active_gpu_tasks += 1
+
+    def release(self) -> None:
+        with self._lock:
+            self._active_gpu_tasks = max(0, self._active_gpu_tasks - 1)
+
+    def snapshot(self) -> GpuPressureSnapshot:
+        with self._lock:
+            return GpuPressureSnapshot(
+                active_gpu_tasks=self._active_gpu_tasks,
+                reserved_vram_bytes=self._active_gpu_tasks * self._bytes_per_gpu_task,
+            )
 
 
 class NullObserver:

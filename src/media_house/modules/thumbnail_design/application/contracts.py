@@ -29,6 +29,10 @@ from pathlib import Path
 from typing import Protocol
 
 from media_house.modules.media_library.application.contracts import MediaAssetDto, MediaError
+from media_house.modules.thumbnail_design.application.advisor import (
+    ThumbnailAdvisorSlot,
+    ThumbnailCopyAdvisor,
+)
 from media_house.modules.thumbnail_design.application.design_thumbnails import (
     OPERATION,
     DesignedThumbnails,
@@ -114,7 +118,9 @@ __all__ = [
     "Severity",
     "StoryBadge",
     "StyleUnavailable",
+    "ThumbnailAdvisorSlot",
     "ThumbnailBrief",
+    "ThumbnailCopyAdvisor",
     "ThumbnailDesigner",
     "ThumbnailExporter",
     "ThumbnailFailed",

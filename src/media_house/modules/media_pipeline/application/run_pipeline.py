@@ -26,6 +26,7 @@ from media_house.modules.media_pipeline.application.runner import (
 )
 from media_house.modules.media_pipeline.application.singleflight import SingleFlight
 from media_house.modules.media_pipeline.application.tasks import (
+    GpuPressureTracker,
     RunObserver,
     TaskExecutor,
     TaskPeek,
@@ -137,9 +138,16 @@ def _cache_label(record: TaskRecord) -> str:
 
 
 class RunPipeline:
-    def __init__(self, library: MediaLibrary, executors: ExecutorFactory) -> None:
+    def __init__(
+        self,
+        library: MediaLibrary,
+        executors: ExecutorFactory,
+        *,
+        gpu_pressure: GpuPressureTracker | None = None,
+    ) -> None:
         self._library = library
         self._executors = executors
+        self._gpu_pressure = gpu_pressure
         self._flight = SingleFlight()
 
     def execute(
@@ -190,6 +198,7 @@ class RunPipeline:
                 max_running=command.max_running,
                 flight=self._flight,
                 scope=settings,
+                gpu_pressure=self._gpu_pressure,
             ).run(graph, ctx, observer)
         _log.info(
             "Pipeline finished",

@@ -21,6 +21,7 @@ from media_house.modules.media_library.application.contracts import MediaLibrary
 from media_house.modules.media_pipeline.application.contracts import MediaPipeline
 from media_house.modules.media_pipeline.application.executors import ModuleExecutors
 from media_house.modules.media_pipeline.application.run_pipeline import RunPipeline
+from media_house.modules.media_pipeline.application.tasks import GpuPressureTracker
 from media_house.modules.motion_graphics_engine.application.contracts import MotionGraphicsPlanner
 from media_house.modules.music_and_sound_design.application.contracts import (
     SoundDesignPlanner,
@@ -53,6 +54,7 @@ class MediaPipelineModule:
     name: str = "media_pipeline"
 
     def register(self, container: Container) -> None:
+        container.register_factory(GpuPressureTracker, lambda _c: GpuPressureTracker())
         container.register_factory(
             RunPipeline,
             lambda c: RunPipeline(
@@ -96,6 +98,7 @@ class MediaPipelineModule:
                     opportunities=c.resolve(OpportunitySuggester),
                     reactions=c.resolve(ReactionCollection),
                 ),
+                gpu_pressure=c.resolve(GpuPressureTracker),
             ),
         )
         container.register_factory(MediaPipeline, lambda c: c.resolve(RunPipeline))

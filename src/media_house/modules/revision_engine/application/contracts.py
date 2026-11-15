@@ -24,6 +24,10 @@ Blocking: run as jobs.
 from typing import Protocol
 
 from media_house.modules.media_library.application.contracts import MediaAssetDto, MediaError
+from media_house.modules.revision_engine.application.advisor import (
+    RevisionAdvicePort,
+    RevisionAdvisorSlot,
+)
 from media_house.modules.revision_engine.application.decide_revision import (
     DecideRevisionCommand,
     DecisionResult,
@@ -177,6 +181,8 @@ __all__ = [
     "ProposalDecision",
     "ProposedChange",
     "Question",
+    "RevisionAdvicePort",
+    "RevisionAdvisorSlot",
     "RevisionCatalog",
     "RevisionDecider",
     "RevisionError",

@@ -148,7 +148,7 @@ class ProductionWorkflowService:
         *,
         ideas: str = "",
         links: tuple[str, ...] = (),
-        use_model: bool = False,
+        use_model: bool | None = None,
         cancellation: CancellationToken | None = None,
     ) -> Result[ExtractReport, Failure]:
         return self._extract.execute(
