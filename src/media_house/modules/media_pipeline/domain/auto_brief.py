@@ -81,8 +81,9 @@ class ScreenText:
     shot: int
     y0: float
     y1: float
-    #: When it is first read (source seconds; 0 = unknown).
+    #: When it is first and last read (source seconds; 0 = unknown).
     first: float = 0.0
+    last: float = 0.0
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -1001,7 +1002,17 @@ def _in_point(footage: Footage, seconds: float, texts: Sequence[ScreenText] = ()
             k += 1
         after = [s for s in shots[k:] if s[1] - s[0] >= min(seconds, 2.0)]
         if after:
-            return round(after[0][0] + 0.3, 3)
+            start = after[0][0] + 0.3
+            # a player's overlay (title on top, controls below) fades out after a moment: start
+            # once the edge bands are clear
+            band = [
+                t.last
+                for t in texts
+                if (t.y1 < 0.1 or t.y0 > 0.88) and start - 0.5 <= t.first <= start + 10.0
+            ]
+            if band:
+                start = max(start, max(band) + 0.4)
+            return round(start, 3)
     start, end = max(shots, key=lambda s: (s[1] - s[0], -s[0]))
     return round(start + 0.5 if end - start >= seconds + 0.5 else start, 3)
 

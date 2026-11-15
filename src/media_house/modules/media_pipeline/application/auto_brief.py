@@ -167,6 +167,7 @@ class AutoBriefer:
                     y0=item.box.y0,
                     y1=item.box.y1,
                     first=item.first.seconds,
+                    last=item.last.seconds,
                 )
                 for shot in analysis.shots
                 for item in shot.text.items
