@@ -8,11 +8,17 @@ unless the user configured that explicitly.
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from media_house.modules.content_intelligence.domain.config import EmbeddingSettings, LlmSettings
+from media_house.modules.content_intelligence.domain.ledger import (
+    ExecutionProvenance,
+    SpendRecord,
+)
+from media_house.modules.content_intelligence.domain.routing import LoopbackModelInfo
 from media_house.modules.content_intelligence.domain.similarity import SimilarityProvider
 from media_house.shared.concurrency import CancellationToken
+from media_house.shared.types.ai import DeviceCapabilities
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,3 +90,65 @@ class LanguageModel(Protocol):
         Raises ``ExternalSystemError`` for transport or server failures.
         """
         ...
+
+
+@dataclass(frozen=True, slots=True)
+class ImageFramePart:
+    """Encoded frame/image passed alongside text for multimodal inference."""
+
+    mime_type: str
+    data_base64: str
+
+
+@runtime_checkable
+class MultimodalLanguageModel(Protocol):
+    """Optional vision-capable extension of :class:`LanguageModel`."""
+
+    def complete_multimodal(
+        self,
+        system: str,
+        user: str,
+        images: Sequence[ImageFramePart],
+        settings: LlmSettings,
+        cancellation: CancellationToken,
+    ) -> LlmReply: ...
+
+
+@dataclass(frozen=True, slots=True)
+class CachedAiReply:
+    """Cached response payload plus original execution provenance."""
+
+    text: str
+    provenance: ExecutionProvenance
+
+
+class DeviceCapabilitiesProvider(Protocol):
+    """Probes host GPU/RAM/CPU/disk and pipeline GPU pressure."""
+
+    def probe(self) -> DeviceCapabilities: ...
+
+
+class LoopbackDiscovery(Protocol):
+    """Discovers locally hosted OpenAI/Ollama models listening on loopback URLs."""
+
+    def discover(self, urls: Sequence[str]) -> tuple[LoopbackModelInfo, ...]: ...
+
+
+class SpendLedgerRepository(Protocol):
+    """Persistence port for daily API spend across runs."""
+
+    def load_daily_spend(self, day_utc: str) -> float: ...
+
+    def record(self, entry: SpendRecord) -> None: ...
+
+
+class AiResponseCache(Protocol):
+    """Deterministic prompt+config+input fingerprint cache avoiding duplicate API calls."""
+
+    def get(
+        self, cache_key: str, *, source_asset_id: str | None = None
+    ) -> CachedAiReply | None: ...
+
+    def put(
+        self, cache_key: str, entry: CachedAiReply, *, source_asset_id: str | None = None
+    ) -> None: ...

@@ -4,7 +4,13 @@ from typing import Any
 
 import pytest
 
-from media_house.shared.configuration import AppSettings, Environment, LogLevel, load_settings
+from media_house.shared.configuration import (
+    AppSettings,
+    Environment,
+    LogLevel,
+    load_dotenv_file,
+    load_settings,
+)
 from media_house.shared.errors import ConfigurationError
 
 
@@ -113,3 +119,38 @@ def test_unknown_environment_is_rejected() -> None:
 
 def test_missing_file_is_fine(tmp_path: Path) -> None:
     assert load(config_file=tmp_path / "absent.toml").environment is Environment.PRODUCTION
+
+
+def test_load_dotenv_file_missing_returns_empty(tmp_path: Path) -> None:
+    assert load_dotenv_file(tmp_path / ".env") == {}
+
+
+def test_load_dotenv_file_parses_quotes_comments_and_export(tmp_path: Path) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "\ufeff# header comment\n"
+        "\n"
+        "PLAIN=value123\n"
+        'DOUBLE_QUOTED="hello world"\n'
+        "SINGLE_QUOTED='secret=with=equals'\n"
+        "export EXPORTED_KEY=exported_val # trailing comment\n"
+        "URL_WITH_HASH=https://example.com#section\n"
+        "NOT_AN_ASSIGNMENT\n",
+        encoding="utf-8",
+    )
+
+    assert load_dotenv_file(env_file) == {
+        "PLAIN": "value123",
+        "DOUBLE_QUOTED": "hello world",
+        "SINGLE_QUOTED": "secret=with=equals",
+        "EXPORTED_KEY": "exported_val",
+        "URL_WITH_HASH": "https://example.com#section",
+    }
+
+
+def test_load_dotenv_file_rejects_invalid_utf8(tmp_path: Path) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_bytes(b"\xff\xfeinvalid")
+
+    with pytest.raises(ConfigurationError, match="Could not read"):
+        load_dotenv_file(env_file)

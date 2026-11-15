@@ -28,6 +28,12 @@ from media_house.modules.content_intelligence.application.analyze_content import
     ContentAnalysisResult,
     VideoUse,
 )
+from media_house.modules.content_intelligence.application.ports import ImageFramePart
+from media_house.modules.content_intelligence.application.router import (
+    TextGenerationOutcome,
+    TextValidationFn,
+    json_object_validator,
+)
 from media_house.modules.content_intelligence.domain.commerce import (
     CommerceFact,
     CommerceKind,
@@ -50,6 +56,12 @@ from media_house.modules.content_intelligence.domain.errors import (
     InvalidConfiguration,
     InvalidTranscriptInput,
     TranscriptUnavailable,
+)
+from media_house.modules.content_intelligence.domain.ledger import (
+    AiRouterStatus,
+    CircuitFailureKind,
+    ExecutionProvenance,
+    ProviderHealthEntry,
 )
 from media_house.modules.content_intelligence.domain.model import (
     Boundary,
@@ -96,6 +108,7 @@ from media_house.modules.content_intelligence.domain.references import (
     resolve_in_texts,
     resolve_references,
 )
+from media_house.modules.content_intelligence.domain.routing import RouteTier, TaskProfile
 from media_house.modules.content_intelligence.domain.serialization import (
     analysis_from_json,
     analysis_to_json,
@@ -132,6 +145,13 @@ from media_house.modules.content_intelligence.domain.values import (
 from media_house.modules.media_library.application.contracts import MediaAssetDto, MediaError
 from media_house.shared.concurrency import CancellationToken, JobContext
 from media_house.shared.errors import Result
+from media_house.shared.types.ai import (
+    AiPolicyMode,
+    AiPreset,
+    DeviceCapabilities,
+    GpuPressureSnapshot,
+    HardwareTier,
+)
 
 
 class ContentAnalyzer(Protocol):
@@ -187,17 +207,65 @@ class TextGenerator(Protocol):
     def generate(self, system: str, user: str, cancellation: CancellationToken) -> str: ...
 
 
+class TaskTextGenerator(Protocol):
+    """Task-profiled text and multimodal generation with budget caps and validation failover."""
+
+    def is_enabled(self, profile: TaskProfile = TaskProfile.FAST_STRUCTURED) -> bool: ...
+
+    def identity(self, profile: TaskProfile = TaskProfile.FAST_STRUCTURED) -> str: ...
+
+    def unavailable(self, profile: TaskProfile = TaskProfile.FAST_STRUCTURED) -> str | None: ...
+
+    def generate_for_task(
+        self,
+        profile: TaskProfile,
+        system: str,
+        user: str,
+        cancellation: CancellationToken,
+        *,
+        validator: TextValidationFn | None = None,
+        cache_key: str | None = None,
+        source_asset_id: str | None = None,
+        prompt_version: str = "1",
+        schema_version: str = "1",
+        images: tuple[ImageFramePart, ...] = (),
+    ) -> TextGenerationOutcome: ...
+
+
+class AiStatusProvider(Protocol):
+    """Read-only AI network routing, hardware tier, health, and spend ledger status."""
+
+    def status(self) -> AiRouterStatus: ...
+
+
+class GpuPressureProvider(Protocol):
+    """Callable returning concurrent GPU pressure snapshot from pipeline orchestration."""
+
+    def __call__(self) -> GpuPressureSnapshot: ...
+
+
+class GpuPressureBridge(Protocol):
+    """Receives live concurrent GPU lane pressure from orchestration."""
+
+    def set_pressure_provider(self, provider: GpuPressureProvider | None) -> None: ...
+
+
 __all__ = [
     "PROCESSING_VERSION",
     "PROFILES",
     "SCHEMA_VERSION",
     "VOCABULARY_VERSION",
     "Adds",
+    "AiPolicyMode",
+    "AiPreset",
+    "AiRouterStatus",
+    "AiStatusProvider",
     "AnalyzeContentCommand",
     "AnalyzeContentError",
     "AudioUse",
     "Boundary",
     "CacheLayer",
+    "CircuitFailureKind",
     "CommerceFact",
     "CommerceKind",
     "ContentAnalysis",
@@ -207,9 +275,16 @@ __all__ = [
     "ContentConfig",
     "ContentIntelligenceError",
     "Designation",
+    "DeviceCapabilities",
     "EmbeddingSettings",
     "Evidence",
+    "ExecutionProvenance",
+    "GpuPressureBridge",
+    "GpuPressureProvider",
+    "GpuPressureSnapshot",
     "GraphicKind",
+    "HardwareTier",
+    "ImageFramePart",
     "InputRecord",
     "InvalidAnalysis",
     "InvalidAnalysisDocument",
@@ -227,6 +302,7 @@ __all__ = [
     "Profile",
     "ProfileSettings",
     "Provenance",
+    "ProviderHealthEntry",
     "Ref",
     "Reference",
     "ReferenceKind",
@@ -238,6 +314,7 @@ __all__ = [
     "RhetoricalMarker",
     "Role",
     "RoleLabel",
+    "RouteTier",
     "Score",
     "ScoreName",
     "SegmentEvidence",
@@ -252,8 +329,12 @@ __all__ = [
     "StageState",
     "Stance",
     "Summary",
+    "TaskProfile",
+    "TaskTextGenerator",
     "TextEncoder",
+    "TextGenerationOutcome",
     "TextGenerator",
+    "TextValidationFn",
     "Thresholds",
     "TimeBasis",
     "Topic",
@@ -267,6 +348,7 @@ __all__ = [
     "designations",
     "evidence_for",
     "highlights",
+    "json_object_validator",
     "key_items",
     "opportunities",
     "ranked",

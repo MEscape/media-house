@@ -12,10 +12,13 @@ Secrets are only ever read from ``MEDIA_HOUSE_SECRET_<NAME>`` environment
 variables and are held as :class:`pydantic.SecretStr` so they print as ``***``.
 """
 
+import json
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
+
+from media_house.shared.types.ai import AiPolicyMode, AiPreset
 
 
 class Environment(StrEnum):
@@ -60,9 +63,56 @@ class UiSettings(_Section):
     theme: Theme = Theme.SYSTEM
 
 
+class AiSettings(_Section):
+    """Language-model and remote-AI routing preferences (keys live in secrets, not here)."""
+
+    llm_provider: str = "auto"
+    llm_model: str | None = None
+    llm_endpoint: str | None = None
+    llm_fallback_to_local: bool = True
+    remote_transcription: bool = False
+    preset: AiPreset = AiPreset.BALANCED
+    policy_mode: AiPolicyMode = AiPolicyMode.AUTO
+    task_overrides: dict[str, str] = Field(default_factory=dict)
+    daily_budget_usd: Annotated[float, Field(ge=0.0, le=10_000.0)] = 2.0
+    per_run_budget_usd: Annotated[float, Field(ge=0.0, le=10_000.0)] = 0.5
+    soft_warn_ratio: Annotated[float, Field(gt=0.0, le=1.0)] = 0.8
+    allow_remote_media_upload: bool = False
+    prefer_local_server: bool = True
+    auto_select_local_model: bool = True
+    local_server_urls: tuple[str, ...] = (
+        "http://127.0.0.1:11434/v1",
+        "http://127.0.0.1:8080/v1",
+    )
+    transcription_mode: Literal["auto", "local", "remote"] = "auto"
+    image_generation_enabled: bool = False
+    image_generation_provider: str = "auto"
+
+    @field_validator("local_server_urls", mode="before")
+    @classmethod
+    def _parse_server_urls(cls, raw: object) -> object:
+        if isinstance(raw, str):
+            return tuple(part.strip() for part in raw.split(",") if part.strip())
+        return raw
+
+    @field_validator("task_overrides", mode="before")
+    @classmethod
+    def _parse_task_overrides(cls, raw: object) -> object:
+        if isinstance(raw, str):
+            text = raw.strip()
+            if not text:
+                return {}
+            parsed = json.loads(text)
+            if isinstance(parsed, dict):
+                return {str(k): str(v) for k, v in parsed.items()}
+            raise ValueError("task_overrides JSON string must decode to an object")
+        return raw
+
+
 class AppSettings(_Section):
     environment: Environment = Environment.PRODUCTION
     logging: LoggingSettings = LoggingSettings()
     concurrency: ConcurrencySettings = ConcurrencySettings()
     ui: UiSettings = UiSettings()
+    ai: AiSettings = AiSettings()
     secrets: dict[str, SecretStr] = Field(default_factory=dict, repr=False)

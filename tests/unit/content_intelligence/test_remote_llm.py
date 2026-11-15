@@ -5,10 +5,12 @@ import logging
 
 import pytest
 
+from media_house.modules.content_intelligence.application.ports import EngineIdentity, LlmReply
 from media_house.modules.content_intelligence.domain.config import (
     LLM_PROVIDERS,
     ContentConfig,
     LlmSettings,
+    build_llm_chain,
 )
 from media_house.modules.content_intelligence.domain.errors import InvalidConfiguration
 from media_house.modules.content_intelligence.infrastructure import loopback_llm
@@ -16,8 +18,9 @@ from media_house.modules.content_intelligence.infrastructure.loopback_llm import
     HttpAnswer,
     LoopbackChatModel,
 )
+from media_house.modules.content_intelligence.infrastructure.routed_llm import RoutedLanguageModel
 from media_house.shared.concurrency import CancellationToken
-from media_house.shared.errors import ExternalSystemError
+from media_house.shared.errors import ExternalSystemError, OperationCancelledError
 
 KEY = "gsk_very-secret-value"
 OK_BODY = json.dumps(
@@ -157,3 +160,178 @@ def test_client_errors_are_not_retried() -> None:
 def test_max_attempts_is_validated() -> None:
     with pytest.raises(InvalidConfiguration):
         ContentConfig(llm=groq(max_attempts=0)).validate()
+    with pytest.raises(InvalidConfiguration):
+        ContentConfig(llm=groq(fallbacks=(LlmSettings(model=""),))).validate()
+
+
+def test_gemini_omits_seed_field() -> None:
+    post = FakePost((200, None, OK_BODY))
+    gemini = LlmSettings(
+        model="gemini-3.5-flash-lite",
+        endpoint=LLM_PROVIDERS["gemini"].endpoint,
+        api_key_secret=LLM_PROVIDERS["gemini"].api_key_secret,
+        allow_remote_endpoint=True,
+    )
+
+    reply = LoopbackChatModel({"gemini_api_key": KEY}.get, post).complete(
+        "s", "u", gemini, CancellationToken()
+    )
+
+    assert reply.text == '{"ok": true}'
+    assert "seed" not in post.bodies[0]
+
+
+def test_http_400_unsupported_optional_fields_retry_without_them() -> None:
+    post = FakePost(
+        (400, None, b'{"error": {"message": "Unknown field: seed"}}'),
+        (200, None, OK_BODY),
+    )
+
+    reply = model(post).complete("s", "u", groq(), CancellationToken())
+
+    assert reply.text == '{"ok": true}'
+    assert len(post.calls) == 2
+    assert "seed" in post.bodies[0]
+    assert "seed" not in post.bodies[1]
+
+
+def test_transient_transport_error_is_retried(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(loopback_llm, "_BACKOFF_SECONDS", 0.0)
+    calls = 0
+
+    def flaky(
+        scheme: str,
+        host: str,
+        port: int,
+        path: str,
+        body: bytes,
+        headers: dict[str, str],
+        timeout: float,
+    ) -> HttpAnswer:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise TimeoutError("timed out")
+        return (200, None, OK_BODY)
+
+    reply = LoopbackChatModel({"groq_api_key": KEY}.get, flaky).complete(
+        "s", "u", groq(max_attempts=2), CancellationToken()
+    )
+
+    assert reply.text == '{"ok": true}'
+    assert calls == 2
+
+
+def test_blank_reply_raises_so_backup_can_take_over() -> None:
+    blank = json.dumps({"choices": [{"message": {"content": "   "}}]}).encode()
+    post = FakePost((200, None, blank))
+
+    with pytest.raises(ExternalSystemError, match="no text"):
+        model(post).complete("s", "u", groq(), CancellationToken())
+
+
+def test_routed_model_fails_over_to_backup_on_rate_limit() -> None:
+    calls: list[str] = []
+
+    def post(
+        scheme: str,
+        host: str,
+        port: int,
+        path: str,
+        body: bytes,
+        headers: dict[str, str],
+        timeout: float,
+    ) -> HttpAnswer:
+        calls.append(host)
+        if host == "generativelanguage.googleapis.com":
+            return (429, "3600", b'{"error": {"message": "Daily quota exceeded"}}')
+        return (200, None, OK_BODY)
+
+    secrets = {"gemini_api_key": KEY, "groq_api_key": KEY}
+    chain = build_llm_chain(secrets.keys())
+    assert chain is not None
+    routed = RoutedLanguageModel(_UnavailableLocal(), LoopbackChatModel(secrets.get, post))
+
+    reply = routed.complete("s", "u", chain, CancellationToken())
+
+    assert reply.text == '{"ok": true}'
+    assert calls == ["generativelanguage.googleapis.com", "api.groq.com"]
+
+
+def test_routed_model_does_not_fail_over_on_cancellation() -> None:
+    class _Cancelling:
+        def identity(self, settings: LlmSettings) -> EngineIdentity:
+            return EngineIdentity("fake", "1", settings.model)
+
+        def unavailable(self, settings: LlmSettings) -> str | None:
+            return None
+
+        def complete(
+            self,
+            system: str,
+            user: str,
+            settings: LlmSettings,
+            cancellation: CancellationToken,
+        ) -> LlmReply:
+            raise OperationCancelledError("cancelled")
+
+    routed = RoutedLanguageModel(_Cancelling(), _Cancelling())
+    chain = LlmSettings(model="a", fallbacks=(LlmSettings(model="b"),))
+
+    with pytest.raises(OperationCancelledError):
+        routed.complete("s", "u", chain, CancellationToken())
+
+
+def test_routed_model_reports_all_attempts_when_every_provider_fails() -> None:
+    post = FakePost((401, None, b'{"error": {"message": "Invalid key"}}'))
+    secrets = {"gemini_api_key": KEY, "groq_api_key": KEY}
+    chain = build_llm_chain(secrets.keys())
+    assert chain is not None
+    routed = RoutedLanguageModel(_UnavailableLocal(), LoopbackChatModel(secrets.get, post))
+
+    with pytest.raises(ExternalSystemError) as raised:
+        routed.complete("s", "u", chain, CancellationToken())
+
+    assert "backup providers failed" in raised.value.user_message
+    attempts = raised.value.details["attempts"]
+    assert isinstance(attempts, list) and len(attempts) == 2
+
+
+def test_build_llm_chain_respects_secrets_and_local_only_modes() -> None:
+    assert build_llm_chain(()) is None
+
+    chain = build_llm_chain(
+        {"gemini_api_key", "groq_api_key", "openrouter_api_key"},
+        local_fallback_model="Qwen/Qwen2.5-1.5B-Instruct",
+    )
+    assert chain is not None
+    assert chain.api_key_secret == "gemini_api_key"
+    assert [fb.api_key_secret for fb in chain.fallbacks] == [
+        "groq_api_key",
+        "openrouter_api_key",
+        "openrouter_api_key",
+        None,
+    ]
+    assert chain.fallbacks[-1].endpoint is None
+
+    ollama = build_llm_chain({"gemini_api_key"}, preferred_provider="ollama")
+    assert ollama is not None
+    assert ollama.endpoint == LLM_PROVIDERS["ollama"].endpoint
+    assert ollama.fallbacks == ()
+
+
+class _UnavailableLocal:
+    def identity(self, settings: LlmSettings) -> EngineIdentity:
+        return EngineIdentity("local", "1", settings.model)
+
+    def unavailable(self, settings: LlmSettings) -> str | None:
+        return "not downloaded"
+
+    def complete(
+        self,
+        system: str,
+        user: str,
+        settings: LlmSettings,
+        cancellation: CancellationToken,
+    ) -> LlmReply:
+        raise ExternalSystemError("not downloaded", user_message="Local model is not downloaded.")

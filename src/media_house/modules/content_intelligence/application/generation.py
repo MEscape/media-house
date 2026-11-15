@@ -6,8 +6,20 @@ model. It computes nothing on its own, never downloads, and a missing model is `
 says what to fetch. Decoding is greedy, so the same prompt gives the same reply.
 """
 
-from media_house.modules.content_intelligence.application.ports import LanguageModel
+from collections.abc import Sequence
+
+from media_house.modules.content_intelligence.application.ports import (
+    ImageFramePart,
+    LanguageModel,
+)
+from media_house.modules.content_intelligence.application.router import (
+    AiRouter,
+    TextGenerationOutcome,
+    TextValidationFn,
+)
 from media_house.modules.content_intelligence.domain.config import LlmSettings
+from media_house.modules.content_intelligence.domain.ledger import AiRouterStatus
+from media_house.modules.content_intelligence.domain.routing import TaskProfile
 from media_house.shared.concurrency import CancellationToken
 
 #: Same default as ``scripts/fetch_models.py``: Apache-2.0, ~3 GB.
@@ -30,3 +42,60 @@ class ConfiguredTextGenerator:
 
     def generate(self, system: str, user: str, cancellation: CancellationToken) -> str:
         return self._model.complete(system, user, self._settings, cancellation).text
+
+
+class RouterTextGenerator:
+    """Bridges :class:`AiRouter` to TextGenerator, TaskTextGenerator, and AiStatusProvider."""
+
+    def __init__(
+        self,
+        router: AiRouter,
+        *,
+        default_profile: TaskProfile = TaskProfile.FAST_STRUCTURED,
+    ) -> None:
+        self._router = router
+        self._default_profile = default_profile
+
+    def identity(self, profile: TaskProfile | None = None) -> str:
+        return self._router.identity(profile or self._default_profile)
+
+    def unavailable(self, profile: TaskProfile | None = None) -> str | None:
+        return self._router.unavailable(profile or self._default_profile)
+
+    def generate(self, system: str, user: str, cancellation: CancellationToken) -> str:
+        return self._router.generate_for_task(
+            self._default_profile, system, user, cancellation
+        ).text
+
+    def is_enabled(self, profile: TaskProfile = TaskProfile.FAST_STRUCTURED) -> bool:
+        return self._router.is_enabled(profile)
+
+    def generate_for_task(
+        self,
+        profile: TaskProfile,
+        system: str,
+        user: str,
+        cancellation: CancellationToken,
+        *,
+        validator: TextValidationFn | None = None,
+        cache_key: str | None = None,
+        source_asset_id: str | None = None,
+        prompt_version: str = "1",
+        schema_version: str = "1",
+        images: Sequence[ImageFramePart] = (),
+    ) -> TextGenerationOutcome:
+        return self._router.generate_for_task(
+            profile,
+            system,
+            user,
+            cancellation,
+            validator=validator,
+            cache_key=cache_key,
+            source_asset_id=source_asset_id,
+            prompt_version=prompt_version,
+            schema_version=schema_version,
+            images=images,
+        )
+
+    def status(self) -> AiRouterStatus:
+        return self._router.status()

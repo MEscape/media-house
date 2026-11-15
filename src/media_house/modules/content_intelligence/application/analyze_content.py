@@ -40,6 +40,10 @@ from media_house.modules.content_intelligence.application.ports import (
     LanguageModel,
     SemanticEngine,
 )
+from media_house.modules.content_intelligence.application.router import (
+    AiRouter,
+    json_object_validator,
+)
 from media_house.modules.content_intelligence.domain.config import (
     ContentConfig,
     Json,
@@ -75,6 +79,7 @@ from media_house.modules.content_intelligence.domain.refine import (
     parse_response,
     plan_chunks,
 )
+from media_house.modules.content_intelligence.domain.routing import TaskProfile
 from media_house.modules.content_intelligence.domain.serialization import (
     analysis_from_json,
     analysis_to_json,
@@ -202,11 +207,13 @@ class _Reply:
 class _Usage:
     seconds: dict[str, float] = field(default_factory=dict)
     counters: Counter[str] = field(default_factory=Counter)
+    extras: dict[str, float] = field(default_factory=dict)
 
     def flat(self) -> dict[str, float]:
         return {
             **{f"seconds.{k}": round(v, 3) for k, v in sorted(self.seconds.items())},
             **{k: float(v) for k, v in sorted(self.counters.items())},
+            **{k: round(v, 6) for k, v in sorted(self.extras.items())},
         }
 
 
@@ -221,6 +228,8 @@ class AnalyzeContent:
         video: VideoAnalyzer | None = None,
         semantic: SemanticEngine | None = None,
         language_model: LanguageModel | None = None,
+        default_llm: LlmSettings | None = None,
+        router: AiRouter | None = None,
     ) -> None:
         self._library = library
         self._clock = clock
@@ -229,6 +238,8 @@ class AnalyzeContent:
         self._video = video
         self._semantic = semantic
         self._llm = language_model
+        self._default_llm = default_llm
+        self._router = router
         self._documents = DerivedDocuments(library, paths)
 
     # --- entry point -------------------------------------------------------------------------
@@ -237,6 +248,12 @@ class AnalyzeContent:
     ) -> Result[ContentAnalysisResult, AnalyzeContentError]:
         started = time.perf_counter()
         usage = _Usage()
+        if (
+            command.config.llm is None
+            and self._default_llm is not None
+            and command.config.settings.llm_scope is not LlmScope.NONE
+        ):
+            command = replace(command, config=replace(command.config, llm=self._default_llm))
         try:
             command.config.validate()
         except ContentIntelligenceError as exc:
@@ -553,7 +570,23 @@ class AnalyzeContent:
 
     def _llm_plan(self, config: ContentConfig) -> dict[str, Json] | None:
         """The language model's identity if it will run, else ``None``."""
-        if config.llm is None or config.settings.llm_scope is LlmScope.NONE:
+        if config.settings.llm_scope is LlmScope.NONE:
+            return None
+        if self._router is not None and config.llm == self._default_llm:
+            if self._router.unavailable(TaskProfile.REASONING_EDITORIAL) is not None:
+                return None
+            return {
+                "engine": "ai-router",
+                "version": TaskProfile.REASONING_EDITORIAL.value,
+                "model": self._router.identity(TaskProfile.REASONING_EDITORIAL),
+                "prompt_version": PROMPT_VERSION,
+                "temperature": 0.0,
+                "seed": 7,
+                "max_output_tokens": 16_000,
+                "max_chunk_chars": config.max_chunk_chars,
+                "scope": config.settings.llm_scope.value,
+            }
+        if config.llm is None:
             return None
         if self._llm is None or self._llm.unavailable(config.llm) is not None:
             return None
@@ -847,22 +880,33 @@ class AnalyzeContent:
     ) -> ContentAnalysis:
         config = command.config
         scope = config.settings.llm_scope
-        if config.llm is None or scope is LlmScope.NONE:
-            detail = (
-                "not configured"
-                if config.llm is None
-                else "the profile does not use a language model"
-            )
+        if scope is LlmScope.NONE:
             return _with_stage(
                 analysis,
-                StageReport(stage="language_model", state=StageState.SKIPPED, detail=detail),
+                StageReport(
+                    stage="language_model",
+                    state=StageState.SKIPPED,
+                    detail="the profile does not use a language model",
+                ),
             )
-        if llm_plan is None or self._llm is None:
-            reason = (
-                "no language model adapter"
-                if self._llm is None
-                else (self._llm.unavailable(config.llm) or "unavailable")
+        if config.llm is None and not (
+            self._router is not None and self._router.is_enabled(TaskProfile.REASONING_EDITORIAL)
+        ):
+            return _with_stage(
+                analysis,
+                StageReport(
+                    stage="language_model", state=StageState.SKIPPED, detail="not configured"
+                ),
             )
+        if llm_plan is None or (self._llm is None and self._router is None):
+            if self._router is not None and config.llm == self._default_llm:
+                reason = self._router.unavailable(TaskProfile.REASONING_EDITORIAL) or "unavailable"
+            elif self._llm is None:
+                reason = "no language model adapter"
+            elif config.llm is None:
+                reason = "not configured"
+            else:
+                reason = self._llm.unavailable(config.llm) or "unavailable"
             return _with_stage(
                 analysis,
                 StageReport(
@@ -955,7 +999,7 @@ class AnalyzeContent:
         chunk: Chunk,
         analysis: ContentAnalysis,
         command: AnalyzeContentCommand,
-        engine: tuple[LanguageModel, LlmSettings],
+        engine: tuple[LanguageModel | None, LlmSettings | None],
         asset: MediaAssetDto | None,
         llm_plan: dict[str, Json],
         ctx: JobContext,
@@ -982,6 +1026,35 @@ class AnalyzeContent:
                 cached = self._documents.load(asset.id, key, _parse_chunk_document)
                 if cached is not None:
                     return _Reply(cached[0], True, None)
+        if self._router is not None and command.config.llm == self._default_llm:
+            try:
+                outcome = self._router.generate_for_task(
+                    TaskProfile.REASONING_EDITORIAL,
+                    SYSTEM_PROMPT,
+                    prompt,
+                    ctx.cancellation,
+                    validator=json_object_validator(),
+                    cache_key=(
+                        None
+                        if CacheLayer.LLM in command.refresh
+                        else hashlib.sha256((SYSTEM_PROMPT + "\n" + prompt).encode()).hexdigest()
+                    ),
+                    source_asset_id=asset.id if asset is not None else None,
+                    prompt_version=str(PROMPT_VERSION),
+                )
+            except ExternalSystemError as exc:
+                return _Reply(None, False, f"language model unreachable ({exc.code})")
+            prov = outcome.provenance
+            if not prov.cache_hit:
+                usage.counters["llm_calls"] += 1
+                usage.counters["llm_prompt_tokens"] += prov.prompt_tokens
+                usage.counters["llm_completion_tokens"] += prov.completion_tokens
+                usage.extras["llm_cost_usd"] = usage.extras.get("llm_cost_usd", 0.0) + prov.cost_usd
+            return _Reply(outcome.text, prov.cache_hit, None)
+
+        if llm is None or settings is None:
+            return _Reply(None, False, "no language model adapter")
+
         last = "no attempt"
         for attempt in range(2):  # one retry: transport failures are the only recoverable ones
             ctx.raise_if_cancelled()

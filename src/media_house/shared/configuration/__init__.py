@@ -1,7 +1,8 @@
 """Layered, validated configuration."""
 
-from media_house.shared.configuration.loader import load_settings
+from media_house.shared.configuration.loader import load_dotenv_file, load_settings
 from media_house.shared.configuration.settings import (
+    AiSettings,
     AppSettings,
     ConcurrencySettings,
     Environment,
@@ -12,6 +13,7 @@ from media_house.shared.configuration.settings import (
 )
 
 __all__ = [
+    "AiSettings",
     "AppSettings",
     "ConcurrencySettings",
     "Environment",
@@ -19,5 +21,6 @@ __all__ = [
     "LoggingSettings",
     "Theme",
     "UiSettings",
+    "load_dotenv_file",
     "load_settings",
 ]

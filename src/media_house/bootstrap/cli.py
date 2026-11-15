@@ -14,7 +14,8 @@ from pathlib import Path
 from media_house import __version__
 from media_house.bootstrap.application import Application, StartupOptions
 from media_house.bootstrap.lifecycle import StartupError
-from media_house.shared.configuration import Environment, LogLevel
+from media_house.shared.configuration import Environment, LogLevel, load_dotenv_file
+from media_house.shared.errors import ConfigurationError
 
 EXIT_OK = 0
 EXIT_STARTUP_FAILED = 2
@@ -42,8 +43,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"media-house {__version__}")
         return EXIT_OK
 
+    try:
+        dotenv = load_dotenv_file(Path.cwd() / ".env")
+    except ConfigurationError as error:
+        print(error.user_message, file=sys.stderr)
+        return EXIT_STARTUP_FAILED
+
     options = StartupOptions(
-        env=dict(os.environ),
+        env={**dotenv, **os.environ},
         environment=Environment(args.environment) if args.environment else None,
         log_level=LogLevel(args.log_level) if args.log_level else None,
         home=args.home,

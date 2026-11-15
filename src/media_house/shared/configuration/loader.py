@@ -125,3 +125,41 @@ def _deep_merge(*layers: Mapping[str, Any]) -> RawConfig:
             else:
                 out[key] = value
     return out
+
+
+def load_dotenv_file(path: Path) -> dict[str, str]:
+    """Read key=value pairs from a `.env` file if it exists."""
+    if not path.exists():
+        return {}
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ConfigurationError(
+            f"Could not read env file {path}: {exc}",
+            user_message=f"Could not read environment file '{path.name}'.",
+        ) from exc
+
+    parsed: dict[str, str] = {}
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[7:].lstrip()
+        if "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if not key:
+            continue
+        parsed[key] = _unquote_dotenv_value(value.strip())
+    return parsed
+
+
+def _unquote_dotenv_value(value: str) -> str:
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
+        return value[1:-1]
+    for marker in (" #", "\t#"):
+        if marker in value:
+            return value.split(marker, 1)[0].rstrip()
+    return value

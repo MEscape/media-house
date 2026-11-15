@@ -53,3 +53,28 @@ def test_a_portable_home_still_finds_the_machine_level_installs(
     assert main(["--check", "--home", str(tmp_path)]) == 0
     assert seen[0].home == tmp_path
     assert seen[0].shared_installs
+
+
+def test_dotenv_is_loaded_and_os_environ_takes_precedence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / ".env").write_text(
+        "MEDIA_HOUSE_SECRET_GEMINI_API_KEY=from-dotenv\n"
+        "MEDIA_HOUSE_SECRET_GROQ_API_KEY=from-dotenv-groq\n",
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("MEDIA_HOUSE_SECRET_GROQ_API_KEY", raising=False)
+    monkeypatch.setenv("MEDIA_HOUSE_SECRET_GEMINI_API_KEY", "from-os-env")
+
+    seen: list[StartupOptions] = []
+
+    def check(options: StartupOptions) -> int:
+        seen.append(options)
+        return 0
+
+    monkeypatch.setattr(cli, "run_check", check)
+
+    assert main(["--check", "--home", str(tmp_path)]) == 0
+    assert seen[0].env["MEDIA_HOUSE_SECRET_GEMINI_API_KEY"] == "from-os-env"
+    assert seen[0].env["MEDIA_HOUSE_SECRET_GROQ_API_KEY"] == "from-dotenv-groq"

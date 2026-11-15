@@ -13,6 +13,7 @@ from media_house.modules.content_intelligence.application.analyze_content import
 from media_house.modules.content_intelligence.application.contracts import (
     ContentAnalyzer,
     ContentCatalog,
+    TextGenerator,
     validate_analysis,
 )
 from media_house.modules.content_intelligence.application.ports import LanguageModel, SemanticEngine
@@ -53,5 +54,30 @@ def test_the_application_resolves_the_analyzer_and_runs_a_standalone_analysis(
         assert isinstance(result, Ok)
         validate_analysis(result.value.analysis)
         assert len(result.value.analysis.topics) >= 2
+    finally:
+        application.shutdown()
+
+
+def test_configured_api_keys_wire_remote_chain_into_text_generator_and_analyzer(
+    tmp_path: Path,
+) -> None:
+    application = Application.start(
+        StartupOptions(
+            env={
+                "MEDIA_HOUSE_SECRET_GEMINI_API_KEY": "test-gemini",
+                "MEDIA_HOUSE_SECRET_GROQ_API_KEY": "test-groq",
+            },
+            home=tmp_path,
+            environment=Environment.TEST,
+        )
+    )
+    try:
+        generator = application.container.resolve(TextGenerator)
+        analyzer = application.container.resolve(AnalyzeContent)
+
+        assert "generativelanguage.googleapis.com" in generator.identity()
+        assert "gemini-3.5-flash-lite" in generator.identity()
+        assert analyzer._default_llm is not None
+        assert analyzer._default_llm.fallbacks[0].api_key_secret == "groq_api_key"
     finally:
         application.shutdown()

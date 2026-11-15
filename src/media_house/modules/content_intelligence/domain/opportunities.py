@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass
 
 from media_house.modules.content_intelligence.domain.context import VisualShot
+from media_house.modules.content_intelligence.domain.figures import figure_phrases
 from media_house.modules.content_intelligence.domain.frame import Frame
 from media_house.modules.content_intelligence.domain.ids import opportunity_id, segment_id
 from media_house.modules.content_intelligence.domain.keyinfo import is_question, is_statistic
@@ -32,11 +33,6 @@ from media_house.modules.content_intelligence.domain.values import (
     VisualCategory,
 )
 
-_QUANTITY = re.compile(
-    r"\d[\d.,]*\s?(?:%|percent|prozent|million(?:s|en)?|billion(?:s|en)?|mio\.?|mrd\.?|[€$£]|"
-    r"eur|usd|kg|km|ms|gb|mb|ghz|mhz|hours?|stunden|minutes?|minuten|years?|jahre[n]?)?",
-    re.IGNORECASE,
-)
 _QUOTED = re.compile(r"[\"“„»]([^\"”“»«]{8,160})[\"”“«]")
 _BROLL_MIN = 0.4
 _BROLL_PER_SEGMENT = 2
@@ -218,11 +214,16 @@ def detect(
                     )
                 )
         graphics_k: list[Opportunity] = []
+        # A figure per sentence is a different thing on screen each time; the other kinds
+        # (a list, a definition ...) are suggested once per passage.
+        figure_room = max(_GRAPHICS_PER_SEGMENT, -(-len(units) // 2))
         for opp in sorted(pending, key=lambda o: (-o.strength, o.unit_ids)):
-            if (
-                all(o.category != opp.category for o in graphics_k)
-                and len(graphics_k) < _GRAPHICS_PER_SEGMENT
-            ):
+            figure = opp.category == GraphicKind.KEY_NUMBER.value
+            if figure:
+                room = sum(o.category == opp.category for o in graphics_k) < figure_room
+            else:
+                room = all(o.category != opp.category for o in graphics_k)
+            if room and len(graphics_k) < _GRAPHICS_PER_SEGMENT + figure_room:
                 graphics_k.append(_with_id(opp, counter))
                 counter += 1
         graphics.append(graphics_k)
@@ -248,26 +249,13 @@ def _graphic_cues(
     lex = frame.lexicon
     out: list[tuple[GraphicKind, str, float, Evidence, bool]] = []
     if is_statistic(unit.text):
-        quantities = [
-            m.group().strip()
-            for m in _QUANTITY.finditer(unit.text)
-            if len(m.group().strip(".,")) >= 2 or m.group().strip()[-1:] in "%€$£"
-        ]
-        quantities = [
-            q
-            for q in quantities
-            if not (
-                len(q.strip(".,")) == 4
-                and q.strip(".,").isdigit()
-                and 1900 <= int(q.strip(".,")) <= 2099
-            )
-        ]
+        quantities = figure_phrases(unit.text, 2)
         if quantities:
             weight = 0.75 if lex.weight("evidence", unit.text) else 0.65
             out.append(
                 (
                     GraphicKind.KEY_NUMBER,
-                    ", ".join(dict.fromkeys(quantities[:2])),
+                    ", ".join(dict.fromkeys(quantities)),
                     weight,
                     frame.cue("statistic", unit, weight),
                     True,
