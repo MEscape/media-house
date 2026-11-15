@@ -86,3 +86,23 @@ The HF token is for **model downloads** only, for example the gated pyannote dia
   fingerprint's `engine`/`model` fields only become accurate once `media_pipeline` passes the engine
   choice through `StageSettings`.
 * Diarization (pyannote) and acoustic analysis still run locally.
+
+## Which stage should use which engine (measured 2026-11-13)
+
+Measured on the CPU-only Ryzen 5850U machine with a real project: 24 recordings, 28.4 min of
+footage (a sponsored video under NDA, so everything ran locally). Analysis wall time **48 min**
+(about 1.7x real time) for inspect + audio + video + content analysis; planning, graphics render,
+timeline and mix then took 25 min (graphics render 22 min), the Resolve render 22 min and the mix
+attach 2 min.
+
+| Stage | Engine today | Where the time goes | Online engine worth it? |
+| --- | --- | --- | --- |
+| Speech to text | WhisperX large-v3 (local, CPU) | roughly 40 % of the analysis wall time | **Yes, when allowed.** Groq `whisper-large-v3-turbo` takes 28 min of audio in about 2 min and fits the free 7,200 audio s/hour limit. Not for NDA footage without the client's consent. |
+| Video analysis (shots, saliency, entities, geometry) | local models | the largest share (about 60 %) | No hosted equivalent in the pipeline; stays local. Faces and on-screen text need `--allow-model-download` once per machine. |
+| Story wording | deterministic plan; local Qwen 1.5B is optional and mostly rejected | seconds | **Yes for non-NDA projects**: Groq or Cerebras give far better wording; for NDA projects keep the deterministic plan. |
+| Edit, graphics, sound, timeline, mix | deterministic code | graphics render dominates (HyperFrames on CPU) | No AI involved; nothing to switch. |
+
+Rules of thumb: (1) never send a project with an NDA to a hosted engine unless the client agreed
+in writing; (2) for everything else use Groq for transcription (free, no training on API data) and
+Groq/Cerebras for wording; (3) Gemini's free tier never sees client material; (4) cost stays at
+zero because every hosted step has a free tier large enough for one video per day.

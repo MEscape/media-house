@@ -1,0 +1,98 @@
+{
+  "audit_date": "2026-11-14",
+  "base_commit": "dc881796d790d1ee52ca7fb632e346613e1c5765",
+  "workspace_state": "dirty before audit; unrelated concurrent edits continued",
+  "production_files_changed_by_audit": 0,
+  "original_media_written_by_audit": 0,
+  "packages_installed": 0,
+  "models_downloaded_or_loaded": 0,
+  "external_media_or_model_api_calls": 0,
+  "research_network_use": "public primary-source technical documentation only",
+  "reference_project_confirmation": {
+    "project_id": "Reference Project 001",
+    "source_directory": "C:\\Users\\L14\\Downloads\\yt-video",
+    "confirmed_by": "owner in conversation",
+    "confirmation_reply": "yes",
+    "production_implementation_approved": false,
+    "reviewed_labels_supplied": false
+  },
+  "test_runs": [
+    {
+      "command": "uv run --no-sync --offline pytest tests/architecture -q -p no:cacheprovider",
+      "status": "passed",
+      "passed": 385,
+      "elapsed_seconds": 1044.23
+    },
+    {
+      "command": "uv run --no-sync --offline pytest tests/unit/audio_intelligence tests/unit/audio_improvement tests/unit/audio_mix_engine tests/unit/pacing_intelligence tests/unit/editing_intelligence tests/unit/audio_visual_alignment tests/unit/spoken_truth tests/unit/transition_engine tests/unit/resolve_adapter tests/unit/quality_control tests/unit/export_validation -q -p no:cacheprovider",
+      "status": "passed",
+      "passed": 1282,
+      "elapsed_seconds": 133.31
+    },
+    {
+      "command": "uv run --no-sync --offline pytest tests/unit/media_inspection tests/unit/media_library tests/unit/review_orchestrator tests/unit/revision_engine tests/unit/caption_engine tests/unit/resolve_export -q -p no:cacheprovider",
+      "status": "passed",
+      "passed": 391,
+      "elapsed_seconds": 129.31
+    }
+  ],
+  "total_tests_passed": 2058,
+  "characterization_script_checks": {
+    "ruff_check": "passed",
+    "ruff_format_check": "passed",
+    "mypy_strict": "passed",
+    "synthetic_run": "passed",
+    "synthetic_evidence": "synthetic-characterization.json"
+  },
+  "repository_diff_check": {
+    "status": "failed outside audit scope",
+    "detail": "git diff --check reported trailing whitespace in concurrently modified src/media_house/modules/motion_graphics_engine/domain/presets.py; not edited by audit"
+  },
+  "static_discovery": {
+    "python_files_scanned": 1863,
+    "files_with_lexical_hits": 933,
+    "lexical_hits": 8832,
+    "index": "source-search-index.tsv",
+    "limitation": "lexical localization, not execution coverage; callers separately traced in reports"
+  },
+  "bounded_reference_diagnostic": {
+    "status": "completed after harness input-shape correction",
+    "project_identity_confirmed_at_diagnostic_run": false,
+    "project_identity_confirmed": true,
+    "successful_excerpts": 2,
+    "successful_decoded_duration_seconds": 45,
+    "original_size_and_mtime_unchanged_for_both_excerpts": true,
+    "private_report": "%LOCALAPPDATA%\\media-house-audits\\speech-quality-20261114\\current-characterization.json",
+    "analysis": "installed current Praat/RMS activity and existing energy-only quality split, no ASR or neural VAD",
+    "first_attempt": "first 30 s excerpt decoded and acoustically measured; quality call failed because harness supplied 1-D mono instead of samples-by-channels",
+    "correction": "reshape harness mono input to samples-by-one-channel; no production change",
+    "total_decoded_duration_including_failed_attempt_seconds": 75,
+    "is_full_recording_baseline": false,
+    "is_cut_accuracy_benchmark": false,
+    "cuts_or_rendered_edits_performed": 0
+  },
+  "human_reviewed_reference_segments": 0,
+  "reference_review_preparation": {
+    "status": "unlabelled worksheet prepared from existing diagnostic report",
+    "candidate_count": 5,
+    "interior_candidate_count": 2,
+    "excerpt_edge_censored_candidate_count": 3,
+    "source_stats_match_diagnostic": true,
+    "additional_decoded_seconds": 0,
+    "human_reviewed_segments": 0,
+    "default_execution_action": "preserve",
+    "private_manifest": "%LOCALAPPDATA%\\media-house-audits\\speech-quality-20261114\\review-candidates.json",
+    "private_worksheet": "%LOCALAPPDATA%\\media-house-audits\\speech-quality-20261114\\review-candidates.csv",
+    "private_instructions": "%LOCALAPPDATA%\\media-house-audits\\speech-quality-20261114\\review-instructions.txt"
+  },
+  "human_listening_performed": false,
+  "new_complete_video_validation": "not performed",
+  "reference_precision_recall_f1": null,
+  "reference_false_removal_rate": null,
+  "reference_boundary_error": null,
+  "reference_speech_damage_percent": null,
+  "audible_edit_artifacts": null,
+  "human_correction_time": null,
+  "cost_per_accepted_recording": null,
+  "implementation_status": "not authorized; reference baseline/comparison and explicit approval required"
+}

@@ -1,0 +1,70 @@
+# Audio editing improvement backlog
+
+This is the first-priority production-quality initiative. Entries are proposals, not completed
+production fixes. All implementation requires the explicit approval requested by the user.
+Avoid detector replacement before preservation/approval safety and reference labels exist.
+
+## Ordered backlog
+
+| ID / priority | Concrete problem and proposed change | Evidence / owner | Acceptance and dependencies |
+| --- | --- | --- | --- |
+| A01 / P0 | Preserve full meaningful/protected pauses unless a current explicit decision authorizes adjustment | `editing_intelligence/domain/assemble.py:382`; pacing/editor semantics | A 2.5 s protected gap remains intact; short/long/emotional/story cases; approved exception only; no detector tuning |
+| A02 / P0 | Separate review candidates from accepted retained pieces; enforce approval through compile/execution | `assemble.py:427`, `:746`; `media_pipeline/application/compile_source.py:74` | Unconfirmed/low-confidence trim changes preview only; accepted timeline unchanged; missing/stale approval blocks execution; approve/reject/adjust covered end-to-end |
+| A03 / P0 | Obtain human boundary/intent labels for the owner-confirmed Reference Project 001 | Confirmed source folder and missing-label ledger; unlabelled review worksheet prepared | Reviewed removable/protected/uncertain intervals, category coverage and held-out split; requires human annotation |
+| A04 / P0 | Guard lexical and restated-number cleanup against meaningful speech loss | `editing_intelligence/domain/speech.py:25`; `assemble.py:507`, `:593` | Intentional emphasis/stuttering/responses retained; number retake verified by actual words or reviewed; no inference of expendability from activity alone |
+| A05 / P0 | Carry trustworthy per-word timing provenance/uncertainty | `audio_intelligence/domain/builder.py:124`; Groq `:174`; `snap.py:27` | Provider times never misrepresented as forced alignment; raw/refined times retained; unsafe interpolation cannot pass automatic boundary gate |
+| A06 / P1 | Unify exact endpoint rounding and prove VFR/source-clock mapping | Editor/compiler/builder/mixer/Resolve timing audits | Half ties, negative origins, 44.1/48/96 kHz, NTSC and actual VFR fixtures; lengths from quantized endpoints; no cumulative gap/overlap |
+| A07 / P1 | Make selected enhanced dialogue actually reach delivery with exact lineage | `media_pipeline/application/executors.py:800`, `:838` | Explicit source selection, unchanged source originals, timestamp/stream mapping, cache reuse; test final audible content comes from chosen derived asset |
+| A08 / P1 | Implement real speech-safe join/room-tone validation and backend capability gate | Mixer fades existing clips; Resolve NOT_APPLIED | No claim of crossfade without overlap; rendered join/sample checks and human listening; raw versus baked delivery explicitly distinguished |
+| A09 / P1 | Add cut-specific waveform/context A/B review and complete reversible history | Global review exists; default `NoPreview`; rollback incomplete | Original/proposed playback, accept/reject/adjust/restore; exact versions; restore dependent captions/tracks/transitions/specification; check playback availability before dependencies |
+| A10 / P1 | Build reproducible scorer and experiment records on reviewed data | Metrics/reporting contract | Event matching, protected overlap, boundaries, speech damage, artifacts, time/cost/coverage; missing values remain unknown; no script-WER substitution |
+| A11 / P1 | Compare deterministic local floor/hysteresis/duration challenger | Current global p10/p95 and 20/50 ms disagreement | Frozen calibration/held-out takes; same input and budget; lower false removal at useful accepted cleanup; production settings unchanged until result accepted |
+| A12 / P2 | Compare neural VAD and alignment-assisted protection | Existing pyannote; Silero/WebRTC research | Explicit approved dependencies/weights/revisions; CPU/RAM/RTF; per-category speech misses and boundary uncertainty; no automatic VAD-to-cut conversion |
+| A13 / P2 | Localize recording defects with conservative deterministic features | Current global quality proxies and impulse-only events | Time-local clipped/attenuated clipping, hum, level changes, dropouts and transient candidates; actual source category labels; consonants/ambience preserved |
+| A14 / P2 | Verify restoration guards/latency and make required final checks binding | `audio_improvement/application/improve_audio.py:225`; ffmpeg latency assumption | Required failed/unknown checks block automatic accepted output; installed filter latency tested; bypass/rollback and clean-media behavior preserved |
+| A15 / P2 | Fingerprint implicit VAD/snap/model and selected-source identities | WhisperX package-only identity; snapping defaults | Reuse correct existing library assets; config/model changes invalidate only necessary layers; no second store |
+| A16 / P2 | Add local rendered lip/content-sync and caption/music integrity validation | Current QC global offsets/duration | Source landmarks at joins and late timeline; declared J/L exceptions; complete final video review; no graphics-transient score treated as lip sync |
+| A17 / P3 | Evaluate contextual/ML review assistance for residual ambiguous cases | Intent taxonomy and held-out errors | Evidence-linked suggestions only; no speech rewriting; explicit budgets/privacy; measurable reduction in correction time over deterministic review |
+
+Source paths are under `src/media_house/modules/`.
+
+## First approval request: bounded implementation
+
+Reference Project 001 is confirmed. Remaining prerequisites: review labels and complete
+unchanged-baseline and controlled-comparison gates. Proposed branch/worktree: `audit/speech-preservation`.
+Scope: **A01 and A02 only**, with focused
+regression tests and architecture verification. Preserve current raw/derived media and all unrelated
+dirty workspace changes. Use existing contract/history structures where possible; if enforcing the
+boundary requires a broader contract change, make that concrete and review it before expanding scope.
+
+Expected behavior change: meaningful/protected silence remains complete; review-required cuts can
+be previewed but cannot silently alter executable placements. Existing tests that explicitly expect
+meaningful shortening must be changed to the new approved preservation behavior. No new detector,
+model, threshold sweep, prompt, dependency, database schema or mass processing belongs in this patch.
+
+Validation: low/unknown confidence; missing silence evidence; meaningful gap of .8/1.5/2.5 s; explicit
+approved adjustment; stale approval; reject/restore; compile/build integration; linked A/V and caption
+mapping; existing unaffected behavior; architecture and affected unit suites. Human acceptance of
+rendered speech remains a separate required stage after labels/audition material exist.
+
+The user requires approval in execution-order priority 7 and strict-change-control section 14.
+The initial audit and this concrete proposal do not grant implementation permission.
+
+## Sequencing and definition of done
+
+Complete A03 reference confirmation/annotation and the baseline/comparison gates first, without
+changing originals. A01/A02 are then the first implementation slice, after explicit approval.
+A04/A05 follow with reviewed content cases. A06–A10 make actual rendering and review trustworthy.
+Only then promote a winner from A11/A12. Add A13/A14 restoration work where observed defects justify
+it; A15/A16 support reproducibility and final verification. A17 is optional and last.
+
+For each accepted patch: respect hexagonal layer imports; use other modules only through
+`application.contracts`; reuse inspection and Media Library; preserve original media; record
+provenance; pass `uv run --no-sync --offline pytest tests/architecture` and affected checks. Test
+modules independently with fakes and together through real contracts. Numeric confidence thresholds
+remain experimental until held-out false-removal and listening evidence supports them.
+
+Initiative completion requires an accepted reference dataset, comparable experiments, useful cleanup
+with preserved content/delivery, artifact and local-sync evaluation, complete-video review, reduced
+human correction effort and documented total cost. This investigation alone does not satisfy those
+production-quality success criteria.

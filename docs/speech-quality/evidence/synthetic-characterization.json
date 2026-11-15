@@ -1,0 +1,80 @@
+{
+  "evaluation_kind": "current implementation characterization, not an accuracy benchmark",
+  "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "source_file_sha256": {
+    "scripts/speech_quality/characterize_current.py": "87abe2bf64074832ed93ca7f3d4cf5f191a28d38b543f45f1121e12183bfc3fa",
+    "src/media_house/modules/audio_intelligence/infrastructure/acoustic_extractor.py": "3faef307b77b9ace83deabe22da00bb5973dc5a0b4babab18dbd7de920eb9de8",
+    "src/media_house/modules/audio_intelligence/domain/analysis/config.py": "a97cfad31d881b96b4ed6a573a24b50772bdd32b45a1a51197daa4b470c6c482",
+    "src/media_house/modules/audio_improvement/infrastructure/quality_metrics.py": "dc21a89e8ef6c9dbdee540837f114fcea8afc88a49b25ffe23740937df2d7897",
+    "src/media_house/modules/editing_intelligence/domain/assemble.py": "730d8905d0631e543c7e939a8552ed3063897fb3ed04688f81a1382296c32700",
+    "src/media_house/modules/editing_intelligence/domain/profile.py": "b35d30bbbe6d9eebd2b485c91bbd3bd5e2213804a0b5854a86cdf098d9e8325e",
+    "tests/support/edit_fakes.py": "8c1a8a1d8005e58c4c545d04867d62aae0315a09f5245c39f8c39e062655fd90"
+  },
+  "versions": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "praat-parselmouth": "0.4.7",
+    "whisperx": "3.8.6"
+  },
+  "policy_probes": [
+    {
+      "input_gap_seconds": 0.8,
+      "input_silence_ratio": 0.97,
+      "input_pacing_verdict": "meaningful",
+      "removed_seconds": 0,
+      "audio_placements": 1,
+      "trims": []
+    },
+    {
+      "input_gap_seconds": 2.5,
+      "input_silence_ratio": 0.97,
+      "input_pacing_verdict": "meaningful",
+      "removed_seconds": 1.92,
+      "audio_placements": 2,
+      "trims": [
+        {
+          "start": 2.24,
+          "end": 4.16,
+          "executability": "executable",
+          "reason": "silence of 2.50 s is longer than 0.90 s; 0.60 s remain (silent for 97%) - the pacing analysis calls it meaningful"
+        }
+      ]
+    },
+    {
+      "input_gap_seconds": 0.8,
+      "input_silence_ratio": 0.3,
+      "input_pacing_verdict": "dead_air",
+      "removed_seconds": 0.52,
+      "audio_placements": 2,
+      "trims": [
+        {
+          "start": 2.08,
+          "end": 2.6,
+          "executability": "needs_review",
+          "reason": "silence of 0.80 s is longer than 0.45 s; 0.30 s remain (silent for 30%) - the pacing analysis calls it dead air"
+        }
+      ]
+    }
+  ],
+  "activity_probes": [
+    {
+      "case": "constant_unvoiced_level",
+      "active_fraction": 0.0
+    },
+    {
+      "case": "constant_voiced_level",
+      "active_fraction": 1.0
+    },
+    {
+      "case": "quiet_unvoiced_tail_below_energy_margin",
+      "tail_dbfs": -53.0,
+      "tail_active_fraction": 0.0,
+      "interpretation": "constructed feature probe; not evidence of real phoneme damage"
+    }
+  ],
+  "reference_probes": [],
+  "human_review_performed": false,
+  "source_media_edited": false,
+  "neural_models_loaded": false,
+  "network_calls": 0
+}

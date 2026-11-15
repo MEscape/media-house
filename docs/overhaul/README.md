@@ -192,3 +192,57 @@ dead air cut to beats, music bed about 13 LU under the voice, -14 LUFS / -1.1 dB
 - Graphics: brief orders (`GraphicsBrief.orders`, `GraphicWish` over spoken phrases), spoken
   URLs typed in (`Prop.TYPE`), full-screen `spec_card` `showcase` variant on the grid plate
   (opaque, placed under the small graphics so the sponsor label stays on top).
+
+### Done 2026-11-13 (owner review: "zoom abrupt, too many and badly timed SFX, too specific")
+
+A greenfield run of the same project (24 recordings, local models only, see `ai-providers.md` for
+timings) through the real pipeline and a real Resolve render exposed these, each fixed with tests:
+
+* **Zoom** (`edit_plan_compiler/domain/punch.py`, compiler v10): one continuous smootherstep path per
+  run of back-to-back clips instead of a step at every cut. It never rests on the full wide frame
+  (rest level 35 % of the way to the tightest zoom), turns land on cuts, a clip hidden under cover
+  footage still advances the path. Stock background plates are cropped in at the top so the
+  uploader's watermark along the bottom edge is out of the picture.
+* **Sound effects** (`music_and_sound_design`, planner v10): a small vocabulary of slots (`pop`,
+  `whoosh_short|medium|long`, `impact`); one file per slot for the whole video; whoosh length is
+  chosen by the size of the move; ranking 8 per minute (was 24), Shorts 14 (was 40); highlight,
+  counter and flash clicks removed; a pop is heard 40 % into the graphic's entry, not at its end.
+* **Edit plan** (editing_intelligence v15): an uninspected recording that the edit places (the
+  channel's own intro/outro) made a hole in the timeline and the plan rejected itself; now such a
+  recording is placed as a picture and a picture without sound is no audio gap. A cover that
+  starts earlier on the timeline no longer plays earlier footage (the recorder's window).
+* **Resolve** (`resolve_adapter`): a binding for a second project of the same timeline was dropped
+  because its cache key had no project, so the render silently rendered the OLD project; the key now
+  has project and build, and the newest link wins (a sequence only orders the links of one project).
+* **Titles**: the card shows the words the script asks for ("Titeltext ... „X“") fitted to two lines,
+  not the script file's heading; topic words ("Feuerwerk", "Silvester", "wecker") are no longer
+  hard-coded in `production_project` / `thumbnail_design`.
+
+Measured on the delivered file: -14.0 LUFS, -1.4 dBTP (the earlier review file measured -12.1 LUFS
+and +0.4 dBTP).
+
+**Still open (ranked):**
+
+1. Long plain stretches: minutes 5-8 of the greenfield video have only three small price tags in about
+   90 s. The graphics brief does not use the content analysis' figure opportunities; use them (verbatim
+   figures only, never invented text) to fill any gap longer than about 25 s without a graphic or cover.
+2. Source clips that start with the recorder's own window (a screen capture's first 1-2 s) are not
+   trimmed when they are part of a talking clip; needs on-screen text (OCR models were not available:
+   run once with `--allow-model-download`).
+3. A speaker small in a wide frame: the zoom path helps, a subject-following crop would need the face
+   analysis (not available either).
+4. Four integration tests in `tests/integration/resolve_adapter` fail on their own: the fake Resolve
+   has no `AddFusionComp`.
+5. Bake-off of music/SFX levels by ear: nobody has listened to the new mix.
+
+## Second pass 2026-11-13 (SELTIX comparison)
+
+Measured, not guessed: see `docs/layer5/seltix-discovery.md` (four SELTIX videos, same analyzer as
+our output) and `docs/layer5/CHANGELOG.md` (root causes and versions). Short version:
+
+* Figures are copied with unit and label, timed to the spoken number, drawn as counting figures
+  when they are single measures; short passages no longer lose their graphic.
+* A recording's own recorder window is cut from the edit (shot content profile).
+* The speaker is not blurred under a side figure; a figure never repeats a price tag.
+* Not closed: the rhythm gap to SELTIX main (needs footage variety, or a framing alternation at
+  jump cuts, which contradicts the smooth-zoom request: the owner decides).
