@@ -15,13 +15,18 @@ from pathlib import Path
 from typing import Final
 
 from media_house.core.application.ports import Clock
-from media_house.core.domain import Rational
 from media_house.modules.media_library.application.contracts import (
     JsonValue,
     MediaAssetDto,
     MediaError,
     MediaLibrary,
-    MediaType,
+)
+from media_house.modules.thumbnail_design.application.inputs import (
+    PRODUCT_CANVAS,
+    REACTION_CANVAS,
+    PictureFiles,
+    channel_look,
+    channel_style,
 )
 from media_house.modules.thumbnail_design.application.ports import (
     Colours,
@@ -29,31 +34,19 @@ from media_house.modules.thumbnail_design.application.ports import (
     ThumbnailRenderer,
 )
 from media_house.modules.thumbnail_design.domain.brief import ThumbnailBrief
-from media_house.modules.thumbnail_design.domain.errors import (
-    InputUnusable,
-    StyleUnavailable,
-    ThumbnailFailed,
-)
+from media_house.modules.thumbnail_design.domain.errors import ThumbnailFailed
 from media_house.modules.thumbnail_design.domain.layout import lay_out, unplaced_products
 from media_house.modules.thumbnail_design.domain.qc import QcIssue, blocking, judge
 from media_house.modules.thumbnail_design.domain.variants import Variant, variants_of
 from media_house.modules.visual_asset_generation.application.contracts import (
-    AdjustImageCommand,
-    AdjustmentFailed,
-    AdjustmentSettings,
     Canvas,
     FrameGrabber,
-    GrabFrameCommand,
     ImageAdjuster,
 )
 from media_house.modules.visual_style_engine.application.contracts import (
-    CURRENT_IDENTITY_VERSION,
-    IDENTITIES,
     FontFiles,
     ResolvedStyle,
-    StyleConfig,
     VisualStyleCatalog,
-    resolve_style,
 )
 from media_house.shared.concurrency import JobContext
 from media_house.shared.errors import Err, ExternalSystemError, Ok, Result
@@ -61,12 +54,6 @@ from media_house.shared.filesystem import AppPaths
 
 OPERATION: Final = "thumbnail_design"
 VERSION: Final = 1
-#: Cut-out canvases: big enough for a 1920 master (the reaction is drawn ~1330 px wide).
-_REACTION_CANVAS: Final = Canvas(width=2048, height=2048, padding=16)
-_PRODUCT_CANVAS: Final = Canvas(width=1280, height=1280, padding=16)
-#: A video plate gives the frame at this share of its duration (past any intro darkness).
-_PLATE_AT: Final = 0.4
-_OUTPUT: Final = "1920x1080"
 
 type DesignError = MediaError | ThumbnailFailed | ExternalSystemError
 
@@ -122,11 +109,10 @@ class DesignThumbnails:
         self._library = library
         self._paths = paths
         self._clock = clock
-        self._adjuster = adjuster
-        self._frames = frames
         self._styles = styles
         self._fonts = fonts
         self._renderer = renderer
+        self._files = PictureFiles(library, adjuster, frames)
 
     def execute(
         self, command: DesignThumbnailsCommand, ctx: JobContext
@@ -170,50 +156,19 @@ class DesignThumbnails:
     # --- inputs --------------------------------------------------------------------------------
 
     def _style(self, anchor: str) -> Result[ResolvedStyle, DesignError]:
-        stored = self._styles.latest(anchor, output=_OUTPUT)
-        if isinstance(stored, Err):
-            return stored
-        if stored.value is not None:
-            return Ok(stored.value[0])
-        return Ok(
-            resolve_style(
-                IDENTITIES[CURRENT_IDENTITY_VERSION],
-                StyleConfig(),
-                created_at=self._clock.now(),
-                width=1920,
-                height=1080,
-                anchor_asset_id=anchor,
-            )
-        )
+        return channel_style(self._styles, self._clock, anchor)
 
     def _inputs(
         self, brief: ThumbnailBrief, style: ResolvedStyle, ctx: JobContext
     ) -> Result[_Inputs, DesignError]:
-        face = style.type_style("headline").face
-        font = self._fonts.locate(face)
-        if isinstance(font, Err):
-            raise StyleUnavailable(font.error.user_message)
-        try:
-            colours = Colours(
-                blue=style.hex("thumbnail_blue"),
-                blue_light=style.hex("thumbnail_blue_light"),
-                highlight=style.hex("highlight"),
-                white=style.hex("white"),
-                black=style.hex("black"),
-                silver_light=style.hex("silver_light"),
-                silver_mid=style.hex("silver_mid"),
-                silver_dark=style.hex("silver_dark"),
-                strike=style.hex("brand_red_neon"),
-            )
-        except KeyError as exc:
-            raise StyleUnavailable(f"the identity has no {exc}") from exc
+        look = channel_look(style, self._fonts)
         files: dict[str, Path] = {}
         wanted: list[tuple[str, str, Canvas | None]] = [
-            ("reaction", brief.reaction_asset_id, _REACTION_CANVAS),
-            *((f"product:{p}", p, _PRODUCT_CANVAS) for p in brief.products),
+            ("reaction", brief.reaction_asset_id, REACTION_CANVAS),
+            *((f"product:{p}", p, PRODUCT_CANVAS) for p in brief.products),
         ]
         if brief.device is not None:
-            wanted.append(("device_product", brief.device.product_asset_id, _PRODUCT_CANVAS))
+            wanted.append(("device_product", brief.device.product_asset_id, PRODUCT_CANVAS))
             if brief.device.screen_asset_id:
                 wanted.append(("device_screen", brief.device.screen_asset_id, None))
         if brief.logo_asset_id:
@@ -223,63 +178,22 @@ class DesignThumbnails:
         for role, asset_id, canvas in wanted:
             ctx.raise_if_cancelled()
             path = (
-                self._cutout(role, asset_id, canvas, ctx)
+                self._files.cutout(role, asset_id, canvas, ctx)
                 if canvas is not None
-                else self._picture(role, asset_id, ctx)
+                else self._files.picture(role, asset_id, ctx)
             )
             if isinstance(path, Err):
                 return path
             files[role] = path.value
         return Ok(
             _Inputs(
-                colours=colours,
-                font=font.value.path,
-                font_sha=font.value.sha256,
-                style_fingerprint=style.fingerprint,
+                colours=look.colours,
+                font=look.font,
+                font_sha=look.font_sha,
+                style_fingerprint=look.style_fingerprint,
                 files=files,
             )
         )
-
-    def _image(self, role: str, asset_id: str) -> Result[MediaAssetDto, DesignError]:
-        asset = self._library.get(asset_id)
-        if isinstance(asset, Err):
-            return asset
-        if asset.value.media_type is not MediaType.IMAGE:
-            return Err(InputUnusable(role.split(":")[0], "it is not a picture"))
-        return asset
-
-    def _cutout(
-        self, role: str, asset_id: str, canvas: Canvas, ctx: JobContext
-    ) -> Result[Path, DesignError]:
-        asset = self._image(role, asset_id)
-        if isinstance(asset, Err):
-            return asset
-        cut = self._adjuster.execute(
-            AdjustImageCommand(asset_id, settings=AdjustmentSettings(canvas=canvas)), ctx
-        )
-        if isinstance(cut, Err):
-            return _refused(role, cut.error)
-        return self._library.local_path(cut.value.asset.id)
-
-    def _picture(self, role: str, asset_id: str, ctx: JobContext) -> Result[Path, DesignError]:
-        asset = self._library.get(asset_id)
-        if isinstance(asset, Err):
-            return asset
-        if asset.value.media_type is MediaType.VIDEO and role == "plate":
-            seconds = (asset.value.duration_seconds or 0.0) * _PLATE_AT
-            grab = self._frames.execute(
-                GrabFrameCommand(
-                    video_asset_id=asset_id,
-                    source_time=Rational(round(seconds * 1000), 1000),
-                ),
-                ctx,
-            )
-            if isinstance(grab, Err):
-                return _refused(role, grab.error)
-            return self._library.local_path(grab.value.asset.id)
-        if asset.value.media_type is not MediaType.IMAGE:
-            return Err(InputUnusable(role, "it is not a picture"))
-        return self._library.local_path(asset_id)
 
     # --- one variant ---------------------------------------------------------------------------
 
@@ -376,15 +290,6 @@ class DesignThumbnails:
                 issues=issues,
             )
         )
-
-
-def _refused(
-    role: str, error: MediaError | AdjustmentFailed | ExternalSystemError
-) -> Err[DesignError]:
-    """A picture visual asset generation refused is an unusable INPUT; anything else passes."""
-    if isinstance(error, AdjustmentFailed):
-        return Err(InputUnusable(role.split(":")[0], error.user_message))
-    return Err(error)
 
 
 def _stored_issues(metadata: Mapping[str, JsonValue]) -> tuple[QcIssue, ...]:

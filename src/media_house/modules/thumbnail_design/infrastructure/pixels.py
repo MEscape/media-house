@@ -87,7 +87,8 @@ def glow(
     out_a = alpha + behind
     pre = rgb * alpha[..., None] + np.asarray(colour, np.float32) * behind[..., None]
     safe = np.where(out_a > 1e-6, out_a, 1.0)[..., None]
-    return np.clip(pre / safe, 0, 1).astype(np.float32), np.clip(out_a, 0, 1), pad
+    out_alpha = np.clip(out_a, 0, 1).astype(np.float32)
+    return np.clip(pre / safe, 0, 1).astype(np.float32), out_alpha, pad
 
 
 def shadow(alpha: Array, *, dx: float, dy: float, sigma: float, opacity: float) -> Array:

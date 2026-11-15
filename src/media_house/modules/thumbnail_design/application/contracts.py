@@ -9,6 +9,9 @@ blocking (cut-outs, compositing, file I/O): run it as a job.
   as exact frames to pick from.
 * ``ReactionCollection``: the owner's reaction pictures (library pictures tagged ``reaction``).
 * ``ThumbnailExporter``: the 1280x720 JPEG upload copy.
+* ``ThumbnailStudioService`` (Thumbnail Studio): video idea -> three concepts -> refinements ->
+  variations, each a scored, cached, derived picture that remembers its design.
+* ``ReactionLibrary`` (My Reaction Library): the owner's photos and the poses generated from them.
 
 Typical use::
 
@@ -30,8 +33,10 @@ from typing import Protocol
 
 from media_house.modules.media_library.application.contracts import MediaAssetDto, MediaError
 from media_house.modules.thumbnail_design.application.advisor import (
+    Advice,
     ThumbnailAdvisorSlot,
     ThumbnailCopyAdvisor,
+    ThumbnailCreativeAdvisor,
 )
 from media_house.modules.thumbnail_design.application.design_thumbnails import (
     OPERATION,
@@ -44,9 +49,24 @@ from media_house.modules.thumbnail_design.application.export import (
     UPLOAD_MAX_BYTES,
     UPLOAD_WIDTH,
 )
+from media_house.modules.thumbnail_design.application.reaction_library import (
+    GenerationOutcome,
+    ReactionEntry,
+    ReactionLibrary,
+)
 from media_house.modules.thumbnail_design.application.reactions import (
     REACTION_TAG,
     ReactionCandidate,
+)
+from media_house.modules.thumbnail_design.application.studio import (
+    ConceptResult,
+    Proposal,
+    ReferenceInfluence,
+    ReferenceReading,
+    RenderedDesign,
+    StudioError,
+    ThumbnailStudioService,
+    apply_reference,
 )
 from media_house.modules.thumbnail_design.domain.brief import (
     MAX_CHARS_PER_LINE,
@@ -58,13 +78,48 @@ from media_house.modules.thumbnail_design.domain.brief import (
     StoryBadge,
     ThumbnailBrief,
 )
+from media_house.modules.thumbnail_design.domain.concepts import (
+    REFINEMENT_LABELS,
+    Concept,
+    Refinement,
+    VideoIdea,
+)
+from media_house.modules.thumbnail_design.domain.design import (
+    MAX_CAPTION_LINES,
+    MAX_DESIGN_PRODUCTS,
+    Accent,
+    Caption,
+    Concealment,
+    Element,
+    ElementKind,
+    Emphasis,
+    Side,
+    TextPosition,
+    ThumbnailDesign,
+)
 from media_house.modules.thumbnail_design.domain.errors import (
     InputUnusable,
     StyleUnavailable,
     ThumbnailFailed,
 )
+from media_house.modules.thumbnail_design.domain.formats import (
+    STRATEGIES,
+    FormatGuess,
+    FormatStrategy,
+    ThumbnailFormat,
+)
 from media_house.modules.thumbnail_design.domain.qc import QcIssue, Severity
+from media_house.modules.thumbnail_design.domain.reaction_library import (
+    POSES,
+    Expression,
+    Gaze,
+    PoseSpec,
+    ReactionInfo,
+    ReactionKind,
+    ReactionStatus,
+)
 from media_house.modules.thumbnail_design.domain.reactions import ReactionMoment
+from media_house.modules.thumbnail_design.domain.scoring import DISCLAIMER, Category, ScoreCard
 from media_house.modules.visual_asset_generation.application.contracts import FrameError
 from media_house.shared.concurrency import JobContext
 from media_house.shared.errors import Result
@@ -95,33 +150,75 @@ class ThumbnailExporter(Protocol):
 
 
 __all__ = [
+    "DISCLAIMER",
+    "MAX_CAPTION_LINES",
     "MAX_CHARS_PER_LINE",
+    "MAX_DESIGN_PRODUCTS",
     "MAX_LINES",
     "MAX_PRODUCTS",
     "MAX_WORDS_PER_LINE",
     "OPERATION",
+    "POSES",
     "REACTION_TAG",
+    "REFINEMENT_LABELS",
+    "STRATEGIES",
     "UPLOAD_MAX_BYTES",
     "UPLOAD_WIDTH",
+    "Accent",
+    "Advice",
+    "Caption",
+    "Category",
+    "Concealment",
+    "Concept",
+    "ConceptResult",
     "DesignError",
     "DesignThumbnailsCommand",
     "DesignedThumbnails",
     "DesignedVariant",
     "DeviceCard",
+    "Element",
+    "ElementKind",
+    "Emphasis",
+    "Expression",
+    "FormatGuess",
+    "FormatStrategy",
+    "Gaze",
+    "GenerationOutcome",
     "Headline",
     "InputUnusable",
+    "PoseSpec",
+    "Proposal",
     "QcIssue",
     "ReactionCandidate",
     "ReactionCollection",
+    "ReactionEntry",
+    "ReactionInfo",
+    "ReactionKind",
+    "ReactionLibrary",
     "ReactionMoment",
+    "ReactionStatus",
     "ReactionSuggester",
+    "ReferenceInfluence",
+    "ReferenceReading",
+    "Refinement",
+    "RenderedDesign",
+    "ScoreCard",
     "Severity",
+    "Side",
     "StoryBadge",
+    "StudioError",
     "StyleUnavailable",
+    "TextPosition",
     "ThumbnailAdvisorSlot",
     "ThumbnailBrief",
     "ThumbnailCopyAdvisor",
+    "ThumbnailCreativeAdvisor",
+    "ThumbnailDesign",
     "ThumbnailDesigner",
     "ThumbnailExporter",
     "ThumbnailFailed",
+    "ThumbnailFormat",
+    "ThumbnailStudioService",
+    "VideoIdea",
+    "apply_reference",
 ]
