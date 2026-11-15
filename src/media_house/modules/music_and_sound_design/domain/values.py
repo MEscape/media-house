@@ -17,7 +17,7 @@ ANALYZER_VERSION: Final = 1
 #: 7: a sound laid from its start is cut to its rule's length (a long typing take fits)
 #: 8: effects are levelled by how loud they are heard (a short pop is lifted)
 #: 9: one sound per event kind, chosen by the rule's words; a Short gets an effect on every moment
-PLANNER_VERSION: Final = 9
+PLANNER_VERSION: Final = 10
 RENDERER_VERSION: Final = 1
 SCHEMA_VERSION: Final = 1
 VOCABULARY_VERSION: Final = 2  # 2: transition rules use transition_engine kind names

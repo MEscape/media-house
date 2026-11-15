@@ -431,6 +431,56 @@ def test_a_price_tag_is_a_key_moment_however_calm_its_motion() -> None:
     assert found["card"] == ("pop_in", 0.5)
 
 
+def test_a_pop_is_heard_as_the_shape_starts_to_grow_not_when_it_has_settled() -> None:
+    from media_house.modules.motion_graphics_engine.application.contracts import (
+        EventKind,
+        GraphicKind,
+        GraphicsPlan,
+        ItemStatus,
+    )
+
+    def item(graphic_id: str, kind: GraphicKind, entry: str) -> SimpleNamespace:
+        return SimpleNamespace(
+            graphic_id=graphic_id,
+            status=ItemStatus.OK,
+            request=SimpleNamespace(
+                kind=kind, content=SimpleNamespace(chart=None, variant=""), priority=0.5
+            ),
+            animation=SimpleNamespace(motion=SimpleNamespace(entry=entry)),
+        )
+
+    def at(graphic_id: str, kind: EventKind, seconds: int) -> SimpleNamespace:
+        return SimpleNamespace(
+            graphic_id=graphic_id, kind=kind, timeline_at=R(seconds, 10), strength=0.5
+        )
+
+    plan = cast(
+        GraphicsPlan,
+        SimpleNamespace(
+            graphics=(
+                item("pop", GraphicKind.TEXT_PANEL, "pop_in"),
+                item("fly", GraphicKind.TEXT_PANEL, "slide_in"),
+            ),
+            events=(
+                at("pop", EventKind.ENTER_START, 100),
+                at("pop", EventKind.ENTER_PEAK, 105),
+                at("fly", EventKind.ENTER_START, 200),
+                at("fly", EventKind.ENTER_PEAK, 205),
+            ),
+        ),
+    )
+
+    events = {
+        e.event_id.split(":")[0]: float(
+            Fraction(e.timeline_at.numerator, e.timeline_at.denominator)
+        )
+        for e in sync_events(view_of(a_plan(), None), graphics=plan)
+        if e.source.value == "graphics"
+    }
+
+    assert events == {"pop": 10.2, "fly": 20.5}  # a pop 40 % into its entry, a move on arrival
+
+
 def test_a_name_labels_only_the_price_said_with_it_and_a_count_is_no_product(
     monkeypatch: Any,
 ) -> None:

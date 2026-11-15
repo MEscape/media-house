@@ -235,7 +235,7 @@ class TestIdentity:
 
 
 class TestJumpCutPunchIn:
-    def test_talking_clips_get_camera_moves_and_every_cut_changes_the_framing(self) -> None:
+    def test_talking_clips_get_one_continuous_camera_path_through_their_cuts(self) -> None:
         spec = compile_timeline(
             f.inputs(vfx=None), CompilerConfig(jump_cut_zoom=1.12), meta=f.meta()
         ).spec
@@ -252,17 +252,17 @@ class TestJumpCutPunchIn:
                 assert key.x + key.w <= 1 + 1e-6 and key.y + key.h <= 1 + 1e-6
         a, b = by_clip["pA"], by_clip["pB"]
         if a.timeline_end == b.timeline_start and a.asset_id == b.asset_id:
-            end = a.reframe[0].keys[-1].w if a.reframe else 1.0
-            start = b.reframe[0].keys[0].w if b.reframe else 1.0
-            assert end != start  # the jump cut shows a change of framing
+            end = 1 / a.reframe[0].keys[-1].w if a.reframe else 1.0
+            start = 1 / b.reframe[0].keys[0].w if b.reframe else 1.0
+            assert abs(end - start) < 0.01  # the path runs on through the cut
 
     def test_off_by_default(self) -> None:
         assert all(v.reframe == () for v in compiled(vfx=None).spec.video)
 
-    def test_a_portrait_short_gets_camera_beats_by_default_and_can_switch_them_off(self) -> None:
+    def test_a_portrait_short_gets_a_camera_path_by_default_and_can_switch_them_off(self) -> None:
         portrait = f.inputs(vfx=None, style=f.style(width=1080, height=1920))
         spec = compile_timeline(portrait, CompilerConfig(), meta=f.meta()).spec
-        beats = [r for v in spec.video for r in v.reframe if r.analysis_id.startswith("beats:")]
+        beats = [r for v in spec.video for r in v.reframe if r.analysis_id.startswith("arc:")]
         assert beats
         off = compile_timeline(portrait, CompilerConfig(camera_beat=0.0), meta=f.meta()).spec
         assert all(v.reframe == () for v in off.video)

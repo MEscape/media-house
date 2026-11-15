@@ -59,6 +59,9 @@ class EditingProfile:
     # --- visual coverage ---
     cover_appetite: float = 0.5
     cover_threshold: float = 0.45
+    #: The same for a graphic the story names (a figure, a date, a definition): it covers no
+    #: picture, so a short passage with a strong figure is worth it where B-roll would not be.
+    graphic_threshold: float = 0.3
     #: Seconds of unchanged picture before repetition starts to count (scaled by importance).
     static_seconds: float = 8.0
     min_cover_seconds: float = 1.0
@@ -87,6 +90,7 @@ class EditingProfile:
             ("min_auto_confidence", self.min_auto_confidence),
             ("cover_appetite", self.cover_appetite),
             ("cover_threshold", self.cover_threshold),
+            ("graphic_threshold", self.graphic_threshold),
             ("continuity_review", self.continuity_review),
         ):
             if not 0.0 <= value <= 1.0:

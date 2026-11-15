@@ -251,11 +251,16 @@ def test_the_per_minute_budget_and_the_repeat_window_are_kept() -> None:
     assert all(a != b for a, b in itertools.pairwise(used))
 
 
-def test_every_moment_of_one_kind_gets_the_same_sound() -> None:
+def test_every_moment_of_one_slot_gets_the_same_sound() -> None:
     events = tuple(event(f"p{i}", 2.0 + 3 * i, "pop_in") for i in range(4)) + tuple(
         event(f"c{i}", 3.5 + 3 * i, "showcase") for i in range(3)
     )
-    index = library(sfx("whoosh1", ("whoosh",)), sfx("whoosh2", ("whoosh",)))
+    index = library(
+        sfx("pop_a", ("pop",)),
+        sfx("pop_b", ("pop",)),
+        sfx("long1", ("whoosh",), duration=2.5, peak_at=1.0),
+        sfx("long2", ("whoosh",), duration=2.6, peak_at=1.0),
+    )
 
     p = plan(timeline(duration=60.0, events=events), index=index)
 
@@ -264,6 +269,41 @@ def test_every_moment_of_one_kind_gets_the_same_sound() -> None:
         by_kind.setdefault(e.sync_kind, set()).add(e.asset.asset_id)
     assert set(by_kind) == {"pop_in", "showcase"}
     assert all(len(assets) == 1 for assets in by_kind.values()), by_kind
+
+
+def test_different_kinds_of_moment_share_the_sound_of_their_slot() -> None:
+    # a pop-in, a price and an emoji are all "something appears": one pop for the whole video
+    events = (
+        event("a", 3.0, "pop_in"),
+        event("b", 8.0, "price_reveal", strength=0.9),
+        event("c", 13.0, "pop_in"),
+    )
+    index = library(sfx("pop_a", ("pop",)), sfx("pop_b", ("pop",)))
+
+    p = plan(timeline(duration=60.0, events=events), index=index)
+
+    assert len(p.sfx) == 3
+    assert len({e.asset.asset_id for e in p.sfx}) == 1
+
+
+def test_a_whoosh_is_short_medium_or_long_by_the_size_of_the_move() -> None:
+    events = (
+        event("small", 3.0, "fly_in"),
+        event("mid", 9.0, "reveal"),
+        event("big", 15.0, "showcase"),
+    )
+    index = SoundIndex(
+        [
+            sfx("w_short", ("whoosh",), duration=0.5, peak_at=0.2),
+            sfx("w_medium", ("whoosh",), duration=1.3, peak_at=0.5),
+            sfx("w_long", ("whoosh",), duration=2.6, peak_at=1.0),
+        ]
+    )
+
+    p = plan(timeline(duration=60.0, events=events), index=index)
+
+    used = {e.sync_kind: e.asset.asset_id for e in p.sfx}
+    assert used == {"fly_in": "w_short", "reveal": "w_medium", "showcase": "w_long"}
 
 
 def test_a_sound_is_chosen_by_what_the_moment_means_not_by_its_file_name() -> None:

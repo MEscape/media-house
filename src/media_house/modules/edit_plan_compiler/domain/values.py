@@ -9,7 +9,7 @@ from enum import StrEnum
 
 SCHEMA_VERSION = 1
 #: 8: a portrait Short's camera beats and zoom-through cuts
-COMPILER_VERSION = 8
+COMPILER_VERSION = 13
 #: The zone of a graphic that fills the frame (placed with the cover footage, under graphics).
 FULL_FRAME_ZONE = "full_frame"
 VOCABULARY_VERSION = 1

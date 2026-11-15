@@ -637,6 +637,7 @@ def video_facts(
                 color_delta=cont.color_balance_delta if usable else None,
                 indicators=tuple(s.indicators.reasons) if s.indicators.ok else (),
                 head_seconds=s.handles.head_seconds if s.handles.ok else None,
+                content_profile=s.content.content_profile if s.content.ok else None,
             )
         )
     return VideoFacts(

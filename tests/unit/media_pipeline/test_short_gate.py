@@ -179,13 +179,13 @@ def test_each_remedy_turns_its_knob_one_bounded_step() -> None:
 
     assert nxt is not None
     assert nxt.mix_bus_gain_db == (("music", 3.0),)
-    assert nxt.camera_beat == 1.8
+    assert nxt.camera_beat == 3.0
     assert dict(nxt.sound_overrides)["sfx.min_spacing_seconds"] == 0.8
     assert nxt.edit_excerpt == (35.0, 60.0)
     assert next_attempt(base, ("shorten",)).edit_excerpt == (35.0, 50.0)  # type: ignore[union-attr]
 
 
 def test_no_knob_left_means_no_next_attempt() -> None:
-    worn = StageSettings(mix_bus_gain_db=(("music", 9.0),), camera_beat=1.4)
+    worn = StageSettings(mix_bus_gain_db=(("music", 9.0),), camera_beat=2.0)
 
     assert next_attempt(worn, ("music_up", "more_motion", "reframe", "more_emoji")) is None

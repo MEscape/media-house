@@ -8,8 +8,7 @@ from media_house.modules.edit_plan_compiler.domain.facts import AssetFacts
 from media_house.modules.edit_plan_compiler.domain.focus import backgrounds, focus_blur
 from media_house.modules.edit_plan_compiler.domain.model import OverlayItem, VideoItem
 from media_house.modules.edit_plan_compiler.domain.punch import (
-    camera_beats,
-    camera_moves,
+    camera_arcs,
     frame_screens,
 )
 from media_house.modules.edit_plan_compiler.domain.timing import fr
@@ -77,25 +76,98 @@ def zoom_of(key_w: float) -> float:
     return 1 / key_w
 
 
-class TestCameraMoves:
-    def test_every_jump_cut_changes_the_framing_and_keys_stay_on_the_clip(self) -> None:
-        video = [clip(f"c{i}", i * 3.0, i * 3.0 + 3.0) for i in range(8)]
-        moved = {v.item_id: v for v in camera_moves(video, 1.15, FPS)}
-        last = None
-        for v in video:
-            keys = moved[v.item_id].reframe[0].keys if moved[v.item_id].reframe else ()
-            first = zoom_of(keys[0].w) if keys else 1.0
-            end = zoom_of(keys[-1].w) if keys else 1.0
-            if last is not None:
-                assert abs(first - last) / max(first, last) >= 0.06
-            for k in keys:  # never past the clip's last frame
-                assert fr(k.source_time) <= fr(v.source_end) - Fraction(1, 30)
-            last = end
+class TestCameraArcs:
+    def keys_of(self, v):  # (timeline seconds, zoom) of a clip's keys
+        start = float(fr(v.timeline_start))
+        src = float(fr(v.source_start))
+        return [(start + float(fr(k.source_time)) - src, zoom_of(k.w)) for k in v.reframe[0].keys]
 
-    def test_a_clip_hidden_under_cover_footage_gets_no_move(self) -> None:
-        video = [clip("a", 0, 3), clip("b", 3, 6), clip("cover", 2.5, 6.5, layer=1, asset="broll")]
-        moved = {v.item_id: v for v in camera_moves(video, 1.15, FPS)}
+    def test_a_cut_inside_a_run_never_changes_the_framing(self) -> None:
+        video = [clip(f"c{i}", i * 3.0, i * 3.0 + 3.0) for i in range(8)]
+        moved = {v.item_id: v for v in camera_arcs(video, 1.15, Fraction(9), FPS)}
+        for a, b in pairwise(video):
+            end = self.keys_of(moved[a.item_id])[-1][1]
+            start = self.keys_of(moved[b.item_id])[0][1]
+            assert abs(end - start) < 0.004  # one key step of a slow path, never a jump
+
+    def test_cut_punch_frames_every_second_clip_tighter_with_varying_strength(self) -> None:
+        video = [clip(f"c{i}", i * 2.0, i * 2.0 + 2.0) for i in range(8)]
+        plain = {v.item_id: v for v in camera_arcs(video, 1.15, Fraction(9), FPS)}
+        punched = {v.item_id: v for v in camera_arcs(video, 1.15, Fraction(9), FPS, 0.08)}
+        gains = []
+        for i, v in enumerate(video):
+            a = self.keys_of(plain[v.item_id])[0][1]
+            b = self.keys_of(punched[v.item_id])[0][1]
+            if i % 2:
+                gains.append(round(b / a - 1, 3))
+            else:
+                assert abs(a - b) < 1e-3  # the clips between stay on the slow path
+        assert min(gains) > 0.05 and max(gains) < 0.11 and len(set(gains)) > 1  # never a metronome
+
+    def test_cut_punch_steps_the_framing_inside_a_long_take_on_frames(self) -> None:
+        video = [clip("a", 0, 14)]
+        (v,) = camera_arcs(video, 1.0, Fraction(0), FPS, 0.08)
+        keys = v.reframe[0].keys
+        steps = [k for k in keys[1:] if k.interpolation == "hold"]
+        assert 3 <= len(steps) <= 5  # about every 2.4-3.6 s, not at the tail
+        for k in steps:
+            assert (fr(k.source_time) * FPS).denominator == 1  # on a frame
+        sizes = [zoom_of(k.w) for k in keys]
+        jumps = [abs(b - a) / a for a, b in pairwise(sizes) if abs(b - a) / a > 0.04]
+        assert len(jumps) == len(steps)  # a step at every hold key, smooth everywhere else
+        assert len({round(j, 3) for j in jumps}) > 1  # strength varies
+
+    def test_cut_punch_alone_works_without_the_slow_path(self) -> None:
+        video = [clip(f"c{i}", i * 2.0, i * 2.0 + 2.0) for i in range(4)]
+        moved = {v.item_id: v for v in camera_arcs(video, 1.0, Fraction(0), FPS, 0.1)}
+        assert moved["c0"].reframe == () and moved["c2"].reframe == ()
+        assert moved["c1"].reframe and moved["c3"].reframe
+
+    def test_the_path_is_slow_and_smooth_and_stays_inside_the_zoom(self) -> None:
+        video = [clip(f"c{i}", i * 3.0, i * 3.0 + 3.0) for i in range(10)]
+        moved = {v.item_id: v for v in camera_arcs(video, 1.15, Fraction(9), FPS)}
+        points = [p for v in video for p in self.keys_of(moved[v.item_id])]
+        zooms = [z for _, z in points]
+        assert min(zooms) >= 1.05 and max(zooms) <= 1.15 + 1e-3
+        assert max(zooms) > 1.12  # it does push in
+        for (t0, z0), (t1, z1) in pairwise(points):
+            if t1 > t0:
+                assert abs(z1 - z0) / (t1 - t0) < 0.05  # at most 5 % of zoom per second
+
+    def test_keys_stay_on_the_clips_frames(self) -> None:
+        video = [clip(f"c{i}", i * 2.0, i * 2.0 + 2.0) for i in range(4)]
+        for v in camera_arcs(video, 1.15, Fraction(9), FPS):
+            for k in v.reframe[0].keys:
+                assert fr(v.source_start) <= fr(k.source_time) <= fr(v.source_end) - Fraction(1, 30)
+
+    def test_a_clip_hidden_under_cover_footage_gets_no_move_but_the_path_goes_on(self) -> None:
+        video = [
+            clip("a", 0, 3),
+            clip("b", 3, 6),
+            clip("c", 6, 9),
+            clip("cover", 2.5, 6.5, layer=1, asset="broll"),
+        ]
+        moved = {v.item_id: v for v in camera_arcs(video, 1.15, Fraction(9), FPS)}
         assert moved["b"].reframe == ()
+        end = self.keys_of(moved["a"])[-1]
+        start = self.keys_of(moved["c"])[0]
+        assert start[1] > end[1]  # 3 s further along the push, not restarted
+
+    def test_a_new_shot_starts_a_new_run(self) -> None:
+        video = [clip("a", 0, 6), clip("b", 6, 12, asset="other")]
+        moved = {v.item_id: v for v in camera_arcs(video, 1.15, Fraction(9), FPS)}
+        assert abs(self.keys_of(moved["b"])[0][1] - 1.0525) < 1e-3  # the rest level
+
+    def test_a_long_take_turns_back_out(self) -> None:
+        (v,) = camera_arcs([clip("a", 0, 30)], 1.15, Fraction(9), FPS)
+        zooms = [z for _, z in self.keys_of(v)]
+        peak = zooms.index(max(zooms))
+        assert 0 < peak < len(zooms) - 1 and zooms[-1] < max(zooms)
+
+    def test_off_without_a_zoom_or_an_arc(self) -> None:
+        video = [clip("a", 0, 10)]
+        assert camera_arcs(video, 1.0, Fraction(9), FPS) == tuple(video)
+        assert camera_arcs(video, 1.15, Fraction(0), FPS) == tuple(video)
 
     def test_a_card_keeps_the_whole_page_window(self) -> None:
         (v,) = frame_screens(
@@ -104,40 +176,6 @@ class TestCameraMoves:
         (reframe,) = v.reframe
         assert reframe.strategy == "screen_card"
         assert {(k.x, k.y, k.w, k.h) for k in reframe.keys} == {(0.1, 0.1, 0.8, 0.8)}
-
-
-class TestCameraBeats:
-    def test_a_long_take_changes_framing_every_beat(self) -> None:
-        (v,) = camera_beats([clip("a", 0, 10)], 1.3, Fraction(11, 5), FPS)
-        (reframe,) = v.reframe
-        keys = [(float(fr(k.source_time) - 100), round(zoom_of(k.w), 3)) for k in reframe.keys]
-        # a fast punch (0.25 s) at every beat; no stretch of more than one beat without one
-        punches = [t for (t, _), (t2, _) in pairwise(keys) if t2 - t <= 0.25]
-        assert punches == [2.2, 4.4, 6.6, 8.8]
-        assert max(z for _, z in keys) <= 1.3 * 1.03 + 1e-6
-        for k in reframe.keys:
-            assert fr(k.source_time) <= fr(v.source_end) - Fraction(1, 30)
-
-    def test_a_cut_between_two_shots_zooms_through(self) -> None:
-        video = [clip("a", 0, 4), clip("b", 4, 8, asset="other")]
-        moved = {v.item_id: v for v in camera_beats(video, 1.3, Fraction(11, 5), FPS)}
-        out_keys = moved["a"].reframe[0].keys
-        in_keys = moved["b"].reframe[0].keys
-        assert round(zoom_of(out_keys[-1].w), 3) == 1.42  # punches in to the cut
-        assert out_keys[-1].interpolation == "ease_in"
-        assert round(zoom_of(in_keys[0].w), 3) == 1.42  # and snaps out of it after the cut
-        assert in_keys[1].interpolation == "ease_out"
-
-    def test_jump_cuts_continue_the_sequence(self) -> None:
-        video = [clip("a", 0, 1.5), clip("b", 1.5, 3)]
-        moved = {v.item_id: v for v in camera_beats(video, 1.3, Fraction(11, 5), FPS)}
-        first = zoom_of(moved["a"].reframe[0].keys[-1].w)
-        second = zoom_of(moved["b"].reframe[0].keys[0].w) if moved["b"].reframe else 1.0
-        assert abs(first - second) / max(first, second) >= 0.06
-
-    def test_off_without_a_beat(self) -> None:
-        video = [clip("a", 0, 10)]
-        assert camera_beats(video, 1.3, Fraction(0), FPS) == tuple(video)
 
 
 class TestFocusBlur:
@@ -158,6 +196,12 @@ class TestFocusBlur:
         ]
         (v,) = focus_blur(video, cards, 6.0, FPS)
         assert v.blur == ()
+
+
+def test_a_counting_figure_beside_the_speaker_never_blurs_the_speaker() -> None:
+    video = [clip("a", 0, 10)]
+    (v,) = focus_blur(video, [overlay("count", "chart", 2, 6, "callout_right")], 6.0, FPS)
+    assert v.blur == ()
 
 
 def test_each_full_frame_card_gets_its_own_part_of_the_background() -> None:

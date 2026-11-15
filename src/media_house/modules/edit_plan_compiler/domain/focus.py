@@ -3,7 +3,8 @@
 * Focus blur: while a graphic that wants the viewer's attention (a chart, a list, a comparison, a
   timeline) is on screen over the talking picture, the main picture blurs: in fast and eased when
   the graphic arrives, out fast when it leaves. Small graphics (stickers, price tags, labels,
-  captions) never blur the picture, and a full-frame card hides it anyway.
+  captions, a counting figure in a side callout zone) never blur the picture, and a full-frame
+  card hides it anyway.
 * Background footage: a full-frame card plays over a muted clip of the given footage (a looping
   plate such as fireworks), each card from a different point of it, so repeats never look alike.
 """
@@ -15,6 +16,7 @@ from fractions import Fraction
 from media_house.core.domain import Rational
 from media_house.modules.edit_plan_compiler.domain.facts import AssetFacts
 from media_house.modules.edit_plan_compiler.domain.model import BlurKey, OverlayItem, VideoItem
+from media_house.modules.edit_plan_compiler.domain.punch import crop_in
 from media_house.modules.edit_plan_compiler.domain.timing import fr
 from media_house.modules.edit_plan_compiler.domain.values import FULL_FRAME_ZONE, ItemOrigin
 
@@ -36,6 +38,9 @@ _RAMP_OUT = Fraction(1, 5)
 _BRIDGE = Fraction(1, 2)
 #: Successive full-frame cards start this far apart in the background footage.
 _BACKGROUND_STEP = Fraction(37)
+#: How far a plate is cropped in (about its top-centre): the bottom 14 % of a stock clip, where
+#: its uploader's watermark sits, is out of the picture.
+_PLATE_ZOOM = 1.16
 
 
 def focus_blur(
@@ -58,7 +63,10 @@ def _spans(overlays: Sequence[OverlayItem]) -> list[tuple[Fraction, Fraction]]:
     found = sorted(
         (fr(o.timeline_start), fr(o.timeline_end))
         for o in overlays
-        if o.origin is ItemOrigin.GRAPHICS and o.kind in FOCUS_KINDS and o.zone != FULL_FRAME_ZONE
+        if o.origin is ItemOrigin.GRAPHICS
+        and o.kind in FOCUS_KINDS
+        and o.zone != FULL_FRAME_ZONE
+        and not o.zone.startswith("callout")  # a figure beside the speaker: the speaker stays sharp
     )
     merged: list[tuple[Fraction, Fraction]] = []
     for a, b in found:
@@ -112,7 +120,8 @@ def _with_blur(v: VideoItem, keys: Sequence[tuple[Fraction, float, str]]) -> Vid
 def backgrounds(
     overlays: Sequence[OverlayItem], footage: AssetFacts | None
 ) -> tuple[VideoItem, ...]:
-    """A muted cover clip of ``footage`` under every full-frame graphic."""
+    """A muted cover clip of ``footage`` under every full-frame graphic. Stock plates carry their
+    uploader's watermark along the bottom edge, so each shows the top part of the picture only."""
     if footage is None or footage.duration is None:
         return ()
     length = fr(footage.duration)
@@ -127,30 +136,29 @@ def backgrounds(
         if room < 0:
             continue
         offset = (_BACKGROUND_STEP * index) % room if room > 0 else Fraction(0)
-        out.append(
-            VideoItem(
-                item_id=f"v:background:{o.source_ref}",
-                unit_id=o.unit_id,
-                clip_id=f"background:{o.source_ref}",
-                track_id="",
-                origin=ItemOrigin.EDIT,
-                asset_id=footage.asset_id,
-                original_asset_id=footage.asset_id,
-                source_start=_rational(offset),
-                source_end=_rational(offset + seconds),
-                source_start_frame=None,
-                timeline_start=o.timeline_start,
-                timeline_end=o.timeline_end,
-                start_frame=o.start_frame,
-                end_frame=o.end_frame,
-                speed=Rational(1, 1),
-                layer=1,
-                section_id=o.section_id,
-                beat_id=None,
-                source_frame_rate=footage.frame_rate,
-                source_variable_rate=footage.frame_rate_variable,
-            )
+        plate = VideoItem(
+            item_id=f"v:background:{o.source_ref}",
+            unit_id=o.unit_id,
+            clip_id=f"background:{o.source_ref}",
+            track_id="",
+            origin=ItemOrigin.EDIT,
+            asset_id=footage.asset_id,
+            original_asset_id=footage.asset_id,
+            source_start=_rational(offset),
+            source_end=_rational(offset + seconds),
+            source_start_frame=None,
+            timeline_start=o.timeline_start,
+            timeline_end=o.timeline_end,
+            start_frame=o.start_frame,
+            end_frame=o.end_frame,
+            speed=Rational(1, 1),
+            layer=1,
+            section_id=o.section_id,
+            beat_id=None,
+            source_frame_rate=footage.frame_rate,
+            source_variable_rate=footage.frame_rate_variable,
         )
+        out.append(crop_in(plate, _PLATE_ZOOM, (0.5, 0.0), "plate"))
     return tuple(out)
 
 

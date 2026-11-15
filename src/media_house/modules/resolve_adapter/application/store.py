@@ -65,7 +65,8 @@ class ResolveStore:
         stored = [a for a in bindings if a.metadata.get("timeline_id") == timeline_id]
         if not stored and project is not None:
             stored = [a for a in bindings if a.metadata.get("project") == project]
-        for asset in sorted(stored, key=lambda a: (_sequence(a), a.created_at), reverse=True):
+        # newest first: a sequence only orders the links of ONE project
+        for asset in sorted(stored, key=lambda a: (a.created_at, _sequence(a)), reverse=True):
             path = self._library.local_path(asset.id)
             if isinstance(path, Err):
                 return path
@@ -82,6 +83,11 @@ class ResolveStore:
             "anchor": anchor.id,
             "timeline_id": state.project.timeline_id,
             "sequence": state.sequence,
+            # a second project for the same timeline (or a newer build in it) is another link,
+            # never the stored one: the render must find the project that was just built
+            "project": state.project.project_name,
+            "project_id": state.project.project_id or "",
+            "build_hash": state.build_hash,
         }
         return self._documents.store(
             anchor,

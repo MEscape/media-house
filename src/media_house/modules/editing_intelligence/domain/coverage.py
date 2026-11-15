@@ -185,7 +185,12 @@ def _one(
     )
     need = _need(visual, piece, profile, units)
     request_id = f"cov:{visual.visual_id}"
-    if need.value is None or need.value < profile.cover_threshold:
+    wanted = (
+        profile.graphic_threshold
+        if visual.purpose in _GRAPHIC_PURPOSES
+        else profile.cover_threshold
+    )
+    if need.value is None or need.value < wanted:
         return
     if visual.purpose in _GRAPHIC_PURPOSES:
         _graphic(

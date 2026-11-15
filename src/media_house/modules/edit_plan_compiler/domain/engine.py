@@ -46,9 +46,9 @@ from media_house.modules.edit_plan_compiler.domain.model import (
 )
 from media_house.modules.edit_plan_compiler.domain.profile import CompilerConfig
 from media_house.modules.edit_plan_compiler.domain.punch import (
-    SHORT_BEAT,
-    camera_beats,
-    camera_moves,
+    LONG_ARC,
+    SHORT_ARC,
+    camera_arcs,
     frame_screens,
 )
 from media_house.modules.edit_plan_compiler.domain.timing import fr, rat
@@ -173,14 +173,12 @@ def compile_timeline(
         config.screen_style,
         fps,
     )
-    beat = config.camera_beat
-    if beat is None:  # by the output format: a portrait Short keeps moving
-        beat = SHORT_BEAT if inputs.style.height > inputs.style.width else 0.0
-    video = (
-        camera_beats(framed, config.beat_zoom, Fraction(str(beat)), fps)
-        if beat > 0
-        else camera_moves(framed, config.jump_cut_zoom, fps)
-    )
+    portrait = inputs.style.height > inputs.style.width
+    arc = config.camera_beat
+    if arc is None:  # by the output format: a portrait Short turns its path faster
+        arc = SHORT_ARC if portrait else LONG_ARC
+    zoom = config.beat_zoom if portrait or config.camera_beat is not None else config.jump_cut_zoom
+    video = camera_arcs(framed, zoom, Fraction(str(arc)), fps, config.cut_punch)
     overlays = tuple(o for u in units for o in u.overlays)
     audio = tuple(a for u in units for a in u.audio)
     effects = tuple(e for u in units for e in u.effects)

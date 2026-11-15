@@ -494,16 +494,35 @@ class _Validator:
                         f"{layer} with no transition or bridge",
                         b.placement_id,
                     )
-                elif start > end and layer == 0:
+                elif start > end and layer == 0 and not self._silent_picture(track, end, start):
                     self._issue(
                         IssueKind.GAP,
                         Severity.ERROR,
                         f"{float(start - end):.3f} s gap on {track.value} layer 0 before "
-                        f"{b.placement_id}",
+                        f"{b.placement_id} (after {a.placement_id} {a.role.value} "
+                        f"{a.source.asset_id[:8]} {float(to_fraction(a.source.start)):.1f}-"
+                        f"{float(to_fraction(a.source.end)):.1f}s; this one {b.role.value} "
+                        f"{b.source.asset_id[:8]} {float(to_fraction(b.source.start)):.1f}-"
+                        f"{float(to_fraction(b.source.end)):.1f}s)",
                         b.placement_id,
                     )
         self._check(
             "timeline_layout", self._errors_since(mark), "no accidental gap or overlap on any layer"
+        )
+
+    def _silent_picture(self, track: TrackKind, start: Fraction, end: Fraction) -> bool:
+        """Sound has no clip between ``start`` and ``end`` because the picture there has none (a
+        channel intro or outro played whole): not a hole, the music is laid over it later."""
+        if track is not TrackKind.AUDIO:
+            return False
+        return any(
+            p.track is TrackKind.VIDEO
+            and p.layer == 0
+            and p.linked is None  # a picture with no sound of its own
+            and p.role is not PlacementRole.COVER
+            and to_fraction(p.timeline_start) <= start
+            and to_fraction(p.timeline_end) >= end
+            for p in self.plan.placements
         )
 
     def _bridges(self) -> None:
@@ -536,7 +555,14 @@ class _Validator:
         )
 
     def _duration(self) -> None:
-        end = max((to_fraction(p.timeline_end) for p in self.main), default=Fraction(0))
+        end = max(
+            (
+                to_fraction(p.timeline_end)
+                for p in self.plan.placements
+                if p.layer == 0 and p.role is not PlacementRole.COVER
+            ),
+            default=Fraction(0),
+        )
         estimated = to_fraction(self.plan.duration.estimated)
         if estimated != end:
             self._issue(

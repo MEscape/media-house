@@ -81,6 +81,8 @@ class ScreenText:
     shot: int
     y0: float
     y1: float
+    #: When it is first read (source seconds; 0 = unknown).
+    first: float = 0.0
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -878,6 +880,10 @@ def _cover(inputs: BriefInputs, text: _Text) -> tuple[tuple[AutoCover, ...], tup
         length = line.end - line.start
         starts = _spread([line.start + length * p.anchor for p in group], line.end)
         for p, start, stop in zip(group, starts, [*starts[1:], line.end], strict=True):
+            texts = inputs.screen_text.get(p.footage.asset_id, ())
+            if p.until is not None and p.footage.role is Role.SCREEN and texts:
+                out.extend(_walkthrough(p, lines[index : p.until + 1], texts))
+                continue
             end = lines[p.until].end if p.until is not None else stop
             cap = _COVER_SECONDS.get(p.footage.role, _CLIP_SECONDS)
             footage_start = _in_point(p.footage, cap)
@@ -898,6 +904,53 @@ def _cover(inputs: BriefInputs, text: _Text) -> tuple[tuple[AutoCover, ...], tup
             )
     unused = tuple(f.name for f in candidates if f.asset_id not in used)
     return tuple(out), unused
+
+
+#: Seconds before the page shows what a line names (the step is seen as it is said).
+_STEP_LEAD = 0.6
+#: How far ahead in the recording a step is looked for.
+_STEP_REACH = 75.0
+
+
+def _walkthrough(p: _Placed, said: Sequence[Line], texts: Sequence[ScreenText]) -> list[AutoCover]:
+    """A screen recording shown over a spoken walkthrough, step by step: each line plays from the
+    moment the page first shows what the line names ("Warenkorb", the products, the address), in
+    order, never back in time; a line that names nothing on the page plays on from the last one.
+    The recorder's own opening (before the page) is skipped."""
+    start_at = _in_point(p.footage, 0.0)
+    timed = sorted((t for t in texts if t.first >= start_at), key=lambda t: t.first)
+    cursor = start_at
+    out: list[AutoCover] = []
+    for line in said:
+        want = {w[:5] for w in _words(line.text) if len(w) >= 5}
+        best: tuple[int, float] | None = None
+        for t in timed:
+            if t.first < cursor or t.first > cursor + _STEP_REACH:
+                continue
+            hits = len(want & {w[:5] for w in _words(t.text) if len(w) >= 5})
+            if hits and (best is None or hits > best[0]):
+                best = (hits, t.first)
+        if best is not None:
+            cursor = max(cursor, best[1] - _STEP_LEAD)
+        length = line.end - line.start
+        room = max(0.0, p.footage.duration - cursor) if p.footage.duration else length
+        seconds = round(min(length, room), 3)
+        if seconds <= 0:
+            break
+        out.append(
+            AutoCover(
+                footage=p.footage.asset_id,
+                over=line.asset_id,
+                start=round(line.start, 3),
+                end=round(line.start + seconds, 3),
+                footage_start=round(cursor, 3),
+                seconds=seconds,
+                source=f"auto brief: {p.footage.name}: {p.why}, step "
+                + (f"at {cursor:.1f} s (the page shows what is said)" if best else "continues"),
+            )
+        )
+        cursor += seconds
+    return out
 
 
 def _note_hits(tokens: Sequence[tuple[str, ...]], note: str, spoken: frozenset[str]) -> list[int]:

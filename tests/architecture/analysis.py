@@ -7,6 +7,7 @@ executable version of the "Dependency rules" section of ARCHITECTURE.md.
 import ast
 import sys
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = "media_house"
@@ -128,11 +129,17 @@ def scan(src_root: Path) -> dict[str, ModuleInfo]:
         if parts[-1] == "__init__":
             parts.pop()
         name = ".".join(parts)
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        imports: list[Import] = []
-        _collect(tree.body, imports, type_checking=False, lazy=False)
-        modules[name] = ModuleInfo(name, classify(name), tuple(imports))
+        modules[name] = _module_info(name, path.read_text(encoding="utf-8"), str(path))
     return modules
+
+
+@lru_cache(maxsize=4096)
+def _module_info(name: str, source: str, filename: str) -> ModuleInfo:
+    """Reuse immutable analysis only for identical content; every scan still reads the files."""
+    tree = ast.parse(source, filename=filename)
+    imports: list[Import] = []
+    _collect(tree.body, imports, type_checking=False, lazy=False)
+    return ModuleInfo(name, classify(name), tuple(imports))
 
 
 def _is_type_checking(test: ast.expr) -> bool:

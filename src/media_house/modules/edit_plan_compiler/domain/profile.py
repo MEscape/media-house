@@ -118,34 +118,46 @@ class CompilerConfig:
         default=1.0,
         metadata={
             "label": "Camera moves on the talking picture",
-            "help": "Tightest framing of the camera moves (eased push-ins, fast punch-ins with a "
-            "slow release, pulls and holds) that hide jump cuts. 1.0 = off; creators use "
-            "1.08-1.15.",
+            "help": "Tightest framing of the slow camera path (one eased push in and pull out "
+            "that runs on through the cuts of back-to-back clips, so no cut changes the "
+            "framing). 1.0 = off; creators use 1.08-1.15.",
             "min": 1.0,
             "max": 1.5,
             "kind": "float",
         },
     )
-    #: Seconds between framing changes of a Short's talking picture; ``None`` = by the output
-    #: format (portrait: ``SHORT_BEAT``, landscape: the calm cycle of ``jump_cut_zoom``).
+    #: Seconds from one turn of the camera path to the next; ``None`` = by the output format
+    #: (portrait: ``SHORT_ARC``, landscape: ``LONG_ARC``).
     camera_beat: float | None = field(
         default=None,
         metadata={
-            "label": "Camera beat (Shorts)",
-            "help": "A new framing (fast punch in/out) every this many seconds, and a zoom "
-            "through every cut between shots. Empty = automatic (9:16: 2.2 s, 16:9: off); "
-            "0 = off.",
+            "label": "Camera path turn",
+            "help": "Seconds from one turn of the slow camera path (push in, then back out) to "
+            "the next, continuous through jump cuts. Empty = automatic (9:16: 3.5 s, "
+            "16:9: 9 s); 0 = off.",
             "unit": "s",
             "min": 0.0,
             "max": 10.0,
             "kind": "float",
         },
     )
+    cut_punch: float = field(
+        default=0.0,
+        metadata={
+            "label": "Jump-cut punch-in",
+            "help": "Every second clip of a jump-cut run is framed this much tighter (0.08 = "
+            "108 %), varying a little: the classic creator cut. 0 = a cut never changes the "
+            "framing.",
+            "min": 0.0,
+            "max": 0.25,
+            "kind": "float",
+        },
+    )
     beat_zoom: float = field(
         default=1.3,
         metadata={
-            "label": "Camera beat tightest framing",
-            "help": "Tightest framing of the camera beats (the widest is the full frame).",
+            "label": "Camera path tightest framing (Shorts)",
+            "help": "Tightest framing of a Short's camera path (the widest is the full frame).",
             "min": 1.05,
             "max": 1.45,
             "kind": "float",
@@ -203,6 +215,8 @@ class CompilerConfig:
             found.append("jump_cut_zoom must be between 1.0 and 1.5")
         if self.camera_beat is not None and not 0.0 <= self.camera_beat <= 10.0:
             found.append("camera_beat must be between 0 and 10")
+        if not 0.0 <= self.cut_punch <= 0.25:
+            found.append("cut_punch must be between 0 and 0.25")
         if not 1.05 <= self.beat_zoom <= 1.45:
             found.append("beat_zoom must be between 1.05 and 1.45")
         if self.screen_style not in ("crop", "card"):
@@ -238,6 +252,7 @@ class CompilerConfig:
             "handle_tolerance_frames": self.handle_tolerance_frames,
             "jump_cut_zoom": self.jump_cut_zoom,
             "camera_beat": self.camera_beat,
+            "cut_punch": self.cut_punch,
             "beat_zoom": self.beat_zoom,
             "screen_windows": [list(w) for w in self.screen_windows],
             "screen_style": self.screen_style,

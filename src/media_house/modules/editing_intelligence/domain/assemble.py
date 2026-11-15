@@ -913,7 +913,8 @@ def build_timeline(
 
 def media_tracks(evidence: AssetEvidence) -> tuple[bool, bool]:
     """Which tracks a recording contributes. An unknown stream is taken from the analyses that
-    exist for it; speech implies sound, and nothing is assumed about a picture."""
+    exist for it; speech implies sound. A recording nobody inspected at all is placed as a
+    picture, never as nothing."""
     source = evidence.source
     has_video = source.has_video if source.has_video is not None else evidence.video is not None
     has_audio = (
@@ -921,6 +922,10 @@ def media_tracks(evidence: AssetEvidence) -> tuple[bool, bool]:
         if source.has_audio is not None
         else (evidence.audio is not None or evidence.content is not None)
     )
+    if not has_video and not has_audio and source.has_video is None and source.has_audio is None:
+        # a recording the edit places but nobody inspected (a channel intro, an outro): it has a
+        # picture; leaving both tracks out would put a hole in the timeline the clip's length wide
+        has_video = True
     return bool(has_video), bool(has_audio)
 
 

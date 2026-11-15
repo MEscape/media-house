@@ -32,8 +32,9 @@ def test_a_number_the_script_never_says_is_withheld() -> None:
     assert ground_concept("17 Millionen", SCRIPT) is None
 
 
-def test_words_without_a_figure_are_kept_even_when_the_script_lacks_them() -> None:
-    assert ground_concept("Das ist neu", SCRIPT) == "Das ist neu"
+def test_words_the_script_does_not_say_are_withheld_but_close_ad_libs_stay() -> None:
+    assert ground_concept("Packshot Sticker über", SCRIPT) is None  # a stage direction, not speech
+    assert ground_concept("dieses Jahr über 50 Produkte", SCRIPT) == "dieses Jahr über 50 Produkte"
 
 
 def test_figures_of_the_script_are_kept() -> None:

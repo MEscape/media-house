@@ -1,22 +1,18 @@
-"""Camera moves on the talking picture: how each clip of the main picture is framed over time.
+"""Camera moves on the talking picture: how the main picture is framed over time.
 
-A creator edit hides a jump cut by changing the framing at the cut, and keeps a long take alive
-with slow movement. Flipping between a wide and a tight picture on EVERY cut looks nervous, so
-the moves follow a calm cycle instead (each one a few keys of a reframe window, zoomed about the
-speaker's face so the face never jumps):
+A jump cut shows the same person from the same place; the usual cure is a framing change at every
+cut, but a step at every cut looks nervous. Here the framing is one slow, continuous path over a
+whole RUN of back-to-back clips of one recording: it eases in towards the speaker's face over
+several seconds, eases back, eases in again, with every turn on a quiet point of the path (its
+speed is zero there) and, where a cut lies close by, on that cut. A cut itself never changes the
+framing: the picture keeps moving the same way through it, so the clips read as one shot.
 
-* ``push``: a slow, eased push in over the whole clip;
-* ``snap``: a fast punch in on the cut (a quarter second, settling softly), then a long slow
-  release;
-* ``pull``: starts tight on the cut, then slowly widens;
-* ``snap_out``: the reverse of ``snap``: starts tight, snaps out, then creeps back in;
-* ``hold``: a static framing (wide or tight), the plain hard punch.
-
-Every cut between two clips of the same recording changes the framing by at least 6 % (the end of
-one move and the start of the next differ), but the picture only rarely flips straight back. A
-clip too short for a move holds one framing; a snap needs time to settle after it. Keys stay on
-the clip's own frames. Clips that already have a window, baked VFX clips and clips after a gap
-start the cycle again; a clip hidden under cover footage gets no move (nobody sees it).
+* the path depends only on the run's own clock, so a clip hidden under cover footage still advances
+  it and the framing is right where the speaker comes back;
+* every clip gets the stretch of the path it shows as a few keys (about every third of a second,
+  linear between them, so no key stops the movement); keys stay on the clip's own frames;
+* a clip with another speed, a shot change or a gap starts a new run; so does a clip that already
+  has a window of its own (a reframed or baked one).
 
 Screen recordings get their own window (the page without the browser bar and the task bar), with
 a slow push across the clip: either the window fills the frame (``crop``) or the whole window
@@ -26,6 +22,7 @@ floats as a card on a dark ground (``card``: strategy ``screen_card``, nothing o
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from fractions import Fraction
+from itertools import pairwise
 
 from media_house.core.domain import Rational
 from media_house.modules.edit_plan_compiler.domain.model import CropKey, Reframe, VideoItem
@@ -34,16 +31,21 @@ from media_house.modules.edit_plan_compiler.domain.values import ItemOrigin
 
 #: The point the picture grows from: a talking head's eyes are in the upper half.
 _FACE = (0.5, 0.42)
-#: How long the fast part of a snap takes (seconds).
-_SNAP = Fraction(1, 4)
-#: The shortest clip that gets a snap (the snap plus time to settle), and one that gets a slow
-#: move (seconds).
-_MIN_SNAP = _SNAP + Fraction(6, 5)
-_MIN_SLOW = Fraction(12, 5)
-#: The smallest change of framing a jump cut must show.
-_MIN_CHANGE = 0.06
-#: The calm cycle; a move a clip is too short for falls back to a hold.
-_CYCLE = ("push", "snap", "hold_wide", "pull", "snap_out", "hold_tight")
+#: A landscape talking picture's seconds from one turn of the path to the next, and a portrait
+#: Short's (``CompilerConfig.camera_beat`` overrides both).
+LONG_ARC = 9.0
+SHORT_ARC = 3.5
+#: Seconds between two keys of the path inside a clip.
+_KEY_STEP = Fraction(1, 3)
+#: Each turn of the path differs a little from the one before it (share of the tightest zoom the
+#: push reaches, and share of the nominal length), repeating: a fixed breathing would be heard.
+_REACH = (1.0, 0.6, 0.85, 0.5)
+_LENGTH = (1.0, 1.25, 0.85, 1.1)
+#: The path never rests on the full wide frame (a talking head is small in it): it breathes
+#: between this share of the way to the tightest zoom and the tightest zoom.
+_REST = 0.35
+#: A turn moves to a cut this close (share of its length) so the quiet point hides in the cut.
+_SNAP_TO_CUT = 0.3
 #: A screen recording's push grows the window by this factor over the clip (a card less: it is
 #: already smaller than the frame).
 _SCREEN_PUSH = 1.08
@@ -52,15 +54,34 @@ _CARD_PUSH = 1.06
 type Key = tuple[Fraction, float, str]  # (seconds into the clip, zoom, curve into the key)
 
 
-def camera_moves(
-    video: Sequence[VideoItem], zoom: float, fps: Fraction = Fraction(30)
+#: Amplitude of each punched stretch relative to ``cut_punch`` (repeating): never the same twice in
+#: a row, so the alternation does not become a metronome.
+_PUNCH = (1.0, 0.8, 1.2)
+#: Seconds between framing cuts INSIDE one take (repeating): the jump-cut rhythm of a creator edit.
+_PUNCH_EVERY = (2.4, 3.3, 2.7, 3.6)
+#: A framing cut is not placed within this many seconds of the clip's end.
+_PUNCH_TAIL = Fraction(9, 10)
+
+
+def camera_arcs(
+    video: Sequence[VideoItem],
+    zoom: float,
+    arc: Fraction,
+    fps: Fraction = Fraction(30),
+    cut_punch: float = 0.0,
 ) -> tuple[VideoItem, ...]:
-    """Frame every clip of the main picture with a move of the cycle (``zoom`` = tightest)."""
-    if zoom <= 1.0:
+    """Frame every clip of the main picture along its run's continuous path (``zoom`` = the
+    tightest framing a push reaches, ``arc`` = seconds from one turn of the path to the next).
+
+    ``cut_punch`` > 0 adds the classic jump-cut alternation on top: every second clip of a run is
+    framed ``cut_punch`` (about 0.06-0.12) tighter than its neighbours, so a cut inside one take
+    reads as an edit, not a glitch. Inside a long take it steps the framing every 2.4-3.6 s too (a
+    stepped key, no split of the clip). 0 = a cut never changes the framing."""
+    if cut_punch <= 0 and (zoom <= 1.0 or arc <= 0):
         return tuple(video)
+    if arc <= 0:
+        arc = Fraction(9)
     covers = _covered_spans(video)
-    tight = min(zoom, 1.15)
-    levels = {"wide": 1.0, "mid": 1.0 + (tight - 1.0) / 2, "tight": tight}
     main = sorted(
         (
             v
@@ -72,127 +93,154 @@ def camera_moves(
         key=lambda v: fr(v.timeline_start),
     )
     moved: dict[str, tuple[Key, ...]] = {}
-    previous_end: Fraction | None = None
-    previous_asset = ""
-    last_zoom = 1.0
-    step = 0
-    for item in main:
-        if _hidden(item, covers) or fr(item.speed) != 1:
-            previous_end = None  # the next visible cut is not a jump cut
-            continue
-        jump = (
-            previous_end is not None
-            and fr(item.timeline_start) == previous_end
-            and item.original_asset_id == previous_asset
-        )
-        if not jump:
-            step, last_zoom = 0, 0.0
-        duration = _last_frame(item, fps)
-        keys = _move(_CYCLE[step % len(_CYCLE)], duration, levels, last_zoom)
-        step += 1
-        moved[item.item_id] = keys
-        last_zoom = keys[-1][1]
-        previous_end, previous_asset = fr(item.timeline_end), item.original_asset_id
+    for run in _runs(main):
+        origin = fr(run[0].timeline_start)
+        cuts = [fr(v.timeline_end) - origin for v in run[:-1]]
+        path = _path(max(zoom, 1.0), arc, fr(run[-1].timeline_end) - origin, cuts)
+        rhythm = _Rhythm()
+        for item in run:
+            begin = fr(item.timeline_start) - origin
+            last = _last_frame(item, fps)
+            if cut_punch > 0:
+                keys = _stepped(path, begin, last, fps, cut_punch, rhythm)
+            else:
+                keys = _sample(path, begin, last)
+            if _hidden(item, covers):
+                continue
+            if any(z > 1.0 for _, z, _ in keys):
+                moved[item.item_id] = keys
     return tuple(
-        _framed(v, moved[v.item_id], _pivot_of(v), f"camera:{zoom:g}") if v.item_id in moved else v
-        for v in video
-    )
-
-
-#: A portrait Short's default seconds between two framings (``CompilerConfig.camera_beat``).
-SHORT_BEAT = 2.2
-#: Short-form beats: the framing levels in turn (each differs from the one before it), the zoom
-#: a cut between two shots punches through (on top of the tightest level), and how close to a
-#: clip's end a beat may still land (s).
-_BEATS = ("tight", "wide", "mid", "tight", "mid", "wide")
-_THROUGH = 0.12
-_BEAT_TAIL = Fraction(2, 5)
-#: The slow creep of a held beat (a beat never sits perfectly still).
-_DRIFT = 1.03
-
-
-def camera_beats(
-    video: Sequence[VideoItem], zoom: float, beat: Fraction, fps: Fraction = Fraction(30)
-) -> tuple[VideoItem, ...]:
-    """A Short's framing: a new framing every ``beat`` seconds of the talking picture (a fast
-    eased punch to the next level of ``_BEATS``, ``zoom`` = tightest, then a slow creep), and a
-    zoom-through at every cut between two different shots (the outgoing clip punches in over
-    its last ``_SNAP``, the incoming one starts there and snaps out). Jump cuts continue the
-    beat sequence, so the framing changes at every cut too."""
-    if zoom <= 1.0 or beat <= 0:
-        return tuple(video)
-    covers = _covered_spans(video)
-    levels = {"wide": 1.0, "mid": 1.0 + (zoom - 1.0) / 2, "tight": zoom}
-    through = min(zoom + _THROUGH, 1.5)
-    main = [
-        v
-        for v in sorted(
-            (
-                v
-                for v in video
-                if v.layer == 0
-                and v.origin is ItemOrigin.EDIT
-                and all(r.target != "source" for r in v.reframe)
-            ),
-            key=lambda v: fr(v.timeline_start),
-        )
-        if not _hidden(v, covers) and fr(v.speed) == 1
-    ]
-    moved: dict[str, tuple[Key, ...]] = {}
-    step = 0
-    for i, item in enumerate(main):
-        before = main[i - 1] if i else None
-        after = main[i + 1] if i + 1 < len(main) else None
-        duration = _last_frame(item, fps)
-        cut_in = before is not None and not _jump(before, item)
-        cut_out = after is not None and not _jump(item, after)
-        moved[item.item_id], step = _beats(
-            duration, beat, levels, step, through if cut_in else None, through if cut_out else None
-        )
-    return tuple(
-        _framed(v, moved[v.item_id], _pivot_of(v), f"beats:{zoom:g}:{beat}")
+        _framed(v, moved[v.item_id], _pivot_of(v), f"arc:{zoom:g}:{arc}:{cut_punch:g}")
         if v.item_id in moved
         else v
         for v in video
     )
 
 
-def _jump(a: VideoItem, b: VideoItem) -> bool:
-    """``b`` continues ``a``'s recording straight after it (a jump cut, not a new shot)."""
-    return fr(b.timeline_start) == fr(a.timeline_end) and a.original_asset_id == b.original_asset_id
+class _Rhythm:
+    """Where a run is in its framing alternation (survives from clip to clip)."""
+
+    def __init__(self) -> None:
+        self.started = False
+        self.parity = 0  # 1 = the tighter framing
+        self.since = Fraction(0)  # seconds since the last framing cut
+        self.count = 0  # framing cuts so far (picks the length and strength)
 
 
-def _beats(
+def _stepped(
+    path: Sequence[tuple[Fraction, float]],
+    start: Fraction,
     duration: Fraction,
-    beat: Fraction,
-    levels: Mapping[str, float],
-    step: int,
-    into: float | None,
-    out: float | None,
-) -> tuple[tuple[Key, ...], int]:
-    """One clip's keys (and the next step of the sequence): a level per beat, punched to fast
-    and then creeping in; ``into`` = the clip opens on that zoom and snaps out of it, ``out`` =
-    it punches in to that zoom over its last ``_SNAP``."""
-    level = levels[_BEATS[step % len(_BEATS)]]
-    step += 1
+    fps: Fraction,
+    punch: float,
+    rhythm: _Rhythm,
+) -> tuple[Key, ...]:
+    """The slow path of a clip with a framing step at its cut and every few seconds inside it:
+    every second stretch is ``punch`` (varying) tighter. A step is a ``hold`` key (the value stays
+    until the key, then jumps), on a frame."""
+    if rhythm.started:  # the cut that starts this clip is a framing cut
+        rhythm.parity ^= 1
+        rhythm.count += 1
+        rhythm.since = Fraction(0)
+    rhythm.started = True
+    stretches: list[tuple[Fraction, int, int]] = [(Fraction(0), rhythm.parity, rhythm.count)]
+    here = Fraction(0)
+    while True:
+        every = Fraction(_PUNCH_EVERY[rhythm.count % len(_PUNCH_EVERY)]).limit_denominator(10)
+        nxt = here + (every - rhythm.since)
+        if nxt >= duration - _PUNCH_TAIL:
+            break
+        nxt = Fraction(round(nxt * fps)) / fps  # on a frame
+        rhythm.parity ^= 1
+        rhythm.count += 1
+        rhythm.since = Fraction(0)
+        here = nxt
+        stretches.append((nxt, rhythm.parity, rhythm.count))
+    rhythm.since += duration - here
     keys: list[Key] = []
-    if into is not None and duration > 3 * _SNAP:
-        keys = [(Fraction(0), into, "hold"), (_SNAP, level, "ease_out")]
-    else:
-        keys = [(Fraction(0), level, "hold")]
-    end = duration - _SNAP if out is not None else duration
-    at = beat
-    while at + _BEAT_TAIL <= end:
-        keys.append((at, round(level * _DRIFT, 4), "ease_in_out"))
-        level = levels[_BEATS[step % len(_BEATS)]]
-        step += 1
-        keys.append((at + _SNAP, level, "ease_out"))
-        at += beat
-    if end > keys[-1][0]:
-        keys.append((end, round(level * _DRIFT, 4), "ease_in_out"))
-    if out is not None and duration > keys[-1][0]:
-        keys.append((duration, out, "ease_in"))
-    return tuple(keys), step
+    ends = [t for t, _, _ in stretches[1:]] + [duration]
+    for (t0, parity, count), t1 in zip(stretches, ends, strict=True):
+        gain = 1.0 + punch * _PUNCH[(count // 2) % len(_PUNCH)] if parity else 1.0
+        t = t0
+        first = True
+        while t < t1:
+            keys.append(
+                (t, round(_level(path, start + t) * gain, 4), "hold" if first else "linear")
+            )
+            first = False
+            t += _KEY_STEP
+        if t1 == duration:
+            keys.append((duration, round(_level(path, start + duration) * gain, 4), "linear"))
+    return tuple(keys)
+
+
+def crop_in(item: VideoItem, zoom: float, pivot: tuple[float, float], analysis: str) -> VideoItem:
+    """A still window of ``item`` for the whole clip: ``zoom`` about ``pivot`` (0..1, top-left)."""
+    return _framed(item, ((Fraction(0), zoom, "hold"),), pivot, analysis)
+
+
+def _runs(main: Sequence[VideoItem]) -> list[list[VideoItem]]:
+    """Clips that follow each other on the timeline from one recording (a jump-cut run)."""
+    runs: list[list[VideoItem]] = []
+    for item in main:
+        if fr(item.speed) != 1:
+            continue
+        last = runs[-1][-1] if runs else None
+        if (
+            last is not None
+            and fr(item.timeline_start) == fr(last.timeline_end)
+            and item.original_asset_id == last.original_asset_id
+        ):
+            runs[-1].append(item)
+        else:
+            runs.append([item])
+    return runs
+
+
+def _path(
+    zoom: float, arc: Fraction, length: Fraction, cuts: Sequence[Fraction]
+) -> list[tuple[Fraction, float]]:
+    """The turns of one run's path (seconds from its start, zoom): rest, push in, back out, ..."""
+    rest = 1.0 + (zoom - 1.0) * _REST
+    turns: list[tuple[Fraction, float]] = [(Fraction(0), rest)]
+    k = 0
+    while turns[-1][0] < length:
+        here = turns[-1][0]
+        span = arc * Fraction(_LENGTH[k % len(_LENGTH)]).limit_denominator(100)
+        at = here + span
+        near = [
+            c for c in cuts if abs(c - at) <= span * Fraction(_SNAP_TO_CUT).limit_denominator(100)
+        ]
+        if near:
+            at = min(near, key=lambda c: abs(c - at))
+        k += 1
+        reach = rest + (zoom - rest) * _REACH[(k // 2) % len(_REACH)]
+        turns.append((at, reach if k % 2 else rest))
+    return turns
+
+
+def _level(path: Sequence[tuple[Fraction, float]], at: Fraction) -> float:
+    for (t0, z0), (t1, z1) in pairwise(path):
+        if t0 <= at <= t1:
+            u = float((at - t0) / (t1 - t0))
+            ease = u * u * u * (u * (6 * u - 15) + 10)  # smootherstep: speed AND accel are 0
+            return z0 + (z1 - z0) * ease
+    return path[-1][1]
+
+
+def _sample(
+    path: Sequence[tuple[Fraction, float]], start: Fraction, duration: Fraction
+) -> tuple[Key, ...]:
+    """The stretch of the path a clip shows, as keys (the first holds, the rest are linear)."""
+    times = [Fraction(0)]
+    while times[-1] + _KEY_STEP < duration:
+        times.append(times[-1] + _KEY_STEP)
+    if duration > times[-1]:
+        times.append(duration)
+    return tuple(
+        (t, round(_level(path, start + t), 4), "hold" if i == 0 else "linear")
+        for i, t in enumerate(times)
+    )
 
 
 def _pivot_of(item: VideoItem) -> tuple[float, float]:
@@ -204,39 +252,6 @@ def _pivot_of(item: VideoItem) -> tuple[float, float]:
     middle = (fr(item.source_start) + fr(item.source_end)) / 2
     k = min(keys, key=lambda k: abs(fr(k.source_time) - middle))
     return (round(k.x + k.w / 2, 6), _FACE[1])
-
-
-def _move(
-    name: str, duration: Fraction, levels: Mapping[str, float], last: float
-) -> tuple[Key, ...]:
-    wide, mid, tight = levels["wide"], levels["mid"], levels["tight"]
-    keys = _moving(name, duration, wide, mid, tight, last)
-    if keys is not None and _change(keys[0][1], last) >= _MIN_CHANGE:
-        return keys
-    # a hold: never (nearly) the framing the previous clip ended on: the cut must show a change
-    target = tight if name == "hold_tight" else wide
-    if _change(target, last) < _MIN_CHANGE:
-        target = wide if target == tight else tight
-    return ((Fraction(0), target, "hold"),)
-
-
-def _change(a: float, b: float) -> float:
-    return 1.0 if b <= 0 else abs(a - b) / max(a, b)
-
-
-def _moving(
-    name: str, duration: Fraction, wide: float, mid: float, tight: float, last: float
-) -> tuple[Key, ...] | None:
-    zero = Fraction(0)
-    if name == "push" and duration >= _MIN_SLOW and last != wide:
-        return ((zero, wide, "hold"), (duration, tight if duration > 4 else mid, "ease_in_out"))
-    if name == "snap" and duration >= _MIN_SNAP and last != wide:
-        return ((zero, wide, "hold"), (_SNAP, tight, "ease_out"), (duration, mid, "ease_in_out"))
-    if name == "pull" and duration >= _MIN_SLOW and last != tight:
-        return ((zero, tight, "hold"), (duration, wide, "ease_out"))
-    if name == "snap_out" and duration >= _MIN_SNAP and last != tight:
-        return ((zero, tight, "hold"), (_SNAP, wide, "ease_out"), (duration, mid, "ease_in_out"))
-    return None
 
 
 def _covered_spans(video: Sequence[VideoItem]) -> list[tuple[Fraction, Fraction]]:

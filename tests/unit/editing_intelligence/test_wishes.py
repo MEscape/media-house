@@ -136,6 +136,28 @@ def test_a_glimpse_of_the_speaker_next_to_cover_is_closed() -> None:
     assert to_fraction(cover.timeline_start) + to_fraction(cover.timeline_duration) == 4
 
 
+def test_closing_a_glimpse_before_the_cover_never_plays_footage_before_its_in_point() -> None:
+    from media_house.modules.editing_intelligence.domain.wishes import seal_covers
+
+    # the cover starts 0.5 s after the cut at 0 s and its footage starts at 3 s (the part before
+    # is the recorder's own window): it starts at the cut, its footage still at 3 s
+    wish = CoverWish(
+        footage_asset_id="rush",
+        over_asset_id="talk",
+        over_start=10.5,
+        over_end=13.5,
+        footage_start=3.0,
+    )
+    placed = place_wishes((wish,), PIECES, TIMELINE, EVIDENCE, (), RATE, ids).placements
+    main = [piece_placement(0, 4), piece_placement(4, 10)]
+
+    (cover,) = seal_covers([*main, *placed], EVIDENCE, RATE)[2:]
+
+    assert to_fraction(cover.timeline_start) == 0
+    assert to_fraction(cover.source.start) == 3  # never earlier than the in-point
+    assert to_fraction(cover.source.end) == 7  # the picture runs on (to the next cut too)
+
+
 def piece_placement(start: int, end: int) -> Placement:
     from media_house.modules.editing_intelligence.domain.ranges import make_range
     from media_house.modules.editing_intelligence.domain.timing import to_rational

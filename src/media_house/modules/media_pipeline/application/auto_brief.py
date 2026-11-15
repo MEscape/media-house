@@ -161,7 +161,13 @@ class AutoBriefer:
             analysis = stored.value[0]
             shots = tuple((s.range.start.seconds, s.range.end.seconds) for s in analysis.shots)
             text = tuple(
-                ScreenText(text=item.text, shot=shot.index, y0=item.box.y0, y1=item.box.y1)
+                ScreenText(
+                    text=item.text,
+                    shot=shot.index,
+                    y0=item.box.y0,
+                    y1=item.box.y1,
+                    first=item.first.seconds,
+                )
                 for shot in analysis.shots
                 for item in shot.text.items
             )

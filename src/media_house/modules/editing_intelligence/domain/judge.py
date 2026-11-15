@@ -92,7 +92,10 @@ def _decide(u: EditUnit, jc: JudgeContext) -> Decision:
         and cut.value >= profile.cut_threshold
         and cut.value - keep.value >= profile.cut_margin
     )
-    if protected:
+    if _in_recorder_window(u, jc):
+        action = Action.CUT
+        rationale.append("spoken while the recording still shows the recorder's own window")
+    elif protected:
         rationale.append("kept: " + "; ".join(constraints))
     elif wants_cut:
         action = Action.CUT
@@ -179,6 +182,15 @@ def _keep(u: EditUnit, protected: Sequence[Protection]) -> Signal:
         basis=SignalBasis.HEURISTIC,
         reason=f"section priority {u.priority}",
     )
+
+
+def _in_recorder_window(u: EditUnit, jc: JudgeContext) -> bool:
+    """The sentence ends before the footage of its recording begins (the recording opens with the
+    recorder, a browser or a player: see ``VideoFacts.lead_in_end``)."""
+    evidence = jc.evidence.get(u.asset_id)
+    video = evidence.video if evidence is not None else None
+    lead = video.lead_in_end() if video is not None else None
+    return lead is not None and u.extent is not None and float(u.extent.end) <= lead
 
 
 def _cut(u: EditUnit, jc: JudgeContext) -> tuple[Signal, dict[str, float]]:

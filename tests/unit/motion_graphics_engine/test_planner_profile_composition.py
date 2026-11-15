@@ -35,6 +35,7 @@ from media_house.modules.motion_graphics_engine.domain.profile import (
     knob_fields,
 )
 from media_house.modules.motion_graphics_engine.domain.values import (
+    ChartKind,
     EditRef,
     GraphicKind,
     Intent,
@@ -493,3 +494,67 @@ def test_a_rounded_spoken_price_is_not_drawn_next_to_the_exact_price_the_picture
 
     assert K.PRICE_TAG not in [r.kind for r in out.requests]
     assert "editorial.already_on_screen" in [i.code for i in out.issues]
+
+
+def test_a_figure_the_product_facts_do_not_carry_is_drawn_by_itself() -> None:
+    # The product's price is on a card already; "140 Sekunden" is another thing the speaker says.
+    product = ProductFacts(product_id="x", name="Lidl Batterie", price_cents=1599)
+    requests = tuple(
+        EditorialGraphic(
+            request_id=f"r{n}",
+            intent=Intent.EXPLAIN,
+            timeline_at=R(at, 1),
+            priority=0.7,
+            concept=concept,
+            product_id="x",
+        )
+        for n, (concept, at) in enumerate((("15,99 Euro", 5), ("Brenndauer von 140 Sekunden", 20)))
+    )
+    cfg = MotionGraphicsConfig()
+    out = plan_requests(brief(graphics=requests, products=(product,)), cfg, cfg.resolve(), facts())
+
+    by_id = {r.request_id: r for r in out.requests}
+    assert by_id["r0"].kind is K.PRICE_TAG
+    figure = by_id["r1"]
+    assert figure.kind is K.CHART and figure.content.chart is ChartKind.COUNTER
+    (point,) = figure.content.data
+    assert (point.label, point.value, point.unit) == ("Brenndauer", R(140, 1), "Sekunden")
+
+
+def test_a_single_measure_is_a_counting_figure_and_a_date_stays_text() -> None:
+    from fractions import Fraction
+
+    from media_house.modules.motion_graphics_engine.domain.planner import counter_figure
+
+    assert counter_figure("Brenndauer von 140 Sekunden") == (
+        "Brenndauer",
+        Fraction(140),
+        "Sekunden",
+    )
+    assert counter_figure("über 1.600 Gramm") == ("über", Fraction(1600), "Gramm")
+    assert counter_figure("20 Gramm pro Schuss") == ("", Fraction(20), "Gramm pro Schuss")
+    assert counter_figure("bis zum 22. Januar") is None
+    assert counter_figure("4:30 Uhr") is None
+    assert counter_figure("40 Meter, 110 Sekunden") is None
+    assert counter_figure("25") is None
+
+
+def test_a_figure_card_never_repeats_the_amount_of_a_price_tag_shown_with_it() -> None:
+    product = ProductFacts(product_id="x", name="Lidl Batterie", price_cents=595)
+    requests = tuple(
+        EditorialGraphic(
+            request_id=rid,
+            intent=Intent.EXPLAIN,
+            timeline_at=R(20, 1),
+            priority=0.7,
+            concept=concept,
+            product_id="x",
+        )
+        for rid, concept in (("r0", "5,95 Euro"), ("r1", "Gewicht von 140 Gramm"))
+    )
+    cfg = MotionGraphicsConfig()
+    out = plan_requests(brief(graphics=requests, products=(product,)), cfg, cfg.resolve(), facts())
+
+    kinds = {r.request_id: r.kind for r in out.requests}
+    assert kinds["r0"] is K.PRICE_TAG
+    assert not any(r.kind is K.CHART and r.content.data[0].unit == "Euro" for r in out.requests)

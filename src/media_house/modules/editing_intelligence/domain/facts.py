@@ -306,6 +306,12 @@ class AudioFacts:
         return self.alignment_method == "forced_alignment"
 
 
+_SCREEN_PROFILE = "tutorial_screen"
+#: A shot this long (seconds) is footage; shorter ones between a screen and footage are the
+#: player's own chrome.
+_LASTING_SHOT = 3.0
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ShotFact:
     """A shot on the common clock, with the measurements an edit may consult."""
@@ -326,6 +332,8 @@ class ShotFact:
     indicators: tuple[str, ...] = ()
     #: Seconds of stable picture at the head and tail of the shot, when measured.
     head_seconds: float | None = None
+    #: What the picture shows (``tutorial_screen``, ``vlog``, ``talking_head`` ...), when measured.
+    content_profile: str | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -339,6 +347,27 @@ class VideoFacts:
 
     def shot_at(self, moment: float) -> ShotFact | None:
         return next((s for s in self.shots if s.start <= moment < s.end), None)
+
+    def lead_in_end(self) -> float | None:
+        """Where a recording's own recorder window ends: a recording of footage (screen shots are
+        under half of its length) that opens with screen shots (the recorder, a browser, a player
+        before the clip plays) has its footage from the first lasting shot of anything else on;
+        ``None`` when it does not open that way."""
+        screen = _SCREEN_PROFILE
+        if not self.shots or self.shots[0].content_profile != screen:
+            return None
+        total = sum(s.end - s.start for s in self.shots)
+        shown = sum(s.end - s.start for s in self.shots if s.content_profile == screen)
+        if total <= 0 or shown / total >= 0.5:
+            return None
+        return next(
+            (
+                s.start
+                for s in self.shots
+                if s.content_profile not in (None, screen) and s.end - s.start >= _LASTING_SHOT
+            ),
+            None,
+        )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

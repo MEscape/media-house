@@ -4,8 +4,9 @@ spacing budgets allow it. Every declined event is recorded with its reason. A so
 from the library; when none fits, the gap becomes a missing-asset recommendation.
 
 A sound is chosen by what the moment means (the rule's categories, then the words that say a
-sound fits it and those that say it does not), never by chance, and every moment of one kind gets
-the sound the first one got: the same card reveal always sounds the same.
+sound fits it and those that say it does not), never by chance. A video has a small vocabulary:
+every moment of one SLOT (a pop, a short, medium or long whoosh, an impact) gets the sound the
+first one got, so the same kind of moment always sounds the same.
 """
 
 import math
@@ -80,6 +81,11 @@ class _Wanted:
     profile: SoundProfile
 
 
+def slot_of(rule: SfxRule) -> str:
+    """The vocabulary slot of a rule: its own ``role``, else its first category."""
+    return rule.role or (rule.categories[0] if rule.categories else rule.kind)
+
+
 def item_id(event: SyncEvent) -> str:
     return f"sfx:{event.source.value}:{event.event_id}"
 
@@ -141,12 +147,12 @@ def place_sfx(events: tuple[SyncEvent, ...], index: SoundIndex, ctx: SfxContext)
 
     accepted = _budget(wanted, ctx, decline)
     recent: list[str] = []
-    #: (source, kind) -> the sound every moment of that kind gets
-    chosen: dict[tuple[str, str], str] = {}
+    #: slot -> the sound every moment of that slot gets
+    chosen: dict[str, str] = {}
     missing: dict[tuple[str, tuple[str, ...]], MissingAsset] = {}
     for w in sorted(accepted, key=lambda w: (w.at, w.event.event_id)):
-        kind = (w.rule.source, w.rule.kind)
-        placed = _choose(w, index, ctx, recent, chosen.get(kind))
+        slot = slot_of(w.rule)
+        placed = _choose(w, index, ctx, recent, chosen.get(slot))
         if placed is None:
             decline(
                 w.event,
@@ -161,7 +167,7 @@ def place_sfx(events: tuple[SyncEvent, ...], index: SoundIndex, ctx: SfxContext)
         out.events.append(placed)
         recent.append(placed.asset.asset_id)
         if w.profile.sfx.one_sound_per_kind and placed.decision is None:
-            chosen.setdefault(kind, placed.asset.asset_id)
+            chosen.setdefault(slot, placed.asset.asset_id)
     out.missing.extend(missing.values())
     return out
 
@@ -235,6 +241,7 @@ def _choose(
         categories=w.rule.categories,
         text=" ".join(w.rule.prefer) or w.event.kind.replace("_", " "),
         # a sound laid from its start is cut to the rule's length, so a longer file still fits
+        min_seconds=w.rule.min_seconds or None,
         max_seconds=None if w.rule.align == SfxAlign.START.value else w.rule.max_seconds,
         policy=ctx.policy,
         exclude=rejected,
