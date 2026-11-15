@@ -96,11 +96,15 @@ hook; B-roll intelligence and SFX need work; finish what is open (length does no
 | screen recording played from its start for 32 s | one cover from the in-point | each narration line plays from where the page shows what is said (OCR of the stored analysis), monotonic, holds through pauses (`62164b6`); slivers of a few frames are absorbed (`3fdc827`) |
 | all SFX one whoosh at -21 dB | scene parts only sent "flies in"; rank/full-screen/stamp rules not allowed under speech | each part has its own sound (till, ticks, typing, stamp, notification, impact, long whoosh); script directions bring theirs (record scratch); key accents soft under speech, typing -9 dB (`4d03ddb`, `b427951`) |
 
+Final: r7 (`C:\Users\L14\mh-opp-out\r7\r7.mp4`, 8:18): hook = alarm -> the night queue at the
+store (5.3 s, starts after the recorded player's overlay, `7f9941f`, `9e59813`) -> studio; walkthrough
+step-synced; 51 effects in 10 kinds (incl. rank impacts, full-screen swooshes, record scratch).
+
 r4 (before the last two fixes): the walkthrough shows landing page with the typed address, the
 product grid at "alle fünf Neuheiten", the product page at "Batterie anklicken", details and the
 "Im Warenkorb" notice; SFX: 35 effects in 7 kinds. r5 renders with all fixes.
 
-Still not done: a brand scan of footage (the archive clip "letztes Jahr" shows other brands and is
+Still not done: the archive clip keeps the original uploader's small watermark and unblurred faces (brief: mosaic); a brand scan of footage (the archive clip "letztes Jahr" shows other brands and is
 only kept out because nothing places it), face mosaic on archive faces, reaction inserts keyed to
 jokes (the reaction file holds several reactions and is not segmented), nobody has listened to the
 mix.
