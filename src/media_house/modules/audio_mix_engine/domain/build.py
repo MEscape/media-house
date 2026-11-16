@@ -281,7 +281,8 @@ def _clip(
         gain_db=fact.gain_db + (extra or 0.0),
         fade_in=fact.fade_in,
         fade_out=fact.fade_out,
-        fade_curve="linear",
+        fade_in_curve="linear",
+        fade_out_curve="linear",
         speed=fact.speed,
         channels=fact.channels,
         pan=0.0,
@@ -329,12 +330,12 @@ def _apply_instructions(
                 by_id[out.clip_id] = replace(
                     out,
                     fade_out=_longer(out.fade_out, _seconds(out.end_sample - window_start, rate)),
-                    fade_curve="equal_power",
+                    fade_out_curve="equal_power",
                 )
                 by_id[inc.clip_id] = replace(
                     inc,
                     fade_in=_longer(inc.fade_in, _seconds(window_end - inc.start_sample, rate)),
-                    fade_curve="equal_power",
+                    fade_in_curve="equal_power",
                 )
         elif ins.kind == "music_tail":
             for clip_id in ins.clip_ids:

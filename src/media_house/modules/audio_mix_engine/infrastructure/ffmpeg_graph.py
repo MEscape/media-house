@@ -26,6 +26,8 @@ from media_house.shared.types.rounding import quantize, rescale
 LAYOUT = "stereo"
 
 _ESC = "\\,"  # a comma inside an FFmpeg expression
+#: A clip's fade shape -> FFmpeg's ``afade`` curve.
+_CURVES = {"linear": "tri", "equal_power": "qsin"}
 
 
 def seconds(value: Fraction | float) -> str:
@@ -167,13 +169,14 @@ def clip_chain(
     gain = clip.gain_db + request.trims.get(clip.clip_id, 0.0)
     if gain:
         parts.append(f"volume={gain:.3f}dB")
-    curve = "qsin" if clip.fade_curve == "equal_power" else "tri"
     length_s = length / rate
     fade_in, fade_out = clip.fade_in.value, clip.fade_out.value
     if fade_in > 0:
+        curve = _CURVES[clip.fade_in_curve]
         parts.append(f"afade=t=in:st=0:d={min(fade_in, length_s):.6f}:curve={curve}")
     if fade_out > 0:
         d = min(fade_out, length_s)
+        curve = _CURVES[clip.fade_out_curve]
         parts.append(f"afade=t=out:st={length_s - d:.6f}:d={d:.6f}:curve={curve}")
     if clip.pan:
         parts.append(_pan(clip.pan))

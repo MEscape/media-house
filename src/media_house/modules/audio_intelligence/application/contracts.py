@@ -65,6 +65,10 @@ from media_house.modules.audio_intelligence.domain.analysis.features import (
     WordAcoustics,
 )
 from media_house.modules.audio_intelligence.domain.analysis.pauses import Pause
+from media_house.modules.audio_intelligence.domain.analysis.quiet import (
+    SilentRegion,
+    confirmed_silences,
+)
 from media_house.modules.audio_intelligence.domain.analysis.rhythm import (
     RhythmConfig,
     RhythmWindow,
@@ -236,6 +240,7 @@ __all__ = [
     "ScoringConfig",
     "SegmentAcoustics",
     "Severity",
+    "SilentRegion",
     "TimelineSegment",
     "TimelineWord",
     "TranscribeAudioCommand",
@@ -251,6 +256,7 @@ __all__ = [
     "WordAcoustics",
     "WordSignals",
     "WordTiming",
+    "confirmed_silences",
     "estimate_rhythm",
     "from_json",
     "timeline_from_json",

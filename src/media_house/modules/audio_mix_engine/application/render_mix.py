@@ -539,7 +539,7 @@ class _Job:
                 and at + margin <= spec.render_samples
             ):
                 samples = owner._backend.excerpt(
-                    path, at - margin, 2 * margin, self.ctx.cancellation
+                    path, at - margin, 2 * margin, rate, self.ctx.cancellation
                 )
                 found = None if samples is None else measure_join(samples, margin, rate)
             base = (join.join_id, join.kind, join.overlap_samples, join.room_tone, at)

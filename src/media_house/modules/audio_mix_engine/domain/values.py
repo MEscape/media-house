@@ -9,8 +9,11 @@ from enum import StrEnum
 #: 2: music and effects are levelled against the dialogue; the voice make-up is calibrated.
 #: 3: dialogue joins: a short overlapping crossfade only where removed source is there to overlap,
 #:    else per-side fades; optional room tone; one half-up rounding rule for every endpoint.
-ENGINE_VERSION = 3
-SCHEMA_VERSION = 1
+#: 4: a clip's fade-in and fade-out each keep their own shape (a crossfade on one end no longer
+#:    makes the other end's fade equal-power).
+ENGINE_VERSION = 4
+#: 2: a clip carries ``fade_in_curve`` and ``fade_out_curve`` instead of one ``fade_curve``.
+SCHEMA_VERSION = 2
 #: 2: join kinds and room-tone outcomes.
 VOCABULARY_VERSION = 2
 #: 3: the profile carries a join policy.
@@ -29,6 +32,9 @@ SUPPORTED_BUILT_SCHEMAS = frozenset({1})
 
 MASTER = "master"
 
+#: The shapes a clip's fade can have.
+FADE_CURVES = frozenset({"linear", "equal_power"})
+
 
 class BusRole(StrEnum):
     DIALOGUE = "dialogue"
@@ -37,6 +43,10 @@ class BusRole(StrEnum):
     SFX = "sfx"
     AMBIENCE = "ambience"
     MASTER = "master"
+
+
+#: The shapes a clip's fade can have.
+FADE_CURVES = frozenset({"linear", "equal_power"})
 
 
 class Severity(StrEnum):

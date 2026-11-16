@@ -104,8 +104,10 @@ class TestInstructionsFromTheTimeline:
         assert out is not None and inc is not None
         # the window is 50 ms before and after the cut at sample 192000; the clips meet there,
         # so each fades over its own 50 ms
-        assert out.fade_out == Rational(1, 20) and out.fade_curve == "equal_power"
-        assert inc.fade_in == Rational(1, 20) and inc.fade_curve == "equal_power"
+        assert out.fade_out == Rational(1, 20) and out.fade_out_curve == "equal_power"
+        assert inc.fade_in == Rational(1, 20) and inc.fade_in_curve == "equal_power"
+        # the far ends are not part of the crossfade: they keep their own (linear) shape
+        assert out.fade_in_curve == inc.fade_out_curve == "linear"
         [x] = spec.crossfades
         assert x.at_sample == 192000 and x.clip_ids == ("a:aV", "a:aW")
 

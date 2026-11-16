@@ -132,7 +132,12 @@ def test_the_dialogue_is_levelled_gently_and_recorded(world: World) -> None:
 
     levels = done.result.dialogue_levels
     assert levels and all(abs(lv.trim_db) <= 6.0 for lv in levels)
-    assert any(r.stage == "dialogue levelling" for r in done.result.processing)
+    # one "levelling" record since ef3c892: it covers the dialogue AND the music and effects
+    # placed against it, so the dialogue part is its first clause
+    assert any(
+        r.stage == "levelling" and r.detail.startswith(f"dialogue {len(levels)} clips toward")
+        for r in done.result.processing
+    )
 
 
 def test_the_music_is_ducked_under_the_voice_from_the_sound_designs_instructions(
@@ -186,7 +191,10 @@ def test_a_dialogue_revision_re_renders_the_dialogue_and_the_mix_but_not_the_mus
 
 
 def test_a_new_loudness_target_re_renders_only_the_final_mix(world: World) -> None:
-    first = world.mix()
+    # From youtube, not the clip's default (shorts): since ef3c892 a delivery may carry its own
+    # balance (Shorts: music closer under the voice for a phone speaker), which re-levels the
+    # music stem by design. Two deliveries with the same balance differ only in the target.
+    first = world.mix(MixConfig(delivery="youtube"))
 
     broadcast = world.mix(MixConfig(delivery="broadcast_r128"))
 

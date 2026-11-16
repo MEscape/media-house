@@ -83,8 +83,10 @@ class MixClip:
     gain_db: float
     fade_in: Rational
     fade_out: Rational
-    #: ``linear`` | ``equal_power``
-    fade_curve: str
+    #: The shape of each end's fade, independent (a crossfade on one end only): ``linear`` |
+    #: ``equal_power``.
+    fade_in_curve: str
+    fade_out_curve: str
     speed: Rational
     channels: str
     pan: float

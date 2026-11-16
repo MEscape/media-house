@@ -80,6 +80,8 @@ substitute.
   envelope depends on ranges, not on the dialogue's samples, so the music stem does not change when
   the dialogue does.
 * **Crossfades and tails** become equal-power fades across the cut / a fade on the music clip.
+  Each end of a clip keeps its own fade shape (`fade_in_curve`, `fade_out_curve`): a crossfade on
+  one end does not make the other end's fade equal-power.
 * **Dialogue joins** (`domain/joins.py`, the profile's `JoinPolicy`): where two dialogue clips
   abut, a short (10 ms) equal-power crossfade is used only when both play on from the same file
   and at least that much source was removed between them, so each extends into removed material
@@ -87,6 +89,11 @@ substitute.
   unbroken gets no fade. When analysis gives noise-floor facts (`MixConfig.quiet_regions`) and the
   floors differ across a join by more than 6 dB, a low room-tone bed from the louder side's
   quietest confirmed-silent region is laid under it; without the facts room tone is `unknown`.
+  The pipeline's `audio_mix` task fills the facts from the run's (stored) `audio_intelligence`
+  analysis (`confirmed_silences`: no speech activity, no transcript word, no non-verbal sound or
+  defect, median frame RMS as the floor), on the media clock of the source ranges, and only for a
+  file the analysis heard: an improved derivative or an enhanced dialogue replacement stays
+  `unknown`.
   Every join is recorded with its actual kind in the specification (`joins`), and after the final
   mix is rendered its samples at each join are checked for clicks and level steps (result
   `joins`, a `join_discontinuity` warning). Raw Resolve audio is a hard cut at every join (the
@@ -113,7 +120,8 @@ hashes, the master, the delivery and the backend. A stem or mix whose hash is un
 the library and reused:
 
 * change a dialogue gain -> the dialogue stem and the mix render again, the music does not;
-* change the loudness target -> only the mix renders again, every stem is reused;
+* change the loudness target -> only the mix renders again, every stem is reused (a delivery
+  with its own balance, `shorts`/`social`, also re-levels music and effects: a new balance);
 * replace one source -> only the buses that play it.
 
 A revision is `MixConfig(overrides=MixOverrides(bus_gain_db=..., clip_gain_db=...))`: recorded in the
@@ -135,7 +143,8 @@ reproduce the mix, null-tested). Successful rendering is not the verdict.
 ## Backend (`application/ports.py`, `infrastructure/ffmpeg_backend.py`)
 
 One port: `capabilities`, `render_stem`, `render_mix`, `measure`, `measure_range`, `loudness_over`,
-`silences`, `null_test`. The default drives FFmpeg through `ProcessRunner` (filter graphs written to a
+`silences`, `null_test`, `excerpt` (a join's samples: an input seek to the whole second before it,
+then a sample count, identical to decoding from the start). The default drives FFmpeg through `ProcessRunner` (filter graphs written to a
 file; sample-exact trimming when the file's rate is known; `normalize=0` everywhere). The backend
 identity (FFmpeg version + revision) is part of every hash and recorded in the result.
 

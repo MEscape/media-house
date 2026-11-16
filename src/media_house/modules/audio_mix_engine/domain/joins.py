@@ -122,14 +122,14 @@ def _join(
             source_out=rat(fr(out.source_out) + edge),
             end_sample=out.end_sample + half,
             fade_out=_longer(out.fade_out, overlap_seconds),
-            fade_curve="equal_power",
+            fade_out_curve="equal_power",
         )
         inc = replace(
             inc,
             source_in=rat(fr(inc.source_in) - edge),
             start_sample=inc.start_sample - half,
             fade_in=_longer(inc.fade_in, overlap_seconds),
-            fade_curve="equal_power",
+            fade_in_curve="equal_power",
         )
         detail = (
             f"equal-power overlap of {2 * half} samples into "
@@ -216,7 +216,8 @@ def _room_tone(
         gain_db=policy.room_tone_gain_db,
         fade_in=rat(fade),
         fade_out=rat(fade),
-        fade_curve="linear",
+        fade_in_curve="linear",
+        fade_out_curve="linear",
         speed=_ONE,
         channels=louder.channels,
         pan=0.0,

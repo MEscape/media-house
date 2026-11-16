@@ -767,7 +767,10 @@ LAYERS: tuple[LayerEntry, ...] = (
                 ),
                 reads=(_LIB, "timeline_builder"),
                 task=PipelineTask(
-                    "audio_mix", "cpu", needs=("timeline_build",), wants=("audio_improvement",)
+                    "audio_mix",
+                    "cpu",
+                    needs=("timeline_build",),
+                    wants=("audio_improvement", "audio_analysis"),
                 ),
             ),
         ),
