@@ -817,7 +817,12 @@ LAYERS: tuple[LayerEntry, ...] = (
                     "story_architecture",
                     "timeline_builder",
                 ),
-                task=PipelineTask("quality_control", "cpu", needs=("timeline_build",)),
+                task=PipelineTask(
+                    "quality_control",
+                    "cpu",
+                    needs=("timeline_build",),
+                    wants=("resolve_execute", "deliver"),
+                ),
                 validation=_SP,
             ),
             _m(
