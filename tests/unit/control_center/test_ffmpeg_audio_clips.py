@@ -1,6 +1,8 @@
 """The FFmpeg renderer of a cut preview, against a fake process runner (no FFmpeg is run): the
 decode, the waveform peaks and the proposed join."""
 
+import os
+import time
 import wave
 from pathlib import Path
 from typing import Any
@@ -10,9 +12,11 @@ import numpy as np
 from media_house.core.application.ports import ProcessResult, ProcessSpec
 from media_house.modules.control_center.application.cut_review import PreviewWindow
 from media_house.modules.control_center.infrastructure.ffmpeg_audio_clips import (
+    KEEP_SECONDS,
     PREVIEW_RATE,
     FfmpegAudioClips,
     peaks,
+    prune,
     splice,
 )
 from media_house.shared.concurrency import CancellationToken
@@ -102,3 +106,51 @@ def test_the_proposed_join_removes_the_cut_with_a_short_crossfade() -> None:
     assert np.all(joined[:90] == 1.0) and np.all(joined[100:] == 1.0)
     assert np.all(joined[90:100] >= 0.99)  # equal power: no dip between two loud sides
     assert len(splice(samples, 0, 100, 10)) == 150  # nothing before the cut: no fade
+
+
+def render(runner: Runner, folder: Path, stem: str = "k") -> Any:
+    return FfmpegAudioClips(runner).render(
+        Path("a.mp4"),
+        PreviewWindow(7.0, 14.0, 10.0, 11.0),
+        original=folder / f"{stem}-original.wav",
+        proposed=folder / f"{stem}-proposed.wav",
+        cancellation=CancellationToken(),
+    )
+
+
+def test_a_preview_whose_files_exist_is_read_back_not_decoded_again(tmp_path: Path) -> None:
+    runner = Runner(samples=7 * PREVIEW_RATE)
+
+    first, again = render(runner, tmp_path), render(runner, tmp_path)
+
+    assert len(runner.specs) == 1  # FFmpeg ran once
+    assert isinstance(first, Ok) and first == again
+
+
+def test_a_broken_preview_file_is_rendered_again(tmp_path: Path) -> None:
+    runner = Runner(samples=PREVIEW_RATE)
+    render(runner, tmp_path)
+    (tmp_path / "k-proposed.wav").write_bytes(b"not a wav")
+
+    assert isinstance(render(runner, tmp_path), Ok) and len(runner.specs) == 2
+
+
+def test_writing_a_preview_deletes_old_ones_and_keeps_only_the_newest(tmp_path: Path) -> None:
+    now = time.time()
+    for i in range(6):
+        path = tmp_path / f"p{i}.wav"
+        path.write_bytes(b"")
+        os.utime(path, (now - i, now - i))
+    stale = tmp_path / "stale.wav"
+    stale.write_bytes(b"")
+    os.utime(stale, (now - KEEP_SECONDS - 1, now - KEEP_SECONDS - 1))
+    (tmp_path / "notes.txt").write_text("kept")
+
+    removed = prune(tmp_path, keep_files=4, now=now)
+
+    assert removed == 3
+    assert sorted(p.name for p in tmp_path.iterdir()) == [
+        "notes.txt", "p0.wav", "p1.wav", "p2.wav", "p3.wav"
+    ]  # fmt: skip
+    render(Runner(samples=PREVIEW_RATE), tmp_path)  # a render prunes its folder
+    assert (tmp_path / "k-original.wav").exists() and (tmp_path / "p0.wav").exists()

@@ -2,12 +2,18 @@
 
 FFmpeg seeks to the window (``-ss`` before ``-i`` is sample-exact for audio) and decodes the first
 audio stream, down-mixed to mono float32, into a temporary raw file that numpy reads. The proposed
-join and the waveform peaks are computed from those float samples. Preview WAVs are 16-bit PCM:
-they are only listened to, never processed further. A missing FFmpeg or an unreadable file is an
-explicit ``Err``, never an empty preview.
+join is computed from those float samples. Preview WAVs are 16-bit PCM: they are only listened
+to, never processed further, and the waveform peaks are taken from the same 16-bit samples, so a
+preview read back from its files looks exactly like a freshly rendered one. The caller names the
+files by the removal and the window: a preview whose files exist is read back, not decoded again.
+Writing a new preview deletes the previews older than ``KEEP_SECONDS`` and all but the newest
+``KEEP_PREVIEWS``. A missing FFmpeg or an unreadable file is an explicit ``Err``, never an empty
+preview.
 """
 
+import os
 import tempfile
+import time
 import wave
 from itertools import pairwise
 from pathlib import Path
@@ -30,6 +36,10 @@ CROSSFADE_SECONDS = 0.010
 #: Waveform resolution; the widget scales it to its width.
 PEAK_BUCKETS = 1_000
 _TIMEOUT_SECONDS = 120.0
+#: Previews kept in the preview folder (two WAVs each), and for how long at most.
+KEEP_PREVIEWS = 200
+KEEP_SECONDS = 7 * 24 * 3600.0
+_FULL_SCALE = 32767.0
 
 
 def peaks(samples: NDArray[np.float32], buckets: int) -> tuple[tuple[float, float], ...]:
@@ -40,6 +50,40 @@ def peaks(samples: NDArray[np.float32], buckets: int) -> tuple[tuple[float, floa
     return tuple(
         (float(np.min(samples[a:b])), float(np.max(samples[a:b]))) for a, b in pairwise(edges)
     )
+
+
+def prune(
+    folder: Path,
+    *,
+    keep_files: int = 2 * KEEP_PREVIEWS,
+    max_age: float = KEEP_SECONDS,
+    now: float | None = None,
+) -> int:
+    """Delete the WAVs of ``folder`` older than ``max_age`` seconds and all but the newest
+    ``keep_files``; returns how many went. A file that cannot be deleted (open in a player)
+    stays."""
+    try:
+        found = sorted(((p.stat().st_mtime, p) for p in folder.glob("*.wav")), reverse=True)
+    except OSError:
+        return 0
+    now = time.time() if now is None else now
+    removed = 0
+    for i, (mtime, path) in enumerate(found):
+        if i >= keep_files or now - mtime > max_age:
+            try:
+                path.unlink(missing_ok=True)
+                removed += 1
+            except OSError:
+                continue
+    return removed
+
+
+def _pcm(samples: NDArray[np.float32]) -> NDArray[np.int16]:
+    return (np.clip(samples, -1.0, 1.0) * _FULL_SCALE).round().astype("<i2")
+
+
+def _peaks(pcm: NDArray[np.int16]) -> tuple[tuple[float, float], ...]:
+    return peaks((pcm.astype(np.float32) / _FULL_SCALE).astype(np.float32), PEAK_BUCKETS)
 
 
 def splice(
@@ -72,6 +116,9 @@ class FfmpegAudioClips:
         proposed: Path,
         cancellation: CancellationToken,
     ) -> Result[RenderedPreview, str]:
+        stored = self._stored(original, proposed)
+        if stored is not None:
+            return Ok(stored)
         decoded = self.decode(
             source, window.start, window.end - window.start, PREVIEW_RATE, cancellation
         )
@@ -88,7 +135,26 @@ class FfmpegAudioClips:
             written = self.write_wav(path, audio, PREVIEW_RATE)
             if isinstance(written, Err):
                 return written
-        return Ok(RenderedPreview(len(samples) / PREVIEW_RATE, peaks(samples, PEAK_BUCKETS)))
+        prune(original.parent)
+        return Ok(RenderedPreview(len(samples) / PREVIEW_RATE, _peaks(_pcm(samples))))
+
+    @staticmethod
+    def _stored(original: Path, proposed: Path) -> RenderedPreview | None:
+        """The preview read back from its files when both are whole previews; else ``None``."""
+        try:
+            with wave.open(str(proposed)) as joined:
+                whole = (joined.getnchannels(), joined.getsampwidth()) == (1, 2)
+            with wave.open(str(original)) as wav:
+                if not whole or (wav.getnchannels(), wav.getsampwidth()) != (1, 2):
+                    return None
+                rate, pcm = wav.getframerate(), np.frombuffer(wav.readframes(-1), dtype="<i2")
+            if rate != PREVIEW_RATE or not len(pcm):
+                return None
+            for path in (original, proposed):
+                os.utime(path)  # a preview listened to again is a recent one
+        except (OSError, EOFError, wave.Error):
+            return None
+        return RenderedPreview(len(pcm) / rate, _peaks(pcm))
 
     def decode(
         self,
@@ -123,7 +189,7 @@ class FfmpegAudioClips:
             return Ok(np.fromfile(raw, dtype="<f4").astype(np.float32))
 
     def write_wav(self, path: Path, samples: NDArray[np.float32], rate: int) -> Result[Path, str]:
-        pcm = (np.clip(samples, -1.0, 1.0) * 32767.0).round().astype("<i2")
+        pcm = _pcm(samples)
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             with wave.open(str(path), "wb") as out:
