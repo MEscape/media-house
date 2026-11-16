@@ -32,7 +32,8 @@ MEASUREMENTS_VERSION = 1
 ANALYSIS_OPERATION = "audio_intelligence"
 #: Bump when the derivation pipeline (baselines, events, features, fusion) changes.
 #: 2: word edges snapped to measured speech (aligners stretch a word across the next pause).
-ANALYSIS_VERSION = 2
+#: 3: snapped words keep their pre-snap times; recogniser word times labelled ``provider``.
+ANALYSIS_VERSION = 3
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,6 +98,15 @@ class AnalysisConfig:
     min_silence: float = 0.3
     #: Words below this recognition confidence that overlap an ``impulse`` event are suspect.
     suspect_word_confidence: float = 0.5
+    # snapping word edges to measured speech (``snap.snap_to_speech``)
+    #: A silent run this long inside a word ends it (or, leading, starts it later).
+    snap_min_silence: float = 0.3
+    #: Kept after the last speech frame for soft endings ("s", "t", breath-out).
+    snap_hangover: float = 0.06
+    #: How far a start may move back onto speech directly before it.
+    snap_max_lead: float = 0.3
+    #: Smaller total edge changes are ignored.
+    snap_min_change: float = 0.15
 
     def __post_init__(self) -> None:
         if not 0 < self.min_pause < self.short_pause_max < self.long_pause_min:
@@ -109,6 +119,13 @@ class AnalysisConfig:
             raise InvariantViolation("Minimum pitch confidence must be in [0, 1]")
         if not 0.0 <= self.suspect_word_confidence <= 1.0:
             raise InvariantViolation("Suspect word confidence must be in [0, 1]")
+        if (
+            self.snap_min_silence <= 0
+            or min(self.snap_hangover, self.snap_max_lead, self.snap_min_change) < 0
+        ):
+            raise InvariantViolation(
+                "Snap silence must be positive; hangover, lead and change not negative"
+            )
         if self.min_baseline_voiced_frames < 1 or self.min_word_voiced_frames < 1:
             raise InvariantViolation("Minimum voiced frame counts must be at least 1")
         positive = (

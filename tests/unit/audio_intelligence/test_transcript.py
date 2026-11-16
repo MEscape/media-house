@@ -89,7 +89,7 @@ def test_unaligned_tokens_are_interpolated_between_timed_neighbours_and_flagged(
     middle = t.words[1]
     assert middle.timing is WordTiming.INTERPOLATED
     assert 1.4 <= middle.start < middle.end <= 2.0
-    assert t.words[0].timing is WordTiming.ALIGNED
+    assert t.words[0].timing is WordTiming.FORCED_ALIGNED
     assert "interpolated_timing" in codes(t)
     assert t.metadata.warnings
 

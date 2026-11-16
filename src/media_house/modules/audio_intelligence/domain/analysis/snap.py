@@ -12,6 +12,9 @@ pacing, dead air) is then invisible. Here a word keeps only the speech it is mad
 A word without any speech frame is left as it is (nothing measured says where it is), and a word
 is only changed when at least ``min_change`` seconds go. Words never overlap or reorder; segment
 bounds follow their words. Pure and deterministic.
+
+A moved word keeps its timing label (it says where the times came from) and records the times it
+had before (``raw_start``/``raw_end``), so the refinement is never mistaken for the measurement.
 """
 
 from dataclasses import replace
@@ -67,11 +70,16 @@ def snap_to_speech(
         if end <= start or (word.end - end) + abs(word.start - start) < min_change:
             start, end = word.start, word.end
         moved = (start, end) != (word.start, word.end)
-        snapped[word.index] = replace(word, start=start, end=end) if moved else word
+        snapped[word.index] = _refined(word, start, end) if moved else word
         floor = max(floor, end)
     if all(snapped[w.index] is w for w in transcript.words):
         return transcript
     return Transcript(transcript.metadata, tuple(_segment(s, snapped) for s in transcript.segments))
+
+
+def _refined(word: TranscriptWord, start: float, end: float) -> TranscriptWord:
+    raw = (word.start, word.end) if word.raw_start is None else (word.raw_start, word.raw_end)
+    return replace(word, start=start, end=end, raw_start=raw[0], raw_end=raw[1])
 
 
 def _speech_end(track: AcousticTrack, frames: range, silent_run: int) -> int:

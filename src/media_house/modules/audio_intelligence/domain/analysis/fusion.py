@@ -72,7 +72,14 @@ def build_timeline(
     """
     analysis = config.analysis
     track = replace(measurements.track, origin=measurements.track.origin + audio_offset)
-    transcript = snap_to_speech(transcript, track)
+    transcript = snap_to_speech(
+        transcript,
+        track,
+        min_silence=analysis.snap_min_silence,
+        hangover=analysis.snap_hangover,
+        max_lead=analysis.snap_max_lead,
+        min_change=analysis.snap_min_change,
+    )
     measured_events = tuple(
         replace(e, start=e.start + audio_offset, end=e.end + audio_offset)
         for e in measurements.events

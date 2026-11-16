@@ -28,7 +28,9 @@ from media_house.modules.video_intelligence.application.contracts import VideoAn
 _EMPHASIS_FLOOR = 0.7
 
 _TIMING = {
-    WordTiming.ALIGNED: SpeechTiming.ALIGNED,
+    WordTiming.FORCED_ALIGNED: SpeechTiming.ALIGNED,
+    # word-level times are all a passage needs (content never cuts on them)
+    WordTiming.PROVIDER: SpeechTiming.ALIGNED,
     WordTiming.INTERPOLATED: SpeechTiming.INTERPOLATED,
     WordTiming.SEGMENT_ESTIMATE: SpeechTiming.SEGMENT_ESTIMATE,
 }
