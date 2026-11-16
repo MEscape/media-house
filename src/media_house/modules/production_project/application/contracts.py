@@ -38,6 +38,7 @@ from media_house.modules.production_project.domain.conform import (
     Take,
     TranscriptLine,
     conform,
+    retake_exact,
     sentence_lines,
 )
 from media_house.modules.production_project.domain.context import (
@@ -282,6 +283,7 @@ __all__ = [
     "fact_rows",
     "parse_script",
     "pipeline_context",
+    "retake_exact",
     "sentence_lines",
     "spoken_script",
 ]

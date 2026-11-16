@@ -29,9 +29,17 @@ from media_house.modules.editing_intelligence.domain.model import (
     Signal,
     SourceRange,
 )
-from media_house.modules.editing_intelligence.domain.profile import EditingProfile
+from media_house.modules.editing_intelligence.domain.profile import (
+    ConformCut,
+    EditingProfile,
+)
 from media_house.modules.editing_intelligence.domain.ranges import make_range
-from media_house.modules.editing_intelligence.domain.speech import is_greeting, tokens
+from media_house.modules.editing_intelligence.domain.speech import (
+    DELIBERATE,
+    is_greeting,
+    is_response,
+    tokens,
+)
 from media_house.modules.editing_intelligence.domain.units import EditUnit, Protection
 from media_house.modules.editing_intelligence.domain.values import (
     Action,
@@ -49,6 +57,8 @@ PRIORITY_VALUE: Mapping[str, float] = {
     "redundant_candidate": 0.15,
 }
 _FILLER_KEEP = 0.1
+#: Provenance of a cut the script conform asked for (an abandoned take).
+CONFORM_RETAKE = "script conform retake"
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +72,8 @@ class JudgeContext:
     overrides: Mapping[str, ManualOverride]
     #: Sections the pacing analysis wants shortened first (repetition, slow empty delivery).
     pacing_tighten: frozenset[str] = frozenset()
+    #: Speech the script conform found abandoned (``EditConfig.conform_cuts``).
+    conform_cuts: Sequence[ConformCut] = ()
 
 
 def judge(units: Sequence[EditUnit], jc: JudgeContext) -> dict[str, Decision]:
@@ -134,7 +146,36 @@ def _decide(u: EditUnit, jc: JudgeContext) -> Decision:
         evidence=evidence,
         warnings=tuple(warnings),
     )
+    take = _abandoned(u, jc)
+    if take is not None:
+        decision = replace(
+            decision,
+            action=Action.CUT,
+            executability=Executability.EXECUTABLE if take.exact else Executability.NEEDS_REVIEW,
+            rationale=(f"{CONFORM_RETAKE}: {take.reason}",),
+            evidence=(
+                *evidence,
+                EvidenceRef(
+                    kind=EvidenceKind.STORY_CONSTRAINT, ref=CONFORM_RETAKE, detail=take.reason
+                ),
+            ),
+            warnings=()
+            if take.exact
+            else ("a possible retake: the kept take may not say all of it (needs review)",),
+        )
     return _apply_override(decision, jc.overrides.get(u.decision_id))
+
+
+def _abandoned(u: EditUnit, jc: JudgeContext) -> ConformCut | None:
+    """The conform's abandoned take that holds most (over half) of this timed sentence."""
+    if u.extent is None or u.extent.end <= u.extent.start:
+        return None
+    start, end = float(u.extent.start), float(u.extent.end)
+    for take in jc.conform_cuts:
+        inside = min(end, take.end) - max(start, take.start)
+        if take.asset_id == u.asset_id and inside / (end - start) > 0.5:
+            return take
+    return None
 
 
 def _apply_override(decision: Decision, override: ManualOverride | None) -> Decision:
@@ -243,11 +284,25 @@ def _false_start(u: EditUnit, jc: JudgeContext) -> bool:
 
 
 def _cut_executability(u: EditUnit, jc: JudgeContext) -> Executability:
-    if u.pure_filler and u.extent is not None and u.extent.words:
+    if u.pure_filler and u.extent is not None and u.extent.words and not _meant(u, jc):
         return Executability.EXECUTABLE
     if u.section_id in jc.recorded_copies:
         return Executability.EXECUTABLE
     return Executability.NEEDS_REVIEW
+
+
+def _meant(u: EditUnit, jc: JudgeContext) -> bool:
+    """Filler words that may carry meaning: an answer ("Genau.", "Ja, ..." after a question) or
+    said with emphasis. Their removal needs review; activity alone never makes them expendable."""
+    if u.extent is not None and any((w.emphasis or 0.0) >= DELIBERATE for w in u.extent.words):
+        return True
+    content = jc.evidence[u.asset_id].content if u.asset_id in jc.evidence else None
+    asked = (
+        content is not None
+        and 0 < u.source_pos <= len(content.units)
+        and content.units[u.source_pos - 1].text.rstrip().endswith("?")
+    )
+    return is_response(u.unit.text, after_question=asked)
 
 
 def _weakest(a: Executability, b: Executability) -> Executability:
@@ -350,6 +405,8 @@ def close_dependencies(
         current = decisions[target.decision_id]
         if current.action is not Action.CUT or current.origin is Origin.MANUAL:
             return False
+        if any(e.ref == CONFORM_RETAKE for e in current.evidence):
+            return False  # an abandoned take: the kept take says it (a possible one: review)
         decisions[target.decision_id] = replace(
             current,
             action=Action.KEEP,

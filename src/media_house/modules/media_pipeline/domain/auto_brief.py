@@ -159,12 +159,16 @@ class FormatDefaults:
     vfx_overrides: tuple[tuple[str, str], ...] = ()
     #: The editing profile; ``None`` = the one named like the story format.
     edit_profile: str | None = None
+    #: Run policy: removals that need review run without a person (still recorded as proposals
+    #: accepted by run policy, so the review can revert them); ``None`` = the editor's default.
+    accept_review_trims: bool | None = None
     why: str = "no format default"
 
 
 #: Per format profile (visual style names). A ranking shows its screens as cards and blurs the
 #: talking picture under focus graphics; its camera moves (jump-cut zoom) already punch in; it is
-#: cut tight (``creator_ranking``: dead air gone, laughter and holds still kept whole).
+#: cut tight (``creator_ranking``: dead air gone, laughter and holds still kept whole), and its
+#: review-needing trims run by policy (fully automatic, each still revertible in the review).
 FORMAT_DEFAULTS: Final = MappingProxyType(
     {
         "ranking": FormatDefaults(
@@ -172,7 +176,9 @@ FORMAT_DEFAULTS: Final = MappingProxyType(
             focus_blur=5.0,
             vfx_overrides=(("punch_in.apply", "never"),),
             edit_profile="creator_ranking",
-            why="ranking: card screens, focus blur 5, camera moves replace punch-ins, tight cut",
+            accept_review_trims=True,
+            why="ranking: card screens, focus blur 5, camera moves replace punch-ins, tight cut "
+            "applied automatically",
         ),
         "brochure_review": FormatDefaults(
             screen_style="card",
@@ -996,7 +1002,7 @@ def _in_point(footage: Footage, seconds: float, texts: Sequence[ScreenText] = ()
     if footage.role is Role.SCREEN:
         first = shots[0]
         return round(first[1], 3) if len(shots) > 1 and first[1] - first[0] < 5.0 else 0.0
-    words = {i: 0 for i in range(len(shots))}
+    words = dict.fromkeys(range(len(shots)), 0)
     for t in texts:
         if t.shot in words:
             words[t.shot] += 1

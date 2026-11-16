@@ -137,12 +137,17 @@ def cut_pair(
     right: WordFact,
     keep: float,
     precision: Precision,
+    *,
+    tail: float | None = None,
 ) -> tuple[CutPoint, CutPoint]:
     """Shorten the silence between two words to about ``keep`` seconds: where the left side stops
-    and where the right side resumes. Each end has its own safe window and confidence."""
+    and where the right side resumes. At least the profile's ``min_tail`` stays after the left
+    word and ``min_lead`` before the right one, the rest is split evenly; ``tail`` fixes the left
+    part instead (a breath kept after the word). The timing guard of each edge word is the floor.
+    Each end has its own safe window and confidence."""
     left_end, right_start = exact(left.end), exact(right.start)
     gap = max(_ZERO, right_start - left_end)
-    half = exact(keep) / 2
+    after, before = keep_split(ctx.profile, keep, tail)
     middle = left_end + gap / 2
     out_low = left_end + min(_guard(ctx, left), gap / 2)
     out_high = min(middle, left_end + _REACH)
@@ -156,7 +161,7 @@ def cut_pair(
         "end",
         out_low,
         out_high,
-        _clamp(left_end + half, out_low, out_high),
+        _clamp(left_end + after, out_low, out_high),
         left_end,
         right_start,
         left,
@@ -168,7 +173,7 @@ def cut_pair(
         "start",
         in_low,
         in_high,
-        _clamp(right_start - half, in_low, in_high),
+        _clamp(right_start - before, in_low, in_high),
         left_end,
         right_start,
         right,
@@ -177,13 +182,25 @@ def cut_pair(
     return out, resume
 
 
-def _measured(ctx: CutContext, word: WordFact) -> bool:
+def keep_split(
+    profile: EditingProfile, keep: float, tail: float | None = None
+) -> tuple[Fraction, Fraction]:
+    """The kept silence after the left word and before the right one."""
+    whole, least_tail, least_lead = exact(keep), exact(profile.min_tail), exact(profile.min_lead)
+    if tail is not None:
+        return exact(tail), max(least_lead, whole - exact(tail))
+    spare = max(_ZERO, whole - least_tail - least_lead) / 2
+    return least_tail + spare, least_lead + spare
+
+
+def measured(ctx: CutContext, word: WordFact) -> bool:
+    """The word's own times were measured (forced-aligned), not estimated or interpolated."""
     return ctx.audio.audio.word_level and word.measured
 
 
 def _guard(ctx: CutContext, word: WordFact) -> Fraction:
     """How close to a word a cut may come: tighter when the word was measured, not estimated."""
-    return Fraction(4, 100) if _measured(ctx, word) else Fraction(10, 100)
+    return Fraction(4, 100) if measured(ctx, word) else Fraction(10, 100)
 
 
 def _clamp(value: Fraction, low: Fraction, high: Fraction) -> Fraction:
@@ -274,9 +291,9 @@ def _confidence(
     edge_word: WordFact,
 ) -> tuple[float, str]:
     word_level = ctx.audio.audio.word_level
-    measured = _measured(ctx, edge_word)
-    base = 0.9 if measured else 0.5
-    if measured:
+    timed = measured(ctx, edge_word)
+    base = 0.9 if timed else 0.5
+    if timed:
         parts = ["words forced-aligned"]
     elif word_level:
         parts = ["edge word time not forced-aligned (interpolated)"]

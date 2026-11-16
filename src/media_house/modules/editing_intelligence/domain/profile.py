@@ -30,8 +30,18 @@ class EditingProfile:
     # --- pauses (seconds) ---
     #: A silent gap inside kept speech longer than this is shortened.
     pause_max: float = 0.9
-    #: What remains of a shortened gap.
+    #: What remains of a shortened gap (inside a sentence, and every class left unset below).
     pause_keep: float = 0.4
+    #: What remains of a shortened pause between two sentences, after a question, and before a
+    #: reveal (a rank, price, figure, payoff or turning point). ``None``: ``pause_keep`` (a
+    #: reveal's ``None`` keeps the dramatic beat), and no figure or breath rule applies.
+    sentence_keep: float | None = None
+    question_keep: float | None = None
+    reveal_keep: float | None = None
+    #: Least silence a shortened pause keeps after a word ends / before a word begins; the timing
+    #: guard of the edge word is the floor. 0 and 0: the kept silence is split evenly.
+    min_tail: float = 0.0
+    min_lead: float = 0.0
     #: Silence ratio from which a gap counts as confirmed silence.
     pause_confirm: float = 0.8
     #: Emphasis score of the next word from which a pause is treated as deliberate.
@@ -98,6 +108,11 @@ class EditingProfile:
         for label, value in (
             ("pause_max", self.pause_max),
             ("pause_keep", self.pause_keep),
+            ("sentence_keep", self.sentence_keep or 0.0),
+            ("question_keep", self.question_keep or 0.0),
+            ("reveal_keep", self.reveal_keep or 0.0),
+            ("min_tail", self.min_tail),
+            ("min_lead", self.min_lead),
             ("lead_in", self.lead_in),
             ("tail_out", self.tail_out),
             ("payoff_hold", self.payoff_hold),
@@ -259,7 +274,13 @@ _PROFILES: tuple[EditingProfile, ...] = (
         "entries in order, each reveal and the payoff kept.",
         protected_functions=frozenset({"hook", "payoff", "caveat", "turning_point", "claim"}),
         pause_max=0.3,
-        pause_keep=0.12,
+        # "tight + protected": per pause class, with a short beat before a reveal
+        pause_keep=0.10,
+        sentence_keep=0.15,
+        question_keep=0.25,
+        reveal_keep=0.35,
+        min_tail=0.06,
+        min_lead=0.04,
         lead_in=0.08,
         tail_out=0.15,
         cut_threshold=0.6,
@@ -327,6 +348,18 @@ class CoverWish:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class ConformCut:
+    """Speech of ``asset_id`` ``[start, end)`` the script conform found abandoned. ``exact``: the
+    kept take says the same (high word overlap) and is complete, so the cut runs unreviewed."""
+
+    asset_id: str
+    start: float
+    end: float
+    reason: str
+    exact: bool = False
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class EditConfig:
     #: A profile name, a profile built for this run, or ``None`` = the one named like the story's
     #: format (else ``generic``).
@@ -356,6 +389,9 @@ class EditConfig:
     #: Run policy: apply every removal that needs review (trims and whole-sentence cuts) without a
     #: person's verdict, recorded as accepted by run policy. Off: proposals until approved.
     accept_review_trims: bool = False
+    #: Speech the script conform found abandoned (a retake, a false start): an exact retake is
+    #: cut automatically, a possible one is a proposal for review.
+    conform_cuts: tuple[ConformCut, ...] = ()
 
     def resolve(self, story_format: str) -> EditingProfile:
         if isinstance(self.profile, EditingProfile):
@@ -399,4 +435,7 @@ class EditConfig:
             "excerpt_mode": self.excerpt_mode.value,
             "bookends": [self.intro_asset_id, self.outro_asset_id],
             "accept_review_trims": self.accept_review_trims,
+            "conform_cuts": [
+                [c.asset_id, c.start, c.end, c.reason, c.exact] for c in self.conform_cuts
+            ],
         }

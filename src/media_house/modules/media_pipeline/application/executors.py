@@ -100,6 +100,7 @@ from media_house.modules.editing_intelligence.application.contracts import (
 )
 from media_house.modules.editing_intelligence.application.contracts import (
     Action,
+    ConformCut,
     CoverWish,
     DurationMode,
     EditConfig,
@@ -195,6 +196,7 @@ from media_house.modules.pacing_intelligence.application.contracts import (
 from media_house.modules.pacing_intelligence.application.contracts import (
     TargetDuration as PacingTarget,
 )
+from media_house.modules.production_project.application.contracts import retake_exact
 from media_house.modules.proxy_manager.application.contracts import (
     EnsureProxyCommand,
     ProxyDto,
@@ -396,17 +398,29 @@ def _lineage(result: ImprovementResult, choice: _DialogueChoice) -> dict[str, Js
     }
 
 
+def conform_cuts(excluded: Sequence[tuple[str, float, float, str]]) -> tuple[ConformCut, ...]:
+    """The excluded spans the script conform found abandoned (a retake, a false start): the editor
+    cuts an exact retake itself and proposes a possible one for review."""
+    return tuple(
+        ConformCut(asset_id=a, start=start, end=end, reason=reason, exact=exact)
+        for a, start, end, reason in excluded
+        if (exact := retake_exact(reason)) is not None
+    )
+
+
 def excluded_cuts(
     plan: EditPlan, excluded: Sequence[tuple[str, float, float, str]]
 ) -> tuple[ManualOverride, ...]:
     """A CUT override for every not-yet-cut decision whose source range lies mostly (over half)
-    inside an excluded span of the same recording."""
+    inside an excluded span of the same recording. Retakes are not overrides (``conform_cuts``)."""
     out: list[ManualOverride] = []
     for d in plan.decisions:
         if d.subject is None or d.action is Action.CUT:
             continue
         start, end = float(fr(d.subject.start)), float(fr(d.subject.end))
         for asset_id, a, b, reason in excluded:
+            if retake_exact(reason) is not None:
+                continue
             inside = min(end, b) - max(start, a)
             if asset_id == d.asset_id and end > start and inside / (end - start) > 0.5:
                 out.append(
@@ -451,6 +465,9 @@ class StageSettings:
     #: An editing profile name (``talking_head``, ``tutorial`` ...); ``None`` = the one named like
     #: the story's format.
     edit_profile: str | None = None
+    #: Run policy: apply every removal that needs review (``EditConfig.accept_review_trims``); the
+    #: proposals stay recorded in the plan. ``None`` = not set (the automatic brief may set it).
+    edit_accept_review_trims: bool | None = None
     #: A target length for the edit in seconds (an upper bound); ``None`` = the story's own.
     edit_target_seconds: float | None = None
     #: Treat the target as a hard constraint instead of a preference.
@@ -1356,6 +1373,8 @@ class ModuleExecutors:
                 target=target,
                 excerpt=self._settings.edit_excerpt,
                 excerpt_mode=ExcerptMode(self._settings.edit_excerpt_mode),
+                accept_review_trims=bool(self._settings.edit_accept_review_trims),
+                conform_cuts=conform_cuts(self._settings.excluded_speech),
                 intro_asset_id=self._settings.intro_asset_id,
                 outro_asset_id=self._settings.outro_asset_id,
                 cover_wishes=tuple(

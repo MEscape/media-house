@@ -101,7 +101,7 @@ def test_a_silence_marked_meaningful_is_kept_as_a_beat_and_the_note_says_why() -
 def test_pacing_advice_only_ever_shortens_a_pause_never_keeps_more_than_the_profile() -> None:
     rec, st = two_sentences(gap=1.0)
     a, b = rec.spans[0][1], rec.spans[1][0]
-    tight = EditConfig(profile="creator_ranking")  # keeps 0.12 s of a pause
+    tight = EditConfig(profile="creator_ranking")  # keeps 0.15 s between sentences
 
     def kept(config: EditConfig, verdict: str, keep: float | None) -> float:
         pacing = None if keep is None else facts((pause(a, b, verdict, keep),))
@@ -109,7 +109,7 @@ def test_pacing_advice_only_ever_shortens_a_pause_never_keeps_more_than_the_prof
         return (b - a) - trim.range.seconds
 
     # a "long" verdict asks to keep 0.8 s: more than the tight profile keeps on its own
-    assert kept(tight, "long", 0.8) == kept(tight, "long", None) <= 0.12 + 1e-9
+    assert kept(tight, "long", 0.8) == kept(tight, "long", None) <= 0.15 + 0.04  # a frame
     assert kept(tight, "dead_air", 0.4) == kept(tight, "long", None)
     # a looser profile (generic keeps 0.4 s) is still shortened to what the advice asks
     assert kept(EditConfig(), "dead_air", 0.2) < kept(EditConfig(), "dead_air", None) - 0.1

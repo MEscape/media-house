@@ -8,10 +8,10 @@ piece becomes a picture clip and a sound clip on the timeline, placed back to ba
 seconds. Nothing here touches media: a piece is a range of a recording and a place in the edit.
 """
 
+from bisect import bisect_left
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
-from bisect import bisect_left
 from itertools import accumulate, pairwise
 
 from media_house.core.domain import Rational
@@ -20,6 +20,8 @@ from media_house.modules.editing_intelligence.domain.cutpoints import (
     cut_in,
     cut_out,
     cut_pair,
+    keep_split,
+    measured,
 )
 from media_house.modules.editing_intelligence.domain.facts import (
     AssetEvidence,
@@ -38,7 +40,12 @@ from media_house.modules.editing_intelligence.domain.model import (
 )
 from media_house.modules.editing_intelligence.domain.profile import EditingProfile
 from media_house.modules.editing_intelligence.domain.ranges import make_range
-from media_house.modules.editing_intelligence.domain.speech import FILLERS, Extent
+from media_house.modules.editing_intelligence.domain.speech import (
+    DELIBERATE,
+    FILLERS,
+    INTENSIFIERS,
+    Extent,
+)
 from media_house.modules.editing_intelligence.domain.timing import (
     exact,
     frame_round,
@@ -77,7 +84,17 @@ _ISOLATED_GAP = 0.12
 _UNHEARD = 0.4
 #: The silence that separates a figure from its restatement.
 _RESTATE_GAP = 0.6
-_FILLER_EMPHASIS = 0.5
+_FILLER_EMPHASIS = DELIBERATE
+#: Pause classes (named in each trim's reason and evidence, for the review).
+_INTRA = "inside a sentence"
+_SENTENCE = "sentence boundary"
+_QUESTION = "after a question"
+_REVEAL = "before a reveal"
+_BREATH_BOUNDARY = "sentence boundary with a breath"
+_BREATH = frozenset({"breath"})
+#: A breath kept right after a word keeps this much after it, never more than the cap in all.
+_BREATH_PAD = 0.04
+_BREATH_CAP = 0.35
 
 
 @dataclass(frozen=True, slots=True)
@@ -457,6 +474,7 @@ def _cuts(
             pause = _pause_cut(
                 words[i],
                 words[i + 1],
+                owner_of[words[i].index],
                 owner_of[words[i + 1].index],
                 ctx,
                 profile,
@@ -555,6 +573,7 @@ def _joins(run: list[EditUnit]) -> list[_Cut]:
 def _pause_cut(
     left: WordFact,
     right: WordFact,
+    before: EditUnit,
     owner: EditUnit,
     ctx: CutContext,
     profile: EditingProfile,
@@ -562,12 +581,16 @@ def _pause_cut(
     *,
     lift: bool = False,
 ) -> _Cut | None:
-    """``lift``: a person's SHORTEN authorizes cutting through missed speech or a reaction."""
+    """``before`` / ``owner``: the sentences of the two words. ``lift``: a person's SHORTEN
+    authorizes cutting through missed speech or a reaction."""
     gap = right.start - left.end
     advised = (
         ctx.pacing.pause_at(ctx.source.asset_id, left.end, right.start) if ctx.pacing else None
     )
-    threshold, keep = profile.pause_max, profile.pause_keep
+    kind, rule, keep = _pause_class(before, owner, profile)
+    threshold = max(profile.pause_max, keep)
+    tail: float | None = None
+    breath_note = ""
     pause = ctx.audio.pause_between(left.end, right.start)
     # A pause before an emphasis or a payoff is kept as a beat, never in full: a presenter
     # reading the next line leaves seconds of silence that only look like a dramatic pause.
@@ -575,13 +598,20 @@ def _pause_cut(
     # Authorized style decision: the owner chose "tight + protected", so a meaningful, emphasis
     # or payoff pause keeps a short beat, not its full length. Protected gaps (laughter, missed
     # speech, a person's KEEP) are never shortened by it.
-    hold = max(profile.pause_keep, min(_DRAMATIC_HOLD, profile.pause_max))
+    hold = (
+        profile.reveal_keep
+        if profile.reveal_keep is not None
+        else max(profile.pause_keep, min(_DRAMATIC_HOLD, profile.pause_max))
+    )
     dramatic = (
         (advised is not None and advised.verdict == "meaningful")
         or (right.emphasis or 0.0) >= profile.hold_before_emphasis
         or owner.function in _PAYOFF_FUNCTIONS
+        # a figure (a rank, a price) is a reveal where the profile names a reveal beat
+        or (profile.reveal_keep is not None and any(ch.isdigit() for ch in right.text))
     )
     if dramatic:
+        kind, rule = _REVEAL, "reveal_keep"
         if gap <= hold * 1.5:
             if advised is not None and advised.verdict == "meaningful":
                 asm.pacing_notes.append(
@@ -600,6 +630,18 @@ def _pause_cut(
         # it never keeps more of a gap, nor leaves one whole, that the profile alone would trim.
         threshold = min(threshold, max(advised.keep * 1.5, 0.4))
         keep = min(keep, advised.keep)
+    if kind == _SENTENCE and profile.sentence_keep is not None:
+        breath = ctx.audio.events_between(left.end, right.start, _BREATH)
+        if breath:
+            kind = _BREATH_BOUNDARY
+            room = breath[0].start - left.end
+            if room >= profile.min_tail:
+                tail = min(float(keep_split(profile, keep)[0]), room)
+                breath_note = "; the breath is cut"
+            else:
+                # cutting the breath would clip the word's release: the breath stays
+                tail = min(breath[0].end - left.end + _BREATH_PAD, _BREATH_CAP)
+                breath_note = "; the breath right after the word stays"
     if gap < threshold:
         return None
     if not lift and pause is not None and sum(b - a for a, b in pause.speech) >= _UNHEARD:
@@ -615,7 +657,7 @@ def _pause_cut(
         )
         return None
     precision = Precision.WORD_ALIGNED if ctx.audio.audio.word_level else Precision.SEGMENT_ALIGNED
-    out_cp, in_cp = cut_pair(ctx, left, right, keep, precision)
+    out_cp, in_cp = cut_pair(ctx, left, right, keep, precision, tail=tail)
     out_t, in_t = to_fraction(out_cp.time), to_fraction(in_cp.time)
     if in_t - out_t < _MIN_REMOVED:
         return None
@@ -627,7 +669,7 @@ def _pause_cut(
     if not confirmed and profile.keep_unconfirmed_gaps:
         return None
     confident = all((c.confidence or 0.0) >= profile.min_auto_confidence for c in (out_cp, in_cp))
-    executable = confirmed and confident and ctx.audio.audio.word_level
+    executable = confirmed and confident and _measured_all(ctx, [left, right])
     ratio = (
         "not measured"
         if pause is None or pause.silence_ratio is None
@@ -637,8 +679,8 @@ def _pause_cut(
         kind=TrimKind.PAUSE,
         range=make_range(ctx.source, out_t, in_t, out_cp.precision, in_cp.precision),
         reason=(
-            f"silence of {gap:.2f} s is longer than {threshold:.2f} s; "
-            f"{keep:.2f} s remain (silent for {ratio})"
+            f"{kind}: silence of {gap:.2f} s is longer than {threshold:.2f} s; "
+            f"{keep:.2f} s remain (silent for {ratio}){breath_note}"
             + (
                 " - the pacing analysis calls it " + advised.verdict.replace("_", " ")
                 if advised
@@ -659,9 +701,36 @@ def _pause_cut(
                 ref=f"{profile.name}.pause_max",
                 value=profile.pause_max,
             ),
+            # the pause class, for the review: which target this trim kept
+            EvidenceRef(
+                kind=EvidenceKind.PROFILE_RULE,
+                ref=f"{profile.name}.{rule}",
+                value=keep,
+                detail=kind,
+            ),
         ),
     )
     return _Cut(out_t, in_t, out_cp, in_cp, trim, owner)
+
+
+def _pause_class(
+    before: EditUnit, owner: EditUnit, profile: EditingProfile
+) -> tuple[str, str, float]:
+    """Which pause this is, the profile field that sets its target, and the target (seconds)."""
+    if before.decision_id == owner.decision_id:
+        return _INTRA, "pause_keep", profile.pause_keep
+    if before.unit.text.rstrip().endswith("?"):
+        return _QUESTION, "question_keep", _or(profile.question_keep, profile.pause_keep)
+    return _SENTENCE, "sentence_keep", _or(profile.sentence_keep, profile.pause_keep)
+
+
+def _or(value: float | None, default: float) -> float:
+    return default if value is None else value
+
+
+def _measured_all(ctx: CutContext, words: Sequence[WordFact]) -> bool:
+    """Every word's own times were measured (per-word provenance, not the transcript's)."""
+    return all(measured(ctx, w) for w in words)
 
 
 def _filler_cut(
@@ -726,6 +795,7 @@ def _stumble_cut(words: list[WordFact], i: int, owner: EditUnit, ctx: CutContext
     if not out_t <= exact(slip[0].start) or not in_t >= exact(slip[-1].end):
         return None
     said = " ".join(w.text for w in slip)
+    deliberate = _deliberate(slip, after)
     trim = _trim(
         ctx,
         owner,
@@ -733,10 +803,23 @@ def _stumble_cut(words: list[WordFact], i: int, owner: EditUnit, ctx: CutContext
         float(out_t),
         float(in_t),
         slip,
-        ctx.audio.audio.word_level and all((c.confidence or 0) >= 0.6 for c in (out_cp, in_cp)),
-        f"slip '{said}' said again right after",
+        not deliberate
+        and _measured_all(ctx, [*slip, after])
+        and all((c.confidence or 0) >= 0.6 for c in (out_cp, in_cp)),
+        f"slip '{said}' said again right after"
+        + ("; may be repeated for effect (needs review)" if deliberate else ""),
     )
     return _Cut(out_t, in_t, out_cp, in_cp, trim, owner)
+
+
+def _deliberate(slip: Sequence[WordFact], after: WordFact) -> bool:
+    """A word said again on purpose ("very very", a stressed or pitched repeat), not a slip. A
+    broken-off start ("Feu- Feuerwerk") is never deliberate."""
+    if _bare(slip[0].text) != _bare(after.text):
+        return False
+    return (len(slip) == 1 and _bare(after.text) in INTENSIFIERS) or any(
+        max(w.emphasis or 0.0, w.expressiveness or 0.0) >= DELIBERATE for w in (*slip, after)
+    )
 
 
 def _silence_around_speech(
@@ -768,7 +851,7 @@ def _silence_around_speech(
                         float(a + half),
                         float(b - half),
                         [],
-                        ctx.audio.audio.word_level,
+                        _measured_all(ctx, [left, right]),
                         f"{float(b - a):.2f} s pause next to speech the transcript missed",
                     ),
                     owner,
@@ -809,6 +892,9 @@ def _restated_cuts(
     resume = exact(last[0]) - Fraction(5, 100)
     if resume - out < _MIN_REMOVED:
         return []
+    # only a restatement whose words the transcript holds, with the same figure, runs unreviewed
+    said = ctx.audio.words_in(last[0], last[1])
+    same = bool(said) and _figure(said) == _figure([word])
     cuts = [
         _Cut(
             out,
@@ -822,8 +908,9 @@ def _restated_cuts(
                 float(out),
                 float(resume),
                 [word],
-                ctx.audio.audio.word_level,
-                f"figure '{word.text}' said again right after: the first attempt goes",
+                same and _measured_all(ctx, [word, *said]),
+                f"figure '{word.text}' said again right after: the first attempt goes"
+                + ("" if same else "; the restated figure is not verified (needs review)"),
             ),
             owner,
         )
@@ -844,7 +931,7 @@ def _restated_cuts(
                     float(exact(last[1]) + half),
                     float(exact(after.start) - half),
                     [],
-                    ctx.audio.audio.word_level,
+                    _measured_all(ctx, [after]),
                     f"{float(tail):.2f} s pause after the restated figure",
                 ),
                 owner,
@@ -854,7 +941,15 @@ def _restated_cuts(
 
 
 def _word_executable(ctx: CutContext, words: list[WordFact]) -> bool:
-    return ctx.audio.audio.word_level and all((w.confidence or 0.0) >= 0.7 for w in words)
+    """Each word was recognized with confidence and its own times were measured."""
+    return _measured_all(ctx, words) and all((w.confidence or 0.0) >= 0.7 for w in words)
+
+
+def _figure(words: Sequence[WordFact]) -> str:
+    """The digits a figure is said with ("694,95" and "694 95" are the same figure).
+    shortcut: digits only, a figure said in number words never matches; add number words once
+    the transcript spells them out."""
+    return "".join(ch for w in words for ch in w.text if ch.isdigit())
 
 
 def _trim(
