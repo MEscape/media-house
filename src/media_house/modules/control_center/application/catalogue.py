@@ -806,10 +806,12 @@ LAYERS: tuple[LayerEntry, ...] = (
                 ),
                 reads=(
                     "audio_mix_engine",
+                    "caption_engine",
                     "continuity_intelligence",
                     "edit_plan_compiler",
                     _INS,
                     _LIB,
+                    "music_and_sound_design",
                     "resolve_adapter",
                     "review_orchestrator",
                     "story_architecture",
