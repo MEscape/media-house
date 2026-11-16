@@ -4,7 +4,7 @@ from enum import StrEnum
 
 SCHEMA_VERSION = 1
 #: Bumped when a check, a threshold or a classification changes what a report says.
-QC_VERSION = 1
+QC_VERSION = 2
 DOCUMENT_TYPE = "quality_report"
 RESULT_OPERATION = "quality_report"
 EVIDENCE_OPERATION = "quality_evidence"

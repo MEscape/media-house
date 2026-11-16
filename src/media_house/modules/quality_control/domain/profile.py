@@ -7,7 +7,7 @@ else ``generic``.
 
 from dataclasses import dataclass, replace
 
-PROFILE_VERSION = 1
+PROFILE_VERSION = 2
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,6 +38,20 @@ class QualityProfile:
     silence_noise_db: float = -50.0
     duration_tolerance_seconds: float = 0.15
     sync_tolerance_seconds: float = 0.1
+    # local sync at the speech joins of the render (the larger of this and one frame fails)
+    join_sync_fail_seconds: float = 0.040
+    join_sync_warn_seconds: float = 0.020
+    #: Dialogue compared on each side of a join, and how far the render may be searched for it.
+    join_window_seconds: float = 0.5
+    join_max_lag_seconds: float = 0.2
+    #: Below this the match is not trusted (silence, music over speech): the join is not scored.
+    join_min_correlation: float = 0.5
+    max_join_measurements: int = 40
+    #: The last joins whose offset against the first ones is the late-timeline drift.
+    late_joins: int = 3
+    envelope_rate: int = 1000
+    #: Speech under music without ducking for longer than this is a finding.
+    ducking_gap_seconds: float = 0.25
     # pictures
     crushed_fraction_limit: float = 0.40
     clipped_fraction_limit: float = 0.10
