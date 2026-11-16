@@ -15,12 +15,17 @@ from media_house.modules.audio_improvement.application.improve_audio import (
     ImproveAudioCommand,
     ImprovementResult,
 )
-from media_house.modules.audio_improvement.application.ports import EngineIdentity, StageProcessor
+from media_house.modules.audio_improvement.application.ports import (
+    AlignmentMeter,
+    EngineIdentity,
+    StageProcessor,
+)
 from media_house.modules.audio_improvement.domain.values import (
     JsonValue,
     Parameter,
     ProcessingStage,
 )
+from media_house.modules.audio_improvement.infrastructure.alignment import CorrelationAligner
 from media_house.modules.audio_improvement.infrastructure.ffmpeg_stages import (
     FfmpegCompressor,
     FfmpegDeclipper,
@@ -67,9 +72,9 @@ class CountingEngine:
         destination: Path,
         params: Mapping[str, Parameter],
         cancellation: CancellationToken,
-    ) -> None:
+    ) -> Mapping[str, Parameter] | None:
         self.calls += 1
-        self._inner.process(source, destination, params, cancellation)
+        return self._inner.process(source, destination, params, cancellation)
 
 
 @dataclass
@@ -92,7 +97,11 @@ class Env:
         assert isinstance(result, Ok), result
         return result.value.asset.id
 
-    def build(self, replacements: Sequence[StageProcessor] = ()) -> ImproveAudio:
+    def build(
+        self,
+        replacements: Sequence[StageProcessor] = (),
+        aligner: AlignmentMeter | None = None,
+    ) -> ImproveAudio:
         """A fresh service over the same library (an application restart), engines counted."""
         defaults: list[StageProcessor] = [
             FfmpegDeclipper(self.tool),
@@ -111,6 +120,7 @@ class Env:
             SignalQualityAnalyzer(self.tool),
             self.engines,
             self.paths,
+            aligner=aligner if aligner is not None else CorrelationAligner(),
         )
 
     def improve(

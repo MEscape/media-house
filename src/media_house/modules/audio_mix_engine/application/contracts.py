@@ -31,6 +31,7 @@ from media_house.modules.audio_mix_engine.application.render_mix import (
     MixRenderResult,
     RenderMixCommand,
 )
+from media_house.modules.audio_mix_engine.application.sources import DialogueSource
 from media_house.modules.audio_mix_engine.domain.build import MixOverrides
 from media_house.modules.audio_mix_engine.domain.errors import (
     AudioMixError,
@@ -143,6 +144,7 @@ __all__ = [
     "Certainty",
     "CreateSpecCommand",
     "DeliveryProfile",
+    "DialogueSource",
     "InvalidMixConfig",
     "InvalidMixDocument",
     "JobState",

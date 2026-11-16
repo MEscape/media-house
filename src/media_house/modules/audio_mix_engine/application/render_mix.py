@@ -28,7 +28,11 @@ from media_house.modules.audio_mix_engine.application.ports import (
     MixRequest,
     StemRequest,
 )
-from media_house.modules.audio_mix_engine.application.sources import SoundFile, SoundFiles
+from media_house.modules.audio_mix_engine.application.sources import (
+    DialogueSource,
+    SoundFile,
+    SoundFiles,
+)
 from media_house.modules.audio_mix_engine.application.store import MixStore
 from media_house.modules.audio_mix_engine.domain.errors import (
     BackendFailed,
@@ -96,6 +100,8 @@ class RenderMixCommand:
     anchor_asset_id: str | None = None
     timeline_id: str | None = None
     config: MixConfig = field(default_factory=MixConfig)
+    #: Recordings whose dialogue is heard from a selected, sample-aligned derived asset.
+    dialogue_sources: tuple[DialogueSource, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,7 +151,8 @@ class RenderAudioMix:
         unsupported = check_capabilities(spec, capabilities.operations)
         if unsupported:
             return Err(SpecificationInvalid([i.message for i in unsupported]))
-        files = self._sources.resolve(spec.sources)
+        speech = frozenset(c.source_id for c in spec.clips_of(BusRole.DIALOGUE.value))
+        files = self._sources.resolve(spec.sources, command.dialogue_sources, speech)
         problems = _source_problems(spec, files)
         if problems:
             return Err(TimelineNotMixable(problems))
@@ -211,6 +218,11 @@ class _Job:
     # --- the run -------------------------------------------------------------------------
     def run(self) -> None:
         self.log.append(ProcessingRecord("backend", self.backend_id))
+        for source_id, f in sorted(self.files.items()):
+            if f.played_asset_id is not None:
+                self.log.append(
+                    ProcessingRecord("dialogue source", f"{source_id} -> {f.played_asset_id}")
+                )
         trims = self._level()
         buses = [s.bus_id for s in self.spec.stems]
         total = len(buses) + 3

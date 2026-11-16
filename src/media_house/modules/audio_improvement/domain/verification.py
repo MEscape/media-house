@@ -5,24 +5,89 @@ Enhancement engines are never trusted blindly. After every stage the output is r
 mastering ``verify_output`` states which delivery targets were actually met.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from enum import StrEnum
 
 from media_house.modules.audio_improvement.domain.measurements import QualityMeasurements
+from media_house.modules.audio_improvement.domain.provenance import StageRecord
 from media_house.modules.audio_improvement.domain.settings import AudioProfile, MasteringSettings
-from media_house.modules.audio_improvement.domain.values import Parameter, ProcessingStage
+from media_house.modules.audio_improvement.domain.values import (
+    Parameter,
+    ProcessingStage,
+    StageStatus,
+)
 
 #: A hum line must fall by at least this much (dB) for a notch-only pass to count as working.
 _MIN_HUM_REDUCTION_DB = 3.0
 #: Sample-domain slack when comparing the true peak of the result with the ceiling (dB).
 _PEAK_SLACK_DB = 0.1
+#: Largest measured shift (s) between source and result that is still filter phase, not latency:
+#: 0.5 ms is far below a word boundary and far below a filter latency (afftdn: 25 ms).
+_MAX_ALIGNMENT_LAG_SECONDS = 0.0005
 
 
 @dataclass(frozen=True, slots=True)
 class Check:
+    """One delivery check. Every check is required: ``passed`` is ``False`` both when it failed
+    and when it could not be measured (unknown never counts as met)."""
+
     name: str
     passed: bool
     detail: str
+
+
+class Verdict(StrEnum):
+    """May the enhanced asset replace the original for delivery without a person deciding?"""
+
+    #: Every required check passed and restoration was applied: use the enhanced asset.
+    ACCEPTED = "accepted"
+    #: A required check failed or was unknown: the enhanced asset stays a derived asset only.
+    REJECTED = "rejected"
+    #: The source was already good (no restoration stage applied): the original is kept.
+    BYPASSED = "bypassed"
+
+
+@dataclass(frozen=True, slots=True)
+class DeliveryDecision:
+    verdict: Verdict
+    #: Why: the failed or unknown checks, the restoration applied, or why nothing was needed.
+    reasons: tuple[str, ...]
+
+    @property
+    def accepted(self) -> bool:
+        return self.verdict is Verdict.ACCEPTED
+
+
+def decide_delivery(checks: Sequence[Check], stages: Sequence[StageRecord]) -> DeliveryDecision:
+    """The binding gate: a failed or unknown check blocks automatic acceptance; clean media whose
+    only change would be mastering is bypassed (a mix levels its dialogue on its own)."""
+    failed = tuple(f"{c.name}: {c.detail}" for c in checks if not c.passed)
+    if failed:
+        return DeliveryDecision(Verdict.REJECTED, failed)
+    restored = tuple(
+        r.stage.value
+        for r in stages
+        if r.status is StageStatus.APPLIED and r.stage is not ProcessingStage.MASTERING
+    )
+    if not restored:
+        return DeliveryDecision(
+            Verdict.BYPASSED,
+            ("source already clean: no restoration stage was needed or kept; original used",),
+        )
+    return DeliveryDecision(Verdict.ACCEPTED, tuple(f"applied {s}" for s in restored))
+
+
+def alignment_check(lag_samples: int | None, sample_rate: int) -> Check:
+    """Is the result sample-aligned with its source (a measured shift within filter phase)?"""
+    limit = max(1, round(_MAX_ALIGNMENT_LAG_SECONDS * sample_rate))
+    if lag_samples is None:
+        return Check("sample_aligned", False, "not measurable (no signal to compare)")
+    return Check(
+        "sample_aligned",
+        abs(lag_samples) <= limit,
+        f"shift {lag_samples} samples (limit ±{limit})",
+    )
 
 
 def meets_delivery(m: QualityMeasurements, target: MasteringSettings) -> bool:
