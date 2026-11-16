@@ -25,10 +25,12 @@ from media_house.modules.editing_intelligence.application.contracts import (
     EditCatalog,
     EditPlanner,
     EditReviewer,
+    EditReviewQueue,
 )
 from media_house.modules.editing_intelligence.application.plan_edit import Advisors, PlanEdit
 from media_house.modules.editing_intelligence.application.results import EditResults
 from media_house.modules.editing_intelligence.application.review_edit import ReviewEdit
+from media_house.modules.editing_intelligence.application.review_queue import ListReviewItems
 from media_house.modules.editing_intelligence.infrastructure.llm_advisors import (
     LlmContinuityAdvisor,
     LlmCoverageAdvisor,
@@ -72,6 +74,10 @@ class EditingIntelligenceModule:
         container.register_factory(EditReviewer, lambda c: ReviewEdit(c.resolve(PlanEdit)))
         container.register_factory(EditResults, lambda c: EditResults(c.resolve(MediaLibrary)))
         container.register_factory(EditCatalog, lambda c: c.resolve(EditResults))
+        container.register_factory(
+            EditReviewQueue,
+            lambda c: ListReviewItems(c.resolve(EditResults), c.resolve(AudioCatalog)),
+        )
 
 
 def _build_advisors(container: Container) -> Advisors:
