@@ -766,7 +766,9 @@ LAYERS: tuple[LayerEntry, ...] = (
                     "Sample-peak limiter; true peak verified by measurement only.",
                 ),
                 reads=(_LIB, "timeline_builder"),
-                task=PipelineTask("audio_mix", "cpu", needs=("timeline_build",)),
+                task=PipelineTask(
+                    "audio_mix", "cpu", needs=("timeline_build",), wants=("audio_improvement",)
+                ),
             ),
         ),
     ),
