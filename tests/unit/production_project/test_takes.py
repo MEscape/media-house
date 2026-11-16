@@ -1,6 +1,7 @@
 """Choosing the take: retakes, false starts, broken-off sentences, contradicted facts, order."""
 
 from media_house.modules.production_project.domain.conform import (
+    RetakeKind,
     TranscriptLine,
     conform,
     contradiction,
@@ -86,14 +87,12 @@ def test_a_recording_is_placed_by_its_clear_matches_not_by_a_shared_word() -> No
     assert conform(script, [*late, *middle], ["late", "middle"]).order == ("middle", "late")
 
 
-def reasons(found: list[TranscriptLine]) -> dict[str, str]:
-    return {t.line.text: t.reason for t in retakes(found)}
+def kinds(found: list[TranscriptLine]) -> dict[str, RetakeKind | None]:
+    return {t.line.text: t.retake for t in retakes(found)}
 
 
 def test_an_exact_retake_with_a_complete_kept_take_runs_unreviewed() -> None:
-    from media_house.modules.production_project.domain.conform import retake_exact
-
-    found = reasons(
+    found = kinds(
         lines(
             "Die Versandkosten fallen pro Paket an.",
             "Wenn du zwei bestellst, dann nicht.",
@@ -101,23 +100,23 @@ def test_an_exact_retake_with_a_complete_kept_take_runs_unreviewed() -> None:
         )
     )
 
-    assert retake_exact(found["Die Versandkosten fallen pro Paket an."]) is True
+    assert found["Die Versandkosten fallen pro Paket an."] is RetakeKind.EXACT
     # what lay between the attempt and the retake is only inferred: review
-    assert retake_exact(found["Wenn du zwei bestellst, dann nicht."]) is False
-    assert retake_exact(reasons(lines("Drei.", "Drei neue Lampen im Test."))["Drei."]) is True
-    assert retake_exact("contradicts the script (month)") is None
+    assert found["Wenn du zwei bestellst, dann nicht."] is RetakeKind.POSSIBLE
+    assert kinds(lines("Drei.", "Drei neue Lampen im Test."))["Drei."] is RetakeKind.EXACT
+    # the reason stays for a person and says the same
+    (take, *_) = retakes(lines("Drei.", "Drei neue Lampen im Test."))
+    assert take.reason.startswith("exact retake: false start")
 
 
 def test_a_reworded_or_unfinished_retake_needs_review() -> None:
-    from media_house.modules.production_project.domain.conform import retake_exact
-
-    reworded = reasons(lines("Und welche nehme ich?", "Und welche Lampe würde ich jetzt nehmen?"))
-    assert retake_exact(reworded["Und welche nehme ich?"]) is False
-    unfinished = reasons(
+    reworded = kinds(lines("Und welche nehme ich?", "Und welche Lampe würde ich jetzt nehmen?"))
+    assert reworded["Und welche nehme ich?"] is RetakeKind.POSSIBLE
+    unfinished = kinds(
         lines("Die Lampe leuchtet hell im Raum.", "Die Lampe leuchtet hell im Raum...")
     )
-    assert retake_exact(unfinished["Die Lampe leuchtet hell im Raum."]) is False
-    broken = reasons(
+    assert unfinished["Die Lampe leuchtet hell im Raum."] is RetakeKind.POSSIBLE
+    broken = kinds(
         lines("Im Vergleich zur ersten würde ich so mal hin...", "Würde ich so mal zeigen.")
     )
-    assert all(retake_exact(r) is False for r in broken.values())
+    assert broken and all(k is RetakeKind.POSSIBLE for k in broken.values())
