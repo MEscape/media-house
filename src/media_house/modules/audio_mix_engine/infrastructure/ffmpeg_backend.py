@@ -8,6 +8,9 @@ any rendering; nothing is ever swapped for another processor.
 """
 
 import re
+import sys
+import tempfile
+from array import array
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -29,7 +32,8 @@ from media_house.shared.errors import ExternalSystemError, OperationCancelledErr
 
 #: Bumped when a graph or parser changes in a way that changes results.
 #: 2: the master limiter runs oversampled (true peak).
-BACKEND_REVISION = 2
+#: 3: a clip's place and length come from its half-up quantized endpoints.
+BACKEND_REVISION = 3
 
 #: Backend-neutral operation -> the FFmpeg filters it needs.
 _NEEDS: dict[str, tuple[str, ...]] = {
@@ -222,6 +226,28 @@ class FfmpegAudioBackend:
         if not matches:
             return None
         return -200.0 if matches[-1] in {"-inf", "inf"} else float(matches[-1])
+
+    def excerpt(
+        self, path: Path, start_sample: int, count: int, cancellation: CancellationToken
+    ) -> tuple[float, ...] | None:
+        if count <= 0 or start_sample < 0:
+            return None
+        # shortcut: atrim decodes from the file's start (sample-exact, no seek error); fine for
+        # PCM mixes, upgrade to an input seek with a margin if joins of long files get slow
+        with tempfile.TemporaryDirectory(prefix="mix-join-") as tmp:
+            raw = Path(tmp) / "excerpt.f32"
+            self._run(
+                ["-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", str(path), "-vn",
+                 "-af", f"atrim=start_sample={start_sample}:end_sample={start_sample + count},"
+                 "aformat=sample_fmts=flt:channel_layouts=mono",
+                 "-f", "f32le", str(raw)],
+                cancellation, "decode a join",
+            )  # fmt: skip
+            values = array("f")
+            values.frombytes(raw.read_bytes())
+        if sys.byteorder != "little":
+            values.byteswap()
+        return tuple(values) if len(values) == count else None
 
     # --- plumbing ---------------------------------------------------------------------------
     def _integrated(

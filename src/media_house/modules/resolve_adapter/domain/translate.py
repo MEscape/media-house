@@ -8,6 +8,7 @@ person can finish it in one step) turned into a marker that says exactly what to
 replaced by a look of its own.
 """
 
+import itertools
 from dataclasses import dataclass
 
 from media_house.core.domain import Rational
@@ -169,6 +170,7 @@ def translate(
             items.append(item)
     for transition in sorted(facts.transitions, key=lambda t: (t.cut_frame, t.transition_id)):
         _transition(transition, config, gaps, markers)
+    gaps.extend(_speech_joins(facts))
     for marker in facts.markers:
         markers.append(_marker(marker))
     settings = _settings(facts.settings, gaps)
@@ -259,6 +261,23 @@ def _item(
         )
         return None
     media = facts.media_of(clip.asset_id)
+    if clip.kind == "video" and media is not None and media.frame_rate_variable:
+        # no verified conform mapping (constant-rate copy with a checked source map) exists yet,
+        # so the nominal-rate trim is reported, never trusted silently
+        gaps.append(
+            Gap(
+                clip.clip_id,
+                "sync.vfr_trim",
+                Strategy.NOT_APPLIED,
+                f"{media.name} has a variable frame rate: the trim uses its nominal "
+                f"{media.frame_rate} fps, so Resolve may show other frames than the cut "
+                "(needs conform)",
+                alternatives=(
+                    "conform the source to a constant frame rate and rebuild the timeline",
+                    "check the cut frames and lip sync by eye in Resolve",
+                ),
+            )
+        )
     src_frames = clip.source_frames
     props: dict[str, float] = {}
     motion: tuple[ZoomKey, ...] = ()
@@ -447,6 +466,37 @@ def _transition(
                 duration=1,
             )
         )
+
+
+def _speech_joins(facts: TimelineFacts) -> list[Gap]:
+    """Raw Resolve audio butts dialogue clips together: a hard cut, no overlap, no fades. The
+    speech-safe join (crossfade or fades, room tone) exists only in the baked mix."""
+    dialogue = {t.track_id for t in facts.tracks if t.kind == "audio" and t.role == "dialogue"}
+    by_track: dict[str, list[ClipFact]] = {}
+    for c in facts.clips:
+        if c.kind == "audio" and c.track_id in dialogue and c.resolved:
+            by_track.setdefault(c.track_id, []).append(c)
+    found: list[Gap] = []
+    for track in sorted(by_track):
+        ordered = sorted(by_track[track], key=lambda c: (c.start_frame, c.clip_id))
+        for out, inc in itertools.pairwise(ordered):
+            if inc.start_frame != out.end_frame:
+                continue
+            found.append(
+                Gap(
+                    f"join:{out.clip_id}>{inc.clip_id}",
+                    "audio.speech_join",
+                    Strategy.NOT_APPLIED,
+                    f"raw Resolve audio plays a hard cut at frame {inc.start_frame} (no overlap, "
+                    "no fades, no room tone); the baked mix renders the speech-safe join",
+                    alternatives=(
+                        "deliver the picture with the baked audio_mix_engine mix",
+                        "add the audio crossfade in Resolve by hand",
+                    ),
+                    owner="audio_mix_engine",
+                )
+            )
+    return found
 
 
 def _marker(m: MarkerFact) -> ExpectedMarker:

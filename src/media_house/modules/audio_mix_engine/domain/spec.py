@@ -20,9 +20,12 @@ from media_house.modules.audio_mix_engine.domain.values import (
     BusRole,
     DependencyState,
     Interpolation,
+    JoinKind,
     Provenance,
+    RoomTone,
     Severity,
 )
+from media_house.shared.types.rounding import rescale
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,6 +139,27 @@ class Crossfade:
 
 
 @dataclass(frozen=True, slots=True)
+class MixJoin:
+    """One join between two abutting dialogue clips, as it is rendered (never a wish): a
+    crossfade only with a real overlap, else per-side fades; room tone under it or why not."""
+
+    join_id: str
+    out_clip: str
+    in_clip: str
+    #: Where the clips meet on the timeline (timebase samples).
+    at_sample: int
+    kind: JoinKind
+    #: Timebase samples both clips play together (0 unless ``kind`` is a crossfade).
+    overlap_samples: int
+    room_tone: RoomTone
+    room_tone_clip: str | None
+    #: The noise floor (dB) found next to the join on each side, when known.
+    floor_out_db: float | None
+    floor_in_db: float | None
+    detail: str
+
+
+@dataclass(frozen=True, slots=True)
 class Loudness:
     delivery: str
     integrated_lufs: float
@@ -228,6 +252,8 @@ class AudioMixSpecification:
     content_hash: str
     schema_version: int = SCHEMA_VERSION
     engine_version: int = ENGINE_VERSION
+    #: Every dialogue join and what it became (added after schema 1 was published).
+    joins: tuple[MixJoin, ...] = ()
 
     def bus(self, bus_id: str) -> MixBus | None:
         return next((b for b in self.buses if b.bus_id == bus_id), None)
@@ -248,8 +274,8 @@ class AudioMixSpecification:
     @property
     def render_samples(self) -> int:
         """The timeline's length in samples of the delivery's rate."""
-        return round(
-            self.timebase.duration_samples * self.render.sample_rate / self.timebase.sample_rate
+        return rescale(
+            self.timebase.duration_samples, self.timebase.sample_rate, self.render.sample_rate
         )
 
     @property

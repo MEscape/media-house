@@ -23,6 +23,7 @@ from media_house.modules.timeline_builder.application.contracts import (
     MixInstruction,
     TrackKind,
 )
+from media_house.shared.types.rounding import quantize
 
 
 def _fr(value: Rational) -> Fraction:
@@ -43,7 +44,7 @@ def to_facts(timeline: BuiltTimeline) -> MixFacts:
         timebase=TimebaseFact(
             frame_rate=timeline.settings.frame_rate,
             sample_rate=rate,
-            duration_samples=round(_fr(timeline.settings.duration) * rate),
+            duration_samples=quantize(_fr(timeline.settings.duration), rate),
         ),
         tracks=tuple(TrackFact(t.track_id, t.role.value, t.name) for t in audio_tracks),
         clips=tuple(clips),
@@ -91,7 +92,7 @@ def _instruction(m: MixInstruction, rate: int) -> InstructionFact:
     mix_rate = m.sample_rate or rate
 
     def sample(t: Rational | None) -> int | None:
-        return None if t is None else round(_fr(t) * mix_rate)
+        return None if t is None else quantize(_fr(t), mix_rate)
 
     return InstructionFact(
         mix_id=m.mix_id,

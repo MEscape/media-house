@@ -20,6 +20,7 @@ from media_house.modules.audio_mix_engine.domain.spec import (
     MixClip,
 )
 from media_house.modules.audio_mix_engine.domain.values import Interpolation
+from media_house.shared.types.rounding import quantize, rescale
 
 #: The working layout of every stem: stereo, 32-bit float.
 LAYOUT = "stereo"
@@ -146,13 +147,16 @@ def clip_chain(
     automation: list[Automation],
 ) -> str:
     rate, tb = request.sample_rate, request.timebase_rate
-    start = round(clip.start_sample * rate / tb)
-    length = max(1, round((clip.end_sample - clip.start_sample) * rate / tb))
+    # endpoints are quantized once; the length is their difference (never a rounded length)
+    start = rescale(clip.start_sample, tb, rate)
+    length = max(1, rescale(clip.end_sample, tb, rate) - start)
     src_rate = request.source_rates.get(clip.source_id)
     s_in = Fraction(clip.source_in.numerator, clip.source_in.denominator)
     s_out = Fraction(clip.source_out.numerator, clip.source_out.denominator)
     if src_rate:
-        trim = f"atrim=start_sample={round(s_in * src_rate)}:end_sample={round(s_out * src_rate)}"
+        trim = (
+            f"atrim=start_sample={quantize(s_in, src_rate)}:end_sample={quantize(s_out, src_rate)}"
+        )
     else:
         trim = f"atrim=start={seconds(s_in)}:end={seconds(s_out)}"
     parts = [f"[{index}:a]{trim}", "asetpts=PTS-STARTPTS", f"aresample={rate}"]
@@ -206,7 +210,7 @@ def stem_graph(request: StemRequest) -> tuple[list[str], str]:
     order = sorted({c.source_id for c in request.clips})
     index = {s: i for i, s in enumerate(order)}
     rate = request.sample_rate
-    total = round(request.duration_samples * rate / request.timebase_rate)
+    total = rescale(request.duration_samples, request.timebase_rate, rate)
     lines: list[str] = []
     labels: list[str] = []
     for n, clip in enumerate(sorted(request.clips, key=lambda c: (c.start_sample, c.clip_id))):

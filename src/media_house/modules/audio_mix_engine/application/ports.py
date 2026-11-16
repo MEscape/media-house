@@ -101,3 +101,10 @@ class AudioBackend(Protocol):
     def null_test(self, a: Path, b: Path, cancellation: CancellationToken) -> float | None:
         """Peak (dBFS) of ``a`` minus ``b``: very low means identical; ``None``: not measurable."""
         ...
+
+    def excerpt(
+        self, path: Path, start_sample: int, count: int, cancellation: CancellationToken
+    ) -> tuple[float, ...] | None:
+        """``count`` samples from ``start_sample`` of the file at its own rate, the channels
+        averaged to one; ``None``: not decodable."""
+        ...

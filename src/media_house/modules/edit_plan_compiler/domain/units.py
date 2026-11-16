@@ -743,7 +743,7 @@ def _transition(ctx: Context, unit: Unit, t: TransitionFact) -> None:
     problem = None
     shorter = min(
         (
-            round(fr(c.timeline_duration) * ctx.fps)
+            frame_at(fr(c.timeline_duration), ctx.fps)
             for c in (
                 ctx.clips.get(t.outgoing_clip_id or ""),
                 ctx.clips.get(t.incoming_clip_id or ""),

@@ -1,14 +1,16 @@
 """Exact time arithmetic. Seconds are ``Fraction``s; frames and samples are computed once.
 
-The rule of every module in the system: ``frame = round(t * fps)`` with Python's half-to-even
-rounding on the EXACT value, and a duration in frames is ``end_frame - start_frame``, never
-``round(duration * fps)``. Floats never address a frame or a sample.
+The rule of every module in the system (``shared.types.rounding``): a frame is the nearest frame to
+the EXACT ``t * fps``, an exact half going up, and a duration in frames is
+``end_frame - start_frame``, never ``round(duration * fps)``. Floats never address a frame or a
+sample.
 """
 
 from fractions import Fraction
 
 from media_house.core.domain import Rational
 from media_house.shared.errors import InvariantViolation
+from media_house.shared.types.rounding import quantize
 
 ZERO = Rational(0, 1)
 ONE = Rational(1, 1)
@@ -25,7 +27,7 @@ def rat(value: Fraction) -> Rational:
 
 
 def frame_at(t: Fraction, fps: Fraction) -> int:
-    return round(t * fps)
+    return quantize(t, fps)
 
 
 def time_of_frame(frame: int, fps: Fraction) -> Rational:
@@ -34,7 +36,7 @@ def time_of_frame(frame: int, fps: Fraction) -> Rational:
 
 
 def sample_at(t: Fraction, sample_rate: int) -> int:
-    return round(t * sample_rate)
+    return quantize(t, sample_rate)
 
 
 def time_of_sample(sample: int, sample_rate: int) -> Rational:

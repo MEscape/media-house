@@ -51,7 +51,7 @@ from media_house.modules.edit_plan_compiler.domain.punch import (
     camera_arcs,
     frame_screens,
 )
-from media_house.modules.edit_plan_compiler.domain.timing import fr, rat
+from media_house.modules.edit_plan_compiler.domain.timing import fr, frame_at, rat
 from media_house.modules.edit_plan_compiler.domain.tracks import TrackPlanner, track_id
 from media_house.modules.edit_plan_compiler.domain.units import Context, Unit, clip_unit
 from media_house.modules.edit_plan_compiler.domain.validation import check_timeline
@@ -651,8 +651,8 @@ def _sections(inputs: CompileInputs, fps: Fraction) -> tuple[SectionSpec, ...]:
             label=s.label,
             timeline_start=s.timeline_start,
             timeline_end=s.timeline_end,
-            start_frame=round(fr(s.timeline_start) * fps),
-            end_frame=round(fr(s.timeline_end) * fps),
+            start_frame=frame_at(fr(s.timeline_start), fps),
+            end_frame=frame_at(fr(s.timeline_end), fps),
         )
         for s in sorted(inputs.source.sections, key=lambda s: (s.order, s.section_id))
     )

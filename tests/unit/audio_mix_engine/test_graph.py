@@ -1,5 +1,6 @@
 """The FFmpeg graph text: what is asked of the tool, readable without running it."""
 
+import itertools
 from dataclasses import replace
 from pathlib import Path
 
@@ -194,3 +195,25 @@ def test_a_mono_delivery_folds_the_stereo_mix_down() -> None:
     )
 
     assert "pan=mono|c0=0.5*c0+0.5*c1" in graph
+
+
+def test_consecutive_clips_on_another_rate_share_their_boundary_sample() -> None:
+    """A06: each clip's place and length come from its quantized endpoints, so pieces laid end to
+    end at a 96 kHz timebase rendered at 48 kHz (ties at every boundary) leave no gap or overlap."""
+    import re
+
+    pieces = [
+        replace(clip(f"p{k}", "s", 0.0, 1.0), start_sample=3 * k + 1, end_sample=3 * k + 4)
+        for k in range(200)
+    ]
+    _, graph = stem_graph(request(*pieces, timebase_rate=96000, sample_rate=48000))
+
+    placed = []
+    for line in graph.split(";\n")[:-1]:
+        delay = re.search(r"adelay=delays=(\d+)S", line)
+        length = re.search(r"apad=whole_len=(\d+)", line)
+        assert length is not None
+        placed.append((int(delay.group(1)) if delay else 0, int(length.group(1))))
+    assert placed[0] == (1, 1)  # 0.5 -> 1 and 2.0 -> 2: the length is 2 - 1, not round(1.5)
+    for (start, length), (following, _) in itertools.pairwise(placed):
+        assert start + length == following

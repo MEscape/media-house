@@ -73,7 +73,7 @@ def validate_output(spec: AudioMixSpecification, facts: OutputFacts) -> tuple[Ou
             f"the file is {m.codec} {m.sample_rate} Hz {m.channels} ch, "
             f"the delivery wants {spec.render.codec} {rate} Hz {spec.render.channels} ch",
         )  # fmt: skip
-    wanted = round(spec.timebase.duration_samples * rate / spec.timebase.sample_rate)
+    wanted = spec.render_samples
     tolerance = max(2, round(rate / float(spec.timebase.frame_rate.value)))
     if abs(m.duration_samples - wanted) > tolerance:
         add(

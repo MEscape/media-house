@@ -17,7 +17,7 @@ from media_house.modules.edit_plan_compiler.domain.model import (
     VideoItem,
 )
 from media_house.modules.edit_plan_compiler.domain.profile import CompilerConfig
-from media_house.modules.edit_plan_compiler.domain.timing import fr, overlap, rat
+from media_house.modules.edit_plan_compiler.domain.timing import fr, frame_at, overlap, rat
 from media_house.modules.edit_plan_compiler.domain.values import IssueClass, ItemOrigin, TrackRole
 
 
@@ -202,11 +202,11 @@ def _bridges(
         f
         for a in audio
         if a.role is TrackRole.DIALOGUE
-        for f in (round(fr(a.timeline_start) * fps), round(fr(a.timeline_end) * fps))
+        for f in (frame_at(fr(a.timeline_start), fps), frame_at(fr(a.timeline_end), fps))
     }
     found: list[Issue] = []
     for b in inputs.source.bridges:
-        pf, af = round(fr(b.picture_at) * fps), round(fr(b.audio_at) * fps)
+        pf, af = frame_at(fr(b.picture_at), fps), frame_at(fr(b.audio_at), fps)
         near_v = any(abs(pf - e) <= 1 for e in edges_v)
         near_a = any(abs(af - e) <= 1 for e in edges_a)
         if not (near_v and near_a):
@@ -292,7 +292,7 @@ def _beyond(
             start=fr(a.timeline_start),
         )
         for a in audio
-        if round(fr(a.timeline_end) * rate) > end
+        if frame_at(fr(a.timeline_end), rate) > end
     ]
     return found
 
