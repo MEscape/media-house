@@ -80,6 +80,17 @@ substitute.
   envelope depends on ranges, not on the dialogue's samples, so the music stem does not change when
   the dialogue does.
 * **Crossfades and tails** become equal-power fades across the cut / a fade on the music clip.
+* **Dialogue joins** (`domain/joins.py`, the profile's `JoinPolicy`): where two dialogue clips
+  abut, a short (10 ms) equal-power crossfade is used only when both play on from the same file
+  and at least that much source was removed between them, so each extends into removed material
+  and they really overlap; otherwise each side fades on its own (12 ms), and a source that runs on
+  unbroken gets no fade. When analysis gives noise-floor facts (`MixConfig.quiet_regions`) and the
+  floors differ across a join by more than 6 dB, a low room-tone bed from the louder side's
+  quietest confirmed-silent region is laid under it; without the facts room tone is `unknown`.
+  Every join is recorded with its actual kind in the specification (`joins`), and after the final
+  mix is rendered its samples at each join are checked for clicks and level steps (result
+  `joins`, a `join_discontinuity` warning). Raw Resolve audio is a hard cut at every join (the
+  adapter reports `audio.speech_join`); only the baked mix carries the join.
 * **Master**: EQ, optional compressor, limiter below the delivery's true-peak ceiling.
 * **Loudness**: the mix is measured; outside the delivery's tolerance it is re-rendered with a
   bounded master trim (+9 / -12 dB) up to `max_corrections` times, then the final measurement is

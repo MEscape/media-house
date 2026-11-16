@@ -61,6 +61,24 @@ class DuckingProfile:
 
 
 @dataclass(frozen=True, slots=True)
+class JoinPolicy:
+    """How two abutting dialogue clips are joined (``joins.py``). Technical, never creative."""
+
+    #: A short equal-power overlap, used only where both sides have removed source to overlap.
+    crossfade_seconds: float = 0.010
+    #: Without an overlap each side fades at least this much (the editor's own cut fade).
+    fade_seconds: float = 0.012
+    #: Lay room tone under a join whose noise floors differ (needs noise-floor facts).
+    room_tone: bool = True
+    room_tone_threshold_db: float = 6.0
+    room_tone_seconds: float = 0.4
+    room_tone_fade_seconds: float = 0.1
+    room_tone_gain_db: float = -3.0
+    #: How far from the join (in its source) the noise floor of each side is looked for.
+    floor_window_seconds: float = 1.0
+
+
+@dataclass(frozen=True, slots=True)
 class MixProfile:
     key: str
     description: str
@@ -80,6 +98,8 @@ class MixProfile:
     #: Where music and effects sit against the levelled dialogue (``levels.py``).
     levels: LevelTargets = field(default_factory=LevelTargets)
     version: int = PROFILE_VERSION
+    #: Dialogue joins (every profile mixes dialogue: room tone is on by default).
+    joins: JoinPolicy = field(default_factory=JoinPolicy)
 
     def bus(self, role: BusRole) -> BusProfile:
         return next((b for b in self.buses if b.role is role), BusProfile(role))

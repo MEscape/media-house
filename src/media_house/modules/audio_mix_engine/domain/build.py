@@ -8,6 +8,7 @@ Where the sound design gave no ducking, the profile may derive one from where th
 (provenance ``automatic``); where it gave ducking, that is used and nothing is added.
 """
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
@@ -17,6 +18,7 @@ from media_house.modules.audio_mix_engine.domain.facts import (
     InstructionFact,
     MixFacts,
 )
+from media_house.modules.audio_mix_engine.domain.joins import QuietRegion, plan_joins
 from media_house.modules.audio_mix_engine.domain.levels import LevelTargets
 from media_house.modules.audio_mix_engine.domain.profile import (
     DeliveryProfile,
@@ -101,9 +103,12 @@ def build_spec(
     overrides: MixOverrides | None = None,
     speech_spans: tuple[tuple[int, int], ...] | None = None,
     levels: LevelTargets | None = None,
+    quiet: Mapping[str, Sequence[QuietRegion]] | None = None,
 ) -> BuiltSpec:
     """``levels``: music and effects are placed against the dialogue at render time; the speech
-    duck is then the step between the music's gap level and its under-speech level."""
+    duck is then the step between the music's gap level and its under-speech level. ``quiet``:
+    confirmed-silent regions (with their noise floor) by source id, for room tone at joins;
+    ``None``: not known (room tone is then ``unknown``, never guessed)."""
     overrides = overrides or MixOverrides()
     issues: list[SpecIssue] = []
     deps: list[Dependency] = []
@@ -129,6 +134,10 @@ def build_spec(
         return BuiltSpec(None, tuple(issues))
 
     clips = _apply_instructions(clips, facts, rate, issues)
+    dialogue_tracks = {t.track_id for t in facts.tracks if t.role == BusRole.DIALOGUE.value}
+    clips, joins = plan_joins(
+        clips, dialogue_tracks, profile.joins, rate, facts.timebase.duration_samples, quiet
+    )
     crossfades = _crossfades(facts)
     roles_in_use = {tracks_by_id[c.track_id].role for c in clips}
     track_ids = {c.track_id for c in clips}
@@ -214,6 +223,7 @@ def build_spec(
             overrides=overrides.labels(),
         ),
         content_hash="",
+        joins=tuple(joins),
     )
     found = tuple(issues) + validate_spec(spec)
     spec = replace(spec, warnings=found)

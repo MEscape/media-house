@@ -17,6 +17,7 @@ from media_house.modules.audio_mix_engine.domain.errors import (
     SpecificationInvalid,
     TimelineNotMixable,
 )
+from media_house.modules.audio_mix_engine.domain.joins import QuietRegion
 from media_house.modules.audio_mix_engine.domain.profile import (
     choose_delivery,
     choose_profile,
@@ -60,6 +61,11 @@ class MixConfig:
     verify_recombination: bool = True
     #: How many times the master may be re-rendered to reach the loudness target.
     max_corrections: int = 2
+    #: Confirmed-silent regions with their noise floor, by source asset id, from the analysis
+    #: (for room tone under dialogue joins); ``None``: unknown, so no room tone is laid.
+    quiet_regions: tuple[tuple[str, tuple[QuietRegion, ...]], ...] | None = None
+    #: Check every rendered dialogue join of the final mix for clicks and level steps.
+    check_joins: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -125,6 +131,7 @@ class CreateMixSpecification:
             overrides=config.overrides,
             speech_spans=config.speech_spans,
             levels=level_targets(profile, delivery) if config.level_mix else None,
+            quiet=dict(config.quiet_regions) if config.quiet_regions is not None else None,
         )  # fmt: skip
         if built.spec is None:
             return Err(NothingToMix())

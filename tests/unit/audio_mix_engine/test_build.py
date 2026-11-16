@@ -53,8 +53,12 @@ class TestStructure:
             and clip.origin_ref == "a:aW"
             and clip.provenance is Provenance.COMPILED
         )
-        assert (clip.start_sample, clip.end_sample) == (192000, 384000)
-        assert (clip.source_in, clip.source_out) == (Rational(20, 1), Rational(24, 1))
+        # the dialogue join at 4 s is a real crossfade (removed source on both sides): the
+        # incoming clip starts 5 ms (240 samples) early, reading 5 ms more of its file
+        assert (clip.start_sample, clip.end_sample) == (192000 - 240, 384000)
+        assert (clip.source_in, clip.source_out) == (Rational(3999, 200), Rational(24, 1))
+        [join] = spec.joins
+        assert join.at_sample == 192000 and join.in_clip == "a:aW"
         assert spec.timebase.sample_rate == 48000 and spec.timebase.duration_samples == 384000
 
     def test_one_stem_per_bus_that_stops_before_the_master(self) -> None:

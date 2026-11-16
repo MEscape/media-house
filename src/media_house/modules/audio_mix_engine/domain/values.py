@@ -7,10 +7,14 @@ A vocabulary addition bumps ``VOCABULARY_VERSION`` and is additive; a change of 
 from enum import StrEnum
 
 #: 2: music and effects are levelled against the dialogue; the voice make-up is calibrated.
-ENGINE_VERSION = 2
+#: 3: dialogue joins: a short overlapping crossfade only where removed source is there to overlap,
+#:    else per-side fades; optional room tone; one half-up rounding rule for every endpoint.
+ENGINE_VERSION = 3
 SCHEMA_VERSION = 1
-VOCABULARY_VERSION = 1
-PROFILE_VERSION = 2
+#: 2: join kinds and room-tone outcomes.
+VOCABULARY_VERSION = 2
+#: 3: the profile carries a join policy.
+PROFILE_VERSION = 3
 
 SPEC_DOCUMENT_TYPE = "audio_mix_specification"
 SPEC_OPERATION = "audio_mix_specification"
@@ -83,3 +87,22 @@ class DependencyState(StrEnum):
 class Interpolation(StrEnum):
     LINEAR = "linear"
     SMOOTH = "smooth"  # raised cosine
+
+
+class JoinKind(StrEnum):
+    """What a join between two abutting dialogue clips actually is in the rendered mix."""
+
+    CROSSFADE = "crossfade"  # both clips extended into removed source and overlapped
+    FADES = "fades"  # no overlap: each side fades on its own
+    HARD_CUT = "hard_cut"  # no overlap and no fade on at least one side
+    CONTINUOUS = "continuous"  # the source runs on unbroken: nothing to hide
+
+
+class RoomTone(StrEnum):
+    """Whether room tone was laid under a join, and why (not)."""
+
+    ADDED = "added"
+    NOT_NEEDED = "not_needed"  # the noise floors on both sides are close
+    UNKNOWN = "unknown"  # no noise-floor facts for a side
+    DISABLED = "disabled"  # the profile turns it off
+    NO_QUIET_REGION = "no_quiet_region"  # no confirmed-silent region long enough

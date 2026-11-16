@@ -110,7 +110,8 @@ class TestSpecificationValidation:
             moved if c.clip_id == "a:aW" else replace(c, fade_in=c.fade_in) for c in spec.clips
         )
 
-        found = codes(replace(spec, crossfades=(), clips=clips))
+        # an overlap no join declared
+        found = codes(replace(spec, crossfades=(), joins=(), clips=clips))
 
         assert "clip_overlap" in found and "clip_overlap" not in codes(
             replace(spec, crossfades=spec.crossfades, clips=clips), Severity.ERROR
