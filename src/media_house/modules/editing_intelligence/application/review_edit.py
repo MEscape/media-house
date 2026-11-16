@@ -79,7 +79,7 @@ class ReviewEdit:
                 ),
             )
         return self._planner.execute(
-            replace(command.plan, approvals=approvals, carry_approvals=False), ctx
+            replace(command.plan, approvals=approvals, carry_approvals=False, newest=True), ctx
         )
 
 

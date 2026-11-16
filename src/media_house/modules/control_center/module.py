@@ -4,20 +4,26 @@ Every service it uses is another module's public contract, resolved lazily when 
 opened (after the desktop bootstrap registered ``UiJobRunner`` / ``StatusReporter``).
 """
 
+from media_house.core.application.ports import ProcessRunner
 from media_house.core.modules import Container, DependencyError
 from media_house.modules.content_intelligence.application.contracts import (
     AiRouterStatus,
     AiStatusProvider,
 )
 from media_house.modules.control_center.application.creative_studio import CreativeStudio
+from media_house.modules.control_center.application.cut_review import CutReview
 from media_house.modules.control_center.application.project_workspace import ProjectWorkspace
 from media_house.modules.control_center.application.resolve_status import CheckResolveStatus
 from media_house.modules.control_center.application.review_workspace import ReviewWorkspace
 from media_house.modules.control_center.application.sound_library import SoundLibraryService
 from media_house.modules.control_center.application.thumbnail_studio import ThumbnailStudio
+from media_house.modules.control_center.infrastructure.ffmpeg_audio_clips import FfmpegAudioClips
 from media_house.modules.control_center.presentation.contributor import ControlCenterUiContributor
 from media_house.modules.control_center.presentation.viewmodels.brief_to_cut_viewmodel import (
     BriefToCutViewModel,
+)
+from media_house.modules.control_center.presentation.viewmodels.cut_review_viewmodel import (
+    CutReviewViewModel,
 )
 from media_house.modules.control_center.presentation.viewmodels.project_workspace_viewmodel import (
     ProjectWorkspaceViewModel,
@@ -40,6 +46,10 @@ from media_house.modules.control_center.presentation.viewmodels.style_review_vie
 )
 from media_house.modules.control_center.presentation.viewmodels.thumbnail_viewmodel import (
     ThumbnailViewModel,
+)
+from media_house.modules.editing_intelligence.application.contracts import (
+    EditReviewer,
+    EditReviewQueue,
 )
 from media_house.modules.media_library.application.contracts import MediaLibrary
 from media_house.modules.music_and_sound_design.application.contracts import (
@@ -70,6 +80,7 @@ from media_house.modules.thumbnail_design.application.contracts import (
 from media_house.presentation.extension import UiContributor
 from media_house.presentation.qt.job_bridge import UiJobRunner
 from media_house.presentation.qt.status import StatusReporter
+from media_house.shared.filesystem import AppPaths
 
 
 class ControlCenterModule:
@@ -118,6 +129,9 @@ class ControlCenterModule:
                 ),
                 ai_status=lambda: _optional_ai_status(c),
                 studio=lambda: _studio_viewmodels(c),
+                cut_review=lambda: CutReviewViewModel(
+                    _cut_review(c), c.resolve(UiJobRunner), c.resolve(StatusReporter)
+                ),
             ),
         )
 
@@ -139,6 +153,16 @@ def _review_workspace(c: Container) -> ReviewWorkspace:
         decider=c.resolve(RevisionDecider),
         approvals=c.resolve(ExportApprovalService),
         profiles=c.resolve(RenderProfiles),
+    )
+
+
+def _cut_review(c: Container) -> CutReview:
+    return CutReview(
+        library=c.resolve(MediaLibrary),
+        queue=c.resolve(EditReviewQueue),
+        reviewer=c.resolve(EditReviewer),
+        clips=FfmpegAudioClips(c.resolve(ProcessRunner)),
+        out_dir=c.resolve(AppPaths).cache_dir / "cut_review",
     )
 
 

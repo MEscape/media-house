@@ -40,6 +40,13 @@ from media_house.modules.editing_intelligence.application.plan_edit import (
     PlanEditError,
 )
 from media_house.modules.editing_intelligence.application.review_edit import ReviewEditCommand
+from media_house.modules.editing_intelligence.application.review_queue import (
+    CONTEXT_SECONDS,
+    ReviewItem,
+    ReviewQueue,
+    VerdictRecord,
+    WordSpan,
+)
 from media_house.modules.editing_intelligence.domain.errors import (
     EditingIntelligenceError,
     InvalidEditConfig,
@@ -155,6 +162,16 @@ class EditReviewer(Protocol):
     ) -> Result[EditResult, PlanEditError]: ...
 
 
+class EditReviewQueue(Protocol):
+    """Every removal of the newest plan of a recording a person can give a verdict on (pending
+    first), the verdicts of every plan version and the command that replans it. Nothing is
+    computed; ``Ok(None)`` when the recording has no plan."""
+
+    def execute(
+        self, asset_id: str, *, profile: str | None = None
+    ) -> Result[ReviewQueue | None, MediaError | InvalidEditDocument]: ...
+
+
 class EditCatalog(Protocol):
     """Read stored plans. Nothing is computed."""
 
@@ -173,6 +190,7 @@ class EditCatalog(Protocol):
 
 
 __all__ = [
+    "CONTEXT_SECONDS",
     "DEFAULT_PROFILE",
     "DOCUMENT_TYPE",
     "EDITOR_VERSION",
@@ -210,6 +228,7 @@ __all__ = [
     "EditPlan",
     "EditPlanner",
     "EditResult",
+    "EditReviewQueue",
     "EditReviewer",
     "EditingIntelligenceError",
     "EditingProfile",
@@ -242,6 +261,8 @@ __all__ = [
     "Provenance",
     "ReviewApproval",
     "ReviewEditCommand",
+    "ReviewItem",
+    "ReviewQueue",
     "ReviewVerdict",
     "Severity",
     "ShortPart",
@@ -262,6 +283,8 @@ __all__ = [
     "TrackKind",
     "Trim",
     "TrimKind",
+    "VerdictRecord",
+    "WordSpan",
     "plan_from_json",
     "plan_to_json",
 ]

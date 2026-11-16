@@ -213,6 +213,9 @@ class PlanEditCommand:
     approvals: tuple[ReviewApproval, ...] = ()
     #: Carry the verdicts of the previous plan forward (the caller's replace them by key).
     carry_approvals: bool = True
+    #: A person's review: the plan becomes the newest version even when an identical earlier one
+    #: is stored (a restored or repeated verdict), so the next replan carries this state forward.
+    newest: bool = False
     use_audio: bool = True
     use_video: bool = True
     use_alignment: bool = True
@@ -362,6 +365,15 @@ class PlanEdit:
         if isinstance(fingerprint, Err):
             return fingerprint
         cached = self._documents.load(anchor, fingerprint.value, plan_from_json)
+        if cached is not None and command.newest:
+            _, newest = self._history(anchor, profile.name, assets)
+            if newest is not None and cached[1].id != newest:
+                key = {**key, "after": newest}
+                spec = DocumentSpec(RESULT_OPERATION, EDITOR_VERSION, key)
+                fingerprint = self._documents.fingerprint(anchor, spec)
+                if isinstance(fingerprint, Err):
+                    return fingerprint
+                cached = self._documents.load(anchor, fingerprint.value, plan_from_json)
         if cached is not None:
             _log.info("Edit plan reused", asset_id=cached[1].id, cache_hit=True)
             return Ok(EditResult(cached[0], cached[1], created=False))
