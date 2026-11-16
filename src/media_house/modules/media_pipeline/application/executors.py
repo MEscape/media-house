@@ -20,6 +20,8 @@ from media_house.modules.asset_relationships.application.contracts import (
 from media_house.modules.audio_improvement.application.contracts import (
     AudioImprover,
     ImproveAudioCommand,
+    ImprovementResult,
+    ProcessingStage,
 )
 from media_house.modules.audio_intelligence.application.contracts import (
     AnalyzeAudioCommand,
@@ -31,6 +33,7 @@ from media_house.modules.audio_intelligence.application.contracts import (
 from media_house.modules.audio_mix_engine.application.contracts import (
     AttachMixCommand,
     AudioMixer,
+    DialogueSource,
     JobState,
     MixAttacher,
     MixConfig,
@@ -323,6 +326,74 @@ _UNAVAILABLE_CODES = (
 )
 _DEGRADED = {"not_available", "failed"}
 _NO_AUDIO = TaskResult(TaskStatus.SKIPPED_UNAVAILABLE, "the inspection found no audio stream")
+_DIALOGUE_SOURCES = ("auto", "original", "enhanced")
+#: The improved audio is decoded from the source's first audio stream; the mix plays the first
+#: audio stream of what it is given.
+_STREAM_MAP = "0:a:0 -> 0:a:0"
+
+
+@dataclass(frozen=True, slots=True)
+class _DialogueChoice:
+    use: DialogueSource | None
+    reason: str
+    warning: str = ""
+
+
+def _dialogue_choice(
+    setting: str, result: ImprovementResult, source_rate: int | None
+) -> _DialogueChoice:
+    """The audio the delivered dialogue plays. The enhanced asset only when it is PROVEN
+    sample-aligned with the original's stream (measured shift, unchanged duration, same rate, no
+    timestamp offset), so word timings measured on the original address the same sound; with
+    ``auto`` only when the improvement's binding checks also accepted it."""
+    if setting == "original":
+        return _DialogueChoice(None, "dialogue_source=original")
+    p = result.provenance
+    checks = {c.name: c for c in result.checks}
+    unproven = [
+        f"{name}: {checks[name].detail}" if name in checks else f"{name}: not checked"
+        for name in ("sample_aligned", "timing_preserved")
+        if name not in checks or not checks[name].passed
+    ]
+    if p.leading_pad_seconds:
+        unproven.append(f"timestamp offset {p.leading_pad_seconds:.4f} s")
+    if source_rate is not None and p.sample_rate != source_rate:
+        unproven.append(f"sample rate {p.sample_rate} Hz, source {source_rate} Hz")
+    if unproven:
+        reason = "enhanced audio not proven sample-aligned (" + "; ".join(unproven) + ")"
+        return _DialogueChoice(None, reason, reason if setting == "enhanced" else "")
+    verdict = f"{result.delivery.verdict.value}: " + "; ".join(result.delivery.reasons)
+    if setting == "auto" and not result.delivery.accepted:
+        return _DialogueChoice(None, f"original kept, enhanced audio {verdict}")
+    reason = f"dialogue_source={setting}, enhanced audio {verdict}"
+    warning = "" if result.delivery.accepted else f"enhanced audio used although {verdict}"
+    use = DialogueSource(result.source_asset.id, result.asset.id, reason)
+    return _DialogueChoice(use, reason, warning)
+
+
+def _lineage(result: ImprovementResult, choice: _DialogueChoice) -> dict[str, JsonValue]:
+    """Exactly how the improved asset relates to its source, and which one the dialogue plays."""
+    p = result.provenance
+    record = p.record(ProcessingStage.NOISE_REDUCTION)
+    latency: JsonValue = None
+    if record is not None and "latency_samples" in record.parameters:
+        latency = {
+            "samples": record.parameters["latency_samples"],
+            "source": record.parameters.get("latency_source", "unknown"),
+        }
+    return {
+        "improved_asset_id": result.asset.id,
+        "parent_asset_id": result.source_asset.id,
+        "delivery_verdict": result.delivery.verdict.value,
+        "delivery_reasons": list(result.delivery.reasons),
+        "stream_map": _STREAM_MAP,
+        "sample_rate": p.sample_rate,
+        "timestamp_offset_seconds": p.leading_pad_seconds,
+        "latency_correction": latency,
+        "dialogue_source": "original" if choice.use is None else "enhanced",
+        "dialogue_asset_id": result.source_asset.id if choice.use is None else choice.use.asset_id,
+        "dialogue_reason": choice.reason,
+    }
 
 
 def excluded_cuts(
@@ -505,6 +576,11 @@ class StageSettings:
     #: Which version of a recording the timeline points at: ``original`` (default) or
     #: ``prefer_improved`` (the stored improved audio / video where one exists).
     timeline_derivatives: str | None = None
+    #: Which audio the delivered dialogue plays when audio improvement ran: ``original``,
+    #: ``enhanced`` (whenever it is proven sample-aligned) or ``auto`` (enhanced only when it is
+    #: also accepted by the improvement's binding checks; else the original). Analysis always
+    #: reads the original.
+    dialogue_source: str = "auto"
     #: What happens when a new specification changes what a person changed in the built timeline
     #: (``preserve`` / ``replace`` / ``review``, default ``review``), and how a source whose shape
     #: differs meets the frame (``contain`` / ``cover`` / ``stretch`` / ``none``).
@@ -799,10 +875,18 @@ class ModuleExecutors:
             case Err(error):
                 return _from_error(error)
 
-    # --- improvement (derives new assets; nothing downstream reads them) --------------------
+    # --- improvement (derives new assets; the mix may play the improved dialogue) ----------
     def improve_audio(self, job: TaskJob) -> TaskResult:
+        """Improve the recording and decide which audio the delivered dialogue plays (the
+        payload: a ``DialogueSource`` when it is the enhanced asset, else ``None``)."""
         if self._lacks_audio(job):
             return _NO_AUDIO
+        setting = self._settings.dialogue_source
+        if setting not in _DIALOGUE_SOURCES:
+            return TaskResult(
+                TaskStatus.FAILED,
+                f"unknown dialogue_source {setting!r} (auto, original or enhanced)",
+            )
         profile = self._settings.audio_improvement_profile
         command = (
             ImproveAudioCommand(job.id.asset_id)
@@ -811,13 +895,21 @@ class ModuleExecutors:
         )
         match self._audio_improver.execute(command, job.ctx):
             case Ok(result):
+                choice = _dialogue_choice(setting, result, self._source_rate(job))
                 return TaskResult(
                     TaskStatus.SUCCEEDED if result.created else TaskStatus.REUSED,
-                    warnings=tuple(result.warnings),
-                    facts={"improved_asset_id": result.asset.id},
+                    warnings=(*result.warnings, *((choice.warning,) if choice.warning else ())),
+                    facts=_lineage(result, choice),
+                    payload=choice.use,
                 )
             case Err(error):
                 return _from_error(error)
+
+    def _source_rate(self, job: TaskJob) -> int | None:
+        """The sample rate of the recording's first audio stream, as inspected (never probed)."""
+        found = self._upstream(job, TaskKind.INSPECT, InspectionResult)
+        stream = found.inspection.audio_stream() if found is not None else None
+        return stream.sample_rate if stream is not None else None
 
     def improve_video(self, job: TaskJob) -> TaskResult:
         command = ImproveVideoCommand(
@@ -837,6 +929,9 @@ class ModuleExecutors:
 
     # --- analysis -------------------------------------------------------------------------
     def analyze_audio(self, job: TaskJob) -> TaskResult:
+        """Analysis reads the ORIGINAL recording, never the enhanced asset: word timings are
+        measured once on the source, and the enhanced dialogue is only played when it is proven
+        sample-aligned with it (``_dialogue_choice``), so those timings stay valid 1:1."""
         if self._lacks_audio(job):
             return _NO_AUDIO
         transcription = TranscriptionConfig(
@@ -2122,7 +2217,14 @@ class ModuleExecutors:
             delivery=s.mix_delivery,
             overrides=MixOverrides(bus_gain_db=s.mix_bus_gain_db),
         )
-        match self._audio_mixer.execute(RenderMixCommand(timeline=built, config=config), job.ctx):
+        recordings = tuple(dict.fromkeys((job.id.asset_id, *s.project_assets)))
+        chosen = tuple(
+            d
+            for a in recordings
+            if (d := job.payload_as(TaskId(a, TaskKind.AUDIO_IMPROVEMENT), DialogueSource))
+        )
+        command = RenderMixCommand(timeline=built, config=config, dialogue_sources=chosen)
+        match self._audio_mixer.execute(command, job.ctx):
             case Err(NothingToMix() as nothing):
                 return TaskResult(TaskStatus.SKIPPED_UNAVAILABLE, nothing.user_message)
             case Err(error):
@@ -2146,6 +2248,10 @@ class ModuleExecutors:
                     "master_trim_db": r.master_trim_db,
                     "stems": len(r.stems),
                     "stems_reused": r.reused_stems,
+                    "dialogue_sources": [
+                        {"original_asset_id": d.original_asset_id, "asset_id": d.asset_id}
+                        for d in chosen
+                    ],
                     "errors": len(errors),
                     "warnings": len(warnings),
                 }
