@@ -15,7 +15,7 @@ from media_house.modules.edit_plan_compiler.domain.model import (
     OverlayItem,
     TimelineSpecification,
 )
-from media_house.modules.edit_plan_compiler.domain.timing import fr, rat, sample_at
+from media_house.modules.edit_plan_compiler.domain.timing import fr, frame_at, rat, sample_at
 from media_house.modules.edit_plan_compiler.domain.units import Context, Unit, _facts_of, _reuse
 from media_house.modules.edit_plan_compiler.domain.values import (
     Composite,
@@ -36,7 +36,7 @@ def _beyond(ctx: Context, facts: AssetFacts, first: int, frames: int) -> bool:
     """The file is shorter than the part of it the item plays (frames at the timeline rate)."""
     if facts.duration is None:
         return False
-    return first + frames > round(fr(facts.duration) * ctx.fps) + 1
+    return first + frames > frame_at(fr(facts.duration), ctx.fps) + 1
 
 
 def _rendered_required(ctx: Context) -> IssueClass:

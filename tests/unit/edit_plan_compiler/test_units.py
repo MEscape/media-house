@@ -42,7 +42,8 @@ class TestTransitions:
         by_id = {v.item_id: v for v in spec.video}
         assert by_id["v:pA"].transition_out == t.transition_id
         assert by_id["v:pB"].transition_in == t.transition_id
-        assert (t.start_frame, t.end_frame, t.duration_frames) == (98, 102, 4)
+        # 3.9-4.1 s at 25 fps: 97.5 and 102.5 round half up, keeping all 5 frames of 0.2 s
+        assert (t.start_frame, t.end_frame, t.duration_frames) == (98, 103, 5)
 
     def test_a_baked_clip_holds_no_footage_past_its_own_cut(self) -> None:
         """The rendered VFX file ends exactly where the clip does, so a dissolve cannot read a

@@ -97,7 +97,9 @@ class TestWhatScriptingCannotDo:
 
         gap = next(g for g in expected.gaps if g.operation == "transition.insert")
         assert gap.element_id == "cut:pA>pB" and gap.strategy is Strategy.MANUAL_MARKER
-        assert "dissolve" in gap.detail and "4 frames" in gap.detail and gap.alternatives
+        # 3.9-4.1 s at 25 fps is 97.5-102.5 frames: both ends round half up (98-103), so the
+        # 0.2 s dissolve keeps its 5 frames (half-to-even made it 98-102, one frame short)
+        assert "dissolve" in gap.detail and "5 frames" in gap.detail and gap.alternatives
         marker = next(
             m for m in expected.markers if m.custom.endswith("cut:pA>pB:transition.insert")
         )

@@ -40,6 +40,9 @@ class MediaFact:
     available: bool
     #: The track roles of the clips that play it (graphics, captions, music ...).
     roles: tuple[str, ...]
+    #: Inspection found a variable frame rate: ``frame_rate`` is only nominal, so a source frame
+    #: number derived from exact seconds may not be the frame Resolve plays.
+    frame_rate_variable: bool = False
 
 
 @dataclass(frozen=True, slots=True)

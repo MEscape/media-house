@@ -23,6 +23,7 @@ from media_house.modules.audio_mix_engine.domain.values import (
     Provenance,
     Severity,
 )
+from media_house.shared.types.rounding import rescale
 
 
 @dataclass(frozen=True, slots=True)
@@ -248,8 +249,8 @@ class AudioMixSpecification:
     @property
     def render_samples(self) -> int:
         """The timeline's length in samples of the delivery's rate."""
-        return round(
-            self.timebase.duration_samples * self.render.sample_rate / self.timebase.sample_rate
+        return rescale(
+            self.timebase.duration_samples, self.timebase.sample_rate, self.render.sample_rate
         )
 
     @property

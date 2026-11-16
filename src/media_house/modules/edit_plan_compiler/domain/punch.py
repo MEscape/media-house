@@ -26,7 +26,7 @@ from itertools import pairwise
 
 from media_house.core.domain import Rational
 from media_house.modules.edit_plan_compiler.domain.model import CropKey, Reframe, VideoItem
-from media_house.modules.edit_plan_compiler.domain.timing import fr
+from media_house.modules.edit_plan_compiler.domain.timing import fr, snap
 from media_house.modules.edit_plan_compiler.domain.values import ItemOrigin
 
 #: The point the picture grows from: a talking head's eyes are in the upper half.
@@ -150,7 +150,7 @@ def _stepped(
         nxt = here + (every - rhythm.since)
         if nxt >= duration - _PUNCH_TAIL:
             break
-        nxt = Fraction(round(nxt * fps)) / fps  # on a frame
+        nxt = snap(nxt, fps)  # on a frame
         rhythm.parity ^= 1
         rhythm.count += 1
         rhythm.since = Fraction(0)

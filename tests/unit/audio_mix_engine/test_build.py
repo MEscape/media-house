@@ -258,8 +258,11 @@ class TestTimebase:
         assert frame_to_sample(30, Rational(30000, 1001), 48000) == 48048
         assert frame_to_sample(30 * 1000, Rational(30000, 1001), 48000) == 48048000
 
-    def test_seconds_round_half_to_even_on_the_exact_value(self) -> None:
+    def test_seconds_round_half_up_on_the_exact_value(self) -> None:
         assert seconds_to_sample(Fraction(1, 3), 48000) == 16000
+        # exact half-sample ties go up, the one rule of every timing layer (not half-to-even)
+        assert seconds_to_sample(Fraction(1, 96000), 48000) == 1
+        assert seconds_to_sample(Fraction(5, 96000), 48000) == 3
 
 
 class TestDocument:
