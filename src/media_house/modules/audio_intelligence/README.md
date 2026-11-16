@@ -180,6 +180,18 @@ Layers of meaning, never collapsed into one score:
   measurements' analyzer identity). Words below `AnalysisConfig.suspect_word_confidence` that
   overlap an `impulse` are marked `TimelineWord.suspect` (kept, never deleted). Nothing is
   fabricated.
+* **Recording defects:** `AcousticMeasurements.defects` (measurements document only, not fed
+  into fusion/editing) holds time-local `defect_clipping` (incl. attenuated flat tops),
+  `defect_hum` (50/60 Hz lines), `defect_level_step` (background level jumps),
+  `defect_dropout` (digital zero inside speech) and `defect_click` (isolated spikes; plosives and
+  `impulse` bangs excluded) as `AudioEvent`s with `strength` = severity and the detector's
+  `confidence`, in prepared-audio time (add the audio offset for the source timeline).
+  `infrastructure/defect_localizer.py`, versioned `defects-1`.
+* **Speech activity:** `AcousticConfig.activity_detector` = `adaptive` (production, whole-file
+  floor) or the experimental `local_hysteresis` challenger (`infrastructure/local_activity.py`:
+  3 s local floor, enter/exit hysteresis, fricative rescue, 100 ms bridging), kept off by default
+  until a labelled comparison accepts it (`scripts/speech_quality/bench_detectors.py`; Silero VAD
+  is an optional `vad`-extra comparator behind the `VoiceActivityDetector` port, never a cutter).
 * **Not emotions:** terms are `arousal`, `expressiveness`, `emphasis`, `monotony` (acoustic
   descriptors). No happy/sad/angry, no irony claim; the evidence is kept for later layers.
 
@@ -197,7 +209,7 @@ without non-speech material.
 | Asset (operation) | Identity (fingerprint) |
 | --- | --- |
 | `transcription` | engine version, model, language, alignment, chunking, preparation |
-| `acoustic_measurements` | analyzer versions (pitch/energy/loudness/activity/detectors), `AcousticConfig`, preparation |
+| `acoustic_measurements` | analyzer versions (pitch/energy/loudness/activity/defects/detectors), `AcousticConfig`, preparation |
 | `audio_intelligence` | all of the above + `AnalysisConfig` + `ScoringConfig` + the scorer's identity + every pipeline version (transcription, extraction, measurements, analysis) |
 
 All three documents go through the shared `DerivedDocuments` helper of the Media Library

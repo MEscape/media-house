@@ -9,7 +9,6 @@ source timeline. Missing measurements stay NaN (``null`` in JSON): an unvoiced f
 import math
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from itertools import pairwise
 from pathlib import Path
 from typing import Protocol
 
@@ -26,6 +25,16 @@ from media_house.modules.audio_intelligence.domain.analysis.acoustic import (
 )
 from media_house.modules.audio_intelligence.domain.analysis.config import AcousticConfig
 from media_house.modules.audio_intelligence.domain.analysis.serialization import FRAME_PRECISION
+from media_house.modules.audio_intelligence.infrastructure.defect_localizer import (
+    DEFECTS_VERSION,
+    localize_defects,
+)
+from media_house.modules.audio_intelligence.infrastructure.local_activity import (
+    FRICATIVE_BAND_HZ,
+    LOCAL_ACTIVITY_VERSION,
+    measure_local_activity,
+    smooth_runs,
+)
 from media_house.modules.audio_intelligence.infrastructure.wav_io import read_mono_pcm16
 from media_house.shared.concurrency import CancellationToken
 from media_house.shared.errors import ExternalSystemError
@@ -344,6 +353,18 @@ def measure_energy(
     return rms_db, loudness
 
 
+def measure_band_level(signal: AudioSignal, config: AcousticConfig, frames: int) -> Floats:
+    """Per-frame RMS (dBFS) above the fricative band edge; NaN when the rate cannot carry it."""
+    if signal.sample_rate <= 2.2 * FRICATIVE_BAND_HZ:
+        return np.full(frames, math.nan)
+    sos = dsp.butter(4, FRICATIVE_BAND_HZ, "highpass", fs=signal.sample_rate, output="sos")
+    high = dsp.sosfilt(sos, signal.samples.astype(np.float64))
+    hop = max(1, round(config.hop * signal.sample_rate))
+    centres = ((np.arange(frames) + 0.5) * hop).astype(int)
+    level = _windowed_mean_square(high**2, centres, hop)
+    return np.asarray(np.maximum(10 * np.log10(level + _EPSILON), SILENCE_FLOOR_DB))
+
+
 def measure_activity(
     rms_db: Floats,
     f0: Floats,
@@ -374,20 +395,7 @@ def _smooth_runs(active: NDArray[np.bool_]) -> NDArray[np.bool_]:
     Only runs enclosed by the other state are changed; the start and end of the audio stay as
     measured.
     """
-    result = active.copy()
-    for value, max_length in ((False, _MAX_GAP_FRAMES), (True, _MIN_RUN_FRAMES - 1)):
-        boundaries = np.concatenate(
-            ([0], np.flatnonzero(np.diff(result.astype(np.int8))) + 1, [len(result)]),
-        )
-        for start, end in pairwise(boundaries.tolist()):
-            if (
-                bool(result[start]) is value
-                and end - start <= max_length
-                and 0 < start < len(result)
-                and end < len(result)
-            ):
-                result[start:end] = not value
-    return result
+    return smooth_runs(active, _MAX_GAP_FRAMES, _MIN_RUN_FRAMES - 1)
 
 
 def _round_columns(columns: dict[str, Floats]) -> dict[str, Floats]:
@@ -409,12 +417,16 @@ class AcousticExtractor:
         self._max_workers = max_workers
 
     def identity(self, config: AcousticConfig) -> dict[str, str]:
-        _ = config
         found = {
             "pitch": self._pitch.identity,
             "energy": ENERGY_VERSION,
             "loudness": LOUDNESS_VERSION,
-            "activity": ACTIVITY_VERSION,
+            "activity": (
+                ACTIVITY_VERSION
+                if config.activity_detector == "adaptive"
+                else LOCAL_ACTIVITY_VERSION
+            ),
+            "defects": DEFECTS_VERSION,
         }
         found.update({f"detector:{d.name}": d.version for d in self._detectors})
         return found
@@ -441,7 +453,19 @@ class AcousticExtractor:
             detected = [event for job in detector_jobs for event in job.result()]
         cancellation.raise_if_cancelled()
 
-        speech = measure_activity(rms_db, pitch.f0, pitch.confidence, config)
+        if config.activity_detector == "adaptive":
+            speech = measure_activity(rms_db, pitch.f0, pitch.confidence, config)
+        else:
+            band = measure_band_level(signal, config, frames)
+            speech = measure_local_activity(rms_db, band, pitch.f0, pitch.confidence, config)
+        defects = localize_defects(
+            signal.samples,
+            signal.sample_rate,
+            rms_db,
+            speech,
+            config.hop,
+            transients=[e for e in detected if e.kind == IMPULSE],
+        )
         columns = _round_columns(
             {
                 "f0": pitch.f0,
@@ -466,6 +490,7 @@ class AcousticExtractor:
             frames=frames,
             voiced=int(np.isfinite(pitch.f0).sum()),
             speech=int(speech.sum()),
+            defects=len(defects),
             pitch=self._pitch.identity,
         )
         return AcousticMeasurements(
@@ -474,6 +499,7 @@ class AcousticExtractor:
             parameters=pitch.parameters,
             events=tuple(sorted(detected, key=lambda e: (e.start, e.kind))),
             warnings=pitch.warnings,
+            defects=tuple(defects),
         )
 
 
