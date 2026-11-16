@@ -87,6 +87,8 @@ class CutReviewView(QWidget):
         self.summary = label("", "muted", wrap=True)
         self.orphaned = label("", wrap=True)
         self.orphaned.hide()
+        self.inexact = label("", wrap=True)
+        self.inexact.hide()
 
         self.items = table(ITEM_COLUMNS, "Proposed cuts, pending first")
         self.history = table(HISTORY_COLUMNS, "Verdicts per plan version")
@@ -157,6 +159,7 @@ class CutReviewView(QWidget):
         root.addWidget(self.error)
         root.addWidget(self.summary)
         root.addWidget(self.orphaned)
+        root.addWidget(self.inexact)
         root.addWidget(split, 1)
 
         for key, slot in (
@@ -247,6 +250,11 @@ class CutReviewView(QWidget):
                 "Verdicts that no longer match a proposed cut (ignored): "
                 + "; ".join(f"{key}: {why}" for key, why in orphaned),
             )
+        # an old plan that does not store its request replays with defaults: say so
+        inexact = queue.inexact if queue else ""
+        self.inexact.setVisible(bool(inexact))
+        if inexact:
+            set_status(self.inexact, WARN, inexact)
 
     def _show_item(self, item: ReviewItem | None) -> None:
         queue = self._vm.queue

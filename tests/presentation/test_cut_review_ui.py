@@ -117,6 +117,16 @@ def test_restore_forgets_a_verdict_and_a_stale_one_is_warned(
     assert p.cell(1, 0) == "pending (verdict stale)"
 
 
+def test_an_old_plan_that_cannot_be_replayed_exactly_is_warned(
+    qtbot: QtBot, jobs: UiJobRunner, tmp_path: Path, page: Page
+) -> None:
+    assert not page.view.inexact.isVisibleTo(page.view)
+    old = replace(queue(item()), inexact="this plan does not store how it was made")
+    p = Page(qtbot, jobs, tmp_path, Queues(old))
+
+    assert p.view.inexact.isVisibleTo(p.view) and "how it was made" in p.view.inexact.text()
+
+
 def test_keys_navigate_play_and_decide(qtbot: QtBot, page: Page) -> None:
     view = page.view
     view.show()
