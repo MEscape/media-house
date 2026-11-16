@@ -14,6 +14,9 @@ from media_house.modules.control_center.presentation import strings
 from media_house.modules.control_center.presentation.viewmodels.brief_to_cut_viewmodel import (
     BriefToCutViewModel,
 )
+from media_house.modules.control_center.presentation.viewmodels.cut_review_viewmodel import (
+    CutReviewViewModel,
+)
 from media_house.modules.control_center.presentation.viewmodels.pipeline_viewmodel import (
     AiStatusSnapshotLike,
     PipelineViewModel,
@@ -43,6 +46,7 @@ from media_house.modules.control_center.presentation.viewmodels.thumbnail_viewmo
 from media_house.modules.control_center.presentation.views.brief_to_cut_view import (
     BriefToCutView,
 )
+from media_house.modules.control_center.presentation.views.cut_review_view import CutReviewView
 from media_house.modules.control_center.presentation.views.pipeline_view import PipelineView
 from media_house.modules.control_center.presentation.views.project_workspace_view import (
     ProjectWorkspaceView,
@@ -80,7 +84,9 @@ class ControlCenterUiContributor:
         projects: Callable[[], ProjectWorkspaceViewModel] | None = None,
         ai_status: Callable[[], AiStatusSnapshotLike | None] | None = None,
         studio: Callable[[], tuple[StudioViewModel, ReactionsViewModel]] | None = None,
+        cut_review: Callable[[], CutReviewViewModel] | None = None,
     ) -> None:
+        self._cut_review_factory = cut_review
         self._studio_factory = studio
         self._resolve_factory = resolve
         self._sounds_factory = sounds
@@ -194,6 +200,17 @@ class ControlCenterUiContributor:
                 description="Review timelines, resolve feedback and authorize export",
             )
         )
+        if self._cut_review_factory is not None:
+            registry.add_view(
+                ViewContribution(
+                    "control_center.cut_review",
+                    "Cut review",
+                    self._cut_review_view,
+                    group="Finish",
+                    order=5,
+                    description="Hear each proposed cut in context and accept, reject or adjust it",
+                )
+            )
         registry.add_view(
             ViewContribution(
                 "control_center.thumbnail",
@@ -287,6 +304,14 @@ class ControlCenterUiContributor:
                     lambda _rows: self._preselect(view.anchor, anchor),
                     Qt.ConnectionType.SingleShotConnection,
                 )
+        viewmodel.load()
+        return view
+
+    def _cut_review_view(self) -> CutReviewView:
+        assert self._cut_review_factory is not None  # noqa: S101 - registered only when given
+        viewmodel = self._cut_review_factory()
+        view = CutReviewView(viewmodel)
+        self._bind_project_recording(view, view.recording)
         viewmodel.load()
         return view
 

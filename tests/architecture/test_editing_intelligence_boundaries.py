@@ -6,7 +6,8 @@
   library, and no use of the owners' analysers (it only READS their stored results).
 * It names no timeline backend and depends on no module that does not exist yet. The pacing
   analysis is a real input, read through its catalog.
-* Only the pipeline (and the composition root) depend on it.
+* Only the pipeline, the desktop control center (cut review) and the composition root depend on
+  it.
 """
 
 import re
@@ -186,8 +187,12 @@ def test_no_empty_package_reserves_the_name_of_a_module_that_does_not_exist_yet(
     assert present.isdisjoint(unbuilt)
 
 
-def test_only_the_pipeline_and_the_composition_root_depend_on_editing() -> None:
-    allowed = ("media_house.modules.media_pipeline", "media_house.bootstrap")
+def test_only_the_pipeline_the_control_center_and_the_composition_root_depend_on_editing() -> None:
+    allowed = (
+        "media_house.modules.media_pipeline",
+        "media_house.modules.control_center",  # desktop cut review: contracts only
+        "media_house.bootstrap",
+    )
     offenders = [
         name
         for name, info in scan(SRC).items()
