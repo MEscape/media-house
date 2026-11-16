@@ -131,7 +131,17 @@ soft preference.
 `ManualOverride(decision_id, KEEP|CUT, note)` (decision ids are `dec:<asset index>:<unit id>`) replaces the automatic
 decision, is marked `origin=manual`, and is **carried through replans** of the same recordings and profile unless the
 caller replaces it or sets `carry_overrides=False`. If a manual decision removes something the story needs, the
-validation warns; it does not overrule the person.
+validation warns; it does not overrule the person. `SHORTEN` keeps the sentence and authorizes its trims, even in a
+protected pause; `KEEP` keeps the sentence and the pause before it whole (no trim).
+
+**Protected and proposed removals.** Heard laughter, speech the transcript missed and a person's `KEEP` are never
+cut into. A pause before an emphasis or payoff keeps a short beat (the chosen style, no approval needed). A removal
+that is `needs_review` (a trim, or a whole-sentence cut) is a **proposal**: `Trim.applied=False`, or the sentence kept
+with `Decision.proposal=cut`; the placements keep playing it. It runs when a person's `ReviewApproval` approves (or
+adjusts) it, keyed by `Trim.key` / `Decision.review_key` (recording, exact range, kind) and fingerprinted with
+`Provenance.inputs_fingerprint` (a verdict on changed evidence is ignored and reported), or when
+`EditConfig.accept_review_trims` accepts every proposal (`review="accepted by run policy"`). `EditReviewer`
+(`ReviewEdit`) records approve / reject / adjust / restore by replanning; verdicts are carried like overrides.
 
 The plan is a derived Media Library document of the first recording (`document_type: edit_plan`). Its fingerprint
 covers the story (id, version and every fact the editor reads), the identity of every analysis used, the whole

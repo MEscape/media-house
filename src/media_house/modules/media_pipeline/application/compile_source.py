@@ -15,7 +15,13 @@ from media_house.modules.edit_plan_compiler.application.contracts import (
     SourceSection,
     TimelineSource,
 )
-from media_house.modules.editing_intelligence.application.contracts import EditPlan, TrackKind
+from media_house.modules.editing_intelligence.application.contracts import (
+    Action,
+    EditPlan,
+    Executability,
+    Origin,
+    TrackKind,
+)
 from media_house.modules.media_pipeline.application.edit_view import EditView, fr, rat
 
 
@@ -99,7 +105,39 @@ def timeline_source(view: EditView, plan: EditPlan | None) -> TimelineSource:
             )
             for b in view.bridges
         ),
+        pending_proposals=0 if plan is None else _pending(plan),
+        unapproved_edits=() if plan is None else _unapproved(plan),
     )
+
+
+def _pending(plan: EditPlan) -> int:
+    """Removals the plan only proposes: its placements still play their material."""
+    return sum(
+        (d.proposal is not None and not d.review)
+        + sum(not t.applied and not t.review for t in d.trims)
+        for d in plan.decisions
+    )
+
+
+def _unapproved(plan: EditPlan) -> tuple[str, ...]:
+    """Removals the placements execute that needed review and that nobody settled (a person's
+    verdict, a person's shorten or the run policy). A plan made before review existed applied
+    every trim and cut: compiling it would run them unchecked."""
+    out: list[str] = []
+    for d in plan.decisions:
+        if (
+            d.action is Action.CUT
+            and d.origin is Origin.AUTOMATIC
+            and d.executability is Executability.NEEDS_REVIEW
+            and not d.review
+        ):
+            out.append(f"{d.decision_id}: the cut was not approved")
+        out.extend(
+            f"{d.decision_id}: the trim {t.key} was not approved"
+            for t in d.trims
+            if t.applied and t.executability is not Executability.EXECUTABLE and not t.review
+        )
+    return tuple(out)
 
 
 __all__ = ["timeline_source"]

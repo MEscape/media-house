@@ -353,6 +353,9 @@ class EditConfig:
     #: right before the greeting (else after the hook), the outro as the last clip.
     intro_asset_id: str | None = None
     outro_asset_id: str | None = None
+    #: Run policy: apply every removal that needs review (trims and whole-sentence cuts) without a
+    #: person's verdict, recorded as accepted by run policy. Off: proposals until approved.
+    accept_review_trims: bool = False
 
     def resolve(self, story_format: str) -> EditingProfile:
         if isinstance(self.profile, EditingProfile):
@@ -395,4 +398,5 @@ class EditConfig:
             "excerpt": None if self.excerpt is None else list(self.excerpt),
             "excerpt_mode": self.excerpt_mode.value,
             "bookends": [self.intro_asset_id, self.outro_asset_id],
+            "accept_review_trims": self.accept_review_trims,
         }

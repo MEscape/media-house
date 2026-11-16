@@ -178,10 +178,11 @@ def test_sections_the_pacing_analysis_wants_tightened_are_proposed_for_cutting_f
     default = edit(st, rec, config)
     advised = edit(st, rec, config, pacing=prefer_sensor)
 
-    assert decision(default, "dec:0:u002").action is Action.CUT  # later sections go first
-    assert decision(default, "dec:0:u001").action is Action.KEEP
-    assert decision(advised, "dec:0:u001").action is Action.CUT
-    assert decision(advised, "dec:0:u002").action is Action.KEEP
+    # proposals: the sentences still play until a person approves the cut
+    assert decision(default, "dec:0:u002").proposal is Action.CUT  # later sections go first
+    assert decision(default, "dec:0:u001").proposal is None
+    assert decision(advised, "dec:0:u001").proposal is Action.CUT
+    assert decision(advised, "dec:0:u002").proposal is None
     assert decision(advised, "dec:0:u001").executability is Executability.NEEDS_REVIEW
 
 

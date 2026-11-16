@@ -21,9 +21,14 @@ from media_house.modules.content_intelligence.application.contracts import (
     TaskTextGenerator,
 )
 from media_house.modules.continuity_intelligence.application.contracts import ContinuityCatalog
-from media_house.modules.editing_intelligence.application.contracts import EditCatalog, EditPlanner
+from media_house.modules.editing_intelligence.application.contracts import (
+    EditCatalog,
+    EditPlanner,
+    EditReviewer,
+)
 from media_house.modules.editing_intelligence.application.plan_edit import Advisors, PlanEdit
 from media_house.modules.editing_intelligence.application.results import EditResults
+from media_house.modules.editing_intelligence.application.review_edit import ReviewEdit
 from media_house.modules.editing_intelligence.infrastructure.llm_advisors import (
     LlmContinuityAdvisor,
     LlmCoverageAdvisor,
@@ -64,6 +69,7 @@ class EditingIntelligenceModule:
             ),
         )
         container.register_factory(EditPlanner, lambda c: c.resolve(PlanEdit))
+        container.register_factory(EditReviewer, lambda c: ReviewEdit(c.resolve(PlanEdit)))
         container.register_factory(EditResults, lambda c: EditResults(c.resolve(MediaLibrary)))
         container.register_factory(EditCatalog, lambda c: c.resolve(EditResults))
 

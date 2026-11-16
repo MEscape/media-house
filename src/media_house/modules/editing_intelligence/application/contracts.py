@@ -20,6 +20,12 @@ media, never builds a timeline for a tool and never names one: a later stage com
 Stored plans are read without recomputation through ``EditCatalog``; ``created`` is ``False`` when
 the identical plan already existed. A person's decisions go in ``PlanEditCommand.overrides`` and are
 carried through every later replan.
+
+A removal that is not safe to run unreviewed (``Executability.NEEDS_REVIEW``) is a PROPOSAL: a
+``Trim`` with ``applied=False``, or a sentence kept with ``Decision.proposal == Action.CUT``. The
+timeline plays its material until a person's verdict approves it (``EditReviewer``, keyed by
+``Trim.key`` / ``Decision.review_key``) or the run policy accepts every proposal
+(``EditConfig.accept_review_trims``).
 """
 
 from typing import Protocol
@@ -33,6 +39,7 @@ from media_house.modules.editing_intelligence.application.plan_edit import (
     PlanEditCommand,
     PlanEditError,
 )
+from media_house.modules.editing_intelligence.application.review_edit import ReviewEditCommand
 from media_house.modules.editing_intelligence.domain.errors import (
     EditingIntelligenceError,
     InvalidEditConfig,
@@ -68,6 +75,7 @@ from media_house.modules.editing_intelligence.domain.model import (
     PacingNote,
     Placement,
     Provenance,
+    ReviewApproval,
     ShortPart,
     Signal,
     SourceRange,
@@ -114,6 +122,7 @@ from media_house.modules.editing_intelligence.domain.values import (
     PlacementRole,
     PlanState,
     Precision,
+    ReviewVerdict,
     Severity,
     SignalBasis,
     SignalName,
@@ -132,6 +141,16 @@ class EditPlanner(Protocol):
 
     def execute(
         self, command: PlanEditCommand, ctx: JobContext
+    ) -> Result[EditResult, PlanEditError]: ...
+
+
+class EditReviewer(Protocol):
+    """Record a person's verdict on one proposed removal (approve, reject, adjust, restore).
+
+    Replans with the verdict and returns the new plan version; the old plan stays as it was."""
+
+    def execute(
+        self, command: ReviewEditCommand, ctx: JobContext
     ) -> Result[EditResult, PlanEditError]: ...
 
 
@@ -189,6 +208,7 @@ __all__ = [
     "EditPlan",
     "EditPlanner",
     "EditResult",
+    "EditReviewer",
     "EditingIntelligenceError",
     "EditingProfile",
     "EffectIntent",
@@ -218,6 +238,9 @@ __all__ = [
     "PlanState",
     "Precision",
     "Provenance",
+    "ReviewApproval",
+    "ReviewEditCommand",
+    "ReviewVerdict",
     "Severity",
     "ShortPart",
     "ShotChoice",
