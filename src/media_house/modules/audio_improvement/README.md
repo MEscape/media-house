@@ -48,6 +48,7 @@ result = improver.execute(ImproveAudioCommand(asset_id, profile="youtube",
 result.value.asset            # the improved audio (derived asset of the source)
 result.value.provenance       # what was done, per stage, plus the MEASURED loudness of the result
 result.value.analysis_before / .analysis_after / .checks / .warnings
+result.value.delivery         # the binding gate: accepted / rejected (reasons) / bypassed (clean)
 read_provenance(asset.metadata)   # the same facts for any asset, without calling this module
 ```
 
@@ -104,8 +105,13 @@ public contract.
   after a restart).
 * Engines are deterministic (identical bytes for identical input), tested.
 * Time is preserved to the sample: the working format keeps the source sample rate, no engine may
-  shift or trim (tested per engine; FFmpeg's `afftdn` latency is compensated explicitly), and the
-  stage guard reverts any stage that changes the duration. A video whose audio starts after the
+  shift or trim (tested per engine; FFmpeg's `afftdn` latency is measured with an impulse probe on
+  the installed FFmpeg and compensated, the fixed 25 ms only as a recorded fallback), the stage
+  guard reverts any stage that changes the duration, and the result's shift against the source is
+  measured by cross-correlation (`sample_aligned` check).
+* Every delivery check is required: a failed or unmeasurable one REJECTS the result for automatic
+  delivery (still registered, marked rejected with the reasons); clean media that only needed
+  mastering is BYPASSED. Consumers keep the original unless `delivery.accepted`. A video whose audio starts after the
   container origin gets that offset as explicit leading silence, reported as
   `provenance.leading_pad_seconds`, so WhisperX/Audio Intelligence timestamps stay valid.
 
