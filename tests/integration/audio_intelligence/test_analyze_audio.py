@@ -418,7 +418,12 @@ def test_video_audio_offset_keeps_acoustics_and_words_in_sync(env: Env) -> None:
     assert 0.3 < offset < 0.7
     assert timeline.track.origin == pytest.approx(offset)
     word = timeline.words[0]
-    assert word.start == pytest.approx(0.5 + offset)
+    # The recogniser's time (0.5 s into the audio) lands at 0.5 + offset on the source clock.
+    assert word.word.raw_start == pytest.approx(0.5 + offset)
+    # The tone runs straight into the word, so snapping pulls the start back onto it by at
+    # most ``snap_max_lead`` (0.3 s), still on the source clock and never before the audio.
+    assert word.start == pytest.approx(0.5 + offset - 0.3)
+    assert word.start >= timeline.track.origin
     middle = timeline.acoustic_at((word.start + word.end) / 2)
     assert middle is not None
     assert middle.voiced  # the tone IS there at the word's SOURCE time
