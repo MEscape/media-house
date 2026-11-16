@@ -133,3 +133,33 @@ class SpeakerDiarizer(Protocol):
         Raises ``ExternalSystemError`` for a failure of the model runtime.
         """
         ...
+
+
+@dataclass(frozen=True, slots=True)
+class SpeechRegion:
+    """Speech found by a voice-activity detector, in seconds from the start of the audio."""
+
+    start: float
+    end: float
+
+
+class VoiceActivityDetector(Protocol):
+    """A speech/no-speech classifier used as comparison EVIDENCE (benchmarks, review).
+
+    Its regions never become cuts on their own: they are not wired into the editing pipeline.
+    """
+
+    def identity(self) -> dict[str, str]:
+        """``{name: version}`` of the engine, model and fixed settings. Cheap: loads nothing."""
+        ...
+
+    def unavailable(self) -> str | None:
+        """Why it cannot run now (``not_available``: package or bundled model missing)."""
+        ...
+
+    def detect(self, audio: Path, cancellation: CancellationToken) -> tuple[SpeechRegion, ...]:
+        """Blocking. Deterministic for the same file and identity.
+
+        Raises ``ExternalSystemError`` for a failure of the model runtime.
+        """
+        ...
