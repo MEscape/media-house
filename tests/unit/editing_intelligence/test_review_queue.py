@@ -5,7 +5,10 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from media_house.modules.editing_intelligence.application.plan_edit import PlanEditCommand
+from media_house.modules.editing_intelligence.application.plan_edit import (
+    UNKNOWN_REQUEST,
+    PlanEditCommand,
+)
 from media_house.modules.editing_intelligence.application.results import EditResults
 from media_house.modules.editing_intelligence.application.review_edit import (
     ReviewEdit,
@@ -17,8 +20,17 @@ from media_house.modules.editing_intelligence.application.review_queue import (
     ReviewQueue,
 )
 from media_house.modules.editing_intelligence.domain.model import EditPlan
-from media_house.modules.editing_intelligence.domain.profile import EditConfig
-from media_house.modules.editing_intelligence.domain.values import ReviewVerdict
+from media_house.modules.editing_intelligence.domain.profile import (
+    CoverWish,
+    EditConfig,
+    TargetDuration,
+)
+from media_house.modules.editing_intelligence.domain.values import (
+    DurationMode,
+    PlacementRole,
+    ReviewVerdict,
+    TrackKind,
+)
 from media_house.shared.errors import Err, Ok
 from tests.support.asset_dto import make_asset
 from tests.unit.editing_intelligence.test_plan_edit import CTX, Catalog, Rig, duck
@@ -173,3 +185,84 @@ def test_a_verdict_given_again_after_a_restore_becomes_the_newest_plan(tmp_path:
 
     assert versions == [2, 3, 4]  # every verdict is a new version, even one seen before
     assert [a.verdict for a in carried.plan.approvals] == [ReviewVerdict.REJECT]
+
+
+RUN = EditConfig(
+    profile="talking_head",
+    target=TargetDuration(high=30.0, mode=DurationMode.SOFT),
+    excerpt=(12.0, 20.0),
+    accept_review_trims=True,
+    cover_wishes=(
+        CoverWish(
+            footage_asset_id="a1", over_asset_id="a1", over_start=0.5, over_end=2.0, note="wish"
+        ),
+    ),
+)
+
+
+def played(plan: EditPlan) -> list[tuple[float, float]]:
+    """The recording's moments the main sound plays, merged."""
+    spans = sorted(
+        (p.source.start.value, p.source.end.value)
+        for p in plan.track(TrackKind.AUDIO)
+        if p.role is PlacementRole.MAIN
+    )
+    out: list[tuple[float, float]] = []
+    for start, end in spans:
+        if out and start <= out[-1][1] + 1e-9:
+            out[-1] = (out[-1][0], max(out[-1][1], end))
+        else:
+            out.append((start, end))
+    return out
+
+
+def test_a_verdict_replans_with_the_runs_own_settings_and_changes_only_that_removal(
+    tmp_path: Path,
+) -> None:
+    rig = Rig(tmp_path)
+    first = rig.plan(config=RUN, reframing_target="9:16", use_continuity=False).plan
+    queue = ListReviewItems(EditResults(duck(rig.library)), duck(rig.audio))
+    listed = queue.execute("a1")
+    assert isinstance(listed, Ok) and listed.value is not None
+    assert listed.value.inexact == ""
+    command = listed.value.command
+    assert command.config == RUN and command.reframing_target == "9:16"
+    assert not command.use_continuity
+    trim = next(t for d in first.decisions for t in d.trims)
+    assert trim.applied  # the run policy accepted it
+
+    rejected = ReviewEdit(rig.edit).execute(
+        ReviewEditCommand(command, trim.key, ReviewVerdict.REJECT), CTX
+    )
+
+    assert isinstance(rejected, Ok)
+    second = rejected.value.plan
+    assert second.plan_version == first.plan_version + 1 and second.request == first.request
+    # every other decision and removal is as it was; the rejected trim plays again (its sentence
+    # is kept whole instead of shortened)
+    owner = next(d.decision_id for d in first.decisions if trim in d.trims)
+    assert [
+        (d.decision_id, d.action, d.subject) for d in second.decisions if d.decision_id != owner
+    ] == [(d.decision_id, d.action, d.subject) for d in first.decisions if d.decision_id != owner]
+    trims = {t.key: t for d in second.decisions for t in d.trims}
+    assert not trims[trim.key].applied and trims[trim.key].review == "rejected by a person"
+    assert [t for d in first.decisions for t in d.trims if t.key != trim.key] == [
+        t for d in second.decisions for t in d.trims if t.key != trim.key
+    ]
+    gap = (trim.range.start.value, trim.range.end.value)
+    before, after = played(first), played(second)
+    assert gap not in before and len(after) == len(before) - 1
+    assert sum(e - s for s, e in after) == sum(e - s for s, e in before) + (gap[1] - gap[0])
+    assert [p for p in second.placements if p.track is not TrackKind.AUDIO] != [] and [
+        (p.track, p.role, p.source) for p in second.placements if p.role is PlacementRole.COVER
+    ] == [(p.track, p.role, p.source) for p in first.placements if p.role is PlacementRole.COVER]
+
+
+def test_a_plan_stored_without_its_request_replans_what_it_states_and_says_so() -> None:
+    plan = replace(plan_of(unconfirmed()), request=None)
+
+    queue = queue_of(plan)
+
+    assert queue.inexact == UNKNOWN_REQUEST
+    assert queue.command.config == EditConfig(profile=plan.profile)
+    assert queue.command.story_format == plan.story.target_format

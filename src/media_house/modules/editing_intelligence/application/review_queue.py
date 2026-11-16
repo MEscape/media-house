@@ -15,7 +15,10 @@ from typing import Protocol
 from media_house.modules.audio_intelligence.application.contracts import (
     AudioIntelligenceTimeline,
 )
-from media_house.modules.editing_intelligence.application.plan_edit import PlanEditCommand
+from media_house.modules.editing_intelligence.application.plan_edit import (
+    PlanEditCommand,
+    replan_command,
+)
 from media_house.modules.editing_intelligence.domain.errors import InvalidEditDocument
 from media_house.modules.editing_intelligence.domain.model import (
     Decision,
@@ -24,7 +27,6 @@ from media_house.modules.editing_intelligence.domain.model import (
     SourceRange,
     Trim,
 )
-from media_house.modules.editing_intelligence.domain.profile import EditConfig
 from media_house.modules.editing_intelligence.domain.values import (
     Action,
     Executability,
@@ -132,8 +134,11 @@ class ReviewQueue:
     history: tuple[VerdictRecord, ...]
     #: Verdicts of this plan that match no removal any more: (key, why).
     orphaned: tuple[tuple[str, str], ...]
-    #: Replans the plan under review (``ReviewEditCommand.plan``).
+    #: Replans the plan under review (``ReviewEditCommand.plan``) with its stored request.
     command: PlanEditCommand
+    #: Why ``command`` cannot replan the plan exactly (an old plan without its stored request);
+    #: empty: a verdict changes only the removal it is given on.
+    inexact: str = ""
 
 
 class ListReviewItems:
@@ -159,7 +164,8 @@ class ListReviewItems:
             key=lambda i: (not i.pending, i.asset_id, i.start, i.key),
         )
         known = {i.key for i in items}
-        assets = stored.metadata.get("assets", "")
+        assets = tuple(a for a in str(stored.metadata.get("assets", "")).split(",") if a)
+        command, inexact = replan_command(plan, assets or (asset_id,))
         return Ok(
             ReviewQueue(
                 plan_asset_id=stored.id,
@@ -168,15 +174,8 @@ class ListReviewItems:
                 items=tuple(items),
                 history=history.value,
                 orphaned=tuple((k, why) for k, why in sorted(stale.items()) if k not in known),
-                # shortcut: replans with the plan's recordings, story format and profile only; a
-                # run's own target, excerpt or cover wishes are not stored on the plan, so a plan
-                # made with them replans without them. Upgrade when the plan stores its EditConfig.
-                command=PlanEditCommand(
-                    tuple(a for a in str(assets).split(",") if a) or (asset_id,),
-                    config=EditConfig(profile=plan.profile),
-                    story_format=plan.story.target_format,
-                    project_id=plan.project_id,
-                ),
+                command=command,
+                inexact=inexact,
             )
         )
 

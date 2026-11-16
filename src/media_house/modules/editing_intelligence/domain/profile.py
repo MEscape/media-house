@@ -428,6 +428,7 @@ class EditConfig:
                     w.over_end,
                     w.footage_start,
                     w.max_seconds,
+                    w.note,  # the placement's rationale quotes it
                 ]
                 for w in self.cover_wishes
             ],

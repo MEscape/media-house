@@ -157,6 +157,9 @@ adjusts) it, keyed by `Trim.key` / `Decision.review_key` (recording, exact range
 `Provenance.inputs_fingerprint` (a verdict on changed evidence is ignored and reported), or when
 `EditConfig.accept_review_trims` accepts every proposal (`review="accepted by run policy"`). `EditReviewer`
 (`ReviewEdit`) records approve / reject / adjust / restore by replanning; verdicts are carried like overrides.
+The plan stores how it was asked for (`EditPlan.request`: the whole `EditConfig`, story format, recordings and input
+switches), so the review queue's command replans exactly that request and a verdict changes only its removal. A plan
+stored before requests were recorded replans with its profile and story format only; `ReviewQueue.inexact` says so.
 
 The plan is a derived Media Library document of the first recording (`document_type: edit_plan`). Its fingerprint
 covers the story (id, version and every fact the editor reads), the identity of every analysis used, the whole
