@@ -7,6 +7,8 @@ then update the snapshot here in the same commit.
 
 from media_house.modules.audio_intelligence.domain.analysis import config, features, scoring
 from media_house.modules.audio_intelligence.infrastructure import acoustic_extractor as extractor
+from media_house.modules.audio_intelligence.infrastructure import defect_localizer as defects
+from media_house.modules.audio_intelligence.infrastructure import local_activity as local
 
 
 def test_extractor_constants_are_pinned_to_the_analyzer_versions() -> None:
@@ -51,6 +53,67 @@ def test_extractor_constants_are_pinned_to_the_analyzer_versions() -> None:
         "voiced_activity_margin_db": 3.0,
         "impulse": ("transient-1", 0.005, 0.3, 20.0, 12.0, 40.0, 6.0, 1.0, -50.0, 6, 8, 16, 12.0),
     }
+
+
+def test_challenger_activity_constants_are_pinned_to_its_version() -> None:
+    assert (
+        local.LOCAL_ACTIVITY_VERSION,
+        local._FLOOR_WINDOW_S,
+        local._FLOOR_PERCENTILE,
+        local._EXIT_MARGIN_DB,
+        local._VOICED_MARGIN_DB,
+        local._MIN_ACTIVE_DBFS,
+        local.FRICATIVE_BAND_HZ,
+        local._RESCUE_MARGIN_DB,
+        local._RESCUE_MAX_S,
+        local._MAX_BRIDGE_S,
+        local._MIN_SPEECH_S,
+    ) == ("local-hysteresis-1", 3.0, 10.0, 5.0, 3.0, -70.0, 2500.0, 8.0, 0.3, 0.1, 0.06)
+
+
+def test_defect_constants_are_pinned_to_the_defects_version() -> None:
+    pinned = {
+        name: value
+        for name, value in vars(defects).items()
+        if name.startswith(("_CLIP", "_HUM", "_STEP", "_DROPOUT", "_CLICK"))
+    }
+    assert (defects.DEFECTS_VERSION, pinned) == (
+        "defects-1",
+        {
+            "_CLIP_MIN_PEAK": 0.01,
+            "_CLIP_BIN": 0.01,
+            "_CLIP_FLAT_RATIO": 5.0,
+            "_CLIP_MIN_SAMPLES": 16,
+            "_CLIP_MIN_RUN": 3,
+            "_CLIP_FULL_SCALE": 0.99,
+            "_CLIP_MERGE_S": 0.05,
+            "_HUM_WINDOW_S": 1.0,
+            "_HUM_HOP_S": 0.5,
+            "_HUM_MAINS": (50.0, 60.0),
+            "_HUM_HARMONICS": 4,
+            "_HUM_PROMINENCE_DB": 10.0,
+            "_HUM_MIN_LINES": 2,
+            "_HUM_MIN_LINE_DBFS": -80.0,
+            "_HUM_MIN_WINDOWS": 2,
+            "_HUM_BLOCK": 64,
+            "_STEP_DB": 8.0,
+            "_STEP_CONTEXT_S": 0.5,
+            "_STEP_MAX_GAP_S": 0.5,
+            "_STEP_MIN_DBFS": -100.0,
+            "_DROPOUT_LEVEL": 2.0 / 32768.0,
+            "_DROPOUT_MIN_S": 0.005,
+            "_DROPOUT_MAX_S": 0.2,
+            "_DROPOUT_CONTEXT_S": 0.06,
+            "_DROPOUT_EDGE_S": 0.002,
+            "_DROPOUT_EDGE_DBFS": -40.0,
+            "_CLICK_BLOCK_S": 0.01,
+            "_CLICK_RATIO": 12.0,
+            "_CLICK_MIN": 0.02,
+            "_CLICK_MAX_S": 0.001,
+            "_CLICK_ISOLATION_S": 0.005,
+            "_CLICK_ISOLATION_RATIO": 10.0,
+        },
+    )
 
 
 def test_analysis_constants_are_pinned_to_the_analysis_version() -> None:

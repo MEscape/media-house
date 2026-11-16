@@ -28,7 +28,10 @@ from media_house.shared.errors import InvariantViolation
 
 MEASUREMENTS_OPERATION = "acoustic_measurements"
 #: Bump when frame extraction changes in a way that alters measured values.
-MEASUREMENTS_VERSION = 1
+#: 2: time-local recording defects stored with the measurements.
+MEASUREMENTS_VERSION = 2
+#: Selectable speech-activity methods (``AcousticConfig.activity_detector``).
+ACTIVITY_DETECTORS = frozenset({"adaptive", "local_hysteresis"})
 ANALYSIS_OPERATION = "audio_intelligence"
 #: Bump when the derivation pipeline (baselines, events, features, fusion) changes.
 #: 2: word edges snapped to measured speech (aligners stretch a word across the next pause).
@@ -49,6 +52,9 @@ class AcousticConfig:
     loudness_window: float = 0.4
     #: Speech activity = RMS this far above the estimated noise floor.
     activity_margin_db: float = 10.0
+    #: Speech-activity method: ``adaptive`` (production: whole-file floor) or the experimental
+    #: ``local_hysteresis`` challenger (sliding floor, hysteresis, durations, fricative rescue).
+    activity_detector: str = "adaptive"
 
     def __post_init__(self) -> None:
         if not 0.005 <= self.hop <= 0.1:
@@ -64,6 +70,8 @@ class AcousticConfig:
             raise InvariantViolation("Loudness window must be positive")
         if self.activity_margin_db < 0:
             raise InvariantViolation("Activity margin must not be negative")
+        if self.activity_detector not in ACTIVITY_DETECTORS:
+            raise InvariantViolation(f"Unknown activity detector {self.activity_detector!r}")
 
     def to_config(self) -> dict[str, JsonValue]:
         """Every field, so a new setting can never be missing from the processing identity."""

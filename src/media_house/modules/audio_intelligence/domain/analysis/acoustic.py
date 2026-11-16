@@ -27,6 +27,21 @@ NONVERBAL_KINDS = frozenset(
     {LAUGHTER, BREATH, IMPULSE, "scream", "cry", "sigh", "music", "noise"},
 )
 
+# --- recording defects (``AcousticMeasurements.defects``): faults of the recording, not content --
+#: Samples held at the clip level, full scale or attenuated (a flat-topped amplitude histogram).
+DEFECT_CLIPPING = "defect_clipping"
+#: Mains hum: a steady 50/60 Hz line with harmonics.
+DEFECT_HUM = "defect_hum"
+#: The background level jumps at once (gain change, mic switch); not a speech onset.
+DEFECT_LEVEL_STEP = "defect_level_step"
+#: Exact/near digital zero inside speech.
+DEFECT_DROPOUT = "defect_dropout"
+#: An isolated one-to-few-sample spike (not a plosive, not a bang).
+DEFECT_CLICK = "defect_click"
+DEFECT_KINDS = frozenset(
+    {DEFECT_CLIPPING, DEFECT_HUM, DEFECT_LEVEL_STEP, DEFECT_DROPOUT, DEFECT_CLICK},
+)
+
 
 @dataclass(frozen=True, slots=True)
 class AudioEvent:
@@ -155,6 +170,9 @@ class AcousticMeasurements:
     #: Events from pluggable non-verbal detectors (laughter, breath, ...).
     events: tuple[AudioEvent, ...] = ()
     warnings: tuple[str, ...] = ()
+    #: Time-local recording defects (``DEFECT_*`` kinds; ``strength`` = severity) for QC/review.
+    #: Prepared-audio time like ``events``; never fed into the editing timeline.
+    defects: tuple[AudioEvent, ...] = ()
 
 
 SILENCE_FLOOR_DB = -120.0

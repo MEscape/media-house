@@ -160,6 +160,7 @@ def measurements_to_json(measurements: AcousticMeasurements) -> str:
         "parameters": encode(measurements.parameters),
         "warnings": list(measurements.warnings),
         "events": encode(measurements.events),
+        "defects": encode(measurements.defects),
         "acoustic": {
             "origin": measurements.track.origin,
             "hop": measurements.track.hop,
@@ -183,6 +184,8 @@ def measurements_from_json(text: str) -> AcousticMeasurements:
             parameters={k: float(v) for k, v in document["parameters"].items()},
             events=tuple(decode(AudioEvent, e) for e in document["events"]),
             warnings=tuple(document["warnings"]),
+            # absent in documents written before defect localization (MEASUREMENTS_VERSION 1)
+            defects=tuple(decode(AudioEvent, e) for e in document.get("defects", [])),
         )
     except (KeyError, TypeError, ValueError) as exc:
         raise InvalidTranscript(f"malformed measurements ({type(exc).__name__}: {exc})") from exc
