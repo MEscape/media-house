@@ -266,6 +266,9 @@ class WordFact:
     confidence: float | None = None
     emphasis: float | None = None
     expressiveness: float | None = None
+    #: Start/end measured by forced alignment; ``False`` for interpolated, estimated or the
+    #: recogniser's own (provider) times, which a cut must not trust as measurements.
+    measured: bool = True
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

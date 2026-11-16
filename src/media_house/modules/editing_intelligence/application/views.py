@@ -12,7 +12,10 @@ from dataclasses import asdict, replace
 from fractions import Fraction
 from functools import partial
 
-from media_house.modules.audio_intelligence.application.contracts import AudioIntelligenceTimeline
+from media_house.modules.audio_intelligence.application.contracts import (
+    AudioIntelligenceTimeline,
+    WordTiming,
+)
 from media_house.modules.audio_visual_alignment.application.contracts import (
     AlignmentDocument,
     Visibility,
@@ -550,6 +553,7 @@ def audio_facts(timeline: AudioIntelligenceTimeline, asset_id: str) -> AudioFact
                 confidence=w.confidence,
                 emphasis=w.emphasis_score,
                 expressiveness=w.expressiveness_score,
+                measured=w.word.timing is WordTiming.FORCED_ALIGNED,
             )
             for w in timeline.words
         ),

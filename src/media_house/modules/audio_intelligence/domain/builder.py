@@ -2,7 +2,8 @@
 
 Deterministic and conservative: measured times are never changed, only shifted by the known
 preparation offset. Words the aligner could not time are spread between timed neighbours and
-flagged, never silently passed off as measured.
+flagged, never silently passed off as measured. Word times only count as forced-aligned when the
+engine ran a forced aligner (``alignment_method``); a recogniser's own word times are ``PROVIDER``.
 """
 
 import math
@@ -10,7 +11,12 @@ import statistics
 from dataclasses import dataclass, replace
 from datetime import datetime
 
-from media_house.modules.audio_intelligence.domain.raw import RawSegment, RawTranscription, RawWord
+from media_house.modules.audio_intelligence.domain.raw import (
+    ALIGNMENT_FORCED,
+    RawSegment,
+    RawTranscription,
+    RawWord,
+)
 from media_house.modules.audio_intelligence.domain.text import (
     DEFAULT_NORMALIZATION,
     normalize_text,
@@ -31,6 +37,8 @@ _LONG_FACTOR = 2.0
 #: ... and it lasts at least this long, and has at least this many characters.
 _LONG_MIN_SECONDS = 0.6
 _LONG_MIN_CHARS = 3
+#: Words with their own start/end from the engine (forced-aligned or the recogniser's own).
+_WORD_TIMED = frozenset({WordTiming.FORCED_ALIGNED, WordTiming.PROVIDER})
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,8 +58,13 @@ class BuildContext:
 def build_transcript(raw: RawTranscription, context: BuildContext) -> Transcript:
     segments: list[TranscriptSegment] = []
     index = 0
+    delivered = (
+        WordTiming.FORCED_ALIGNED
+        if raw.alignment_method == ALIGNMENT_FORCED
+        else WordTiming.PROVIDER
+    )
     for segment_id, raw_segment in enumerate(raw.segments):
-        timed = _timed_words(raw_segment)
+        timed = _timed_words(raw_segment, delivered)
         words = tuple(
             TranscriptWord(
                 index=index + i,
@@ -108,8 +121,11 @@ def build_transcript(raw: RawTranscription, context: BuildContext) -> Transcript
 type _Timed = tuple[str, float, float, float | None, WordTiming]
 
 
-def _timed_words(segment: RawSegment) -> list[_Timed]:
-    """Every word of the segment with a start/end and an honest timing label."""
+def _timed_words(segment: RawSegment, delivered: WordTiming) -> list[_Timed]:
+    """Every word of the segment with a start/end and an honest timing label.
+
+    ``delivered`` labels the words the engine timed itself (forced aligner or recogniser).
+    """
     if not any(w.text.strip() for w in segment.words):
         return _estimate_from_text(segment)
     words = [w for w in segment.words if w.text.strip()]
@@ -121,7 +137,7 @@ def _timed_words(segment: RawSegment) -> list[_Timed]:
             and math.isfinite(w.start)
             and math.isfinite(w.end)
         ):
-            result[i] = (w.text.strip(), w.start, w.end, w.confidence, WordTiming.ALIGNED)
+            result[i] = (w.text.strip(), w.start, w.end, w.confidence, delivered)
     i = 0
     while i < len(words):
         if result[i] is not None:
@@ -169,9 +185,7 @@ def _with_emphasis(segments: list[TranscriptSegment]) -> list[TranscriptSegment]
         w.duration / len(w.normalized_word)
         for s in segments
         for w in s.words
-        if w.timing is WordTiming.ALIGNED
-        and len(w.normalized_word) >= _LONG_MIN_CHARS
-        and w.duration > 0
+        if w.timing in _WORD_TIMED and len(w.normalized_word) >= _LONG_MIN_CHARS and w.duration > 0
     ]
     median_rate = statistics.median(measured) if measured else None
 
@@ -182,7 +196,7 @@ def _with_emphasis(segments: list[TranscriptSegment]) -> list[TranscriptSegment]
             found.append(EMPHASIS_UPPERCASE)
         if (
             median_rate is not None
-            and word.timing is WordTiming.ALIGNED
+            and word.timing in _WORD_TIMED
             and len(word.normalized_word) >= _LONG_MIN_CHARS
             and word.duration >= _LONG_MIN_SECONDS
             and word.duration / len(word.normalized_word) > _LONG_FACTOR * median_rate

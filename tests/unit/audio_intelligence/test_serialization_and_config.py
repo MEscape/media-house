@@ -27,7 +27,7 @@ def test_json_is_versioned_and_typed() -> None:
     document = to_document(build())
 
     assert document["document_type"] == DOCUMENT_TYPE
-    assert document["schema_version"] == SCHEMA_VERSION == 1
+    assert document["schema_version"] == SCHEMA_VERSION == 2
     assert set(document) == {"document_type", "schema_version", "metadata", "segments", "words"}
     assert document["metadata"]["language"] == "en"
     assert document["words"][0]["raw_word"] == "Hello,"
@@ -126,12 +126,27 @@ def test_performance_knobs_do_not_change_the_identity() -> None:
         TranscriptionConfig(on_alignment_failure=AlignmentFailurePolicy.SEGMENT_TIMESTAMPS),
         TranscriptionConfig(preparation=PreparationConfig(loudness_normalization=True)),
         TranscriptionConfig(preparation=PreparationConfig(sample_rate=22_050)),
+        TranscriptionConfig(vad_onset=0.6),
+        TranscriptionConfig(vad_offset=0.3),
     ],
 )
 def test_everything_that_changes_the_output_changes_the_identity(
     changed: TranscriptionConfig,
 ) -> None:
     assert changed.fingerprint_config("3.8.6") != TranscriptionConfig().fingerprint_config("3.8.6")
+
+
+def test_default_vad_keeps_the_identity_of_transcripts_stored_before_it_was_pinned() -> None:
+    # WhisperX's built-in pyannote onset/offset, which every older transcript was made with.
+    assert "vad" not in TranscriptionConfig().fingerprint_config("3.8.6")
+    assert (TranscriptionConfig().vad_onset, TranscriptionConfig().vad_offset) == (0.5, 0.363)
+
+
+def test_vad_settings_must_be_probabilities() -> None:
+    with pytest.raises(InvariantViolation):
+        TranscriptionConfig(vad_onset=1.0)
+    with pytest.raises(InvariantViolation):
+        TranscriptionConfig(vad_offset=0.0)
 
 
 def test_engine_version_changes_the_identity() -> None:

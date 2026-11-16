@@ -41,7 +41,11 @@ recognised twice, also across application restarts.
 
 * Part of the transcript identity: engine **version**, model, language (or `auto`), alignment on/off,
   alignment model, alignment-failure policy, chunk size, preparation (sample rate, channels,
-  loudness normalisation, stream) and `TRANSCRIPTION_VERSION`.
+  loudness normalisation, stream) and `TRANSCRIPTION_VERSION`. WhisperX's pyannote VAD
+  thresholds are pinned (`vad_onset`/`vad_offset`, passed explicitly) and join the identity once
+  they differ from the package defaults every older transcript was made with. The VAD model ships
+  inside the WhisperX package and the default alignment model per language comes from its table,
+  so both follow the engine version; the Groq engine's version carries host, model and windows.
 * **Not** part of it (speed/memory only): `device`, `compute_type`, `batch_size`.
 * Bump `TRANSCRIPTION_VERSION` / `EXTRACTION_VERSION` (`domain/values.py`) when the pipeline's
   output changes; older results then stop matching.
@@ -54,8 +58,12 @@ recognised twice, also across application restarts.
   (`FLOOR` default = the frame containing the instant; pass NTSC as `Fraction(30000, 1001)`).
 * `raw_word` is canonical (punctuation kept); `normalized_word` is derived; re-derive with
   `word.normalized(NormalizationOptions(lowercase=True))`.
-* `word.timing` says how trustworthy a time is: `aligned` (measured), `interpolated` (aligner skipped the token),
-  `segment_estimate` (no word timing at all). `metadata.alignment_method` is `forced_alignment`,
+* `word.timing` says where a time comes from: `FORCED_ALIGNED` (stored `aligned`, measured by
+  the forced aligner), `PROVIDER` (a hosted recogniser's own word times, not forced-aligned),
+  `interpolated` (aligner skipped the token), `segment_estimate` (no word timing at all). Only
+  forced-aligned words count as measured for cutting. Snapping to measured speech (in the
+  timeline) keeps the label and records the pre-snap times in `raw_start`/`raw_end`
+  (`word.refined`). `metadata.alignment_method` is `forced_alignment`,
   `whisper_segment` (explicit fallback) or `none`. Nothing is downgraded silently:
   with the default `AlignmentFailurePolicy.ERROR` an unsupported language fails with
   `AlignmentUnavailable`.
@@ -106,7 +114,8 @@ def build_word_animations(engine: AudioEngine, voiceover_asset_id: str, ctx: Job
     audio_path = ...  # library.local_path(result.value.audio_asset.id) for the audio itself
 ```
 
-JSON interchange: `to_json(transcript)` / `from_json(text)` (`schema_version` 1, microsecond
+JSON interchange: `to_json(transcript)` / `from_json(text)` (`schema_version` 2; schema 1 documents load,
+an old `aligned` word of a non-forced-alignment transcript is read as `provider`; microsecond
 precision, deterministic). The stored document is the library asset `result.value.asset`.
 
 ## Not in scope
@@ -198,7 +207,7 @@ without non-speech material.
 | --- | --- |
 | `transcription` | engine version, model, language, alignment, chunking, preparation |
 | `acoustic_measurements` | analyzer versions (pitch/energy/loudness/activity/detectors), `AcousticConfig`, preparation |
-| `audio_intelligence` | all of the above + `AnalysisConfig` + `ScoringConfig` + the scorer's identity + every pipeline version (transcription, extraction, measurements, analysis) |
+| `audio_intelligence` | all of the above + `AnalysisConfig` (incl. the `snap_*` word-edge settings) + `ScoringConfig` + the scorer's identity + every pipeline version (transcription, extraction, measurements, analysis) |
 
 All three documents go through the shared `DerivedDocuments` helper of the Media Library
 (`media_library.application.contracts`, also used by Video Intelligence): look up by fingerprint,

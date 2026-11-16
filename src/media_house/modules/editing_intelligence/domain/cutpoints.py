@@ -1,7 +1,10 @@
 """Cut points: where a sentence may start and stop without clipping a word.
 
 A boundary is chosen inside a SAFE WINDOW: after the previous word has finished, before the next
-one begins, with a guard on both sides that depends on how well the words were aligned. Inside
+one begins, with a guard on both sides that depends on how well each edge word was timed: only a
+forced-aligned word of a forced-aligned transcript counts as measured (40 ms guard, full
+confidence); interpolated words and a recogniser's own word times are estimates (100 ms guard,
+confidence below any automatic gate on its own). Inside
 the window the preferred place is a little room around the speech (``lead_in`` / ``tail_out``), a
 shot boundary when one falls inside the window (a picture cut and a sound cut that coincide hide
 each other), and a frame boundary of the recording when its constant frame rate is known.
@@ -91,7 +94,7 @@ def cut_in(ctx: CutContext, extent: Extent) -> CutPoint:
     first = extent.words[0]
     previous_end = exact(ctx.audio.previous_end(first.start))
     gap = max(_ZERO, extent.start - previous_end)
-    guard = _guard(ctx)
+    guard = _guard(ctx, first)
     low = max(previous_end + min(Fraction(3, 100), gap / 4), extent.start - _REACH)
     high = extent.start - min(guard, gap / 2)
     wanted = _clamp(extent.start - exact(ctx.profile.lead_in), low, high)
@@ -121,7 +124,7 @@ def cut_out(ctx: CutContext, extent: Extent, hold: float = 0.0) -> CutPoint:
     last = extent.words[-1]
     next_start = exact(ctx.audio.next_start(last.end))
     gap = max(_ZERO, next_start - extent.end)
-    guard = _guard(ctx)
+    guard = _guard(ctx, last)
     low = extent.end + min(guard, gap / 2)
     high = min(next_start - min(Fraction(3, 100), gap / 4), extent.end + _REACH)
     wanted = _clamp(extent.end + exact(ctx.profile.tail_out + hold), low, high)
@@ -139,11 +142,14 @@ def cut_pair(
     and where the right side resumes. Each end has its own safe window and confidence."""
     left_end, right_start = exact(left.end), exact(right.start)
     gap = max(_ZERO, right_start - left_end)
-    guard = _guard(ctx)
     half = exact(keep) / 2
     middle = left_end + gap / 2
-    out_low, out_high = left_end + min(guard, gap / 2), min(middle, left_end + _REACH)
-    in_low, in_high = max(middle, right_start - _REACH), right_start - min(guard, gap / 2)
+    out_low = left_end + min(_guard(ctx, left), gap / 2)
+    out_high = min(middle, left_end + _REACH)
+    in_low, in_high = (
+        max(middle, right_start - _REACH),
+        right_start - min(_guard(ctx, right), gap / 2),
+    )
     out = _place(
         ctx,
         precision,
@@ -171,9 +177,13 @@ def cut_pair(
     return out, resume
 
 
-def _guard(ctx: CutContext) -> Fraction:
-    """How close to a word a cut may come: tighter when the words were measured, not estimated."""
-    return Fraction(4, 100) if ctx.audio.audio.word_level else Fraction(10, 100)
+def _measured(ctx: CutContext, word: WordFact) -> bool:
+    return ctx.audio.audio.word_level and word.measured
+
+
+def _guard(ctx: CutContext, word: WordFact) -> Fraction:
+    """How close to a word a cut may come: tighter when the word was measured, not estimated."""
+    return Fraction(4, 100) if _measured(ctx, word) else Fraction(10, 100)
 
 
 def _clamp(value: Fraction, low: Fraction, high: Fraction) -> Fraction:
@@ -264,8 +274,14 @@ def _confidence(
     edge_word: WordFact,
 ) -> tuple[float, str]:
     word_level = ctx.audio.audio.word_level
-    base = 0.9 if word_level else 0.5
-    parts = ["words forced-aligned" if word_level else "word times estimated within segments"]
+    measured = _measured(ctx, edge_word)
+    base = 0.9 if measured else 0.5
+    if measured:
+        parts = ["words forced-aligned"]
+    elif word_level:
+        parts = ["edge word time not forced-aligned (interpolated)"]
+    else:
+        parts = ["word times estimated within segments"]
     pause = ctx.audio.pause_between(float(gap_start), float(gap_end))
     confirm = ctx.profile.pause_confirm
     ends = exact(ctx.audio.audio.duration)
