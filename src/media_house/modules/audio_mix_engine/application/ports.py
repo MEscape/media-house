@@ -103,8 +103,14 @@ class AudioBackend(Protocol):
         ...
 
     def excerpt(
-        self, path: Path, start_sample: int, count: int, cancellation: CancellationToken
+        self,
+        path: Path,
+        start_sample: int,
+        count: int,
+        rate: int,
+        cancellation: CancellationToken,
     ) -> tuple[float, ...] | None:
-        """``count`` samples from ``start_sample`` of the file at its own rate, the channels
-        averaged to one; ``None``: not decodable."""
+        """``count`` samples from ``start_sample`` of the file at its own rate (``rate``, which
+        ``start_sample`` counts in), the channels averaged to one, sample-exact; ``None``: not
+        decodable."""
         ...

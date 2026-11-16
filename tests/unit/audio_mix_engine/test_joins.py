@@ -45,7 +45,8 @@ class TestJoinKind:
         assert (out.end_sample, inc.start_sample) == (RATE + 240, RATE - 240)
         # each side reads 5 ms of the removed source, never kept speech
         assert out.source_out == Rational(201, 200) and inc.source_in == Rational(399, 200)
-        assert out.fade_curve == inc.fade_curve == "equal_power"
+        assert out.fade_out_curve == inc.fade_in_curve == "equal_power"
+        assert out.fade_in_curve == inc.fade_out_curve == "linear"
         assert out.fade_out == inc.fade_in == Rational(1, 100)
 
     @pytest.mark.parametrize(
@@ -295,7 +296,7 @@ class TestMixUseCase:
         asked: list[tuple[int, int]] = []
 
         class Backend:
-            def excerpt(self, path, start, count, cancellation):  # type: ignore[no-untyped-def]
+            def excerpt(self, path, start, count, rate, cancellation):  # type: ignore[no-untyped-def]
                 asked.append((start, count))
                 return samples
 

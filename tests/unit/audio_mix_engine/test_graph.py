@@ -72,6 +72,18 @@ def test_fades_follow_the_clips_curve() -> None:
     assert "afade=t=out:st=1.500000:d=0.500000:curve=qsin" in equal
 
 
+def test_each_end_of_a_clip_fades_in_its_own_shape() -> None:
+    # a crossfade on the outgoing end only: the clip's own fade-in stays linear
+    one_end = replace(
+        clip("a", "s", 0.0, 2.0, fade_in=0.5, fade_out=0.25), fade_out_curve="equal_power"
+    )
+
+    _, graph = stem_graph(request(one_end))
+
+    assert "afade=t=in:st=0:d=0.500000:curve=tri" in graph
+    assert "afade=t=out:st=1.750000:d=0.250000:curve=qsin" in graph
+
+
 def test_sources_are_inputs_once_in_a_stable_order() -> None:
     order, graph = stem_graph(
         request(clip("a", "t", 0.0, 1.0), clip("b", "s", 1.0, 1.0), clip("c", "t", 2.0, 1.0))

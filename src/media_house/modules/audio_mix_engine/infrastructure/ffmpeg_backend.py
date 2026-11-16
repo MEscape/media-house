@@ -228,17 +228,26 @@ class FfmpegAudioBackend:
         return -200.0 if matches[-1] in {"-inf", "inf"} else float(matches[-1])
 
     def excerpt(
-        self, path: Path, start_sample: int, count: int, cancellation: CancellationToken
+        self,
+        path: Path,
+        start_sample: int,
+        count: int,
+        rate: int,
+        cancellation: CancellationToken,
     ) -> tuple[float, ...] | None:
-        if count <= 0 or start_sample < 0:
+        if count <= 0 or start_sample < 0 or rate <= 0:
             return None
-        # shortcut: atrim decodes from the file's start (sample-exact, no seek error); fine for
-        # PCM mixes, upgrade to an input seek with a margin if joins of long files get slow
+        # Seek on the input to the whole second at or before the excerpt (a whole second is a
+        # whole number of samples at any rate, so decoding starts exactly at ``seek * rate``),
+        # then cut by sample count from there: exact, and at most a second decoded in vain.
+        seek = start_sample // rate
+        first = start_sample - seek * rate
         with tempfile.TemporaryDirectory(prefix="mix-join-") as tmp:
             raw = Path(tmp) / "excerpt.f32"
             self._run(
-                ["-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", str(path), "-vn",
-                 "-af", f"atrim=start_sample={start_sample}:end_sample={start_sample + count},"
+                ["-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-ss", str(seek),
+                 "-i", str(path), "-vn",
+                 "-af", f"atrim=start_sample={first}:end_sample={first + count},"
                  "aformat=sample_fmts=flt:channel_layouts=mono",
                  "-f", "f32le", str(raw)],
                 cancellation, "decode a join",

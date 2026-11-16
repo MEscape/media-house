@@ -10,7 +10,12 @@ from itertools import pairwise
 
 from media_house.modules.audio_mix_engine.domain.joins import is_room_tone
 from media_house.modules.audio_mix_engine.domain.spec import AudioMixSpecification, SpecIssue
-from media_house.modules.audio_mix_engine.domain.values import MASTER, BusRole, Severity
+from media_house.modules.audio_mix_engine.domain.values import (
+    FADE_CURVES,
+    MASTER,
+    BusRole,
+    Severity,
+)
 
 E, W, I = Severity.ERROR, Severity.WARNING, Severity.INFO  # noqa: E741
 
@@ -99,6 +104,9 @@ def validate_spec(spec: AudioMixSpecification) -> tuple[SpecIssue, ...]:
             add("clip_range", E, f"{c.clip_id} plays no part of its file", c.clip_id)
         if c.speed.numerator <= 0:
             add("clip_speed", E, f"{c.clip_id} has no speed", c.clip_id)
+        for curve in (c.fade_in_curve, c.fade_out_curve):
+            if curve not in FADE_CURVES:
+                add("fade_curve", E, f"{c.clip_id} has an unknown fade shape {curve!r}", c.clip_id)
         length = (c.end_sample - c.start_sample) / spec.timebase.sample_rate
         fades = c.fade_in.value + c.fade_out.value
         if fades > length + 1e-9:
