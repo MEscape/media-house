@@ -7,7 +7,7 @@ tasks that need them as ``payload``, so downstream owners are never asked to fin
 """
 
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -29,6 +29,7 @@ from media_house.modules.audio_intelligence.application.contracts import (
     AudioIntelligenceConfig,
     AudioIntelligenceTimeline,
     TranscriptionConfig,
+    confirmed_silences,
 )
 from media_house.modules.audio_mix_engine.application.contracts import (
     AttachMixCommand,
@@ -40,6 +41,7 @@ from media_house.modules.audio_mix_engine.application.contracts import (
     MixOverrides,
     MixRenderResult,
     NothingToMix,
+    QuietRegion,
     RenderMixCommand,
 )
 from media_house.modules.audio_mix_engine.application.contracts import (
@@ -2212,16 +2214,22 @@ class ModuleExecutors:
         if built is None:
             return TaskResult(TaskStatus.FAILED, "the build task delivered no built timeline")
         s = self._settings
-        config = MixConfig(
-            profile=s.mix_profile,
-            delivery=s.mix_delivery,
-            overrides=MixOverrides(bus_gain_db=s.mix_bus_gain_db),
-        )
         recordings = tuple(dict.fromkeys((job.id.asset_id, *s.project_assets)))
         chosen = tuple(
             d
             for a in recordings
             if (d := job.payload_as(TaskId(a, TaskKind.AUDIO_IMPROVEMENT), DialogueSource))
+        )
+        analyses = {
+            a: t
+            for a in recordings
+            if (t := job.payload_as(TaskId(a, TaskKind.AUDIO_ANALYSIS), AudioIntelligenceTimeline))
+        }
+        config = MixConfig(
+            profile=s.mix_profile,
+            delivery=s.mix_delivery,
+            overrides=MixOverrides(bus_gain_db=s.mix_bus_gain_db),
+            quiet_regions=mix_quiet_regions(built, analyses, {d.original_asset_id for d in chosen}),
         )
         command = RenderMixCommand(timeline=built, config=config, dialogue_sources=chosen)
         match self._audio_mixer.execute(command, job.ctx):
@@ -2502,3 +2510,34 @@ class ModuleExecutors:
     @staticmethod
     def _upstream[T](job: TaskJob, kind: TaskKind, expected: type[T]) -> T | None:
         return job.payload_as(TaskId(job.id.asset_id, kind), expected)
+
+
+def mix_quiet_regions(
+    built: BuiltTimeline,
+    analyses: Mapping[str, AudioIntelligenceTimeline],
+    replaced: Collection[str],
+) -> tuple[tuple[str, tuple[QuietRegion, ...]], ...] | None:
+    """Confirmed-silent regions and their noise floor for room tone under dialogue joins, per
+    recording the mix plays as recorded, from the run's analysis (stored, never re-run).
+
+    Only a file the analysis heard qualifies: an improved derivative, or a recording whose
+    dialogue is replaced by its enhanced asset (``replaced``), has another noise floor, so its
+    room tone stays ``unknown``. Analysis times are on the recording's container clock (its
+    audio offset already added), the clock of the timeline's source ranges, so they are used as
+    they are: the bed is cut from its file exactly like the dialogue clips are. ``None``: no
+    facts for any source."""
+    found: list[tuple[str, tuple[QuietRegion, ...]]] = []
+    for source in sorted(built.sources, key=lambda x: x.source_id):
+        timeline = analyses.get(source.source_id)
+        if (
+            timeline is None
+            or source.source_id != source.original_asset_id
+            or source.source_id in replaced
+            or timeline.metadata.source_asset_id != source.source_id
+        ):
+            continue
+        regions = tuple(
+            QuietRegion(r.start, r.end, r.floor_db) for r in confirmed_silences(timeline)
+        )
+        found.append((source.source_id, regions))
+    return tuple(found) or None

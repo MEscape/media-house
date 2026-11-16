@@ -286,8 +286,11 @@ STAGES: Mapping[TaskKind, Stage] = {
     TaskKind.RESOLVE_EXECUTE: Stage(
         Lane.LIGHT, needs=_k(TaskKind.TIMELINE_BUILD), wants=_k(TaskKind.AUDIO_MIX)
     ),
+    # the analysis gives the confirmed-silent regions room tone under a dialogue join comes from
     TaskKind.AUDIO_MIX: Stage(
-        Lane.CPU, needs=_k(TaskKind.TIMELINE_BUILD), wants=_k(TaskKind.AUDIO_IMPROVEMENT)
+        Lane.CPU,
+        needs=_k(TaskKind.TIMELINE_BUILD),
+        wants=_k(TaskKind.AUDIO_IMPROVEMENT, TaskKind.AUDIO_ANALYSIS),
     ),
     TaskKind.QUALITY_CONTROL: Stage(Lane.CPU, needs=_k(TaskKind.TIMELINE_BUILD)),
     # a portrait delivery is judged by the Short quality gate, which reads these plans
