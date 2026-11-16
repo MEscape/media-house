@@ -19,8 +19,9 @@ from media_house.modules.audio_mix_engine.domain.spec import (
     MixBus,
     MixClip,
 )
+from media_house.modules.audio_mix_engine.domain.timebase import stream_sample
 from media_house.modules.audio_mix_engine.domain.values import Interpolation
-from media_house.shared.types.rounding import quantize, rescale
+from media_house.shared.types.rounding import rescale
 
 #: The working layout of every stem: stereo, 32-bit float.
 LAYOUT = "stereo"
@@ -153,15 +154,22 @@ def clip_chain(
     start = rescale(clip.start_sample, tb, rate)
     length = max(1, rescale(clip.end_sample, tb, rate) - start)
     src_rate = request.source_rates.get(clip.source_id)
+    offset = request.source_offsets.get(clip.source_id)
     s_in = Fraction(clip.source_in.numerator, clip.source_in.denominator)
     s_out = Fraction(clip.source_out.numerator, clip.source_out.denominator)
-    if src_rate:
-        trim = (
-            f"atrim=start_sample={quantize(s_in, src_rate)}:end_sample={quantize(s_out, src_rate)}"
-        )
+    lead = 0
+    if src_rate and offset is not None:
+        first = stream_sample(s_in, src_rate, offset)
+        last = stream_sample(s_out, src_rate, offset)
+        lead = max(0, -first)  # the clip starts before the stream: silence until it does
+        trim = f"atrim=start_sample={max(0, first)}:end_sample={max(0, last)}"
     else:
+        # the timestamps are on the container clock already
         trim = f"atrim=start={seconds(s_in)}:end={seconds(s_out)}"
-    parts = [f"[{index}:a]{trim}", "asetpts=PTS-STARTPTS", f"aresample={rate}"]
+    parts = [f"[{index}:a]{trim}", "asetpts=PTS-STARTPTS"]
+    if lead:
+        parts.append(f"adelay=delays={lead}S:all=1")
+    parts.append(f"aresample={rate}")
     parts.append(f"aformat=sample_fmts=fltp:channel_layouts={LAYOUT}")
     if clip.speed.numerator != clip.speed.denominator:
         parts += _atempo(Fraction(clip.speed.numerator, clip.speed.denominator))

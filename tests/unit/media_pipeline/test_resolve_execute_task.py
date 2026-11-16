@@ -64,6 +64,7 @@ def rendered(*, ok: bool = True) -> Any:
         outcome=Outcome.COMPLETED if ok else Outcome.FAILED,
         errors=() if ok else ("disk full",),
         render=SimpleNamespace(status="complete" if ok else "failed"),
+        build_hash="build-rendered",
     )
     return SimpleNamespace(report=report, output=make_asset("out-1") if ok else None, reused=False)
 
@@ -78,11 +79,12 @@ def test_the_task_is_opt_in_in_no_group_and_pulls_in_the_build() -> None:
     assert {K.TIMELINE_BUILD, K.TIMELINE, K.VISUAL_STYLE} <= plan.implied
 
 
-def test_nothing_waits_for_resolve_but_the_delivery_of_its_render() -> None:
+def test_nothing_waits_for_resolve_but_the_delivery_and_the_checks_of_its_render() -> None:
     plan = plan_asset("a", has_video=True, has_audio=True, requested=set(K))
 
     waiting = {s.id.kind for s in plan.specs if tid(K.RESOLVE_EXECUTE) in s.upstream}
-    assert waiting == {K.DELIVER}
+    # quality control measures join sync on the render (A16); it never needs one
+    assert waiting == {K.DELIVER, K.QUALITY_CONTROL}
 
 
 # --- the executor ------------------------------------------------------------------------------
@@ -254,6 +256,8 @@ def test_a_render_is_asked_for_only_after_a_timeline_without_open_work(tmp_path:
     assert isinstance(command, RenderCommand) and command.render.profile == "youtube"
     assert out.status is TaskStatus.SUCCEEDED and out.facts["render_asset_id"] == "out-1"
     assert out.facts["render_status"] == "complete"
+    # the version the render shows: quality control measures on it only for that version
+    assert out.facts["render_build_hash"] == "build-rendered"
 
 
 def test_a_partial_timeline_without_failures_is_rendered_and_stays_partial(tmp_path: Path) -> None:

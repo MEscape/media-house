@@ -269,6 +269,7 @@ def _clip(
         channels=source.channels,
         checksum=source.checksum,
         available=source.available,
+        audio_offset=source.audio_offset,
     )
     clip = MixClip(
         clip_id=fact.clip_id,

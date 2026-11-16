@@ -35,3 +35,17 @@ def sample_to_seconds(sample: int, sample_rate: int) -> Fraction:
 
 def db_to_linear(db: float) -> float:
     return 10 ** (db / 20)
+
+
+def exact_seconds(seconds: float) -> Fraction:
+    """A measured float second count as the nearest fraction with a denominator up to a million
+    (microsecond-accurate); from here on exact."""
+    return Fraction(seconds).limit_denominator(1_000_000)
+
+
+def stream_sample(moment: Fraction, rate: int, offset: Fraction) -> int:
+    """The sample of a file's audio stream heard at ``moment`` on the file's container clock (the
+    clock of every source range). A decoder counts samples from the stream's first one, which sits
+    at ``offset`` on that clock (after the origin: positive; before it, e.g. priming: negative).
+    The one conversion every sample-exact cut uses; a result below zero lies before the stream."""
+    return quantize(moment - offset, rate)

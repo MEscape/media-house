@@ -67,7 +67,9 @@ QualityCatalog.latest(anchor, timeline_id=..., timeline_content_hash=...)
 * Focus, composition, subject clipping, flicker, spelling of captions and text inside rendered
   graphics are **not measured**. Pictures are judged from a bounded sample of frames.
 * Picture checks need a preview; the module does not render one (the render manager does).
-* Join sync is measured only with a preview; the pipeline task passes none today, so there it
-  says `not_run`. The envelope match needs speech on both sides of the window; silence or music
+* Join sync is measured only with a preview. The pipeline task passes the rendered delivery of the
+  current timeline version (the picture with the final mix, else the baked Resolve render) with
+  that version's hash, and runs after the render and the delivery when they run; without a render
+  of this version it says `not_run`. The envelope match needs speech on both sides of the window; silence or music
   that buries the dialogue leaves a join "not scored", never "in sync".
 * The live Resolve look goes through `resolve_adapter`, which has not run against a real Resolve.

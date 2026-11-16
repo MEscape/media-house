@@ -18,6 +18,7 @@ surroundings, and the level jump across the join.
 """
 
 import math
+import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from fractions import Fraction
@@ -255,6 +256,18 @@ _FLOOR = 1e-6
 
 def _rms(values: Sequence[float]) -> float:
     return math.sqrt(sum(v * v for v in values) / len(values)) if values else 0.0
+
+
+def floor_db(samples: Sequence[float], rate: int) -> float | None:
+    """The noise floor of a confirmed-silent stretch, as the analysis states a region's floor: the
+    median RMS level (dBFS) of its 20 ms frames, so a stray sound does not move it. ``None``:
+    shorter than one frame."""
+    n = max(1, rate // 50)
+    levels = [
+        20 * math.log10(max(_rms(samples[i : i + n]), _FLOOR * _FLOOR))
+        for i in range(0, len(samples) - n + 1, n)
+    ]
+    return statistics.median(levels) if levels else None
 
 
 def measure_join(
