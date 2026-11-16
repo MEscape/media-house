@@ -16,6 +16,7 @@ from media_house.modules.audio_improvement.application.ports import (
     QualityAnalyzer,
     StageProcessor,
 )
+from media_house.modules.audio_improvement.infrastructure.alignment import CorrelationAligner
 from media_house.modules.audio_improvement.infrastructure.ffmpeg_mixer import FfmpegMixer
 from media_house.modules.audio_improvement.infrastructure.ffmpeg_stages import (
     FfmpegCompressor,
@@ -60,6 +61,7 @@ class AudioImprovementModule:
                 _engines(c.resolve(FfmpegTool)),
                 c.resolve(AppPaths),
                 c.resolve(InspectionCatalog),
+                CorrelationAligner(),
             ),
         )
         container.register_factory(AudioImprover, lambda c: c.resolve(ImproveAudio))

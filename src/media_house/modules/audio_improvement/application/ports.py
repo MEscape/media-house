@@ -106,9 +106,23 @@ class StageProcessor(Protocol):
         destination: Path,
         params: Mapping[str, Parameter],
         cancellation: CancellationToken,
-    ) -> None:
+    ) -> Mapping[str, Parameter] | None:
         """Blocking. ``params`` are the engine-neutral values the stage's planner produced
-        (mastering: ``gain_db``, ``ceiling_dbtp``, ``release_ms``)."""
+        (mastering: ``gain_db``, ``ceiling_dbtp``, ``release_ms``). Returns facts the engine
+        established while processing (e.g. the latency it measured and corrected), recorded in
+        the provenance beside ``params``; ``None`` when there are none."""
+        ...
+
+
+class AlignmentMeter(Protocol):
+    """Measures how far a processed file is shifted against its source (sample alignment)."""
+
+    @property
+    def identity(self) -> EngineIdentity: ...
+
+    def lag(self, reference: Path, candidate: Path, cancellation: CancellationToken) -> int | None:
+        """Blocking. Samples ``candidate`` lags ``reference`` (0 = aligned, negative = early);
+        ``None`` when there is no signal to compare (unknown, never "aligned")."""
         ...
 
 
