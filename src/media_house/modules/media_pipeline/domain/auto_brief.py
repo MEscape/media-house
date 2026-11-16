@@ -157,18 +157,22 @@ class FormatDefaults:
     screen_style: str = "crop"
     focus_blur: float = 0.0
     vfx_overrides: tuple[tuple[str, str], ...] = ()
+    #: The editing profile; ``None`` = the one named like the story format.
+    edit_profile: str | None = None
     why: str = "no format default"
 
 
 #: Per format profile (visual style names). A ranking shows its screens as cards and blurs the
-#: talking picture under focus graphics; its camera moves (jump-cut zoom) already punch in.
+#: talking picture under focus graphics; its camera moves (jump-cut zoom) already punch in; it is
+#: cut tight (``creator_ranking``: dead air gone, laughter and holds still kept whole).
 FORMAT_DEFAULTS: Final = MappingProxyType(
     {
         "ranking": FormatDefaults(
             screen_style="card",
             focus_blur=5.0,
             vfx_overrides=(("punch_in.apply", "never"),),
-            why="ranking: card screens, focus blur 5, camera moves replace punch-ins",
+            edit_profile="creator_ranking",
+            why="ranking: card screens, focus blur 5, camera moves replace punch-ins, tight cut",
         ),
         "brochure_review": FormatDefaults(
             screen_style="card",

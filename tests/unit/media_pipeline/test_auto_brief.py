@@ -246,3 +246,13 @@ def test_hand_entries_win_over_the_automatic_ones() -> None:
     assert len(auto.graphic_wishes) == len(brief.graphics)
     assert all(w.reason.startswith("auto brief: ") for w in auto.graphic_wishes)
     assert auto.vfx_overrides == (("punch_in.apply", "never"),)
+
+
+def test_a_ranking_is_cut_with_the_tight_profile_unless_the_owner_names_one() -> None:
+    assert apply_auto_brief(StageSettings(), _brief(), frozenset()).edit_profile == (
+        "creator_ranking"
+    )
+    own = StageSettings(edit_profile="top_n")
+    assert apply_auto_brief(own, _brief(), frozenset({"edit_profile"})).edit_profile == "top_n"
+    generic = _brief(format_profile="generic")
+    assert apply_auto_brief(StageSettings(), generic, frozenset()).edit_profile is None

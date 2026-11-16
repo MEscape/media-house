@@ -98,6 +98,23 @@ def test_a_silence_marked_meaningful_is_kept_as_a_beat_and_the_note_says_why() -
     assert any("shortened" in n.detail for n in shortened.pacing_notes)
 
 
+def test_pacing_advice_only_ever_shortens_a_pause_never_keeps_more_than_the_profile() -> None:
+    rec, st = two_sentences(gap=1.0)
+    a, b = rec.spans[0][1], rec.spans[1][0]
+    tight = EditConfig(profile="creator_ranking")  # keeps 0.12 s of a pause
+
+    def kept(config: EditConfig, verdict: str, keep: float | None) -> float:
+        pacing = None if keep is None else facts((pause(a, b, verdict, keep),))
+        (trim,) = decision(edit(st, rec, config, pacing=pacing), "dec:0:u001").trims
+        return (b - a) - trim.range.seconds
+
+    # a "long" verdict asks to keep 0.8 s: more than the tight profile keeps on its own
+    assert kept(tight, "long", 0.8) == kept(tight, "long", None) <= 0.12 + 1e-9
+    assert kept(tight, "dead_air", 0.4) == kept(tight, "long", None)
+    # a looser profile (generic keeps 0.4 s) is still shortened to what the advice asks
+    assert kept(EditConfig(), "dead_air", 0.2) < kept(EditConfig(), "dead_air", None) - 0.1
+
+
 def test_the_editor_still_applies_its_own_checks_to_what_pacing_suggests() -> None:
     rec = talk([S("so what is the verdict"), S("it is excellent value", gap=0.8)])
     st = story(rec, [Sec("a", (0,), "essential"), Sec("end", (1,), "essential", "payoff")])

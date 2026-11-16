@@ -403,8 +403,10 @@ def _pause_cut(
         )
     elif advised is not None and advised.verdict in ("dead_air", "long") and advised.keep:
         # The pacing analysis calls this silence dead air or too long; the editor still decides,
-        # and every check below (reaction, cut points) still applies.
-        threshold, keep = min(threshold, max(advised.keep * 1.5, 0.4)), advised.keep
+        # and every check below (reaction, cut points) still applies. Advice only ever shortens:
+        # it never keeps more of a gap, nor leaves one whole, that the profile alone would trim.
+        threshold = min(threshold, max(advised.keep * 1.5, 0.4))
+        keep = min(keep, advised.keep)
     if gap < threshold:
         return None
     if pause is not None and sum(b - a for a, b in pause.speech) >= _UNHEARD:

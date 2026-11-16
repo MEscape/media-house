@@ -52,6 +52,7 @@ AUTO_KEYS = frozenset(
         "screen_style",
         "focus_blur",
         "vfx_overrides",
+        "edit_profile",
     }
 )
 _PICTURES = frozenset({".png", ".jpg", ".jpeg", ".webp"})
@@ -327,6 +328,8 @@ def apply_auto_brief(
         changes["screen_style"] = brief.style.screen_style
     if "focus_blur" not in given:
         changes["focus_blur"] = brief.style.focus_blur
+    if "edit_profile" not in given and brief.style.edit_profile is not None:
+        changes["edit_profile"] = brief.style.edit_profile
     own = dict(settings.vfx_overrides)
     changes["vfx_overrides"] = tuple(sorted({**dict(brief.style.vfx_overrides), **own}.items()))
     return replace(settings, **changes)  # type: ignore[arg-type]
@@ -354,6 +357,8 @@ def decisions(result: AutoBriefResult, given: frozenset[str]) -> list[dict[str, 
     add("screen_style", b.style.screen_style, why)
     add("focus_blur", str(b.style.focus_blur), why)
     add("vfx_overrides", str(dict(b.style.vfx_overrides)), why)
+    if b.style.edit_profile is not None:
+        add("edit_profile", b.style.edit_profile, why)
     for unused in b.unused:
         out.append(
             {"key": "unused", "what": unused, "source": "no sentence names it", "used": False}
