@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from media_house.modules.audio_mix_engine.application.contracts import (
+    DialogueSource,
     JobState,
     NothingToMix,
     RenderMixCommand,
@@ -295,8 +296,8 @@ def test_without_an_analysis_room_tone_stays_unknown() -> None:
 def test_quiet_regions_keep_the_media_clock_of_the_source_ranges() -> None:
     # the analysis already added the audio stream's offset; it is not applied twice
     built = bf.built()
-    plain = mix_quiet_regions(built, {"rec1": _analysis("rec1")}, ())
-    shifted = mix_quiet_regions(built, {"rec1": _analysis("rec1", offset=0.25)}, ())
+    plain = mix_quiet_regions(built, {"rec1": _analysis("rec1")})
+    shifted = mix_quiet_regions(built, {"rec1": _analysis("rec1", offset=0.25)})
 
     assert plain is not None and shifted is not None
     gaps = [
@@ -309,9 +310,62 @@ def test_no_floor_is_claimed_for_a_file_the_analysis_did_not_hear() -> None:
     built = bf.built()
     analysis = {"rec1": _analysis("rec1")}
 
-    # the dialogue plays the enhanced asset: another noise floor
-    assert mix_quiet_regions(built, analysis, {"rec1"}) is None
     # an analysis of some other recording is not this file's
-    assert mix_quiet_regions(built, {"rec1": _analysis("other")}, ()) is None
+    assert mix_quiet_regions(built, {"rec1": _analysis("other")}) is None
     # a source that is not the recording itself (a render of it) gets nothing
-    assert "cap-file" not in dict(mix_quiet_regions(built, analysis, ()) or ())
+    assert "cap-file" not in dict(mix_quiet_regions(built, analysis) or ())
+
+
+def test_an_enhanced_dialogue_keeps_the_recordings_silent_regions() -> None:
+    # the enhancement is sample-aligned with the recording: its silences are where the
+    # recording's are, and the engine measures the enhancement's own floor inside them
+    owner = Recorder(Ok(done()))
+    analysed = TaskResult(TaskStatus.REUSED, payload=_analysis("rec1"))
+    enhanced = TaskResult(TaskStatus.SUCCEEDED, payload=DialogueSource("rec1", "enh", "auto"))
+
+    executors(audio_mixer=owner).audio_mix(
+        _mix_job(
+            "rec1",
+            (K.TIMELINE_BUILD, built_result()),
+            (K.AUDIO_ANALYSIS, analysed),
+            (K.AUDIO_IMPROVEMENT, enhanced),
+        )
+    )
+
+    [command] = owner.commands
+    assert set(dict(command.config.quiet_regions)) == {"rec1"}
+    assert command.dialogue_sources == (DialogueSource("rec1", "enh", "auto"),)
+
+
+# --- where each file's audio starts: the inspection's, reused ---------------------------------
+class Inspections:
+    def __init__(self, starts: dict[str, tuple[float, float | None]]) -> None:
+        self.starts = starts
+        self.asked: list[str] = []
+
+    def find(self, asset_id: str, config: object = None) -> Any:
+        from media_house.modules.media_inspection.application.contracts import InspectionResult
+        from tests.support.inspection_fakes import audio, inspect, observed, video
+
+        self.asked.append(asset_id)
+        if asset_id not in self.starts:
+            return None
+        origin, start = self.starts[asset_id]
+        media = observed(videos=(video(),), audios=(audio(start_time=start),))
+        media = replace(media, container=replace(media.container, start_time=origin))
+        return InspectionResult(inspect(media), make_asset("insp"), created=False)
+
+
+def test_the_engine_gets_each_sources_inspected_audio_offset() -> None:
+    owner = Recorder(Ok(done()))
+    found = Inspections({"rec1": (0.1, 0.6), "song1": (0.0, None)})
+
+    executors(audio_mixer=owner, inspector=found).audio_mix(
+        _mix_job("rec1", (K.TIMELINE_BUILD, built_result()))
+    )
+
+    [command] = owner.commands
+    # rec1's stream starts 0.5 s after its container's origin; song1's start is not known (the
+    # engine probes it) and a source with no stored inspection is left to the engine too
+    assert dict(command.config.audio_offsets) == {"rec1": 0.5}
+    assert "rec1" in found.asked and "song1" in found.asked

@@ -7,7 +7,8 @@ anything unsupported, never substituting another processor for it.
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from fractions import Fraction
 from pathlib import Path
 from typing import Protocol
 
@@ -47,6 +48,9 @@ class StemRequest:
     #: Length of the timeline in samples of ``timebase_rate``.
     duration_samples: int
     destination: Path
+    #: Where each file's first decoded audio sample sits on the container clock of the clips'
+    #: source ranges (seconds) by source id; ``None`` or absent: not known, so trim by time.
+    source_offsets: Mapping[str, Fraction | None] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,6 +78,11 @@ class AudioBackend(Protocol):
         ...
 
     def measure(self, path: Path, cancellation: CancellationToken) -> Measurement: ...
+
+    def audio_start(self, path: Path, cancellation: CancellationToken) -> float | None:
+        """Where the file's first decoded audio sample sits on its container clock (seconds from
+        the container's origin, negative when the stream starts before it); ``None``: no audio."""
+        ...
 
     def measure_range(
         self, path: Path, start_seconds: float, end_seconds: float, cancellation: CancellationToken

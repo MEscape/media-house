@@ -33,7 +33,9 @@ from media_house.shared.errors import ExternalSystemError, OperationCancelledErr
 #: Bumped when a graph or parser changes in a way that changes results.
 #: 2: the master limiter runs oversampled (true peak).
 #: 3: a clip's place and length come from its half-up quantized endpoints.
-BACKEND_REVISION = 3
+#: 4: a sample-exact cut subtracts the stream's offset on the container clock; a clip starting
+#:    before the stream is delayed by the missing samples.
+BACKEND_REVISION = 4
 
 #: Backend-neutral operation -> the FFmpeg filters it needs.
 _NEEDS: dict[str, tuple[str, ...]] = {
@@ -72,6 +74,7 @@ _STREAM = re.compile(r"Audio: (\w+)[^,\n]*, (\d+) Hz, ([\w.()]+)")
 _MOMENTARY = re.compile(r"\bM:\s*(-?\d+(?:\.\d+)?)")
 _SILENCE_START = re.compile(r"silence_start:\s+(-?\d+(?:\.\d+)?)")
 _SILENCE_END = re.compile(r"silence_end:\s+(-?\d+(?:\.\d+)?)")
+_PTS_TIME = re.compile(r"pts_time:\s*(-?\d+(?:\.\d+)?(?:e-?\d+)?)")
 _CHANNELS = {"mono": 1, "stereo": 2, "2.1": 3, "quad": 4, "5.1": 6, "7.1": 8}
 #: ebur128 reports this for programmes that never pass its gate.
 _GATED = -70.0
@@ -169,6 +172,20 @@ class FfmpegAudioBackend:
             channels=_CHANNELS.get(stream.group(3), 0),
             codec=stream.group(1),
         )
+
+    def audio_start(self, path: Path, cancellation: CancellationToken) -> float | None:
+        # The CLI puts the container's start at zero, so the first decoded frame's time is the
+        # stream's offset on the clock of the source ranges (priming already handled by decoding).
+        try:
+            log = self._run(
+                ["-nostdin", "-hide_banner", "-i", str(path), "-map", "0:a:0", "-vn",
+                 "-af", "ashowinfo", "-frames:a", "1", "-f", "null", "-"],
+                cancellation, "find where the audio starts",
+            ).stderr  # fmt: skip
+        except BackendFailed:
+            return None
+        found = _PTS_TIME.search(log)
+        return float(found.group(1)) if found else None
 
     def measure_range(
         self, path: Path, start_seconds: float, end_seconds: float, cancellation: CancellationToken

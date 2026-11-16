@@ -11,7 +11,10 @@ from enum import StrEnum
 #:    else per-side fades; optional room tone; one half-up rounding rule for every endpoint.
 #: 4: a clip's fade-in and fade-out each keep their own shape (a crossfade on one end no longer
 #:    makes the other end's fade equal-power).
-ENGINE_VERSION = 4
+#: 5: a clip is cut from its file's audio stream counted from the stream's own first sample (the
+#:    stream's offset on the container clock is subtracted); an enhanced dialogue's room-tone floor
+#:    is measured on the enhanced file.
+ENGINE_VERSION = 5
 #: 2: a clip carries ``fade_in_curve`` and ``fade_out_curve`` instead of one ``fade_curve``.
 SCHEMA_VERSION = 2
 #: 2: join kinds and room-tone outcomes.

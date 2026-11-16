@@ -292,7 +292,12 @@ STAGES: Mapping[TaskKind, Stage] = {
         needs=_k(TaskKind.TIMELINE_BUILD),
         wants=_k(TaskKind.AUDIO_IMPROVEMENT, TaskKind.AUDIO_ANALYSIS),
     ),
-    TaskKind.QUALITY_CONTROL: Stage(Lane.CPU, needs=_k(TaskKind.TIMELINE_BUILD)),
+    # after the render and the delivery when they run: join sync is measured on that render
+    TaskKind.QUALITY_CONTROL: Stage(
+        Lane.CPU,
+        needs=_k(TaskKind.TIMELINE_BUILD),
+        wants=_k(TaskKind.RESOLVE_EXECUTE, TaskKind.DELIVER),
+    ),
     # a portrait delivery is judged by the Short quality gate, which reads these plans
     TaskKind.DELIVER: Stage(
         Lane.CPU,

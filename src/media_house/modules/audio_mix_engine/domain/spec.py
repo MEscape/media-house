@@ -46,6 +46,10 @@ class SourceRef:
     channels: int | None
     checksum: str | None
     available: bool
+    #: Where the file's first decoded audio sample sits on its container clock (the clock of the
+    #: source ranges), seconds (microsecond-exact; negative before the origin), from the
+    #: inspection or a probe; ``None``: not known (cut by time).
+    audio_offset: float | None = None
 
 
 @dataclass(frozen=True, slots=True)

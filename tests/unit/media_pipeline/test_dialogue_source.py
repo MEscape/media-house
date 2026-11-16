@@ -133,7 +133,7 @@ def test_enhanced_is_honoured_despite_a_rejection_but_warns() -> None:
         {"checks": (*ALIGNED[:2], Check("sample_aligned", False, "not measurable"))},
         {"checks": ALIGNED[:2]},  # never checked
         {"checks": (ALIGNED[0], Check("timing_preserved", False, "10 s -> 10.2 s"), ALIGNED[2])},
-        {"pad": 0.5},  # the improved audio starts at the container origin, the stream later
+        {"pad": 0.5},  # a pad the inspection (stream at 0.0 s) does not confirm
         {"rate": 44_100},  # the inspection says 48 kHz
     ],
 )
@@ -147,6 +147,43 @@ def test_an_enhancement_not_proven_sample_aligned_is_refused_even_when_asked_for
         assert task.facts["dialogue_source"] == "original"
         assert "not proven sample-aligned" in str(task.facts["dialogue_reason"])
     assert any("not proven sample-aligned" in w for w in task.warnings)  # asked for: warned
+
+
+def _late_inspection(start: float) -> TaskResult:
+    from media_house.modules.media_inspection.application.contracts import InspectionResult
+    from tests.support.inspection_fakes import audio, inspect, observed, video
+
+    media = observed(videos=(video(),), audios=(audio(start_time=start),))
+    return TaskResult(
+        TaskStatus.SUCCEEDED, payload=InspectionResult(inspect(media), make_asset("i"), True)
+    )
+
+
+def test_a_pad_that_is_the_inspected_stream_offset_is_aligned_and_reaches_the_mix() -> None:
+    # A07: the enhancement starts at the container's origin (the stream's 0.5 s offset as
+    # silence); the mix cuts the original from its stream's first sample and the enhancement from
+    # its own, so both address the same sound and the enhancement may be heard
+    owner = Recorder(Ok(improvement(pad=0.5)))
+    task = executors(StageSettings(), audio_improver=owner).improve_audio(
+        job(K.AUDIO_IMPROVEMENT, (K.INSPECT, _late_inspection(0.5)))
+    )
+
+    assert isinstance(task.payload, DialogueSource), task.facts["dialogue_reason"]
+    assert task.payload.leading_pad_seconds == 0.5
+    assert task.facts["timestamp_offset_seconds"] == 0.5
+
+
+@pytest.mark.parametrize("inspected", [None, 0.25])
+def test_a_pad_the_inspection_does_not_confirm_is_still_refused(inspected: float | None) -> None:
+    upstream = () if inspected is None else ((K.INSPECT, _late_inspection(inspected)),)
+    owner = Recorder(Ok(improvement(pad=0.5)))
+
+    task = executors(StageSettings(), audio_improver=owner).improve_audio(
+        job(K.AUDIO_IMPROVEMENT, *upstream)
+    )
+
+    assert task.payload is None
+    assert "timestamp offset 0.5000 s" in str(task.facts["dialogue_reason"])
 
 
 def test_original_never_plays_the_enhancement() -> None:

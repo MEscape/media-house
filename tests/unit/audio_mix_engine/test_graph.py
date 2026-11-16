@@ -2,6 +2,7 @@
 
 import itertools
 from dataclasses import replace
+from fractions import Fraction
 from pathlib import Path
 
 from media_house.modules.audio_mix_engine.application.ports import MixRequest, StemRequest
@@ -17,7 +18,10 @@ from tests.unit.audio_mix_engine.audio_support import RATE, bus, clip
 
 
 def request(
-    *clips: object, rates: dict[str, int | None] | None = None, **kw: object
+    *clips: object,
+    rates: dict[str, int | None] | None = None,
+    offsets: dict[str, Fraction | None] | None = None,
+    **kw: object,
 ) -> StemRequest:
     base = StemRequest(
         bus=bus(),
@@ -27,6 +31,7 @@ def request(
         trims={},
         sources={"s": Path("s.wav"), "t": Path("t.wav")},
         source_rates=rates or {"s": RATE, "t": RATE},
+        source_offsets=offsets or {"s": Fraction(0), "t": Fraction(0)},
         sample_rate=RATE,
         timebase_rate=RATE,
         duration_samples=RATE * 10,
@@ -41,6 +46,38 @@ def test_a_clip_is_cut_by_sample_when_the_files_rate_is_known_and_by_time_when_n
 
     assert "atrim=start_sample=96000:end_sample=144000" in known
     assert "atrim=start=2.000000:end=3.000000" in unknown
+
+
+class TestContainerClock:
+    """Source ranges are on the file's container clock; a decoder counts samples from the audio
+    stream's first one, which sits at the stream's offset on that clock."""
+
+    def test_a_late_stream_is_cut_from_its_own_first_sample(self) -> None:
+        _, graph = stem_graph(
+            request(clip("a", "s", 0.0, 1.0, src_in=2.0), offsets={"s": Fraction(1, 2)})
+        )
+
+        assert "atrim=start_sample=72000:end_sample=120000" in graph
+
+    def test_a_stream_starting_before_the_origin_is_cut_later_in_its_samples(self) -> None:
+        # priming: the first decoded sample sits 1024 samples before the container's zero
+        early = Fraction(-1024, RATE)
+        _, graph = stem_graph(request(clip("a", "s", 0.0, 1.0, src_in=2.0), offsets={"s": early}))
+
+        assert "atrim=start_sample=97024:end_sample=145024" in graph
+
+    def test_a_clip_starting_before_the_stream_hears_silence_until_it_starts(self) -> None:
+        _, graph = stem_graph(
+            request(clip("a", "s", 0.0, 1.0, src_in=0.25), offsets={"s": Fraction(1, 2)})
+        )
+
+        assert "atrim=start_sample=0:end_sample=36000,asetpts=PTS-STARTPTS," in graph
+        assert "adelay=delays=12000S:all=1,aresample=" in graph  # 0.25 s, in the file's samples
+
+    def test_an_unknown_offset_cuts_by_the_container_timestamps(self) -> None:
+        _, graph = stem_graph(request(clip("a", "s", 0.0, 1.0, src_in=2.0), offsets={"s": None}))
+
+        assert "atrim=start=2.000000:end=3.000000" in graph
 
 
 def test_the_clip_is_delayed_to_its_place_in_samples_and_padded_to_its_length() -> None:

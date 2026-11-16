@@ -67,6 +67,15 @@ substitute.
 * **Sources**: the file the timeline names (original or the improved derivative the compiler chose),
   looked up in the library NOW; a missing or changed file stops the render. Originals are never
   touched and nothing is copied.
+* **Source clock**: source ranges are on each file's container clock (the audio stream's offset
+  already added); a decoder counts samples from the stream's first one. Every sample-exact cut
+  therefore subtracts the stream's offset (`SourceRef.audio_offset`, `timebase.stream_sample`, one
+  conversion for every cut: dialogue, room-tone beds, enhanced floors). The offset comes from the
+  media inspection (`MixConfig.audio_offsets`, filled by the pipeline), else one minimal probe of
+  the file (its first decoded frame, cached by checksum), else it is unknown and the clip is cut
+  by the container timestamps. A negative offset (a stream before the origin) is handled; a clip
+  starting before its stream hears silence until it starts. An enhanced dialogue file plays from
+  the recording's offset less its own leading pad (`DialogueSource.leading_pad_seconds`).
 * **Buses**: dialogue, production, music, sfx, ambience (those in use) -> master. A stem is the bus
   after its own gain, EQ, automation and dynamics, before the master, so stems carry their processing
   and recombine through the same master to the mix.
@@ -92,8 +101,11 @@ substitute.
   The pipeline's `audio_mix` task fills the facts from the run's (stored) `audio_intelligence`
   analysis (`confirmed_silences`: no speech activity, no transcript word, no non-verbal sound or
   defect, median frame RMS as the floor), on the media clock of the source ranges, and only for a
-  file the analysis heard: an improved derivative or an enhanced dialogue replacement stays
-  `unknown`.
+  file the analysis heard: an improved derivative stays `unknown`. When the dialogue plays an
+  enhanced replacement (sample-aligned with the recording), the recording's silent regions are
+  kept and the enhanced file's own floor is measured inside them (median 20 ms RMS of at most the
+  first second of each region, decoded through the backend's `excerpt`, cached by the file's
+  checksum); a floor that cannot be measured leaves room tone `unknown`.
   Every join is recorded with its actual kind in the specification (`joins`), and after the final
   mix is rendered its samples at each join are checked for clicks and level steps (result
   `joins`, a `join_discontinuity` warning). Raw Resolve audio is a hard cut at every join (the
@@ -145,7 +157,8 @@ reproduce the mix, null-tested). Successful rendering is not the verdict.
 One port: `capabilities`, `render_stem`, `render_mix`, `measure`, `measure_range`, `loudness_over`,
 `silences`, `null_test`, `excerpt` (a join's samples: an input seek to the whole second before it,
 then a sample count, identical to decoding from the start). The default drives FFmpeg through `ProcessRunner` (filter graphs written to a
-file; sample-exact trimming when the file's rate is known; `normalize=0` everywhere). The backend
+file; sample-exact trimming when the file's rate and stream offset are known; `audio_start` reads
+the first decoded frame's time; `normalize=0` everywhere). The backend
 identity (FFmpeg version + revision) is part of every hash and recorded in the result.
 
 ## Stored documents (Media Library, no storage of its own)

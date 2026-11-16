@@ -74,6 +74,68 @@ def test_the_analyzer_is_handed_the_timeline_and_nothing_to_render() -> None:
     assert command.preview_asset_id is None and command.review_session_id is None
 
 
+# --- A16: join sync runs on the rendered delivery of the current timeline ------------------------
+def _rendered(build_hash: str, *, delivered: bool = True) -> tuple[tuple[K, TaskResult], ...]:
+    render = TaskResult(
+        TaskStatus.SUCCEEDED,
+        facts={"render_asset_id": "render-1", "render_build_hash": build_hash},
+    )
+    delivery = TaskResult(
+        TaskStatus.SUCCEEDED if delivered else TaskStatus.FAILED,
+        facts={"delivery_asset_id": "delivery-1"} if delivered else {},
+    )
+    return ((K.RESOLVE_EXECUTE, render), (K.DELIVER, delivery))
+
+
+def _command(*upstream: tuple[K, TaskResult]) -> AnalyzeQualityCommand:
+    owner = Recorder(Ok(done()))
+    executors(quality_analyzer=owner).quality_control(
+        job(K.QUALITY_CONTROL, (K.TIMELINE_BUILD, built_result()), *upstream)
+    )
+    [command] = owner.commands
+    assert isinstance(command, AnalyzeQualityCommand)
+    return command
+
+
+def test_the_delivery_with_the_final_mix_is_the_preview_of_the_current_timeline() -> None:
+    current = bf.built().build.build_hash
+
+    command = _command(*_rendered(current))
+
+    assert command.preview_asset_id == "delivery-1"
+    assert command.preview_timeline_hash == current
+
+
+def test_without_a_delivery_the_baked_render_is_the_preview() -> None:
+    current = bf.built().build.build_hash
+
+    command = _command(*_rendered(current, delivered=False))
+
+    assert (command.preview_asset_id, command.preview_timeline_hash) == ("render-1", current)
+
+
+def test_a_render_of_another_timeline_version_is_never_the_preview() -> None:
+    command = _command(*_rendered("an-older-build"))
+
+    assert command.preview_asset_id is None and command.preview_timeline_hash is None
+
+
+def test_a_render_that_does_not_say_its_version_is_never_the_preview() -> None:
+    render = TaskResult(TaskStatus.SUCCEEDED, facts={"render_asset_id": "render-1"})
+
+    command = _command((K.RESOLVE_EXECUTE, render))
+
+    assert command.preview_asset_id is None
+
+
+def test_quality_control_runs_after_the_render_and_the_delivery_when_they_run() -> None:
+    plan = plan_asset("a", has_video=True, has_audio=True, requested=set(K))
+    spec = next(s for s in plan.specs if s.id.kind is K.QUALITY_CONTROL)
+
+    assert {TaskId("a", K.RESOLVE_EXECUTE), TaskId("a", K.DELIVER)} <= spec.wants
+    assert spec.needs == {TaskId("a", K.TIMELINE_BUILD)}
+
+
 def test_a_report_is_a_success_with_its_counts_and_a_repeat_is_reused() -> None:
     first = executors(quality_analyzer=Recorder(Ok(done()))).quality_control(
         job(K.QUALITY_CONTROL, (K.TIMELINE_BUILD, built_result()))

@@ -138,7 +138,11 @@ class RenderAudioMix:
     ) -> Result[MixRenderResult, MixError]:
         made = self._specs.execute(
             CreateSpecCommand(
-                command.timeline, command.anchor_asset_id, command.timeline_id, command.config
+                command.timeline,
+                command.anchor_asset_id,
+                command.timeline_id,
+                command.config,
+                command.dialogue_sources,
             )
         )
         if isinstance(made, Err):
@@ -381,6 +385,7 @@ class _Job:
         if not reused:
             clips = spec.clips_of(bus_id)
             ids = {c.clip_id for c in clips}
+            played = {c.source_id for c in clips}
             request = StemRequest(
                 bus=bus,
                 clips=clips,
@@ -391,8 +396,9 @@ class _Job:
                     or (a.target_kind == "clip" and a.target_id in ids)
                 ),
                 trims={i: t for i, t in trims.items() if i in ids},
-                sources={s: self._path(s) for s in {c.source_id for c in clips}},
+                sources={s: self._path(s) for s in played},
                 source_rates={s.source_id: s.sample_rate for s in spec.sources},
+                source_offsets={s: self.files[s].audio_offset for s in played},
                 sample_rate=spec.render.sample_rate,
                 timebase_rate=spec.timebase.sample_rate,
                 duration_samples=spec.timebase.duration_samples,

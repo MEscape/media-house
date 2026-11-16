@@ -7,7 +7,7 @@ tasks that need them as ``payload``, so downstream owners are never asked to fin
 """
 
 import tempfile
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -344,12 +344,16 @@ class _DialogueChoice:
 
 
 def _dialogue_choice(
-    setting: str, result: ImprovementResult, source_rate: int | None
+    setting: str,
+    result: ImprovementResult,
+    source_rate: int | None,
+    source_offset: float | None = None,
 ) -> _DialogueChoice:
     """The audio the delivered dialogue plays. The enhanced asset only when it is PROVEN
-    sample-aligned with the original's stream (measured shift, unchanged duration, same rate, no
-    timestamp offset), so word timings measured on the original address the same sound; with
-    ``auto`` only when the improvement's binding checks also accepted it."""
+    sample-aligned with the original's stream (measured shift, unchanged duration, same rate, and
+    any leading pad exactly the inspected stream offset, so the asset starts at the container's
+    origin and the mix cuts it from there), so word timings measured on the original address the
+    same sound; with ``auto`` only when the improvement's binding checks also accepted it."""
     if setting == "original":
         return _DialogueChoice(None, "dialogue_source=original")
     p = result.provenance
@@ -359,8 +363,12 @@ def _dialogue_choice(
         for name in ("sample_aligned", "timing_preserved")
         if name not in checks or not checks[name].passed
     ]
-    if p.leading_pad_seconds:
-        unproven.append(f"timestamp offset {p.leading_pad_seconds:.4f} s")
+    tolerance = 1 / p.sample_rate if p.sample_rate else 0.0  # the pad is whole samples
+    if p.leading_pad_seconds and (
+        source_offset is None or abs(p.leading_pad_seconds - source_offset) > tolerance
+    ):
+        inspected = "not inspected" if source_offset is None else f"inspected {source_offset:.4f} s"
+        unproven.append(f"timestamp offset {p.leading_pad_seconds:.4f} s, stream {inspected}")
     if source_rate is not None and p.sample_rate != source_rate:
         unproven.append(f"sample rate {p.sample_rate} Hz, source {source_rate} Hz")
     if unproven:
@@ -371,7 +379,7 @@ def _dialogue_choice(
         return _DialogueChoice(None, f"original kept, enhanced audio {verdict}")
     reason = f"dialogue_source={setting}, enhanced audio {verdict}"
     warning = "" if result.delivery.accepted else f"enhanced audio used although {verdict}"
-    use = DialogueSource(result.source_asset.id, result.asset.id, reason)
+    use = DialogueSource(result.source_asset.id, result.asset.id, reason, p.leading_pad_seconds)
     return _DialogueChoice(use, reason, warning)
 
 
@@ -932,7 +940,10 @@ class ModuleExecutors:
         )
         match self._audio_improver.execute(command, job.ctx):
             case Ok(result):
-                choice = _dialogue_choice(setting, result, self._source_rate(job))
+                inspected = self._upstream(job, TaskKind.INSPECT, InspectionResult)
+                choice = _dialogue_choice(
+                    setting, result, self._source_rate(job), audio_start(inspected)
+                )
                 return TaskResult(
                     TaskStatus.SUCCEEDED if result.created else TaskStatus.REUSED,
                     warnings=(*result.warnings, *((choice.warning,) if choice.warning else ())),
@@ -2266,7 +2277,8 @@ class ModuleExecutors:
             profile=s.mix_profile,
             delivery=s.mix_delivery,
             overrides=MixOverrides(bus_gain_db=s.mix_bus_gain_db),
-            quiet_regions=mix_quiet_regions(built, analyses, {d.original_asset_id for d in chosen}),
+            quiet_regions=mix_quiet_regions(built, analyses),
+            audio_offsets=self._audio_offsets(built),
         )
         command = RenderMixCommand(timeline=built, config=config, dialogue_sources=chosen)
         match self._audio_mixer.execute(command, job.ctx):
@@ -2326,6 +2338,33 @@ class ModuleExecutors:
                     payload=done,  # the clip levels the Resolve timeline plays at
                 )
 
+    def _audio_offsets(self, built: BuiltTimeline) -> tuple[tuple[str, float], ...]:
+        """Where each sound source's audio stream starts on its container clock, from its stored
+        inspection (never probed here; the mix engine probes a source not listed)."""
+        found = []
+        for source in sorted(built.sources, key=lambda x: x.source_id):
+            if source.media_type in {"audio", "video"}:
+                start = audio_start(self._inspector.find(source.source_id))
+                if start is not None:
+                    found.append((source.source_id, start))
+        return tuple(found)
+
+    def _preview(self, job: TaskJob, built: BuiltTimeline) -> tuple[str | None, str | None]:
+        """The rendered delivery of THIS timeline version (the picture with the final mix, else
+        the baked render) and its version, for the checks that need sound and picture; nothing
+        when no render of this version exists."""
+        asset = job.id.asset_id
+        render = job.upstream.get(TaskId(asset, TaskKind.RESOLVE_EXECUTE))
+        current = built.build.build_hash
+        if render is None or render.facts.get("render_build_hash") != current:
+            return None, None
+        delivery = job.upstream.get(TaskId(asset, TaskKind.DELIVER))
+        for result, key in ((delivery, "delivery_asset_id"), (render, "render_asset_id")):
+            found = result.facts.get(key) if result and result.status.delivered else None
+            if isinstance(found, str):
+                return found, current
+        return None, None
+
     def quality_control(self, job: TaskJob) -> TaskResult:
         """Check the built timeline and report what is wrong, with evidence. It changes nothing
         and approves nothing; a report with export-blocking findings is ``partial`` (the run found
@@ -2333,8 +2372,12 @@ class ModuleExecutors:
         built = self._upstream(job, TaskKind.TIMELINE_BUILD, BuiltTimeline)
         if built is None:
             return TaskResult(TaskStatus.FAILED, "the build task delivered no built timeline")
+        preview, preview_hash = self._preview(job, built)
         command = AnalyzeQualityCommand(
-            anchor_asset_id=built.anchor_asset_id, timeline_id=built.timeline_id
+            anchor_asset_id=built.anchor_asset_id,
+            timeline_id=built.timeline_id,
+            preview_asset_id=preview,
+            preview_timeline_hash=preview_hash,
         )
         match self._quality_analyzer.execute(command, job.ctx):
             case Err(error):
@@ -2492,6 +2535,7 @@ class ModuleExecutors:
                 record = result.report.render
                 facts["render_outcome"] = result.report.outcome.value
                 facts["render_asset_id"] = result.output.id if result.output else None
+                facts["render_build_hash"] = result.report.build_hash
                 facts["render_status"] = record.status if record else ""
                 facts["render_reused"] = result.reused
                 ok = result.output is not None and result.report.outcome in (
@@ -2549,27 +2593,35 @@ class ModuleExecutors:
         return job.payload_as(TaskId(job.id.asset_id, kind), expected)
 
 
+def audio_start(found: InspectionResult | None) -> float | None:
+    """Where the first audio stream starts on its container's clock (seconds), as inspected."""
+    if found is None or not found.inspection.status.usable:
+        return None
+    stream = found.inspection.audio_stream()
+    if stream is None or stream.start_time is None:
+        return None
+    return stream.start_time - (found.inspection.container.start_time or 0.0)
+
+
 def mix_quiet_regions(
     built: BuiltTimeline,
     analyses: Mapping[str, AudioIntelligenceTimeline],
-    replaced: Collection[str],
 ) -> tuple[tuple[str, tuple[QuietRegion, ...]], ...] | None:
     """Confirmed-silent regions and their noise floor for room tone under dialogue joins, per
-    recording the mix plays as recorded, from the run's analysis (stored, never re-run).
+    recording, from the run's analysis (stored, never re-run).
 
-    Only a file the analysis heard qualifies: an improved derivative, or a recording whose
-    dialogue is replaced by its enhanced asset (``replaced``), has another noise floor, so its
-    room tone stays ``unknown``. Analysis times are on the recording's container clock (its
-    audio offset already added), the clock of the timeline's source ranges, so they are used as
-    they are: the bed is cut from its file exactly like the dialogue clips are. ``None``: no
-    facts for any source."""
+    Only a file the analysis heard qualifies: an improved derivative gets nothing. A recording
+    whose dialogue plays its enhanced asset keeps its regions (that asset is sample-aligned with
+    it); the mix engine measures the enhanced floor inside them. Analysis times are on the
+    recording's container clock (its audio offset already added), the clock of the timeline's
+    source ranges, so they are used as they are: the bed is cut from its file exactly like the
+    dialogue clips are. ``None``: no facts for any source."""
     found: list[tuple[str, tuple[QuietRegion, ...]]] = []
     for source in sorted(built.sources, key=lambda x: x.source_id):
         timeline = analyses.get(source.source_id)
         if (
             timeline is None
             or source.source_id != source.original_asset_id
-            or source.source_id in replaced
             or timeline.metadata.source_asset_id != source.source_id
         ):
             continue

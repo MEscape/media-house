@@ -37,6 +37,9 @@ class Recorder:
     def list_derived(self, asset_id: str) -> list[Any]:
         return []
 
+    def find(self, asset_id: str, config: Any = None) -> Any:  # the inspections: none stored
+        return None
+
 
 def executors(settings: StageSettings | None = None, **owners: Any) -> ModuleExecutors:
     fail = Recorder(Err(ValidationError("unexpected call")))
