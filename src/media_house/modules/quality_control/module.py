@@ -8,10 +8,12 @@ the live Resolve look goes through ``resolve_adapter``.
 from media_house.core.application.ports import Clock, MediaAnalyzer
 from media_house.core.modules import Container
 from media_house.modules.audio_mix_engine.application.contracts import MixCatalog
+from media_house.modules.caption_engine.application.contracts import CaptionCatalog
 from media_house.modules.continuity_intelligence.application.contracts import ContinuityCatalog
 from media_house.modules.edit_plan_compiler.application.contracts import TimelineCatalog
 from media_house.modules.media_inspection.application.contracts import MediaInspector
 from media_house.modules.media_library.application.contracts import MediaLibrary
+from media_house.modules.music_and_sound_design.application.contracts import SoundDesignCatalog
 from media_house.modules.quality_control.application.analyze_quality import AnalyzeQuality
 from media_house.modules.quality_control.application.contracts import (
     QualityAnalyzer,
@@ -65,6 +67,8 @@ class QualityControlModule:
                 c.resolve(EventPublisher),
                 c.resolve(AppPaths),
                 c.resolve(Clock),
+                c.resolve(CaptionCatalog),
+                c.resolve(SoundDesignCatalog),
             ),
         )
         container.register_factory(QualityAnalyzer, lambda c: c.resolve(AnalyzeQuality))

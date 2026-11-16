@@ -7,8 +7,10 @@ story plan and a Resolve binding are read here into the facts the checks work on
 from fractions import Fraction
 
 from media_house.modules.audio_mix_engine.application.contracts import DELIVERIES, MixResult
+from media_house.modules.caption_engine.application.contracts import CaptionPlan
 from media_house.modules.continuity_intelligence.application.contracts import ContinuityAnalysis
 from media_house.modules.edit_plan_compiler.application.contracts import TimelineSpecification
+from media_house.modules.music_and_sound_design.application.contracts import SoundDesignPlan
 from media_house.modules.quality_control.domain import facts as f
 from media_house.modules.resolve_adapter.application.contracts import SyncState
 from media_house.modules.story_architecture.application.contracts import StoryPlan
@@ -86,7 +88,16 @@ def _sound(clip: AudioClip) -> f.SoundFacts:
         unresolved=clip.state.value == "unresolved",
         enabled=clip.enabled,
         source_id=clip.source.source_id if clip.source else None,
+        source_in=_fraction(clip.source.source_in) if clip.source else None,
+        speed=_fraction(clip.speed) or Fraction(1),
+        original_asset_id=clip.source.original_asset_id if clip.source else None,
+        video_link=clip.video_link,
     )
+
+
+def _edit(edit: object) -> tuple[str, int] | None:
+    plan_id = getattr(edit, "edit_plan_id", None)
+    return None if plan_id is None else (str(plan_id), int(getattr(edit, "plan_version", 0)))
 
 
 def timeline_facts(
@@ -194,6 +205,52 @@ def timeline_facts(
         render_checks_pending=tuple(k.value for k in timeline.validation.not_run),
         deleted_by_human=tuple(t.element_id for t in timeline.removed_by_human),
         specification_items=items,
+        edit=_edit(timeline.edit),
+        instructions=tuple(
+            f.MixInstructionFacts(
+                m.kind, _seconds(m.timeline_start), _seconds(m.timeline_end), m.clip_ids
+            )
+            for m in timeline.mix
+        ),
+        sidecar=(
+            f.SidecarFacts(
+                timeline.subtitles.source_plan_id, timeline.subtitles.srt, timeline.subtitles.vtt
+            )
+            if timeline.subtitles
+            else None
+        ),
+    )
+
+
+def caption_plan_facts(plan: CaptionPlan) -> f.CaptionPlanFacts:
+    return f.CaptionPlanFacts(
+        plan_id=plan.plan_id,
+        plan_version=plan.plan_version,
+        edit=_edit(plan.edit),
+        srt=plan.subtitles.srt if plan.subtitles else "",
+        vtt=plan.subtitles.vtt if plan.subtitles else "",
+        words=tuple(
+            f.CaptionWordFacts(
+                asset_id=w.asset_id,
+                transcript_index=w.transcript_index,
+                source_start=_seconds(w.source_start),
+                source_end=_seconds(w.source_end),
+                timeline_start=_seconds(w.timeline_start),
+                timeline_end=_seconds(w.timeline_end),
+                segment_id=s.segment_id,
+            )
+            for s in plan.segments
+            for w in s.words
+        ),
+    )
+
+
+def soundtrack_facts(plan: SoundDesignPlan) -> f.SoundtrackFacts:
+    return f.SoundtrackFacts(
+        plan_id=plan.plan_id,
+        plan_version=plan.plan_version,
+        edit=_edit(plan.edit),
+        timeline_duration=_seconds(plan.timeline_duration),
     )
 
 

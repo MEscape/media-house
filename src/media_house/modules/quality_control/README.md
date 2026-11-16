@@ -13,6 +13,7 @@ nothing creative, approves nothing, and does not repeat analysis another module 
 | editing | the edit | flash frames, repeated footage, shot lengths, jump cuts, weak opening, abrupt ending, long static stretches (opinions are marked `subjective`) |
 | captions, graphics | cues, clips, the creator identity | reading speed, density, overlap, empty cues, missing fonts or brand assets, graphics outside the frame, in no zone or on top of each other, inconsistent styling |
 | picture and sound of the render | the preview, through the shared `MediaAnalyzer` | black frames, frozen frames, silence where sound is planned, decode errors, size, rate and duration against the timeline, loudness, true peak, clipping, dialogue level jumps, an abrupt end, exposure, soft focus, colour jumps at cuts, unexpected borders |
+| local sync and integrity after edits | the preview's and the sources' sound envelopes (`MediaAnalyzer.audio_envelope`), the caption plan and the soundtrack plan of the current edit | per speech join (always the first and the last, at most 40): the render's sound against the source dialogue placed there (cross-correlation within ±200 ms; fail above one frame or 40 ms, warn above 20 ms), late-timeline drift; only dialogue is correlated, so an effect or graphics transient is never scored as lip sync; a sound held off its linked picture is allowed only where the timeline declares a J/L cut; caption words over removed or moved speech, a word captioned more often than it is played; subtitle sidecar not of the current edit's caption plan; soundtrack plan of another edit version or length; speech (caption words) under music without ducking. Each check's scope line reads `pass` / `warn` / `fail` / `inconclusive` with its evidence |
 | plans upstream | stored results through their contracts | the mix engine's validation, the continuity analysis, the story plan (missing sections, order, setup without payoff) |
 
 A black frame, silence or a freeze that the timeline explains (a dip to black, a freeze frame, a
@@ -66,4 +67,7 @@ QualityCatalog.latest(anchor, timeline_id=..., timeline_content_hash=...)
 * Focus, composition, subject clipping, flicker, spelling of captions and text inside rendered
   graphics are **not measured**. Pictures are judged from a bounded sample of frames.
 * Picture checks need a preview; the module does not render one (the render manager does).
+* Join sync is measured only with a preview; the pipeline task passes none today, so there it
+  says `not_run`. The envelope match needs speech on both sides of the window; silence or music
+  that buries the dialogue leaves a join "not scored", never "in sync".
 * The live Resolve look goes through `resolve_adapter`, which has not run against a real Resolve.

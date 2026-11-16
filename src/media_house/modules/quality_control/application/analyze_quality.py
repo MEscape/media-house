@@ -8,9 +8,11 @@ it is not; a measurement that fails costs only itself.
 """
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from media_house.core.application.ports import Clock, MediaAnalyzer
 from media_house.modules.audio_mix_engine.application.contracts import MixCatalog
+from media_house.modules.caption_engine.application.contracts import CaptionCatalog
 from media_house.modules.continuity_intelligence.application.contracts import ContinuityCatalog
 from media_house.modules.edit_plan_compiler.application.contracts import TimelineCatalog
 from media_house.modules.media_inspection.application.contracts import MediaInspector
@@ -19,15 +21,18 @@ from media_house.modules.media_library.application.contracts import (
     MediaError,
     MediaLibrary,
 )
+from media_house.modules.music_and_sound_design.application.contracts import SoundDesignCatalog
 from media_house.modules.quality_control.application.events import QualityControlCompleted
 from media_house.modules.quality_control.application.evidence import EvidenceRegistrar
 from media_house.modules.quality_control.application.measure import PreviewMeasurer
 from media_house.modules.quality_control.application.ports import LiveChanges, LiveTimelineProbe
 from media_house.modules.quality_control.application.store import QualityStore
 from media_house.modules.quality_control.application.views import (
+    caption_plan_facts,
     continuity_facts,
     mix_facts,
     resolve_facts,
+    soundtrack_facts,
     story_facts,
     timeline_facts,
 )
@@ -40,6 +45,14 @@ from media_house.modules.quality_control.domain.checks_external import (
 )
 from media_house.modules.quality_control.domain.checks_render import run_render_checks
 from media_house.modules.quality_control.domain.checks_structure import run_structure_checks
+from media_house.modules.quality_control.domain.checks_sync import (
+    check_caption_words,
+    check_ducking,
+    check_sidecar,
+    check_soundtrack,
+    check_sync,
+    sync_points,
+)
 from media_house.modules.quality_control.domain.checks_text import check_captions, check_graphics
 from media_house.modules.quality_control.domain.compare import ReportComparison, compare_reports
 from media_house.modules.quality_control.domain.errors import NothingToAnalyze, QualityControlError
@@ -70,7 +83,7 @@ from media_house.modules.timeline_builder.application.contracts import (
     BuiltTimelineCatalog,
 )
 from media_house.shared.concurrency import JobContext
-from media_house.shared.errors import Err, Ok, Result
+from media_house.shared.errors import Err, ExternalSystemError, Ok, Result
 from media_house.shared.events import EventPublisher
 from media_house.shared.filesystem import AppPaths
 from media_house.shared.logging import get_logger
@@ -130,6 +143,8 @@ class _Inputs:
     resolve: f.ResolveFacts | None
     live: LiveChanges | None
     warnings: tuple[str, ...]
+    captions: f.CaptionPlanFacts | None = None
+    soundtrack: f.SoundtrackFacts | None = None
 
 
 class AnalyzeQuality:
@@ -150,6 +165,8 @@ class AnalyzeQuality:
         events: EventPublisher,
         paths: AppPaths,
         clock: Clock,
+        captions: CaptionCatalog,
+        soundtracks: SoundDesignCatalog,
     ) -> None:
         self._library = library
         self._builds = builds
@@ -164,6 +181,8 @@ class AnalyzeQuality:
         self._events = events
         self._paths = paths
         self._clock = clock
+        self._captions = captions
+        self._soundtracks = soundtracks
         self._measurer = PreviewMeasurer(analyzer, inspector)
         self._evidence = EvidenceRegistrar(library, analyzer)
 
@@ -329,6 +348,8 @@ class AnalyzeQuality:
                     command.preview_asset_id, preview_path, facts, profile, work / "frames", ctx
                 )
                 self._render_checks(facts, profile, measurements, issues, scope, warnings)
+                ctx.progress.report(3, 6, "Measuring sync at the speech joins")
+                self._sync_check(facts, profile, preview_path, issues, scope, warnings, ctx)
                 ctx.progress.report(4, 6, "Keeping the evidence")
                 issues = self._evidence.attach(
                     issues,
@@ -341,6 +362,7 @@ class AnalyzeQuality:
                 )
             else:
                 scope.extend(_not_run_without_preview())
+                scope.append(_record(_SYNC_CHECK, Area.AUDIO, False, _NO_PREVIEW))
         if command.preview_timeline_hash is None and command.preview_asset_id:
             warnings.append(
                 "The version the preview was rendered from was not stated; "
@@ -444,9 +466,38 @@ class AnalyzeQuality:
             live_note=live.note if live else "",
             live_checked=bool(live and live.checked),
         )
+        edit_id = timeline.edit.edit_plan_id if timeline.edit else None
+        captions = self._caption_plan(anchor_id, edit_id, warnings)
+        soundtrack = None
+        laid_out = self._soundtracks.latest(anchor_id, edit_plan_id=edit_id or "none")
+        if isinstance(laid_out, Ok) and laid_out.value is not None:
+            soundtrack = soundtrack_facts(laid_out.value[0])
         return _Inputs(
-            timeline, build_asset, facts, mix, continuity, story, resolve, live, tuple(warnings)
+            timeline,
+            build_asset,
+            facts,
+            mix,
+            continuity,
+            story,
+            resolve,
+            live,
+            tuple(warnings),
+            captions,
+            soundtrack,
         )
+
+    def _caption_plan(
+        self, anchor_id: str, edit_id: str | None, warnings: list[str]
+    ) -> f.CaptionPlanFacts | None:
+        """The newest caption plan of THIS edit (another format of the recording has its own)."""
+        for asset in self._captions.history(anchor_id):
+            if asset.metadata.get("edit_plan_id") != edit_id:
+                continue
+            loaded = self._captions.load(asset.id)
+            if isinstance(loaded, Ok):
+                return caption_plan_facts(loaded.value)
+            warnings.append(f"The caption plan {asset.id} could not be read; an older one is used.")
+        return None
 
     def _input_refs(
         self, inputs: _Inputs, command: AnalyzeQualityCommand, preview_checksum: str
@@ -461,6 +512,18 @@ class AnalyzeQuality:
             ("mix", inputs.mix.mix_result_id if inputs.mix else ""),
             ("continuity", inputs.continuity.analysis_id if inputs.continuity else ""),
             ("story", inputs.story.plan_id if inputs.story else ""),
+            (
+                "captions",
+                f"{inputs.captions.plan_id}@{inputs.captions.plan_version}"
+                if inputs.captions
+                else "",
+            ),
+            (
+                "soundtrack",
+                f"{inputs.soundtrack.plan_id}@{inputs.soundtrack.plan_version}"
+                if inputs.soundtrack
+                else "",
+            ),
             (
                 "resolve",
                 f"{resolve.bound_version}:{resolve.bound_hash_matches}:{sorted(resolve.open_conflicts)}"
@@ -537,6 +600,82 @@ class AnalyzeQuality:
                 "audio mix validation", Area.AUDIO, inputs.mix is not None, "no stored audio mix"
             )
         )
+        self._integrity_checks(facts, profile, inputs, issues, scope)
+
+    def _integrity_checks(
+        self,
+        facts: f.TimelineFacts,
+        profile: QualityProfile,
+        inputs: _Inputs,
+        issues: list[QualityIssue],
+        scope: list[CheckRecord],
+    ) -> None:
+        """Captions, subtitles and soundtrack still belong to the edit as it is now."""
+        plan = inputs.captions
+        for name, check in (
+            ("caption words on retained speech", check_caption_words),
+            ("subtitle sidecar", check_sidecar),
+        ):
+            if plan is None:
+                scope.append(_record(name, Area.VISUAL, False, "no caption plan of this edit"))
+                continue
+            found, verdict = check(facts, plan)
+            issues.extend(found)
+            scope.append(_ran(name, Area.VISUAL, verdict))
+        scored = [s for s in facts.sounds if s.enabled and s.role in ("music", "sfx")]
+        if not scored or inputs.soundtrack is None:
+            why = "no music or effects on the timeline" if not scored else "no soundtrack plan"
+            scope.append(_record("soundtrack version", Area.AUDIO, False, why))
+        else:
+            found, verdict = check_soundtrack(facts, inputs.soundtrack)
+            issues.extend(found)
+            scope.append(_ran("soundtrack version", Area.AUDIO, verdict))
+        if not any(s.role == "music" for s in scored) or plan is None:
+            why = "no music on the timeline" if plan else "no caption plan with the spoken words"
+            scope.append(_record("ducking under speech", Area.AUDIO, False, why))
+        else:
+            found, verdict = check_ducking(facts, profile, plan)
+            issues.extend(found)
+            scope.append(_ran("ducking under speech", Area.AUDIO, verdict))
+
+    def _sync_check(
+        self,
+        facts: f.TimelineFacts,
+        profile: QualityProfile,
+        preview: Path,
+        issues: list[QualityIssue],
+        scope: list[CheckRecord],
+        warnings: list[str],
+        ctx: JobContext,
+    ) -> None:
+        """Lip sync at the speech joins: only dialogue is compared (never an effect)."""
+        if "audio_envelope" not in self._measurer.operations():
+            scope.append(_record(_SYNC_CHECK, Area.AUDIO, False, "the analyzer reads no sound"))
+            return
+        points = sync_points(facts, profile)
+        if not points:
+            scope.append(_record(_SYNC_CHECK, Area.AUDIO, False, "no dialogue on the timeline"))
+            return
+        try:
+            measured = self._measurer.sync_envelopes(preview, points, self._locate, profile, ctx)
+        except ExternalSystemError as exc:
+            warnings.append(f"{_SYNC_CHECK}: {exc.user_message}")
+            scope.append(
+                CheckRecord(
+                    name=_SYNC_CHECK,
+                    area=Area.AUDIO,
+                    state=CheckState.FAILED,
+                    detail=exc.user_message,
+                )
+            )
+            return
+        found, verdict = check_sync(facts, profile, measured)
+        issues.extend(found)
+        scope.append(_ran(_SYNC_CHECK, Area.AUDIO, verdict))
+
+    def _locate(self, asset_id: str) -> Path | None:
+        found = self._library.local_path(asset_id)
+        return found.value if isinstance(found, Ok) else None
 
     def _render_checks(
         self,
@@ -562,6 +701,15 @@ class AnalyzeQuality:
                 reason = "no picture could be taken from the preview"
             scope.append(CheckRecord(name=name, area=area, state=state, detail=reason or ""))
         warnings.extend(f"{n}: {why}" for n, why in measurements.skipped)
+
+
+_SYNC_CHECK = "speech join sync"
+_NO_PREVIEW = "no preview render was supplied"
+
+
+def _ran(name: str, area: Area, verdict: str) -> CheckRecord:
+    """A check that ran; ``verdict`` is its pass / warn / fail line with the evidence."""
+    return CheckRecord(name=name, area=area, state=CheckState.RAN, detail=verdict)
 
 
 def _record(name: str, area: Area, ran: bool, reason: str) -> CheckRecord:

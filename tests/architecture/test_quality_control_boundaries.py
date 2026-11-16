@@ -3,7 +3,8 @@ approves nothing, renders nothing and carries no analysis of its own that anothe
 
 * It reaches other modules only through their public contract, and only the ones it reads: the
   library, the inspection, the timeline builder and compiler (what was built and what was meant),
-  the audio mix, continuity and story results, the Resolve binding, and the review.
+  the audio mix, continuity and story results, the Resolve binding, the review, and the
+  caption and soundtrack plans (to tell whether they still belong to the current edit).
 * Its domain imports no other module at all (``application/views.py`` maps what it reads).
 * It never runs a producer or an editor: no build, no human edit, no render, no mix, no execution
   in Resolve. The one Resolve call (a live look that records nothing) is in the infrastructure.
@@ -31,6 +32,8 @@ READS = (
     "media_house.modules.story_architecture",
     "media_house.modules.resolve_adapter",
     "media_house.modules.review_orchestrator",
+    "media_house.modules.caption_engine",  # caption words and subtitles of the current edit
+    "media_house.modules.music_and_sound_design",  # the soundtrack plan's edit and duration
     QC,
 )
 PRODUCERS = (

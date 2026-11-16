@@ -138,6 +138,17 @@ def test_a_timeline_alone_is_checked_and_the_render_checks_say_they_did_not_run(
     skipped = {c.name: c.state.value for c in report.analysis_scope}
     assert skipped["timeline structure"] == "ran"
     assert skipped["pictures"] == "not_run" and skipped["black frames"] == "not_run"
+    assert skipped["speech join sync"] == "not_run"
+    # a freshly built pipeline: its captions, subtitles and soundtrack belong to this edit
+    integrity = {"caption words on retained speech", "subtitle sidecar", "soundtrack version"}
+    assert integrity <= skipped.keys()
+    stale = {
+        "captions.sidecar_stale",
+        "audio.soundtrack_stale",
+        "captions.over_removed_audio",
+        "audio.ducking_gap",  # music over a clip without speech needs no ducking
+    }
+    assert not stale & {i.code for i in report.detected_issues}
     assert report.visual_quality_indicators.state.value in {"ok", "warning", "problem"}
     assert not [i for i in report.detected_issues if i.category.value == "technical_video"]
 

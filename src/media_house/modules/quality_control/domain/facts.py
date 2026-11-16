@@ -96,6 +96,44 @@ class SoundFacts:
     unresolved: bool
     enabled: bool
     source_id: str | None
+    #: Where in the played file the clip starts (that file's clock) and how fast it plays.
+    source_in: Fraction | None = None
+    speed: Fraction = Fraction(1)
+    original_asset_id: str | None = None
+    #: The picture clip this sound is kept in sync with.
+    video_link: str | None = None
+
+    def source_out(self) -> Fraction | None:
+        return (
+            None
+            if self.source_in is None
+            else self.source_in + (self.end - self.start) * self.speed
+        )
+
+    def to_timeline(self, source: Fraction) -> Fraction | None:
+        """Where a moment of the played file is heard on the timeline (``None``: not stated)."""
+        return (
+            None if self.source_in is None else self.start + (source - self.source_in) / self.speed
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class MixInstructionFacts:
+    """A mix instruction of the timeline: ``duck``, ``crossfade``, ``j_cut``, ``l_cut``..."""
+
+    kind: str
+    start: Fraction
+    end: Fraction
+    clip_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class SidecarFacts:
+    """The subtitle files the timeline carries, and the caption plan they were copied from."""
+
+    source_plan_id: str
+    srt: str
+    vtt: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -196,6 +234,10 @@ class TimelineFacts:
     deleted_by_human: tuple[str, ...] = ()
     #: Items the compiled specification lists (``None``: the specification was not available).
     specification_items: tuple[str, ...] | None = None
+    #: ``(edit_plan_id, plan_version)`` the timeline was built for (``None``: no edit).
+    edit: tuple[str, int] | None = None
+    instructions: tuple[MixInstructionFacts, ...] = ()
+    sidecar: SidecarFacts | None = None
 
     def primary(self) -> tuple[ClipFacts, ...]:
         return tuple(
@@ -225,6 +267,40 @@ class TimelineFacts:
 
 
 # --- what the other owners already know ----------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class CaptionWordFacts:
+    """One captioned word: where it was said (source clock) and where it is shown (timeline)."""
+
+    asset_id: str
+    transcript_index: int
+    source_start: Fraction
+    source_end: Fraction
+    timeline_start: Fraction
+    timeline_end: Fraction
+    segment_id: str
+
+
+@dataclass(frozen=True, slots=True)
+class CaptionPlanFacts:
+    plan_id: str
+    plan_version: int
+    edit: tuple[str, int] | None
+    #: The subtitle files of the plan (empty: the plan has none).
+    srt: str
+    vtt: str
+    words: tuple[CaptionWordFacts, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class SoundtrackFacts:
+    """The music and sound design plan: which edit it was laid out for, and how long that was."""
+
+    plan_id: str
+    plan_version: int
+    edit: tuple[str, int] | None
+    timeline_duration: Fraction
 
 
 @dataclass(frozen=True, slots=True)

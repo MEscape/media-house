@@ -251,7 +251,7 @@ class FakeAnalyzer:
         self.identity = "fake-analyzer r1"
         self.operations = {
             "black_spans", "frozen_spans", "silent_spans", "loudness", "decode",
-            "sample_frames", "compare_frames",
+            "sample_frames", "compare_frames", "audio_envelope",
         }  # fmt: skip
         self.black: tuple[TimeSpan, ...] = ()
         self.frozen: tuple[TimeSpan, ...] = ()
@@ -261,6 +261,8 @@ class FakeAnalyzer:
         #: per file: look at a moment (default: "same")
         self.looks: dict[Path, Callable[[Fraction], str]] = {}
         self.undecodable: set[Fraction] = set()
+        #: per file: its sound level at a moment of its own clock (no entry: no audio)
+        self.envelopes: dict[Path, Callable[[Fraction], float]] = {}
         self.calls: list[str] = []
 
     def capabilities(self) -> AnalyzerCapabilities:
@@ -287,6 +289,16 @@ class FakeAnalyzer:
     def decode(self, path: Path, *, cancellation: CancellationToken) -> DecodeReport:
         self.calls.append("decode")
         return self.decode_report
+
+    def audio_envelope(
+        self, path: Path, *, span: TimeSpan, rate: int, cancellation: CancellationToken
+    ) -> tuple[float, ...]:
+        self.calls.append("envelope")
+        level = self.envelopes.get(path)
+        if level is None or span.end is None:
+            return ()
+        count = round((span.end - span.start) * rate)
+        return tuple(level(span.start + Fraction(i, rate)) for i in range(count))
 
     def sample_frames(
         self,

@@ -119,3 +119,40 @@ def test_pictures_are_sampled_and_the_black_one_is_black(
     same = analyzer.compare_frames(moving.path, moving.path)
     different = analyzer.compare_frames(moving.path, black.path or moving.path)
     assert same.similarity == 1.0 and different.similarity < same.similarity
+
+
+def test_the_sound_envelope_follows_the_tone_and_its_gap(
+    clip: Path, analyzer: FfmpegMediaAnalyzer
+) -> None:
+    levels = analyzer.audio_envelope(
+        clip, span=TimeSpan(Fraction(3, 2), Fraction(7, 2)), rate=100, cancellation=TOKEN
+    )
+
+    assert "audio_envelope" in analyzer.capabilities().operations
+    assert len(levels) == 200
+    assert levels[25] > 0.05  # 1.75 s: tone
+    assert levels[100] < 0.005  # 2.5 s: the silent second
+    assert levels[175] > 0.05  # 3.25 s: tone again
+
+
+def test_a_sound_stream_that_starts_late_is_read_on_the_file_clock(
+    tmp_path: Path, analyzer: FfmpegMediaAnalyzer
+) -> None:
+    delayed = tmp_path / "delayed.mp4"
+    subprocess.run(
+        [
+            "ffmpeg", "-nostdin", "-loglevel", "error", "-y",
+            "-f", "lavfi", "-i", "testsrc2=s=160x120:r=25:d=2",
+            "-itsoffset", "0.5", "-f", "lavfi", "-i", "sine=f=300:d=1.5:r=48000",
+            "-c:v", "libx264", "-c:a", "aac", str(delayed),
+        ],
+        check=True,
+    )  # fmt: skip
+
+    levels = analyzer.audio_envelope(
+        delayed, span=TimeSpan(Fraction(0), Fraction(1)), rate=100, cancellation=TOKEN
+    )
+
+    assert len(levels) == 100
+    onset = next(i for i, v in enumerate(levels) if v > 0.02) / 100
+    assert abs(onset - 0.5) < 0.05  # padded with silence, not pulled to the start
