@@ -82,6 +82,7 @@ from media_house.modules.editing_intelligence.domain.model import (
     EditPlan,
     InputRecord,
     ManualOverride,
+    ReviewApproval,
     StoryRef,
 )
 from media_house.modules.editing_intelligence.domain.profile import EditConfig
@@ -202,10 +203,16 @@ class PlanEditCommand:
     acquire: Acquire = Acquire.STORED
     #: A label the caller keeps for the project; stored on the plan, never interpreted.
     project_id: str | None = None
-    #: A person's decisions (``KEEP`` or ``CUT`` of one sentence); a replan never replaces them.
+    #: A person's decisions (``KEEP``, ``CUT`` or ``SHORTEN`` of one sentence); a replan never
+    #: replaces them. ``KEEP`` keeps the sentence whole (no trim); ``SHORTEN`` authorizes its trims,
+    #: even in a pause that is otherwise protected.
     overrides: tuple[ManualOverride, ...] = ()
     #: Carry the overrides of the previous plan of the same recordings and profile forward.
     carry_overrides: bool = True
+    #: A person's verdicts on proposed removals (see ``ReviewEdit``), by ``review_key``.
+    approvals: tuple[ReviewApproval, ...] = ()
+    #: Carry the verdicts of the previous plan forward (the caller's replace them by key).
+    carry_approvals: bool = True
     use_audio: bool = True
     use_video: bool = True
     use_alignment: bool = True
@@ -249,7 +256,7 @@ class _Gathered:
     cover: dict[str, AssetEvidence] = field(default_factory=dict)
 
 
-_MANUAL = (Action.KEEP, Action.CUT)
+_MANUAL = (Action.KEEP, Action.CUT, Action.SHORTEN)
 
 
 class PlanEdit:
@@ -295,9 +302,9 @@ class PlanEdit:
         if bad or len({o.decision_id for o in command.overrides}) != len(command.overrides):
             return Err(
                 ValidationError(
-                    "overrides must be unique and keep or cut",
+                    "overrides must be unique and keep, cut or shorten",
                     field="overrides",
-                    user_message="A manual decision must keep or cut one sentence, once.",
+                    user_message="A manual decision must keep, cut or shorten one sentence, once.",
                 )
             )
         if command.story_plan is None and not command.asset_ids:
@@ -344,11 +351,12 @@ class PlanEdit:
 
         anchor = plan.source_assets[0].asset_id
         assets = tuple(a.asset_id for a in plan.source_assets)
-        overrides = self._overrides(command, anchor, profile.name, assets)
+        overrides, approvals = self._overrides(command, anchor, profile.name, assets)
         advisors = self._advisors.identities()
         key = self._cache_key(
             command, plan, gathered.value, overrides, advisors, pacing, broll, continuity, framing
         )
+        key = {**key, "approvals": [_approval_record(a) for a in approvals]}
         spec = DocumentSpec(RESULT_OPERATION, EDITOR_VERSION, key)
         fingerprint = self._documents.fingerprint(anchor, spec)
         if isinstance(fingerprint, Err):
@@ -382,6 +390,8 @@ class PlanEdit:
             warnings=tuple(plan.warnings),
             overrides=overrides,
             advisors=advisors,
+            approvals=approvals,
+            inputs_fingerprint=inputs_fingerprint(key),
         )
         try:
             result = plan_edit(
@@ -773,17 +783,24 @@ class PlanEdit:
     # --- overrides, identity, history -------------------------------------------------
     def _overrides(
         self, command: PlanEditCommand, anchor: str, profile: str, assets: tuple[str, ...]
-    ) -> tuple[ManualOverride, ...]:
-        """The caller's decisions, plus the previous plan's that the caller has not replaced."""
+    ) -> tuple[tuple[ManualOverride, ...], tuple[ReviewApproval, ...]]:
+        """The caller's decisions and review verdicts, plus the previous plan's that the caller
+        has not replaced."""
         chosen = {o.decision_id: o for o in command.overrides}
-        if command.carry_overrides:
+        verdicts = {a.key: a for a in command.approvals}
+        if command.carry_overrides or command.carry_approvals:
             previous = self._results.latest(anchor, profile=profile)
             if isinstance(previous, Ok) and previous.value is not None:
                 plan, asset = previous.value
                 if asset.metadata.get("assets") == ",".join(assets):
-                    for o in plan.overrides:
+                    for o in plan.overrides if command.carry_overrides else ():
                         chosen.setdefault(o.decision_id, o)
-        return tuple(sorted(chosen.values(), key=lambda o: o.decision_id))
+                    for a in plan.approvals if command.carry_approvals else ():
+                        verdicts.setdefault(a.key, a)
+        return (
+            tuple(sorted(chosen.values(), key=lambda o: o.decision_id)),
+            tuple(sorted(verdicts.values(), key=lambda a: a.key)),
+        )
 
     @staticmethod
     def _cache_key(
@@ -846,6 +863,27 @@ _STEPS = 4
 
 def _digest(key: Mapping[str, object]) -> str:
     return hashlib.sha256(json.dumps(key, sort_keys=True, default=str).encode()).hexdigest()
+
+
+#: The parts of the cache key that are evidence: a review verdict is given against these.
+_EVIDENCE = ("story", "inputs", "pacing", "broll", "continuity", "framing")
+
+
+def inputs_fingerprint(key: Mapping[str, object]) -> str:
+    """The evidence the plan read (story and analyses), without configuration, overrides or
+    verdicts: a changed configuration that moves a removal changes its key instead."""
+    return _digest({k: key.get(k) for k in _EVIDENCE})
+
+
+def _approval_record(a: ReviewApproval) -> JsonValue:
+    return [
+        a.key,
+        a.verdict.value,
+        a.fingerprint,
+        None if a.start is None else str(a.start),
+        None if a.end is None else str(a.end),
+        a.note,
+    ]
 
 
 __all__ = [

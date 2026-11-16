@@ -105,6 +105,14 @@ class TrimKind(StrEnum):
     FILLER = "filler"
 
 
+class ReviewVerdict(StrEnum):
+    """A person's verdict on one proposed removal (a trim or a whole-sentence cut)."""
+
+    APPROVE = "approve"  # the removal runs as proposed
+    REJECT = "reject"  # the material stays
+    ADJUST = "adjust"  # the removal runs with the person's own boundaries (trims only)
+
+
 class SignalName(StrEnum):
     KEEP = "keep"
     CUT = "cut"

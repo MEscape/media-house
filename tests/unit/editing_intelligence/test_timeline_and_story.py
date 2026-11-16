@@ -291,11 +291,21 @@ def test_a_soft_target_removes_optional_passages_as_suggestions_and_keeps_essent
     rec, st = long_story()
     full = edit(st, rec).duration.estimated.value
 
-    plan = edit(st, rec, EditConfig(target=TargetDuration(high=full - 3.0, mode=DurationMode.SOFT)))
+    target = TargetDuration(high=full - 3.0, mode=DurationMode.SOFT)
+    proposed = edit(st, rec, EditConfig(target=target))
+    plan = edit(st, rec, EditConfig(target=target, accept_review_trims=True))
 
+    # unreviewed, the cuts are proposals: the timeline keeps playing them
+    pending = [d for d in proposed.decisions if d.proposal is Action.CUT]
+    assert pending and not proposed.decisions_for(Action.CUT)
+    assert all("target length" in d.rationale[-2] for d in pending)
+    assert proposed.duration.estimated.value == pytest.approx(full)
+    assert proposed.duration.met is False
+    # the run policy accepts them: the target is met as before
     cuts = plan.decisions_for(Action.CUT)
     assert cuts and all(c.executability is Executability.NEEDS_REVIEW for c in cuts)
     assert all("target length" in c.rationale[-1] for c in cuts)
+    assert {c.decision_id for c in cuts} == {d.decision_id for d in pending}
     assert decision(plan, "dec:0:u000").action is Action.KEEP
     assert decision(plan, "dec:0:u003").action is Action.KEEP
     assert plan.duration.estimated.value <= full - 3.0 + 0.05
