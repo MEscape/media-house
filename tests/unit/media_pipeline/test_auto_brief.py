@@ -256,3 +256,18 @@ def test_a_ranking_is_cut_with_the_tight_profile_unless_the_owner_names_one() ->
     assert apply_auto_brief(own, _brief(), frozenset({"edit_profile"})).edit_profile == "top_n"
     generic = _brief(format_profile="generic")
     assert apply_auto_brief(StageSettings(), generic, frozenset()).edit_profile is None
+
+
+def test_a_ranking_runs_its_review_trims_by_policy_unless_set_by_hand() -> None:
+    from media_house.modules.media_pipeline.application.auto_brief import AutoBriefResult, decisions
+
+    brief = _brief()
+    assert apply_auto_brief(StageSettings(), brief, frozenset()).edit_accept_review_trims is True
+    by_hand = StageSettings(edit_accept_review_trims=False)
+    assert apply_auto_brief(by_hand, brief, frozenset()).edit_accept_review_trims is False
+    named = apply_auto_brief(StageSettings(), brief, frozenset({"accept_review_trims"}))
+    assert named.edit_accept_review_trims is None
+    generic = _brief(format_profile="generic")
+    assert apply_auto_brief(StageSettings(), generic, frozenset()).edit_accept_review_trims is None
+    logged = decisions(AutoBriefResult(brief=brief, names={}), frozenset())
+    assert any(d["key"] == "accept_review_trims" and d["what"] == "True" for d in logged)

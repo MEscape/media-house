@@ -90,6 +90,7 @@ from media_house.modules.editing_intelligence.domain.model import (
 from media_house.modules.editing_intelligence.domain.profile import (
     DEFAULT_PROFILE,
     PROFILES,
+    ConformCut,
     CoverWish,
     EditConfig,
     EditingProfile,
@@ -187,6 +188,7 @@ __all__ = [
     "Check",
     "CheckState",
     "Confidence",
+    "ConformCut",
     "Constraint",
     "ConstraintKind",
     "ConstraintState",

@@ -330,6 +330,10 @@ def apply_auto_brief(
         changes["focus_blur"] = brief.style.focus_blur
     if "edit_profile" not in given and brief.style.edit_profile is not None:
         changes["edit_profile"] = brief.style.edit_profile
+    # a hand setting wins: given by name, or already set in the stage settings
+    policy = brief.style.accept_review_trims
+    if "accept_review_trims" not in given and settings.edit_accept_review_trims is None:
+        changes["edit_accept_review_trims"] = policy
     own = dict(settings.vfx_overrides)
     changes["vfx_overrides"] = tuple(sorted({**dict(brief.style.vfx_overrides), **own}.items()))
     return replace(settings, **changes)  # type: ignore[arg-type]
@@ -359,6 +363,10 @@ def decisions(result: AutoBriefResult, given: frozenset[str]) -> list[dict[str, 
     add("vfx_overrides", str(dict(b.style.vfx_overrides)), why)
     if b.style.edit_profile is not None:
         add("edit_profile", b.style.edit_profile, why)
+    if b.style.accept_review_trims is not None:
+        # shortcut: a hand value set only in the stage settings (not named in ``given``) still
+        # reads "used" here; pass the settings in once a run brief can set it by hand.
+        add("accept_review_trims", str(b.style.accept_review_trims), why)
     for unused in b.unused:
         out.append(
             {"key": "unused", "what": unused, "source": "no sentence names it", "used": False}

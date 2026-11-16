@@ -156,3 +156,27 @@ def test_without_excluded_speech_the_edit_is_planned_once() -> None:
     owner = Recorder(Ok(edit_result()))
     executors(edit_planner=owner).edit_plan(job(K.EDIT_PLAN))
     assert len(owner.commands) == 1
+
+
+def test_retakes_go_to_the_editor_as_conform_cuts_not_as_overrides() -> None:
+    owner = Recorder(Ok(edit_result()))
+    retakes = (
+        ("a", 1.0, 2.0, "exact retake: said again at 3.0 s (word overlap 0.90)"),
+        ("a", 4.0, 5.0, "possible retake: said again at 6.0 s (word overlap 0.60)"),
+    )
+    executors(StageSettings(excluded_speech=retakes), edit_planner=owner).edit_plan(
+        job(K.EDIT_PLAN)
+    )
+
+    (only,) = owner.commands  # no override pass: nothing but retakes was excluded
+    assert [(c.start, c.exact) for c in only.config.conform_cuts] == [(1.0, True), (4.0, False)]
+    assert only.overrides == ()
+
+
+def test_the_run_policy_reaches_the_editor() -> None:
+    owner = Recorder(Ok(edit_result()))
+    settings = StageSettings(edit_accept_review_trims=True)
+    executors(settings, edit_planner=owner).edit_plan(job(K.EDIT_PLAN))
+    executors(edit_planner=owner).edit_plan(job(K.EDIT_PLAN))
+
+    assert [c.config.accept_review_trims for c in owner.commands] == [True, False]

@@ -144,6 +144,21 @@ class Take:
     reason: str
 
 
+#: How a take's reason starts: an EXACT retake (the kept take says the same, word overlap
+#: >= ``EXACT_OVERLAP``, and is complete) may be cut unreviewed; a POSSIBLE one needs review.
+EXACT_RETAKE = "exact retake"
+POSSIBLE_RETAKE = "possible retake"
+EXACT_OVERLAP = 0.8
+
+
+def retake_exact(reason: str) -> bool | None:
+    """For a take's reason: ``True`` an exact retake, ``False`` a possible one, ``None`` no retake
+    (a contradiction of the script, an excluded sentence, a hand entry)."""
+    if reason.startswith(EXACT_RETAKE):
+        return True
+    return False if reason.startswith(POSSIBLE_RETAKE) else None
+
+
 @dataclass(frozen=True, slots=True)
 class Conformance:
     #: Recordings ordered by the scene they speak (unmatched recordings last, by name order given).
@@ -321,8 +336,13 @@ def retakes(
     * a BROKEN-OFF sentence ("... würde ich so mal hin...") that the next line restarts from its
       last words: both go, a half sentence spliced to its restart is not a sentence.
 
-    Only the earlier attempt is ever rejected; the last take stands."""
+    Only the earlier attempt is ever rejected; the last take stands. A retake is EXACT (its
+    reason starts with ``EXACT_RETAKE``) when the kept take shares at least ``EXACT_OVERLAP`` of
+    the words and is complete (not broken off nor itself abandoned); the lines between the
+    attempt and the retake, a reworded retake and a broken-off sentence are POSSIBLE retakes."""
     out: dict[TranscriptLine, str] = {}
+    #: An abandoned attempt's kept take (exact retakes and false starts).
+    kept_by: dict[TranscriptLine, TranscriptLine] = {}
     by_asset: dict[str, list[TranscriptLine]] = {}
     for line in lines:
         by_asset.setdefault(line.asset_id, []).append(line)
@@ -335,22 +355,40 @@ def retakes(
                 later = recorded[j]
                 if later.start - line.end > window_seconds:
                     break
-                if len(stems) >= 2 and dice(stems, _stems(later.text)) >= similar_at:
-                    for k in range(i, j):
-                        out.setdefault(recorded[k], f"retake: said again at {later.start:.1f} s")
+                overlap = dice(stems, _stems(later.text)) if len(stems) >= 2 else 0.0
+                if overlap >= similar_at:
+                    said = f"said again at {later.start:.1f} s (word overlap {overlap:.2f})"
+                    exact = overlap >= EXACT_OVERLAP and _complete(later)
+                    out.setdefault(line, f"{EXACT_RETAKE if exact else POSSIBLE_RETAKE}: {said}")
+                    kept_by.setdefault(line, later)
+                    for k in range(i + 1, j):
+                        out.setdefault(recorded[k], f"{POSSIBLE_RETAKE}: before the retake, {said}")
                     break
             if i + 1 >= len(recorded):
                 continue
             nxt = recorded[i + 1]
             following = _words(nxt.text)
             if 0 < len(words) <= 3 and following[: len(words)] == words and len(following) > 3:
-                out.setdefault(line, "false start: the next line begins with it")
+                kind = EXACT_RETAKE if _complete(nxt) else POSSIBLE_RETAKE
+                out.setdefault(line, f"{kind}: false start, the next line begins with it")
+                kept_by.setdefault(line, nxt)
             elif _ELLIPSIS.search(line.text.strip()) and len(following) >= 2:
                 tail = words[-6:]
                 if any(tail[k : k + 2] == following[:2] for k in range(len(tail) - 1)):
-                    out.setdefault(line, "broken off and restarted in the next line")
-                    out.setdefault(nxt, "the restart of a broken-off sentence")
+                    out.setdefault(
+                        line, f"{POSSIBLE_RETAKE}: broken off and restarted in the next line"
+                    )
+                    out.setdefault(nxt, f"{POSSIBLE_RETAKE}: the restart of a broken-off sentence")
+    # a kept take that is itself abandoned later proves nothing: its attempt needs review
+    for line, kept in kept_by.items():
+        if kept in out and out[line].startswith(EXACT_RETAKE):
+            out[line] = POSSIBLE_RETAKE + out[line].removeprefix(EXACT_RETAKE)
     return tuple(Take(line, reason) for line, reason in out.items())
+
+
+def _complete(line: TranscriptLine) -> bool:
+    """The line is a whole sentence: not broken off ("...")."""
+    return not _ELLIPSIS.search(line.text.strip())
 
 
 def contradiction(spoken: str, script_text: str) -> str:

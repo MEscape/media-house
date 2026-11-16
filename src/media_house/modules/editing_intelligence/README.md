@@ -126,6 +126,21 @@ Default: the profile named like the story's format, else `generic`. Pass your ow
 `TargetDuration(low, high, mode)`: `soft` (preference) or `hard` (constraint); without one, the story's target is a
 soft preference.
 
+**Pause classes.** A shortened pause is classed (named in the trim's reason and in a `profile_rule` evidence
+whose `detail` is the class): inside a sentence (`pause_keep`), sentence boundary (`sentence_keep`), after a question
+(`question_keep`), before a reveal (`reveal_keep`: emphasis, payoff/turning point, a meaningful pause, and a figure
+where the profile sets it) and a sentence boundary with a breath (the breath is cut; one that starts closer than
+`min_tail` to the word stays, plus 40 ms, at most 350 ms). At least `min_tail` stays after a word and `min_lead`
+before one (the word-timing guard is the floor). Unset classes use `pause_keep` split evenly, so only
+`creator_ranking` (0.10 / 0.15 / 0.25 / 0.35 s, 60 / 40 ms) behaves differently.
+
+**Lexical guards.** A doubled intensifier ("very very"), a repeat with emphasis or pitch movement, an answer word
+("ja", "genau", "okay": the whole sentence, or opening one after a question), an emphasised filler sentence and a
+restated figure whose digits the transcript does not confirm are `needs_review`, never cut unreviewed. A filler is
+executable only when its own time was measured (per-word provenance). `EditConfig.conform_cuts` (the script
+conform's abandoned takes): an exact retake is cut automatically (`script conform retake`), a possible one is a
+proposal; neither is restored as context.
+
 ## Manual overrides, cache, history
 
 `ManualOverride(decision_id, KEEP|CUT, note)` (decision ids are `dec:<asset index>:<unit id>`) replaces the automatic

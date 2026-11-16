@@ -33,6 +33,15 @@ FILLER_PHRASE_WORDS: frozenset[str] = FILLERS | {
     "so", "yeah", "yes", "okay", "ok", "well", "right", "like", "you", "know", "i", "mean",
     "also", "ja", "genau", "naja", "halt", "eben",
 }  # fmt: skip
+#: Words that answer ("ja", "genau", "okay"): a reply, not filler, when they make the whole
+#: sentence or open the sentence that follows a question.
+RESPONSES: frozenset[str] = frozenset({"ja", "genau", "okay", "ok", "yes", "yeah", "right"})
+#: Words a speaker doubles for effect ("very very", "sehr sehr"), not as a slip.
+INTENSIFIERS: frozenset[str] = frozenset(
+    {"very", "really", "so", "much", "sehr", "ganz", "viel", "echt", "richtig", "super", "mega"}
+)
+#: Emphasis (or pitch movement) from which a filler or a repeat counts as delivered on purpose.
+DELIBERATE = 0.5
 GREETING = re.compile(
     r"\b(welcome back|hey guys|hi guys|hi everyone|hello everyone|hello and welcome|"
     r"willkommen zurück|hallo zusammen|hallo und willkommen|servus|was geht ab|"
@@ -56,6 +65,14 @@ def is_pure_filler(text: str) -> bool:
     """The sentence holds nothing but filler words (and has at least one token)."""
     found = tokens(text)
     return bool(found) and len(found) <= 4 and all(t in FILLER_PHRASE_WORDS for t in found)
+
+
+def is_response(text: str, *, after_question: bool) -> bool:
+    """A reply: only answer words, or an answer word opening the sentence after a question."""
+    found = tokens(text)
+    return bool(found) and (
+        all(t in RESPONSES for t in found) or (after_question and found[0] in RESPONSES)
+    )
 
 
 def is_greeting(text: str) -> bool:

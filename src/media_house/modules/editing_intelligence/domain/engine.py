@@ -215,6 +215,7 @@ def plan_edit(
         ),
         overrides={o.decision_id: o for o in meta.overrides},
         pacing_tighten=pacing.tighten_sections() if pacing else frozenset(),
+        conform_cuts=config.conform_cuts,
     )
     decisions = judge(units, jc)
     close_dependencies(units, decisions, jc)
