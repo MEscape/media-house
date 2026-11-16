@@ -65,6 +65,7 @@ from media_house.modules.editing_intelligence.domain.model import (
     ManualOverride,
     PacingNote,
     Placement,
+    PlanRequest,
     Provenance,
     ReviewApproval,
     ShortPart,
@@ -150,6 +151,8 @@ class PlanMeta:
     #: against (``Provenance.inputs_fingerprint``).
     approvals: tuple[ReviewApproval, ...] = ()
     inputs_fingerprint: str = ""
+    #: How the plan was asked for (stored on it, so a review replans it exactly).
+    request: PlanRequest | None = None
 
 
 class _Ids:
@@ -491,6 +494,7 @@ def plan_edit(
         overrides=meta.overrides,
         approvals=meta.approvals,
         short_parts=short_parts,
+        request=meta.request,
     )
     validation = validate(
         draft, story, everything, target, issue_id, excerpt=config.excerpt is not None

@@ -82,6 +82,7 @@ from media_house.modules.editing_intelligence.domain.model import (
     EditPlan,
     InputRecord,
     ManualOverride,
+    PlanRequest,
     ReviewApproval,
     StoryRef,
 )
@@ -356,10 +357,16 @@ class PlanEdit:
         assets = tuple(a.asset_id for a in plan.source_assets)
         overrides, approvals = self._overrides(command, anchor, profile.name, assets)
         advisors = self._advisors.identities()
+        request = _request(command, assets, plan.target_format)
         key = self._cache_key(
             command, plan, gathered.value, overrides, advisors, pacing, broll, continuity, framing
         )
-        key = {**key, "approvals": [_approval_record(a) for a in approvals]}
+        key = {
+            **key,
+            "approvals": [_approval_record(a) for a in approvals],
+            # the config is in "config"; the rest of what a review replays is stored on the plan
+            "request": [*request.asset_ids, request.story_format, *_switches(request)],
+        }
         spec = DocumentSpec(RESULT_OPERATION, EDITOR_VERSION, key)
         fingerprint = self._documents.fingerprint(anchor, spec)
         if isinstance(fingerprint, Err):
@@ -404,6 +411,7 @@ class PlanEdit:
             advisors=advisors,
             approvals=approvals,
             inputs_fingerprint=inputs_fingerprint(key),
+            request=request,
         )
         try:
             result = plan_edit(
@@ -887,6 +895,76 @@ def inputs_fingerprint(key: Mapping[str, object]) -> str:
     return _digest({k: key.get(k) for k in _EVIDENCE})
 
 
+def _request(command: PlanEditCommand, assets: tuple[str, ...], story_format: str) -> PlanRequest:
+    return PlanRequest(
+        config=command.config,
+        asset_ids=assets,
+        story_format=story_format,
+        use_audio=command.use_audio,
+        use_video=command.use_video,
+        use_alignment=command.use_alignment,
+        use_pacing=command.use_pacing,
+        use_broll=command.use_broll,
+        use_continuity=command.use_continuity,
+        use_reframing=command.use_reframing,
+        reframing_target=command.reframing_target,
+    )
+
+
+def _switches(r: PlanRequest) -> list[JsonValue]:
+    return [
+        r.use_audio,
+        r.use_video,
+        r.use_alignment,
+        r.use_pacing,
+        r.use_broll,
+        r.use_continuity,
+        r.use_reframing,
+        r.reframing_target,
+    ]
+
+
+#: Why a plan stored before its request was recorded cannot be replanned exactly.
+UNKNOWN_REQUEST = (
+    "This edit plan was made before its run settings were stored. A verdict replans it with its "
+    "profile and story format only (no target, excerpt, cover wishes, intro, outro or run policy), "
+    "so the new version can differ in more than this cut. Plan the video again to review it "
+    "exactly."
+)
+
+
+def replan_command(plan: EditPlan, asset_ids: tuple[str, ...]) -> tuple[PlanEditCommand, str]:
+    """The command that makes ``plan`` again (what a review verdict replans), and ``""`` or why
+    it is not exact. The stored request is replayed as it was; the evidence is read from the
+    library (an analysis the run held in memory was stored by its owner), a person's decisions and
+    verdicts are carried from the plan. A plan without a stored request (made before it was
+    recorded) replans with what it states: recordings (``asset_ids``), story format, profile."""
+    r = plan.request
+    if r is None:
+        command = PlanEditCommand(
+            asset_ids,
+            config=EditConfig(profile=plan.profile),
+            story_format=plan.story.target_format,
+            project_id=plan.project_id,
+        )
+        return command, UNKNOWN_REQUEST
+    command = PlanEditCommand(
+        r.asset_ids,
+        config=r.config,
+        story_format=r.story_format,
+        project_id=plan.project_id,
+        use_audio=r.use_audio,
+        use_video=r.use_video,
+        use_alignment=r.use_alignment,
+        use_pacing=r.use_pacing,
+        use_broll=r.use_broll,
+        use_continuity=r.use_continuity,
+        use_reframing=r.use_reframing,
+        reframing_target=r.reframing_target,
+    )
+    return command, ""
+
+
 def _approval_record(a: ReviewApproval) -> JsonValue:
     return [
         a.key,
@@ -899,6 +977,7 @@ def _approval_record(a: ReviewApproval) -> JsonValue:
 
 
 __all__ = [
+    "UNKNOWN_REQUEST",
     "Acquire",
     "Advisors",
     "ContinuityAdvisor",
@@ -907,4 +986,5 @@ __all__ = [
     "PlanEdit",
     "PlanEditCommand",
     "PlanEditError",
+    "replan_command",
 ]

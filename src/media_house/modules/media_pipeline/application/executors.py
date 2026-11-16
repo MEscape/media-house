@@ -198,7 +198,7 @@ from media_house.modules.pacing_intelligence.application.contracts import (
 from media_house.modules.pacing_intelligence.application.contracts import (
     TargetDuration as PacingTarget,
 )
-from media_house.modules.production_project.application.contracts import retake_exact
+from media_house.modules.production_project.application.contracts import RetakeKind
 from media_house.modules.proxy_manager.application.contracts import (
     EnsureProxyCommand,
     ProxyDto,
@@ -400,19 +400,37 @@ def _lineage(result: ImprovementResult, choice: _DialogueChoice) -> dict[str, Js
     }
 
 
-def conform_cuts(excluded: Sequence[tuple[str, float, float, str]]) -> tuple[ConformCut, ...]:
+@dataclass(frozen=True, slots=True)
+class ExcludedSpeech:
+    """Speech that must not be in the video: ``asset_id`` ``[start, end)`` seconds."""
+
+    asset_id: str
+    start: float
+    end: float
+    #: Why, for a person (the script's exclusion, the conform's retake reason, a hand entry).
+    reason: str
+    #: The script conform found it abandoned (``Take.retake``); ``None``: excluded for another
+    #: reason, cut by a recorded override.
+    retake: RetakeKind | None = None
+
+
+def conform_cuts(excluded: Sequence[ExcludedSpeech]) -> tuple[ConformCut, ...]:
     """The excluded spans the script conform found abandoned (a retake, a false start): the editor
     cuts an exact retake itself and proposes a possible one for review."""
     return tuple(
-        ConformCut(asset_id=a, start=start, end=end, reason=reason, exact=exact)
-        for a, start, end, reason in excluded
-        if (exact := retake_exact(reason)) is not None
+        ConformCut(
+            asset_id=e.asset_id,
+            start=e.start,
+            end=e.end,
+            reason=e.reason,
+            exact=e.retake is RetakeKind.EXACT,
+        )
+        for e in excluded
+        if e.retake is not None
     )
 
 
-def excluded_cuts(
-    plan: EditPlan, excluded: Sequence[tuple[str, float, float, str]]
-) -> tuple[ManualOverride, ...]:
+def excluded_cuts(plan: EditPlan, excluded: Sequence[ExcludedSpeech]) -> tuple[ManualOverride, ...]:
     """A CUT override for every not-yet-cut decision whose source range lies mostly (over half)
     inside an excluded span of the same recording. Retakes are not overrides (``conform_cuts``)."""
     out: list[ManualOverride] = []
@@ -420,13 +438,13 @@ def excluded_cuts(
         if d.subject is None or d.action is Action.CUT:
             continue
         start, end = float(fr(d.subject.start)), float(fr(d.subject.end))
-        for asset_id, a, b, reason in excluded:
-            if retake_exact(reason) is not None:
+        for e in excluded:
+            if e.retake is not None:
                 continue
-            inside = min(end, b) - max(start, a)
-            if asset_id == d.asset_id and end > start and inside / (end - start) > 0.5:
+            inside = min(end, e.end) - max(start, e.start)
+            if e.asset_id == d.asset_id and end > start and inside / (end - start) > 0.5:
                 out.append(
-                    ManualOverride(decision_id=d.decision_id, action=Action.CUT, note=reason)
+                    ManualOverride(decision_id=d.decision_id, action=Action.CUT, note=e.reason)
                 )
                 break
     return tuple(out)
@@ -455,10 +473,10 @@ class StageSettings:
     #: A project run: these recordings, in this order, make ONE video; the first is the anchor
     #: the story, edit and every later stage are planned on. Empty = every asset is its own video.
     project_assets: tuple[str, ...] = ()
-    #: Speech that must not be in the video (asset id, start s, end s, reason), e.g. a sentence
-    #: the script allows only with the sponsor's approval. The edit cuts every decision that
-    #: mostly covers such a span, as a recorded manual override (a replan keeps it).
-    excluded_speech: tuple[tuple[str, float, float, str], ...] = ()
+    #: Speech that must not be in the video, e.g. a sentence the script allows only with the
+    #: sponsor's approval. The edit cuts every decision that mostly covers such a span, as a
+    #: recorded manual override (a replan keeps it); a retake goes to the editor (``conform_cuts``).
+    excluded_speech: tuple[ExcludedSpeech, ...] = ()
     #: Footage asked for over named speech: (footage asset, over asset, over start s, over end s,
     #: footage start s, most seconds, note). The edit places it as cover, never judged.
     cover_wishes: tuple[tuple[str, str, float, float, float, float, str], ...] = ()

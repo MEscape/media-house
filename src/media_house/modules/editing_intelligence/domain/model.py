@@ -21,6 +21,7 @@ from datetime import datetime
 from fractions import Fraction
 
 from media_house.core.domain import Rational
+from media_house.modules.editing_intelligence.domain.profile import EditConfig
 from media_house.modules.editing_intelligence.domain.values import (
     SCHEMA_VERSION,
     Action,
@@ -461,6 +462,25 @@ class ReviewApproval:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class PlanRequest:
+    """How the plan was asked for, beyond its evidence and a person's decisions: replaying it (a
+    review verdict's replan) makes the same plan apart from what the verdict changes."""
+
+    config: EditConfig
+    #: The recordings in story order and the format of the story plan that was edited.
+    asset_ids: tuple[str, ...]
+    story_format: str
+    use_audio: bool = True
+    use_video: bool = True
+    use_alignment: bool = True
+    use_pacing: bool = True
+    use_broll: bool = True
+    use_continuity: bool = True
+    use_reframing: bool = True
+    reframing_target: str | None = None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class InputRecord:
     #: story_plan, content_analysis, audio_analysis, video_analysis, alignment, inspection.
     kind: str
@@ -562,6 +582,8 @@ class EditPlan:
     metadata: tuple[tuple[str, str], ...] = field(default=())
     #: A condensed short only: the story parts it must carry and whether it does.
     short_parts: tuple[ShortPart, ...] = ()
+    #: How the plan was asked for; ``None``: a plan stored before requests were recorded.
+    request: PlanRequest | None = None
 
     # --- lookups ---------------------------------------------------------------------------
     def decision(self, decision_id: str) -> Decision | None:
@@ -613,6 +635,7 @@ __all__ = [
     "ManualOverride",
     "PacingNote",
     "Placement",
+    "PlanRequest",
     "Provenance",
     "ReviewApproval",
     "Signal",

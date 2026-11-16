@@ -17,7 +17,10 @@ from pathlib import Path
 from media_house.modules.audio_intelligence.application.contracts import AudioCatalog
 from media_house.modules.media_inspection.application.contracts import InspectionCatalog
 from media_house.modules.media_library.application.contracts import MediaLibrary
-from media_house.modules.media_pipeline.application.executors import StageSettings
+from media_house.modules.media_pipeline.application.executors import (
+    ExcludedSpeech,
+    StageSettings,
+)
 from media_house.modules.media_pipeline.application.layer4_inputs import GraphicWish
 from media_house.modules.media_pipeline.domain.auto_brief import (
     AutoBrief,
@@ -182,7 +185,7 @@ class AutoBriefer:
         self,
         recordings: Sequence[str],
         script: str | None,
-        excluded: Sequence[tuple[str, float, float, str]],
+        excluded: Sequence[ExcludedSpeech],
     ) -> tuple[Line, ...]:
         """The sentences of the recordings in edit order, without excluded speech; with a script
         each recording carries the heading of the scene most of its sentences speak."""
@@ -193,8 +196,9 @@ class AutoBriefer:
             ln
             for ln in lines
             if not any(
-                a == ln.asset_id and min(ln.end, b) - max(ln.start, s) > 0.5 * (ln.end - ln.start)
-                for a, s, b, _ in excluded
+                e.asset_id == ln.asset_id
+                and min(ln.end, e.end) - max(ln.start, e.start) > 0.5 * (ln.end - ln.start)
+                for e in excluded
             )
         ]
         scene: dict[str, str] = {}
