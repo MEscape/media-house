@@ -192,6 +192,10 @@ class ImpulseDetector:
         return events
 
 
+#: The Praat version inside each parselmouth release that has been used here.
+_PRAAT_OF = {"0.4.7": "6.1.38"}
+
+
 class ParselmouthPitchAnalyzer:
     """Praat's autocorrelation pitch tracker with Hirst-style two-pass range estimation.
 
@@ -202,8 +206,21 @@ class ParselmouthPitchAnalyzer:
 
     @property
     def identity(self) -> str:
-        import parselmouth
+        """The engine's version, a cache key. When the operating system refuses to load the native
+        library (an application-control policy), the installed package's own metadata names the
+        same engine, so a stored analysis can still be reused; measuring needs the library."""
+        try:
+            import parselmouth
+        except ImportError:
+            from importlib.metadata import PackageNotFoundError, version
 
+            try:
+                found = version("praat-parselmouth")
+            except PackageNotFoundError:
+                raise
+            if (praat := _PRAAT_OF.get(found)) is None:
+                raise
+            return f"parselmouth-{found}/praat-{praat}"
         return f"parselmouth-{parselmouth.__version__}/praat-{parselmouth.PRAAT_VERSION}"
 
     def analyze(self, signal: AudioSignal, config: AcousticConfig, frames: int) -> PitchTrack:
