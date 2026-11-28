@@ -65,11 +65,13 @@ from media_house.modules.thumbnail_design.application.contracts import (
     ReactionSuggester,
     ThumbnailDesigner,
     ThumbnailExporter,
+    ThumbnailReviewService,
     ThumbnailStudioService,
 )
 from media_house.presentation.extension import UiContributor
 from media_house.presentation.qt.job_bridge import UiJobRunner
 from media_house.presentation.qt.status import StatusReporter
+from media_house.shared.configuration import AppSettings
 
 
 class ControlCenterModule:
@@ -142,6 +144,18 @@ def _review_workspace(c: Container) -> ReviewWorkspace:
     )
 
 
+def _spend_numbers(c: Container) -> tuple[float, float, float, float] | None:
+    status = _optional_ai_status(c)
+    if status is None:
+        return None
+    return (
+        status.daily_spend_usd,
+        status.daily_budget_usd,
+        status.run_spend_usd,
+        status.per_run_budget_usd,
+    )
+
+
 def _studio_viewmodels(c: Container) -> tuple[StudioViewModel, ReactionsViewModel]:
     """One facade shared by the Create and My reactions tabs."""
     studio = CreativeStudio(
@@ -149,6 +163,9 @@ def _studio_viewmodels(c: Container) -> tuple[StudioViewModel, ReactionsViewMode
         studio=c.resolve(ThumbnailStudioService),
         reactions=c.resolve(ReactionLibrary),
         exporter=c.resolve(ThumbnailExporter),
+        spend=lambda: _spend_numbers(c),
+        reviewer=c.resolve(ThumbnailReviewService),
+        automatic_background=c.resolve(AppSettings).ai.image_generation_enabled,
     )
     jobs = c.resolve(UiJobRunner)
     return StudioViewModel(studio, jobs, c.resolve(StatusReporter)), ReactionsViewModel(

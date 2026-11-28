@@ -67,8 +67,11 @@ class BriefPlanning(QWidget):
         source_label.setBuddy(self.source)
         source_layout.addWidget(source_label)
         source_layout.addWidget(self.source, 1)
+        self.import_button = action_button(
+            "Briefing aus Datei laden…", self.import_requested.emit, "tertiary"
+        )
         source_layout.addWidget(
-            action_button("Briefing aus Datei laden…", self.import_requested.emit, "tertiary"),
+            self.import_button,
             0,
             Qt.AlignmentFlag.AlignLeft,
         )
@@ -101,7 +104,7 @@ class BriefPlanning(QWidget):
 
         review, review_layout = self._page(
             "Prüfe dein Briefing",
-            "Projektangaben übernommen. Prüfe Text, Vorgaben und offene Fragen.",
+            "",
         )
         review_layout.setSpacing(Spacing.SMALL)
         self.context = text_label("", "muted")
@@ -109,15 +112,22 @@ class BriefPlanning(QWidget):
         self.review_status = text_label("Noch nicht gespeichert", "muted")
         self.review_status.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         review_layout.addWidget(self.review_status)
+        edit_sections = QHBoxLayout()
+        self.edit_source = action_button("Videoidee bearbeiten", lambda: self.go(0), "tertiary")
+        self.edit_direction = action_button("Richtung bearbeiten", lambda: self.go(1), "tertiary")
+        edit_sections.addWidget(self.edit_source)
+        edit_sections.addWidget(self.edit_direction)
+        edit_sections.addStretch(1)
+        review_layout.addLayout(edit_sections)
         self.review_tabs = QTabWidget()
         self.review_tabs.setAccessibleName("Briefing prüfen")
         self.preview = QPlainTextEdit()
         self.preview.setReadOnly(True)
-        self.preview.setMinimumHeight(130)
+        self.preview.setMinimumHeight(110)
         self.preview.setAccessibleName("Originaltext und kreative Richtung zur Prüfung")
         self.review_tabs.addTab(self.preview, "Dein Briefing")
         self.evidence = QTreeWidget()
-        self.evidence.setMinimumHeight(130)
+        self.evidence.setMinimumHeight(110)
         self.evidence.setHeaderLabels(["Vorgabe oder Frage", "Art", "Quelle"])
         self.evidence.setAccessibleName("Erkannte Vorgaben und offene Fragen mit Quellen")
         self.evidence.setWordWrap(True)
@@ -129,15 +139,15 @@ class BriefPlanning(QWidget):
         self.review_tabs.addTab(self.evidence, "Vorgaben und Fragen")
         review_layout.addWidget(self.review_tabs, 1)
         self.export_button = action_button(
-            "Kurzkonzept und Rückfragen exportieren…", self.export_requested.emit, "tertiary"
+            "Dokumente exportieren…", self.export_requested.emit, "tertiary"
         )
         self.export_button.setProperty("workflowAction", "brief_documents")
+        edit_sections.insertWidget(2, self.export_button)
         self.stages.addWidget(review)
 
         navigation = QHBoxLayout()
         self.back_button = action_button("Zurück", self._back)
         navigation.addWidget(self.back_button)
-        navigation.addWidget(self.export_button)
         self.hint = text_label("", "muted")
         navigation.addWidget(self.hint, 1)
         self.continue_button = action_button("Weiter", self._continue, "primary")
@@ -155,7 +165,8 @@ class BriefPlanning(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(Spacing.CONTROL)
         layout.addWidget(text_label(title, "heading"))
-        layout.addWidget(text_label(detail, "muted"))
+        if detail:
+            layout.addWidget(text_label(detail, "muted"))
         return page, layout
 
     def configure(self, context: str, *, available: bool, saved: bool) -> None:
@@ -199,6 +210,8 @@ class BriefPlanning(QWidget):
         self._refresh()
 
     def _continue(self) -> None:
+        if self._busy or not self._project_available or not self.source.toPlainText().strip():
+            return
         if self.stages.currentIndex() < 2:
             self.go(self.stages.currentIndex() + 1)
         elif self._saved:
@@ -217,10 +230,16 @@ class BriefPlanning(QWidget):
         self.back_button.setVisible(index > 0)
         self.back_button.setText("Briefing bearbeiten" if index == 2 else "Zurück")
         self.back_button.setEnabled(not self._busy)
+        for button in (self.import_button, self.edit_source, self.edit_direction):
+            button.setEnabled(not self._busy)
+        self.edit_source.setVisible(not self._busy)
+        self.edit_direction.setVisible(not self._busy)
         valid = self._project_available and bool(self.source.toPlainText().strip())
         self.continue_button.setEnabled(valid and not self._busy)
         self.continue_button.setText(
-            "Zur Risikoprüfung"
+            "Briefing wird gespeichert…"
+            if self._busy and index == 2
+            else "Zur Risikoprüfung"
             if index == 2 and self._saved
             else "Briefing speichern und auswerten"
             if index == 2
@@ -238,9 +257,11 @@ class BriefPlanning(QWidget):
             else ""
         )
         self.review_status.setText(
-            "Gespeichert · Prüfe Vorgaben und offene Fragen."
+            "Briefing wird gespeichert und ausgewertet. Deine Eingaben bleiben erhalten."
+            if self._busy
+            else "Gespeichert · Prüfe Vorgaben und offene Fragen."
             if self._saved
             else "Entwurf · Speichern markiert abhängige Planungen bei Bedarf als veraltet."
         )
         self.review_tabs.setTabEnabled(1, self._saved)
-        self.export_button.setVisible(self._saved and index == 2)
+        self.export_button.setVisible(self._saved and index == 2 and not self._busy)

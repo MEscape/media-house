@@ -35,10 +35,14 @@ class ProjectWorkspaceViewModel(QObject):
         self._generation = 0
         self._selection = 0
         self._selected_id = ""
+        self._overview_request = ""
 
     def refresh(self) -> None:
         self._generation += 1
         generation = self._generation
+        self._selection += 1
+        self._overview_request = ""
+        self.overview_changed.emit(None)
         self._begin()
 
         def loaded(rows: Sequence[ProjectSummary]) -> None:
@@ -49,16 +53,22 @@ class ProjectWorkspaceViewModel(QObject):
             if generation == self._generation:
                 self._error(report)
 
+        def cancelled() -> None:
+            if generation == self._generation:
+                self.error_changed.emit("Project refresh cancelled. Choose Refresh to try again.")
+
         self._jobs.submit(
             "Load production projects",
             lambda _ctx: self._workspace.projects(),
             on_success=loaded,
             on_error=failed,
+            on_cancelled=cancelled,
             on_finished=self._end,
         )
 
     def select(self, project_id: str) -> None:
         self._selected_id = project_id
+        self._overview_request = project_id
         self._selection += 1
         selection = self._selection
         self.overview_changed.emit(None)
@@ -78,13 +88,28 @@ class ProjectWorkspaceViewModel(QObject):
             if selection == self._selection:
                 self._error(report)
 
+        def finished() -> None:
+            if selection == self._selection:
+                self._overview_request = ""
+            self._end()
+
+        def cancelled() -> None:
+            if selection == self._selection:
+                self.error_changed.emit(
+                    "Project loading cancelled. Activate the project to try again."
+                )
+
         self._jobs.submit(
             "Load project overview",
             lambda _ctx: self._workspace.overview(project_id),
             on_success=loaded,
             on_error=failed,
-            on_finished=self._end,
+            on_cancelled=cancelled,
+            on_finished=finished,
         )
+
+    def is_loading_overview(self, project_id: str) -> bool:
+        return bool(project_id) and self._overview_request == project_id
 
     def create(self, settings: ProjectSettings) -> None:
         if self._creating:
@@ -106,6 +131,9 @@ class ProjectWorkspaceViewModel(QObject):
             lambda _ctx: self._workspace.create(settings),
             on_success=created,
             on_error=self._error,
+            on_cancelled=lambda: self.error_changed.emit(
+                "Project creation cancelled. Check Projects before trying again."
+            ),
             on_finished=self._creation_finished,
         )
 

@@ -92,6 +92,8 @@ class ControlCenterUiContributor:
         self._ai_status_factory = ai_status
         self._resolve: ResolveViewModel | None = None
         self._brief: BriefToCutView | None = None
+        self._thumbnail_page: ThumbnailStudioPage | None = None
+        self._review_page: ReviewView | None = None
         self._project_pages: dict[bool, ProjectWorkspaceView] = {}
         self._context: StudioContext | None = None
 
@@ -192,6 +194,7 @@ class ControlCenterUiContributor:
                 group="Finish",
                 order=10,
                 description="Review timelines, resolve feedback and authorize export",
+                close_guard=self._confirm_review_close,
             )
         )
         registry.add_view(
@@ -202,6 +205,7 @@ class ControlCenterUiContributor:
                 group="Create",
                 order=20,
                 description="Design, compare and export real thumbnail variants",
+                close_guard=self._confirm_thumbnail_close,
             )
         )
         registry.add_action(
@@ -277,6 +281,7 @@ class ControlCenterUiContributor:
     def _review_view(self) -> ReviewView:
         viewmodel = self._review_factory()
         view = ReviewView(viewmodel)
+        self._review_page = view
         self._bind_project_recording(view, view.anchor)
         if self._context is not None:
             view.import_requested.connect(partial(self._context.navigate, "media_library.main"))
@@ -296,8 +301,12 @@ class ControlCenterUiContributor:
             return classic
         create_vm, reactions_vm = self._studio_factory()
         create = CreateView(create_vm)
+        self._bind_project_recording(create, create.video, position=0)
+        if self._context is not None and self._context.project is not None:
+            create.title.setText(self._context.project.title)
         reactions = ReactionsView(reactions_vm)
         reactions_vm.rows_changed.connect(create_vm.reactions_changed.emit)
+        reactions_vm.row_changed.connect(lambda _row: create_vm.load())
         if self._context is not None and self._context.project is not None:
             anchor = self._context.project.anchor_asset_id
             if anchor:
@@ -307,7 +316,14 @@ class ControlCenterUiContributor:
                 )
         create_vm.load()
         reactions_vm.load()
-        return ThumbnailStudioPage(create, reactions, classic)
+        self._thumbnail_page = ThumbnailStudioPage(create, reactions, classic)
+        return self._thumbnail_page
+
+    def _confirm_thumbnail_close(self) -> bool:
+        return self._thumbnail_page is None or self._thumbnail_page.confirm_close()
+
+    def _confirm_review_close(self) -> bool:
+        return self._review_page is None or self._review_page.confirm_close()
 
     def _classic_thumbnail_view(self) -> ThumbnailView:
         viewmodel = self._thumbnail_factory()
@@ -329,7 +345,9 @@ class ControlCenterUiContributor:
         if index >= 0:
             combo.setCurrentIndex(index)
 
-    def _bind_project_recording(self, view: QWidget, combo: QComboBox) -> None:
+    def _bind_project_recording(
+        self, view: QWidget, combo: QComboBox, *, position: int = 1
+    ) -> None:
         if self._context is None:
             return
         context = self._context
@@ -355,6 +373,7 @@ class ControlCenterUiContributor:
         def changed(identity: ProjectIdentity | None) -> None:
             row.setVisible(identity is not None)
             button.setEnabled(identity is not None and bool(identity.anchor_asset_id))
+            button.setVisible(identity is not None and bool(identity.anchor_asset_id))
             note.setText(
                 f"Project: {identity.title}. Recording selection below is independent."
                 if identity is not None
@@ -366,4 +385,4 @@ class ControlCenterUiContributor:
         changed(context.project)
         root = view.layout()
         if isinstance(root, QVBoxLayout):
-            root.insertWidget(1, row)
+            root.insertWidget(position, row)

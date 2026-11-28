@@ -4,8 +4,8 @@ from collections.abc import Callable, Sequence
 from functools import partial
 from typing import override
 
-from PySide6.QtCore import QDate, QSize, Qt
-from PySide6.QtGui import QResizeEvent, QShowEvent
+from PySide6.QtCore import QDate, QModelIndex, QPersistentModelIndex, QSize, Qt
+from PySide6.QtGui import QFontMetrics, QHideEvent, QPainter, QResizeEvent, QShowEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -13,14 +13,19 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QFormLayout,
     QHBoxLayout,
+    QLabel,
     QLineEdit,
     QListWidget,
     QListWidgetItem,
     QProgressBar,
     QScrollArea,
+    QSizePolicy,
     QSpinBox,
     QSplitter,
     QStackedWidget,
+    QStyle,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
     QVBoxLayout,
     QWidget,
 )
@@ -48,6 +53,62 @@ from media_house.presentation.components.studio import (
 from media_house.presentation.qt.studio_context import StudioContext
 
 type OpenProject = Callable[[str, int, int | None], None]
+
+
+class _ProjectListDelegate(QStyledItemDelegate):
+    """Use the native row background and independently elide its two text lines."""
+
+    @staticmethod
+    def elided_lines(text: str, metrics: QFontMetrics, width: int) -> tuple[str, str]:
+        title, _separator, detail = text.partition("\n")
+        return (
+            metrics.elidedText(title, Qt.TextElideMode.ElideRight, width),
+            metrics.elidedText(detail, Qt.TextElideMode.ElideRight, width),
+        )
+
+    @override
+    def paint(
+        self,
+        painter: QPainter,
+        option: QStyleOptionViewItem,
+        index: QModelIndex | QPersistentModelIndex,
+    ) -> None:
+        native = QStyleOptionViewItem(option)
+        self.initStyleOption(native, index)
+        style = native.widget.style()
+        metrics = QFontMetrics(native.font)
+        rect = native.rect.adjusted(Spacing.CONTROL, 0, -Spacing.CONTROL, 0)
+        title, detail = self.elided_lines(
+            str(index.data(Qt.ItemDataRole.DisplayRole)), metrics, rect.width()
+        )
+        native.text = f"{title}\n{detail}"
+        style.drawControl(QStyle.ControlElement.CE_ItemViewItem, native, painter, native.widget)
+
+
+class _ProjectIdentityLabel(QLabel):
+    """Keep long project identities within the pane; retain the complete accessible text."""
+
+    def __init__(self, text: str, role: str) -> None:
+        super().__init__(text)
+        self._full_text = text
+        self.setProperty("role", role)
+        self.setTextFormat(Qt.TextFormat.PlainText)
+        self.setAccessibleName(text)
+        self.setToolTip(text)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+
+    @override
+    def minimumSizeHint(self) -> QSize:
+        return QSize(0, super().minimumSizeHint().height())
+
+    @override
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        super().resizeEvent(event)
+        self.setText(
+            self.fontMetrics().elidedText(
+                self._full_text, Qt.TextElideMode.ElideRight, self.contentsRect().width()
+            )
+        )
 
 
 class NewProjectDialog(QDialog):
@@ -131,7 +192,8 @@ class NewProjectDialog(QDialog):
         self._busy = busy
         self.create_button.setText("Creating project…" if busy else "Create project")
         self.buttons.setEnabled(not busy)
-        self.title.setEnabled(not busy)
+        for field in (self.title, self.client, self.profile, self.year, self.sponsored):
+            field.setEnabled(not busy)
         self._validate()
 
     @override
@@ -164,6 +226,7 @@ class ProjectWorkspaceView(QWidget):
         self._rows: tuple[ProjectSummary, ...] = ()
         self._overview: ProjectOverview | None = None
         self._selected_id = ""
+        self._pending_activation = ""
         self._dialog: NewProjectDialog | None = None
         layout = QVBoxLayout(self)
         layout.setContentsMargins(Spacing.PAGE, Spacing.PAGE, Spacing.PAGE, Spacing.PAGE)
@@ -206,9 +269,12 @@ class ProjectWorkspaceView(QWidget):
         self.projects.setAccessibleName("Production projects")
         self.projects.setSpacing(4)
         self.projects.setWordWrap(True)
+        self.projects.setTextElideMode(Qt.TextElideMode.ElideRight)
+        self.projects.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.projects.setItemDelegate(_ProjectListDelegate(self.projects))
         self.projects.setMinimumWidth(240)
         self.projects.currentItemChanged.connect(self._select)
-        self.projects.itemActivated.connect(lambda _item: self._continue())
+        self.projects.itemActivated.connect(self._activate)
         self.list_body = QStackedWidget()
         self.list_empty = EmptyState(
             "No projects yet",
@@ -263,6 +329,11 @@ class ProjectWorkspaceView(QWidget):
         self._vm.refresh()
 
     @override
+    def hideEvent(self, event: QHideEvent) -> None:
+        self._pending_activation = ""
+        super().hideEvent(event)
+
+    @override
     def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
         compact = self.width() < 900
@@ -308,11 +379,19 @@ class ProjectWorkspaceView(QWidget):
         selected = 0
         for index, row in enumerate(rows):
             item = QListWidgetItem(
-                f"{row.title}\n{row.client or 'Personal project'} · {row.updated_at:%d %b %Y}"
+                f"{' '.join(row.title.split())}\n"
+                f"{' '.join(row.client.split()) or 'Personal project'} · {row.updated_at:%d %b %Y}"
             )
             item.setData(Qt.ItemDataRole.UserRole, row.project_id)
-            item.setToolTip(f"{row.title}\nUpdated {row.updated_at:%Y-%m-%d %H:%M} UTC")
-            item.setSizeHint(QSize(0, 76))
+            item.setToolTip(
+                f"{row.title}\n{row.client or 'Personal project'}\n"
+                f"Updated {row.updated_at:%Y-%m-%d %H:%M} UTC"
+            )
+            item.setSizeHint(
+                QSize(
+                    0, max(76, self.projects.fontMetrics().lineSpacing() * 2 + Spacing.CONTROL * 2)
+                )
+            )
             self.projects.addItem(item)
             if row.project_id == preferred:
                 selected = index
@@ -327,13 +406,30 @@ class ProjectWorkspaceView(QWidget):
         if rows:
             self.projects.setCurrentRow(selected)
         else:
+            self._pending_activation = ""
             self._vm.select("")
 
     def _select(
         self, current: QListWidgetItem | None, _previous: QListWidgetItem | None = None
     ) -> None:
-        self._selected_id = str(current.data(Qt.ItemDataRole.UserRole)) if current else ""
+        project_id = str(current.data(Qt.ItemDataRole.UserRole)) if current else ""
+        if project_id != self._selected_id:
+            self._pending_activation = ""
+        self._selected_id = project_id
         self._vm.select(self._selected_id)
+
+    def _activate(self, item: QListWidgetItem) -> None:
+        project_id = str(item.data(Qt.ItemDataRole.UserRole) or "")
+        if not project_id or self.projects.row(item) < 0:
+            return
+        if self.projects.currentItem() is not item:
+            self.projects.setCurrentItem(item)
+        if self._overview is not None and self._overview.project_id == project_id:
+            self._continue()
+            return
+        self._pending_activation = project_id
+        if not self._vm.is_loading_overview(project_id):
+            self._vm.select(project_id)
 
     def _show_overview(self, overview: ProjectOverview | None) -> None:
         self._overview = overview
@@ -342,9 +438,9 @@ class ProjectWorkspaceView(QWidget):
             return
         content = Surface()
         content.body.addWidget(text_label("NEXT UP", "eyebrow"))
-        content.body.addWidget(text_label(overview.title, "title"))
+        content.body.addWidget(_ProjectIdentityLabel(overview.title, "title"))
         content.body.addWidget(
-            text_label(
+            _ProjectIdentityLabel(
                 f"{overview.client or 'Personal project'} · {overview.scenes} scenes", "muted"
             )
         )
@@ -408,14 +504,19 @@ class ProjectWorkspaceView(QWidget):
             old.deleteLater()
         self.overview_scroll.setWidget(content)
         self.detail.setCurrentWidget(self.overview_scroll)
+        if self._pending_activation == overview.project_id == self._selected_id:
+            self._pending_activation = ""
+            self._continue()
 
     def _continue(self) -> None:
-        if self._overview is not None:
+        if self._overview is not None and self._overview.project_id == self._selected_id:
             self._on_open(
                 self._overview.project_id, self._overview.next_step, self._overview.next_tab
             )
 
     def _show_error(self, message: str) -> None:
+        if message:
+            self._pending_activation = ""
         self.error.setText(message)
         self.error.setVisible(bool(message))
 

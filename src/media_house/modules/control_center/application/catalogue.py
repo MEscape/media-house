@@ -302,7 +302,7 @@ LAYERS: tuple[LayerEntry, ...] = (
                     "Nothing renders here. Items marked build_component still need implementation; "
                     "the default suggester loads brief-specific catalogue and inventory files.",
                 ),
-                reads=("spoken_truth",),
+                reads=("content_intelligence", "motion_graphics_engine", "spoken_truth"),
                 status=_GAPS,
             ),
             _m(
@@ -355,6 +355,7 @@ LAYERS: tuple[LayerEntry, ...] = (
                     wants=(
                         "alignment",
                         "broll",
+                        "content_analysis",
                         "inspect",
                         "pacing",
                         "reframing",
@@ -631,6 +632,7 @@ LAYERS: tuple[LayerEntry, ...] = (
                     needs=("inspect", "visual_style"),
                     wants=(
                         "audio_analysis",
+                        "brochure_stage",
                         "captions",
                         "edit_plan",
                         "graphics",
@@ -681,6 +683,26 @@ LAYERS: tuple[LayerEntry, ...] = (
                 status=_GAPS,
                 ui="Thumbnail page",
             ),
+            _m(
+                "brochure_show",
+                "Brochure Show",
+                "Renders the brochure stage video over talking clips: floats the brochure "
+                "beside the face cam, follows speech mentions, pushes onto spreads and lifts "
+                "featured products.",
+                (
+                    "No person matting for the face cam: the cam stays framed.",
+                    "No OCR path for scanned flyers without a text layer.",
+                    "Focus cut-outs from ~100 dpi PDFs upscale at most 2.2x.",
+                ),
+                reads=(),
+                task=PipelineTask(
+                    "brochure_stage",
+                    "cpu",
+                    needs=("inspect", "visual_style"),
+                    wants=("audio_analysis", "edit_plan", "story"),
+                ),
+                status=_GAPS,
+            ),
         ),
     ),
     LayerEntry(
@@ -714,6 +736,7 @@ LAYERS: tuple[LayerEntry, ...] = (
                     "light",
                     needs=("inspect", "visual_style"),
                     wants=(
+                        "brochure_stage",
                         "captions",
                         "edit_plan",
                         "graphics",
@@ -932,6 +955,7 @@ LAYERS: tuple[LayerEntry, ...] = (
                             "audio_intelligence",
                             "audio_mix_engine",
                             "audio_visual_alignment",
+                            "brochure_show",
                             "broll_intelligence",
                             "caption_engine",
                             "content_intelligence",
@@ -955,6 +979,7 @@ LAYERS: tuple[LayerEntry, ...] = (
                             "vfx_engine",
                             "video_improvement",
                             "video_intelligence",
+                            "visual_asset_generation",
                             "visual_style_engine",
                         }
                     )

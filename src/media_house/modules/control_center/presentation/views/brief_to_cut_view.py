@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QDate, Qt, QTimer
-from PySide6.QtGui import QDragEnterEvent, QDropEvent, QResizeEvent
+from PySide6.QtGui import QDragEnterEvent, QDropEvent, QResizeEvent, QTextCursor
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -125,10 +125,16 @@ class DropZone(QLabel):
         self.setAccessibleName(strings.B2C_DROP)
 
     def dragEnterEvent(self, event: QDragEnterEvent) -> None:  # noqa: N802 - Qt override
+        if not self.isEnabled() or not self.acceptDrops():
+            event.ignore()
+            return
         if event.mimeData().hasUrls():
             event.acceptProposedAction()
 
     def dropEvent(self, event: QDropEvent) -> None:  # noqa: N802 - Qt override
+        if not self.isEnabled() or not self.acceptDrops():
+            event.ignore()
+            return
         for url in event.mimeData().urls():
             path = Path(url.toLocalFile())
             if path.is_dir():
@@ -232,6 +238,7 @@ class BriefToCutView(QWidget):
         body.setSizes([1000, 340])
         root.addWidget(body, 1)
         navigation = QHBoxLayout()
+        self._navigation = navigation
         self._back = _button(strings.B2C_BACK, strings.B2C_BACK)
         self._back.clicked.connect(lambda: self._go(self._stack.currentIndex() - 1))
         self._next = _button(strings.B2C_NEXT, strings.B2C_NEXT)
@@ -239,6 +246,7 @@ class BriefToCutView(QWidget):
         navigation.addWidget(self._back)
         navigation.addStretch(1)
         self._operation = label("", "muted", wrap=True)
+        self._operation.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         navigation.addWidget(self._operation, 1)
         navigation.addWidget(self._next)
         root.addLayout(navigation)
@@ -255,7 +263,7 @@ class BriefToCutView(QWidget):
         self._lint_timer.timeout.connect(
             lambda: self._vm.refresh_report(self._script.toPlainText())
         )
-        self._script.textChanged.connect(lambda: self._lint_timer.start())
+        self._script.textChanged.connect(self._script_changed)
 
         viewmodel.projects_changed.connect(self._set_projects)
         viewmodel.project_changed.connect(self._show_project)
@@ -263,10 +271,10 @@ class BriefToCutView(QWidget):
         viewmodel.ingest_changed.connect(self._show_ingest)
         viewmodel.gate_changed.connect(self._show_gate)
         viewmodel.proposal_changed.connect(self._show_proposal)
-        viewmodel.brief_text_loaded.connect(self._brief.setPlainText)
+        viewmodel.brief_text_loaded.connect(self._replace_brief_text)
         viewmodel.message_changed.connect(self._set_message)
         viewmodel.busy_changed.connect(self._set_busy)
-        viewmodel.operation_changed.connect(self._operation.setText)
+        viewmodel.operation_changed.connect(self._show_operation)
         viewmodel.guidance_changed.connect(lambda _guidance: self._update_actions())
         viewmodel.brief_saved.connect(self._brief_planning.review_saved)
         self._risk_table.itemSelectionChanged.connect(self._update_actions)
@@ -464,6 +472,20 @@ class BriefToCutView(QWidget):
         if name:
             self._vm.load_brief_file(Path(name))
 
+    def _replace_brief_text(self, text: str) -> None:
+        cursor = self._brief.textCursor()
+        cursor.beginEditBlock()
+        cursor.select(QTextCursor.SelectionType.Document)
+        cursor.insertText(text)
+        cursor.endEditBlock()
+        cursor.movePosition(QTextCursor.MoveOperation.Start)
+        self._brief.setTextCursor(cursor)
+        self._brief_planning.go(0)
+        self._set_message(
+            "Briefing geladen. Mit Strg+Z stellst du den vorherigen Text wieder her. "
+            "Deine kreative Richtung bleibt erhalten."
+        )
+
     def _export_docs(self) -> None:
         folder = QFileDialog.getExistingDirectory(self, strings.B2C_EXPORT_DOCS)
         if folder:
@@ -546,7 +568,7 @@ class BriefToCutView(QWidget):
         fl.addWidget(self._facts, 1)
         fl.addWidget(label("Technik-Felder (Doppelklick zum Ausfüllen)", "muted"))
         fl.addWidget(self._slots, 2)
-        tabs.addTab(facts_tab, "Fakten & Technik")
+        tabs.addTab(facts_tab, "Fakten und Technik")
         self._scenes = table(strings.B2C_SCENE_HEADERS, "Szenenplan")
         tabs.addTab(self._scenes, "Szenenplan")
         self._requirements = table(strings.B2C_REQ_HEADERS, "Asset-Empfehlungen")
@@ -576,6 +598,12 @@ class BriefToCutView(QWidget):
         toolbar.addWidget(self._script_tools_button)
         layout.addLayout(toolbar)
         self._script.setAccessibleName("Script")
+        self._script.setPlaceholderText(
+            "Schreibe dein Script oder füge einen vorhandenen Entwurf ein. "
+            "Speichere den Text, bevor du Material planst.\n\n"
+            "Mit Szenenüberschriften erkennt das Studio deinen Szenenplan:\n"
+            "## S01 · Einstieg\nSPRECHTEXT:\nDein gesprochener Text."
+        )
         self._script.setMinimumHeight(150)
         layout.addWidget(self._script, 1)
         layout.addWidget(label(strings.B2C_DRAFT_NOTE, "muted", wrap=True))
@@ -704,7 +732,7 @@ class BriefToCutView(QWidget):
             variant_layout.setContentsMargins(0, Spacing.SMALL, 0, 0)
             edit = QPlainTextEdit()
             edit.setAccessibleName(f"Kontext {level}")
-            edit.setMinimumHeight(150)
+            edit.setMinimumHeight(120)
             count = label("", "muted", wrap=True)
             results_layout.addWidget(label(title, "heading"))
             results_layout.addWidget(count)
@@ -736,7 +764,7 @@ class BriefToCutView(QWidget):
             self._vm.choose_concept(self._concepts[row].concept_id)
 
     def _slot_edited(self, item: Any) -> None:
-        if item.column() == 2:
+        if not self._busy and item.column() == 2:
             key = self._slots.item(item.row(), 0)
             if key is not None:
                 self._vm.fill_slot(key.data(Qt.ItemDataRole.UserRole), item.text())
@@ -772,7 +800,8 @@ class BriefToCutView(QWidget):
         self._material_detail.setPlaceholderText(strings.B2C_MATERIAL_EMPTY)
         slots.addWidget(self._material_detail)
         layout.addWidget(slots, 2)
-        layout.addWidget(DropZone(self._vm.ingest))
+        self._drop_zone = DropZone(self._ingest_folder)
+        layout.addWidget(self._drop_zone)
         self._messages = QListWidget()
         self._messages.setAccessibleName("Hinweise")
         self._messages.hide()
@@ -794,9 +823,26 @@ class BriefToCutView(QWidget):
         return page
 
     def _pick_folder(self) -> None:
+        if blocker := self._ingest_blocker():
+            self._set_message(blocker)
+            return
         folder = QFileDialog.getExistingDirectory(self, strings.B2C_PICK_FOLDER)
         if folder:
-            self._vm.ingest(Path(folder))
+            self._ingest_folder(Path(folder))
+
+    def _ingest_blocker(self) -> str:
+        if self._busy:
+            return strings.B2C_ALREADY_BUSY
+        if self._has_unsaved_drafts():
+            return strings.B2C_UNSAVED_DRAFTS
+        action = next(action for action in self._vm.guidance.actions if action.key == "ingest")
+        return "" if action.available else action.reason
+
+    def _ingest_folder(self, root: Path) -> None:
+        if blocker := self._ingest_blocker():
+            self._set_message(blocker)
+            return
+        self._vm.ingest(root)
 
     def _settle(self, how: Resolution) -> None:
         row = self._ingest_table.currentRow()
@@ -877,9 +923,17 @@ class BriefToCutView(QWidget):
         self._banner.setVisible(bool(text))
         self._banner.setProperty("role", "note")
 
+    def _show_operation(self, text: str) -> None:
+        self._operation.setText(text)
+        self._operation.updateGeometry()
+        layout = self.layout()
+        if layout is not None:
+            layout.activate()
+
     def _set_busy(self, busy: bool) -> None:
         was_busy = self._busy
         self._busy = busy
+        self._navigation.setStretch(1, 0 if busy else 1)
         self.setCursor(Qt.CursorShape.BusyCursor if busy else Qt.CursorShape.ArrowCursor)
         self._activity.setVisible(busy)
         if busy and not was_busy:
@@ -895,6 +949,7 @@ class BriefToCutView(QWidget):
                 button.setEnabled(enabled)
             self._enabled_before_busy.clear()
         self._projects.setEnabled(not busy)
+        self._slots.setEnabled(not busy)
         self._script.setReadOnly(busy)
         self._brief_planning.set_busy(busy)
         self._update_actions()
@@ -910,6 +965,11 @@ class BriefToCutView(QWidget):
             or self._ideas.toPlainText() != self._project.ideas
         )
         script_draft = self._has_unsaved_script()
+        ingest_blocker = self._ingest_blocker()
+        self._drop_zone.setEnabled(not ingest_blocker)
+        self._drop_zone.setAcceptDrops(not ingest_blocker)
+        self._drop_zone.setToolTip(ingest_blocker)
+        self._drop_zone.setText(f"{strings.B2C_DROP}\n{ingest_blocker or strings.B2C_DROP_HINT}")
         for button in self.findChildren(QPushButton):
             key = button.property("workflowAction") or _ACTION_KEYS.get(button.accessibleName())
             if button.accessibleName().startswith(strings.B2C_CONTEXT_SAVE):
@@ -956,13 +1016,16 @@ class BriefToCutView(QWidget):
                     enabled &= not self._has_unsaved_drafts()
                 elif key == "save_script":
                     enabled &= bool(self._script.toPlainText().strip())
+                elif key == "ingest":
+                    enabled = not ingest_blocker
+                    reason = ingest_blocker
                 button.setEnabled(enabled)
                 button.setToolTip(reason)
         self._details_toggle.setEnabled(self._project is not None and not self._busy)
         self._rewrite_toggle.setEnabled(bool(self._scene_pick.count()) and not self._busy)
         self._apply.setEnabled(self._proposal is not None and not self._busy)
         project = self._project
-        self._story_tabs.setTabVisible(1, bool(self._script.toPlainText().strip()))
+        self._story_tabs.setTabVisible(1, project is not None and project.brief is not None)
         self._story_tabs.setTabVisible(
             2, project is not None and bool(project.facts or project.slots)
         )
@@ -991,10 +1054,20 @@ class BriefToCutView(QWidget):
             if self._busy
             else "Ungespeichertes Briefing: Speichere deine Änderungen im Briefing."
             if brief_draft
+            else "Script geändert: Speichere deine Änderungen vor dem nächsten Produktionsschritt."
+            if script_draft and index == 2
+            else (
+                "Beschreibe die Videoidee. Prüfe und speichere das Briefing für die Produktion.",
+                "Prüfe Vorgaben und Risiken. Entscheide bei Punkten, die deine Freigabe brauchen.",
+                "Entwickle die Story. Speichere das Script und prüfe die Szenen.",
+                "Plane Aufnahmen und Dateien. Importiere Material und kläre offene Hinweise.",
+                "Ergänze Metadaten und prüfe das Paket. Die Prüfung gibt den Export frei.",
+            )[index]
+            if self._project is not None
             else guidance.instruction
         )
         self._body.setVisible(self._project is not None)
-        self._guidance_label.setVisible(self._busy or brief_draft or self._project is None)
+        self._guidance_label.setVisible(True)
         self._operation.setVisible(self._busy)
         for button in self.findChildren(QPushButton):
             if button.accessibleName() == strings.B2C_NEW_PROJECT:
@@ -1002,6 +1075,10 @@ class BriefToCutView(QWidget):
 
     def _has_unsaved_script(self) -> bool:
         return self._script.toPlainText() != self._saved_script
+
+    def _script_changed(self) -> None:
+        self._vm.invalidate_report()
+        self._lint_timer.start()
 
     def _has_unsaved_drafts(self) -> bool:
         if self._project is None:
@@ -1192,6 +1269,10 @@ class BriefToCutView(QWidget):
                 if tab is not None:
                     self._story_tabs.setCurrentIndex(tab)
         self._update_actions()
+
+        self._lint_timer.stop()
+        if self._script.toPlainText().strip():
+            self._vm.refresh_report(self._script.toPlainText())
 
     def _show_requirement(self, item: Any, _previous: Any = None) -> None:
         requirement = item.data(0, Qt.ItemDataRole.UserRole) if item is not None else None

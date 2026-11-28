@@ -26,6 +26,7 @@ from media_house.presentation.qt.job_bridge import UiJobRunner
 from media_house.presentation.qt.status import StatusReporter
 from media_house.shared.concurrency import JobContext
 from media_house.shared.errors import Err, Ok
+from media_house.shared.errors.handler import ErrorReport
 
 type Work = Callable[[JobContext], Any]
 
@@ -58,8 +59,12 @@ class BriefToCutViewModel(QObject):
         self._project_id = ""
         self._pending = 0
         self._report_serial = 0
+        self._queued_report: tuple[str, str | None] | None = None
         self._project: Project | None = None
         self._gate: GateReport | None = None
+        self._catalog_serial = 0
+        self._proposal: RewriteProposal | None = None
+        self._proposal_project_id = ""
         self.guidance = describe_workflow(None)
 
     @property
@@ -90,17 +95,41 @@ class BriefToCutViewModel(QObject):
                 case _:
                     pass
 
-        self._jobs.submit(name, work, on_success=done, on_finished=self._finished)
+        self._jobs.submit(
+            name,
+            work,
+            on_success=done,
+            on_error=self._failed,
+            on_cancelled=self._cancelled,
+            on_finished=self._finished,
+        )
+
+    def _failed(self, report: ErrorReport) -> None:
+        self.message_changed.emit(report.user_message)
+
+    def _cancelled(self) -> None:
+        self.message_changed.emit(
+            "Vorgang abgebrochen. Prüfe den Projektstand, bevor du den Schritt erneut startest."
+        )
 
     def _finished(self) -> None:
         self._pending = max(0, self._pending - 1)
         if self._pending == 0:
             self.busy_changed.emit(False)
             self.operation_changed.emit("")
+            queued = self._queued_report
+            self._queued_report = None
+            if queued is not None and queued[0] == self._project_id:
+                self.refresh_report(queued[1])
 
     def _updated(self, project: Any) -> None:
+        switched_project = project.project_id != self._project_id
+        self.invalidate_report()
         self._project_id = project.project_id
         self._project = project
+        if switched_project:
+            self.discard_proposal()
+        self._queued_report = (project.project_id, None) if project.script.strip() else None
         self._gate = None
         self.guidance = describe_workflow(project)
         self.project_changed.emit(project)
@@ -115,10 +144,30 @@ class BriefToCutViewModel(QObject):
 
     # --- projects -------------------------------------------------------------------------------
     def refresh_projects(self) -> None:
+        self._catalog_serial += 1
+        serial = self._catalog_serial
+
+        def loaded(rows: Any) -> None:
+            if serial == self._catalog_serial:
+                self.projects_changed.emit(rows)
+
+        def failed(report: ErrorReport) -> None:
+            if serial == self._catalog_serial:
+                self._failed(report)
+
+        def cancelled() -> None:
+            if serial == self._catalog_serial:
+                self.message_changed.emit(
+                    "Projektliste konnte nicht vollständig geladen werden. "
+                    "Dein geöffnetes Projekt bleibt erhalten."
+                )
+
         self._jobs.submit(
             "Projekte laden",
             lambda _ctx: self._workflow.list_projects(),
-            on_success=lambda rows: self.projects_changed.emit(rows),
+            on_success=loaded,
+            on_error=failed,
+            on_cancelled=cancelled,
         )
 
     def create_project(
@@ -221,21 +270,37 @@ class BriefToCutViewModel(QObject):
             lambda _c, pid: self._workflow.fill_slot(pid, key, value), "Feld speichern"
         )
 
+    def invalidate_report(self) -> None:
+        self._report_serial += 1
+
     def refresh_report(self, text: str | None = None) -> None:
-        if not self._project_id or self._pending:
+        if not self._project_id:
             return
         pid = self._project_id
-        self._report_serial += 1
+        self.invalidate_report()
+        if self._pending:
+            self._queued_report = (pid, text)
+            return
+        self._queued_report = None
         serial = self._report_serial
 
         def show(result: Any) -> None:
-            if serial == self._report_serial and pid == self._project_id and isinstance(result, Ok):
+            if serial != self._report_serial or pid != self._project_id:
+                return
+            if isinstance(result, Ok):
                 self.report_changed.emit(result.value)
+            elif isinstance(result, Err):
+                self.message_changed.emit(result.error.user_message)
+
+        def failed(report: ErrorReport) -> None:
+            if serial == self._report_serial and pid == self._project_id:
+                self._failed(report)
 
         self._jobs.submit(
             "Script prüfen",
             lambda _c: self._workflow.lint(pid, text=text),
             on_success=show,
+            on_error=failed,
         )
 
     def propose_rewrite(self, scene_id: str, instruction: str) -> None:
@@ -243,21 +308,47 @@ class BriefToCutViewModel(QObject):
             self.message_changed.emit(strings.B2C_NO_PROJECT)
             return
         pid = self._project_id
+
+        def proposed(proposal: RewriteProposal) -> None:
+            if pid == self._project_id:
+                self._proposal = proposal
+                self._proposal_project_id = pid
+                self.proposal_changed.emit(proposal)
+
         self._run(
             "Vorschlag holen",
             lambda ctx: self._workflow.propose_rewrite(
                 pid, scene_id, instruction, ctx.cancellation
             ),
-            lambda proposal: self.proposal_changed.emit(proposal),
+            proposed,
         )
 
     def apply_proposal(self, proposal: RewriteProposal) -> None:
-        self.proposal_changed.emit(None)
-        self._on_project(
-            lambda _c, pid: self._workflow.apply_proposal(pid, proposal), "Änderung übernehmen"
+        pid = self._project_id
+        if not pid:
+            self.message_changed.emit(strings.B2C_NO_PROJECT)
+            return
+        if self._proposal_project_id != pid or self._proposal is not proposal:
+            self.message_changed.emit(
+                "Dieser Vorschlag gehört nicht zum aktuellen Projekt. "
+                "Hol bitte einen neuen Vorschlag."
+            )
+            return
+
+        def applied(project: Project) -> None:
+            if pid != self._project_id or project.project_id != pid:
+                return
+            self._updated(project)
+            if self._proposal_project_id == pid and self._proposal is proposal:
+                self.discard_proposal()
+
+        self._run(
+            "Änderung übernehmen", lambda _c: self._workflow.apply_proposal(pid, proposal), applied
         )
 
     def discard_proposal(self) -> None:
+        self._proposal = None
+        self._proposal_project_id = ""
         self.proposal_changed.emit(None)
 
     # --- 4 --------------------------------------------------------------------------------------

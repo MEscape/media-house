@@ -70,6 +70,9 @@ class ReviewView(QWidget):
     def __init__(self, viewmodel: ReviewViewModel) -> None:
         super().__init__()
         self._vm = viewmodel
+        self._busy = False
+        self._feedback_session_id = ""
+        self._feedback_drafts: dict[str, tuple[str, str | None]] = {}
         self._profiles: list[ExportProfile] = []
 
         # --- top bar ------------------------------------------------------------------------
@@ -175,7 +178,8 @@ class ReviewView(QWidget):
         self.reject_button.clicked.connect(lambda: self._decide(Verdict.REJECTED))
         self.modify_button.clicked.connect(lambda: self._decide(Verdict.MODIFIED))
         self.feedback_button.clicked.connect(self._add_feedback)
-        self.feedback_text.textChanged.connect(self._update_actions)
+        self.feedback_text.textChanged.connect(self._feedback_draft_changed)
+        self.feedback_section.currentIndexChanged.connect(self._feedback_draft_changed)
         self.authorize_button.clicked.connect(self._authorize)
         # view model -> view
         self._vm.anchors_changed.connect(self._show_anchors)
@@ -184,10 +188,62 @@ class ReviewView(QWidget):
         self._vm.snapshot_changed.connect(self._show_snapshot)
         self._vm.error_changed.connect(self._show_error)
         self._vm.can_act_changed.connect(lambda _: self._update_actions())
-        self._vm.busy_changed.connect(lambda busy: self.refresh_button.setEnabled(not busy))
+        self._vm.busy_changed.connect(self._set_busy)
         self._vm.confirm_export_requested.connect(self._confirm_export)
-        self._vm.feedback_accepted.connect(self.feedback_text.clear)
+        self._vm.feedback_submitted.connect(self._feedback_submitted)
         self._update_actions()
+
+    def has_unsent_feedback(self) -> bool:
+        self._remember_feedback_draft()
+        return any(text.strip() for text, _section in self._feedback_drafts.values())
+
+    def confirm_close(self) -> bool:
+        if not self.has_unsent_feedback():
+            return True
+        answer = QMessageBox.warning(
+            self,
+            "Unsent review feedback",
+            "One or more review sessions contain unsent feedback. "
+            "Cancel keeps the studio open so you can send it. "
+            "Discard closes the studio without saving these drafts.",
+            QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel,
+        )
+        return answer == QMessageBox.StandardButton.Discard
+
+    def _remember_feedback_draft(self) -> None:
+        if not self._feedback_session_id:
+            return
+        section = self.feedback_section.currentData()
+        if self.feedback_section.currentIndex() < 0:
+            section = self._feedback_drafts.get(self._feedback_session_id, ("", None))[1]
+        self._feedback_drafts[self._feedback_session_id] = (
+            self.feedback_text.toPlainText(),
+            str(section) if section else None,
+        )
+
+    def _feedback_draft_changed(self) -> None:
+        self._remember_feedback_draft()
+        self._update_actions()
+
+    def _restore_feedback_draft(self, session_id: str) -> None:
+        self._feedback_session_id = session_id
+        text, section = self._feedback_drafts.get(session_id, ("", None))
+        self.feedback_text.blockSignals(True)
+        self.feedback_text.setPlainText(text)
+        self.feedback_text.blockSignals(False)
+        self.feedback_section.blockSignals(True)
+        self.feedback_section.setCurrentIndex(self.feedback_section.findData(section))
+        self.feedback_section.blockSignals(False)
+
+    def _feedback_submitted(self, session_id: str, text: str, section: object) -> None:
+        self._remember_feedback_draft()
+        submitted = (text, str(section) if section else None)
+        if self._feedback_drafts.get(session_id) != submitted:
+            return
+        self._feedback_drafts[session_id] = ("", submitted[1])
+        if self._feedback_session_id == session_id:
+            self.feedback_text.clear()
 
     # --- tab builders -------------------------------------------------------------------------
     def _summary_tab(self) -> QWidget:
@@ -382,6 +438,9 @@ class ReviewView(QWidget):
         self._vm.decide(plan_id, proposal_id, verdict, note)
 
     def _add_feedback(self) -> None:
+        if self.feedback_section.currentIndex() < 0:
+            self._show_error("Choose an available feedback section before sending.")
+            return
         section = self.feedback_section.currentData()
         self._vm.add_feedback(self.feedback_text.toPlainText(), str(section) if section else None)
 
@@ -425,6 +484,8 @@ class ReviewView(QWidget):
         index = self.anchor.findData(current) if current else -1
         self.anchor.setCurrentIndex(index)
         self.anchor.blockSignals(False)
+        if current and index < 0:
+            self._vm.select_anchor("")
         self.sessions_empty.setText(strings.ANCHOR_PLACEHOLDER if anchors else strings.ANCHOR_EMPTY)
         self.anchor.setEnabled(bool(anchors))
         self.import_button.setVisible(not anchors)
@@ -459,12 +520,24 @@ class ReviewView(QWidget):
             if s.session_id == self._vm.session_id:
                 self.sessions.setCurrentItem(item)
         self.sessions.blockSignals(False)
+        if self._vm.session_id and not any(
+            session.session_id == self._vm.session_id for session in sessions
+        ):
+            self._vm.select_session("")
         if not sessions and self.anchor.currentData():
             self.sessions_empty.setText(strings.SESSIONS_EMPTY)
         self.sessions_stack.setCurrentIndex(1 if sessions else 0)
 
     def _show_snapshot(self, snapshot: ReviewSnapshot | None) -> None:
+        self._remember_feedback_draft()
+        self._feedback_session_id = ""
         if snapshot is None:
+            self.feedback_text.blockSignals(True)
+            self.feedback_text.clear()
+            self.feedback_text.blockSignals(False)
+            self.feedback_section.blockSignals(True)
+            self.feedback_section.clear()
+            self.feedback_section.blockSignals(False)
             self.detail.setCurrentWidget(self.detail_empty)
             self._update_actions()
             return
@@ -519,10 +592,13 @@ class ReviewView(QWidget):
             )
         if not s.feedback:
             self.feedback.addItem(strings.FEEDBACK_EMPTY)
+        self.feedback_section.blockSignals(True)
         self.feedback_section.clear()
         self.feedback_section.addItem(strings.FEEDBACK_SECTION_ANY, None)
         for sec in s.sections:
             self.feedback_section.addItem(sec.name or sec.section_id, sec.section_id)
+        self.feedback_section.blockSignals(False)
+        self._restore_feedback_draft(s.session_id)
         fill(
             self.history,
             [
@@ -610,9 +686,26 @@ class ReviewView(QWidget):
         self.proposals_note.setVisible(bool(note))
         self.proposal_detail.clear()
 
+    def _set_busy(self, busy: bool) -> None:
+        self._busy = busy
+        self.refresh_button.setEnabled(not busy)
+        self.refresh_button.setText("Working…" if busy else strings.BUTTON_REFRESH)
+        self.reviewer.setReadOnly(busy)
+        self.feedback_text.setReadOnly(busy)
+        self.lock_note.setReadOnly(busy)
+        self.feedback_section.setEnabled(not busy)
+        self.profile.setEnabled(not busy)
+        self._update_actions()
+
     def _update_actions(self) -> None:
-        can_act = self._vm.can_act
-        reason = "" if self._vm.reviewer else strings.NEED_REVIEWER
+        can_act = self._vm.can_act and not self._busy
+        reason = (
+            "An operation is running. You can browse other recordings and review sessions."
+            if self._busy
+            else ""
+            if self._vm.reviewer
+            else strings.NEED_REVIEWER
+        )
         section = self._selected_section()
         locked = section is not None and section[1] == SectionStatus.LOCKED.value
         self.lock_button.setEnabled(can_act and section is not None and not locked)
@@ -626,10 +719,15 @@ class ReviewView(QWidget):
             )
         item = self.proposals.currentItem()
         self.proposal_detail.setText(item.toolTip(0) if item is not None else "")
-        self.feedback_button.setEnabled(can_act and bool(self.feedback_text.toPlainText().strip()))
+        valid_feedback_section = self.feedback_section.currentIndex() >= 0
+        self.feedback_button.setEnabled(
+            can_act and valid_feedback_section and bool(self.feedback_text.toPlainText().strip())
+        )
         self.authorize_button.setEnabled(can_act and self.profile.count() > 0)
         self.authorize_button.setToolTip(
             reason or ("" if self.profile.count() else strings.EXPORT_NO_PROFILES)
         )
         for button in (self.lock_button, self.unlock_button, self.feedback_button):
             button.setToolTip(reason)
+        if not reason and not valid_feedback_section:
+            self.feedback_button.setToolTip("Choose an available feedback section before sending.")
