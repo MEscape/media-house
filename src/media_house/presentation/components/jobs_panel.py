@@ -1,5 +1,9 @@
 """Widget: list of background jobs with a cancel button. Pure view."""
 
+from typing import override
+
+from PySide6.QtCore import QModelIndex, Qt, QTimer
+from PySide6.QtGui import QResizeEvent, QShowEvent
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QListView,
@@ -51,9 +55,36 @@ class JobsPanel(QWidget):
         layout.addWidget(self._body)
         self._detail = text_label("Select a job to see its full status.", "muted")
         layout.addWidget(self._detail)
-        model.rowsInserted.connect(self._sync_jobs)
+        model.rowsInserted.connect(self._jobs_inserted)
         model.rowsRemoved.connect(self._sync_jobs)
         self._sync_jobs()
+
+    @override
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        QTimer.singleShot(0, self._reveal_selected)
+
+    @override
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        super().resizeEvent(event)
+        QTimer.singleShot(0, self._reveal_selected)
+
+    def _reveal_selected(self) -> None:
+        index = self._view.currentIndex()
+        if self.isVisible() and index.isValid():
+            self._view.doItemsLayout()
+            self._view.scrollTo(index)
+
+    def _jobs_inserted(self, _parent: QModelIndex, first: int, last: int) -> None:
+        current = self._view.currentIndex()
+        follow_latest = not current.isValid() or current.row() == first - 1
+        self._sync_jobs()
+        model = self._view.model()
+        if follow_latest and model is not None:
+            index = model.index(last, 0)
+            self._view.setCurrentIndex(index)
+            self._view.scrollTo(index)
+            QTimer.singleShot(0, self._reveal_selected)
 
     def _sync_jobs(self, *_args: object) -> None:
         model = self._view.model()
@@ -67,6 +98,9 @@ class JobsPanel(QWidget):
         self._cancel.setEnabled(index.isValid() and bool(index.data(IS_ACTIVE_ROLE)))
         self._detail.setText(
             str(index.data()) if index.isValid() else "Select a job to see its full status."
+        )
+        self._detail.setToolTip(
+            str(index.data(Qt.ItemDataRole.ToolTipRole)) if index.isValid() else ""
         )
 
     def _cancel_selected(self) -> None:

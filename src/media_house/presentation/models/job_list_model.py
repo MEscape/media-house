@@ -7,6 +7,8 @@ from PySide6.QtCore import QAbstractListModel, QModelIndex, QPersistentModelInde
 
 from media_house.presentation.qt.job_bridge import UiJobRunner
 from media_house.shared.concurrency import JobHandle, JobOutcome, JobProgress, JobState
+from media_house.shared.errors import Err, MediaHouseError
+from media_house.shared.errors.handler import ErrorReport
 
 JOB_ID_ROLE = Qt.ItemDataRole.UserRole + 1
 IS_ACTIVE_ROLE = Qt.ItemDataRole.UserRole + 2
@@ -19,11 +21,24 @@ class _Row:
     name: str
     state: JobState
     progress: str = ""
+    error: str = ""
 
     @property
     def text(self) -> str:
         suffix = f" ({self.progress})" if self.progress else ""
-        return f"{self.name}: {self.state.value}{suffix}"
+        message = " ".join(self.error.split())
+        if len(message) > 200:
+            message = message[:197] + "…"
+        detail = f" · {message}" if message else ""
+        return f"{self.name}: {self.state.value}{suffix}{detail}"
+
+
+def _failure_message(error: object) -> str:
+    if isinstance(error, str):
+        return error
+    if isinstance(error, MediaHouseError | ErrorReport):
+        return error.user_message
+    return "The operation could not be completed. Open its page for details."
 
 
 class JobListModel(QAbstractListModel):
@@ -48,8 +63,10 @@ class JobListModel(QAbstractListModel):
         if not index.isValid() or not 0 <= index.row() < len(self._rows):
             return None
         row = self._rows[index.row()]
-        if role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
+        if role == Qt.ItemDataRole.DisplayRole:
             return row.text
+        if role == Qt.ItemDataRole.ToolTipRole:
+            return f"{row.name}: {row.state.value}\n{row.error}" if row.error else row.text
         if role == JOB_ID_ROLE:
             return row.job_id
         if role == IS_ACTIVE_ROLE:
@@ -61,6 +78,9 @@ class JobListModel(QAbstractListModel):
         self.beginInsertRows(QModelIndex(), len(self._rows), len(self._rows))
         self._rows.append(_Row(handle.id, handle.name, handle.state))
         self.endInsertRows()
+        # A synchronous scheduler can finish before submit returns its handle.
+        if handle.outcome is not None:
+            self._on_finished(handle, handle.outcome)
         self._trim()
 
     def _on_progress(self, handle: JobHandle[object], progress: JobProgress) -> None:
@@ -73,14 +93,30 @@ class JobListModel(QAbstractListModel):
         self._update(handle.id, state=JobState.RUNNING)
 
     def _on_finished(self, handle: JobHandle[object], outcome: JobOutcome[object]) -> None:
-        self._update(handle.id, state=outcome.state)
+        state = outcome.state
+        message = ""
+        if state is JobState.SUCCEEDED and isinstance(outcome.value, Err):
+            state = JobState.FAILED
+            message = _failure_message(outcome.value.error)
+        elif state is JobState.FAILED and outcome.error is not None:
+            message = outcome.error.user_message
+        self._update(handle.id, state=state, error=message)
 
-    def _update(self, job_id: str, *, state: JobState, progress: str | None = None) -> None:
+    def _update(
+        self,
+        job_id: str,
+        *,
+        state: JobState,
+        progress: str | None = None,
+        error: str | None = None,
+    ) -> None:
         for position, row in enumerate(self._rows):
             if row.job_id == job_id:
                 row.state = state
                 if progress is not None:
                     row.progress = progress
+                if error is not None:
+                    row.error = error
                 changed = self.index(position)
                 self.dataChanged.emit(changed, changed)
                 return

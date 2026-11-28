@@ -1,9 +1,10 @@
 """Navigation list + lazily created pages."""
 
 from collections.abc import Sequence
+from typing import cast, override
 
-from PySide6.QtCore import QSize, Qt
-from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtCore import QEvent, QSize, Qt
+from PySide6.QtGui import QKeySequence, QResizeEvent, QShortcut
 from PySide6.QtWidgets import (
     QDockWidget,
     QLineEdit,
@@ -11,7 +12,10 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMainWindow,
     QPushButton,
+    QSizePolicy,
     QStackedWidget,
+    QStyle,
+    QStyleOptionButton,
     QVBoxLayout,
     QWidget,
 )
@@ -23,6 +27,44 @@ from media_house.presentation.qt.studio_context import ProjectIdentity, StudioCo
 
 _GROUP_ORDER = {"Workspace": 0, "Create": 1, "Finish": 2, "Tools": 3}
 _VIEW_ROLE = Qt.ItemDataRole.UserRole
+
+
+class _ProjectContextButton(QPushButton):
+    """Keep a complete project name accessible while adapting its visible text to the sidebar."""
+
+    def __init__(self, text: str) -> None:
+        super().__init__(text)
+        self._full_text = text
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+
+    def set_full_text(self, text: str) -> None:
+        self._full_text = text
+        self._elide()
+
+    def _elide(self) -> None:
+        option = QStyleOptionButton()
+        self.initStyleOption(option)
+        contents = self.style().subElementRect(
+            QStyle.SubElement.SE_PushButtonContents, option, self
+        )
+        text = self.fontMetrics().elidedText(
+            self._full_text, Qt.TextElideMode.ElideRight, max(0, contents.width())
+        )
+        if text != self.text():
+            self.setText(text)
+
+    @override
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        super().resizeEvent(event)
+        self._elide()
+
+    @override
+    def changeEvent(self, event: QEvent) -> None:
+        super().changeEvent(event)
+        if event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange) and hasattr(
+            self, "_full_text"
+        ):
+            self._elide()
 
 
 class ViewNavigator:
@@ -88,7 +130,7 @@ class ViewNavigator:
         self.advanced_button.setVisible(any(v.advanced for v in self._views))
         layout.addWidget(self.advanced_button)
         layout.addWidget(text_label("CURRENT PROJECT", "eyebrow"))
-        self.project_button = QPushButton("No project open")
+        self.project_button = _ProjectContextButton("No project open")
         self.project_button.setProperty("role", "projectContext")
         self.project_button.setAccessibleName("Return to current project")
         self.project_button.setEnabled(False)
@@ -152,8 +194,9 @@ class ViewNavigator:
 
     def _project_changed(self, identity: ProjectIdentity) -> None:
         title = identity.title
-        self.project_button.setText(title if len(title) < 26 else f"{title[:23]}…")
+        self.project_button.set_full_text(title)
         self.project_button.setToolTip(f"Return to {title}")
+        self.project_button.setAccessibleName(f"Return to {title}")
         self.project_button.setEnabled(True)
         self._filter(self.search.text())
 
@@ -187,8 +230,35 @@ class ViewNavigator:
             item = self._list.item(row)
             if not item.isHidden() and item.data(_VIEW_ROLE):
                 self.navigate(str(item.data(_VIEW_ROLE)))
-                self.stack.setFocus()
+                self._focus_current_page()
                 return
+
+    def _focus_current_page(self) -> None:
+        page = self.stack.currentWidget()
+        if page is not None:
+            # Qt may return no saved focus even though the generated binding stub omits None.
+            saved = cast("QWidget | None", page.focusWidget())
+            if (
+                saved is not None
+                and (saved is page or page.isAncestorOf(saved))
+                and saved.isEnabled()
+                and saved.isVisibleTo(page)
+                and saved.focusPolicy() != Qt.FocusPolicy.NoFocus
+            ):
+                saved.setFocus(Qt.FocusReason.ShortcutFocusReason)
+                return
+            candidate = page.nextInFocusChain()
+            while candidate is not None and candidate is not page:
+                if (
+                    page.isAncestorOf(candidate)
+                    and candidate.isEnabled()
+                    and candidate.isVisibleTo(page)
+                    and candidate.focusPolicy() & Qt.FocusPolicy.TabFocus
+                ):
+                    candidate.setFocus(Qt.FocusReason.ShortcutFocusReason)
+                    return
+                candidate = candidate.nextInFocusChain()
+        self._list.setFocus(Qt.FocusReason.ShortcutFocusReason)
 
     def _show(self, row: int) -> None:
         if not 0 <= row < self._list.count():

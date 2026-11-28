@@ -90,6 +90,10 @@ class MainWindow(QMainWindow):
             self._activity_button.setText(
                 f"{count} active · Background jobs" if count else strings.DOCK_JOBS
             )
+            self._activity_button.setMinimumWidth(self._activity_button.sizeHint().width())
+            layout = self.statusBar().layout()
+            if layout is not None:
+                layout.activate()
 
     @override
     def closeEvent(self, event: QCloseEvent) -> None:
