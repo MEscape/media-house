@@ -10,7 +10,10 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QLabel, QPushButton, QWidget
 from pytestqt.qtbot import QtBot
 
-from media_house.modules.control_center.application.project_workspace import ProjectWorkspace
+from media_house.modules.control_center.application.project_workspace import (
+    ProjectOverview,
+    ProjectWorkspace,
+)
 from media_house.modules.control_center.presentation.contributor import ControlCenterUiContributor
 from media_house.modules.control_center.presentation.viewmodels.brief_to_cut_viewmodel import (
     BriefToCutViewModel,
@@ -35,7 +38,7 @@ from media_house.presentation.qt.job_bridge import UiJobRunner
 from media_house.presentation.qt.status import StatusReporter
 from media_house.presentation.qt.studio_context import StudioContext
 from media_house.shared.concurrency import ThreadPoolJobScheduler
-from media_house.shared.errors import Ok
+from media_house.shared.errors import NotFoundError, Ok, OperationCancelledError, Result
 from media_house.shared.errors.handler import ErrorHandler, ErrorReport
 from tests.support.fakes import ImmediateJobScheduler
 from tests.unit.production_project.fakes import FakeEvidence
@@ -79,6 +82,16 @@ def test_creation_runs_while_the_catalogue_is_loading(
         assert dialog.create_button.isEnabled()
         dialog.create_button.click()
         assert not dialog.create_button.isEnabled()
+        assert all(
+            not field.isEnabled()
+            for field in (
+                dialog.title,
+                dialog.client,
+                dialog.profile,
+                dialog.year,
+                dialog.sponsored,
+            )
+        )
         dialog.reject()
         assert dialog.isVisible()
         qtbot.waitUntil(lambda: bool(created), timeout=2000)
@@ -368,3 +381,128 @@ def test_unexpected_background_failure_can_be_retried(
     assert studio.view._overview is not None
     assert studio.view._overview.project_id == project_id
     assert busy == [True, False, True, False]
+
+
+def test_refresh_immediately_removes_actions_based_on_cached_project_state(
+    studio: Studio, qtbot: QtBot, dispatcher: UiDispatcher, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project_id = _add(studio, "An evolving production", "")
+    studio.viewmodel.refresh()
+    assert studio.view._overview is not None
+    assert studio.view._overview.next_step == 0
+    result = studio.world.workflow.extract_brief(
+        project_id, "Ein Besuch in einer kleinen Werkstatt."
+    )
+    assert isinstance(result, Ok)
+    release = threading.Event()
+    original = studio.workspace.projects
+
+    def delayed() -> Sequence[ProjectSummary]:
+        release.wait(3)
+        return original()
+
+    monkeypatch.setattr(studio.workspace, "projects", delayed)
+    scheduler = ThreadPoolJobScheduler(max_workers=2, error_handler=ErrorHandler())
+    studio.viewmodel._jobs = UiJobRunner(scheduler, dispatcher, studio.errors.append)
+    try:
+        studio.viewmodel.refresh()
+        assert studio.view._overview is None
+        studio.view._continue()
+        assert studio.opened == []
+        release.set()
+        qtbot.waitUntil(lambda: studio.view._overview is not None, timeout=3000)
+        assert studio.view._overview.next_step == 2
+    finally:
+        release.set()
+        qtbot.waitUntil(lambda: studio.viewmodel._pending == 0, timeout=3000)
+        scheduler.shutdown(timeout=3)
+
+
+@pytest.mark.parametrize("leave_page", [False, True])
+def test_keyboard_activation_opens_actual_item_only_if_user_stays_on_the_page(
+    studio: Studio,
+    qtbot: QtBot,
+    dispatcher: UiDispatcher,
+    monkeypatch: pytest.MonkeyPatch,
+    leave_page: bool,
+) -> None:
+    _add(studio, "First project", "")
+    target_id = _add(studio, "Second project", "")
+    studio.viewmodel.refresh()
+    target = next(
+        studio.view.projects.item(row)
+        for row in range(studio.view.projects.count())
+        if studio.view.projects.item(row).data(Qt.ItemDataRole.UserRole) == target_id
+    )
+    studio.view.projects.setCurrentRow(1 - studio.view.projects.row(target))
+    release = threading.Event()
+    original = studio.workspace.overview
+
+    def delayed(project_id: str) -> Result[ProjectOverview, NotFoundError]:
+        release.wait(3)
+        return original(project_id)
+
+    monkeypatch.setattr(studio.workspace, "overview", delayed)
+    scheduler = ThreadPoolJobScheduler(max_workers=2, error_handler=ErrorHandler())
+    studio.viewmodel._jobs = UiJobRunner(scheduler, dispatcher, studio.errors.append)
+    try:
+        studio.view.projects.itemActivated.emit(target)
+        assert studio.opened == []
+        if leave_page:
+            studio.view.hide()
+        release.set()
+        qtbot.waitUntil(lambda: studio.viewmodel._pending == 0, timeout=3000)
+        assert studio.opened == ([] if leave_page else [(target_id, 0, None)])
+        assert studio.errors == []
+    finally:
+        release.set()
+        qtbot.waitUntil(lambda: studio.viewmodel._pending == 0, timeout=3000)
+        scheduler.shutdown(timeout=3)
+
+
+def test_long_project_identity_stays_inside_its_overview_and_retains_full_tooltip(
+    studio: Studio, qtbot: QtBot
+) -> None:
+    title = "Project_" + "W" * 300
+    client = "Client_" + "W" * 250
+    _add(studio, title, client)
+    studio.view.resize(740, 600)
+    studio.viewmodel.refresh()
+    qtbot.wait(30)
+
+    assert studio.view.overview_scroll.horizontalScrollBar().maximum() == 0
+    assert title in studio.view.projects.item(0).toolTip()
+    assert client in studio.view.projects.item(0).toolTip()
+    content = studio.view.overview_scroll.widget()
+    assert content is not None
+    title_label = next(
+        label for label in content.findChildren(QLabel) if label.accessibleName() == title
+    )
+    assert title_label.textFormat() is Qt.TextFormat.PlainText
+    assert (
+        title_label.fontMetrics().horizontalAdvance(title_label.text())
+        <= title_label.contentsRect().width()
+    )
+
+
+def test_cancelled_activation_explains_retry_and_cannot_open_on_a_later_refresh(
+    studio: Studio, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project_id = _add(studio, "Cancelled overview", "")
+    studio.viewmodel.refresh()
+
+    def cancelled(_project_id: str) -> Result[ProjectOverview, NotFoundError]:
+        raise OperationCancelledError("Cancelled by the user")
+
+    monkeypatch.setattr(studio.workspace, "overview", cancelled)
+    studio.viewmodel.select(project_id)
+    studio.view.projects.itemActivated.emit(studio.view.projects.item(0))
+
+    assert "cancelled" in studio.view.error.text()
+    assert studio.view._pending_activation == ""
+    assert studio.view.refresh_button.isEnabled()
+    assert studio.opened == []
+    monkeypatch.undo()
+    studio.viewmodel.refresh()
+    assert studio.view._overview is not None
+    assert studio.opened == []

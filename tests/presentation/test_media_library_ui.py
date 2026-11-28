@@ -1,11 +1,14 @@
 """Library browsing sends real query DTOs and rejects obsolete background results."""
 
+import os
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from pathlib import Path
 from typing import cast
 
 import pytest
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QFontDatabase
 from pytestqt.qtbot import QtBot
 
 from media_house.modules.media_library.application.contracts import (
@@ -102,6 +105,10 @@ class LibraryScreen:
 
 @pytest.fixture
 def screen(qtbot: QtBot, dispatcher: UiDispatcher) -> LibraryScreen:
+    if not QFontDatabase.families():
+        font = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "segoeui.ttf"
+        if font.is_file():
+            QFontDatabase.addApplicationFont(str(font))
     assets = [_asset(i) for i in range(70)] + [_asset(i, MediaType.IMAGE) for i in range(70, 101)]
     library = SearchLibrary(assets)
     errors: list[ErrorReport] = []
@@ -164,14 +171,14 @@ def test_selecting_an_asset_displays_saved_metadata_without_more_io(screen: Libr
     screen.view._list.setCurrentIndex(screen.view._model.index(0))
 
     assert screen.view._detail_content.isVisibleTo(screen.view)
-    assert screen.view._detail_fields["Name"].text() == asset.display_name
-    assert screen.view._detail_fields["Name"].textFormat() is Qt.TextFormat.PlainText
-    assert screen.view._detail_fields["Filename"].text() == asset.original_filename
-    assert screen.view._detail_fields["Duration"].text() == "12.3 seconds"
-    assert screen.view._detail_fields["Dimensions"].text() == "3840 x 2160"
-    assert screen.view._detail_fields["Size"].text() == "1.0 MB"
-    assert screen.view._detail_fields["Tags"].text() == "market, camera"
-    assert screen.view._detail_fields["Origin"].text() == "Original"
+    assert screen.view._detail_fields["Name"].toPlainText() == asset.display_name
+    assert not screen.view._detail_fields["Name"].acceptRichText()
+    assert screen.view._detail_fields["Filename"].toPlainText() == asset.original_filename
+    assert screen.view._detail_fields["Duration"].toPlainText() == "12.3 seconds"
+    assert screen.view._detail_fields["Dimensions"].toPlainText() == "3840 x 2160"
+    assert screen.view._detail_fields["Size"].toPlainText() == "1.0 MB"
+    assert screen.view._detail_fields["Tags"].toPlainText() == "market, camera"
+    assert screen.view._detail_fields["Origin"].toPlainText() == "Original"
     assert len(screen.library.queries) == searches
     assert screen.errors == []
 
@@ -217,6 +224,50 @@ def test_no_matches_offers_a_working_clear_filters_action(
     assert not screen.viewmodel.state.filtered
     assert screen.viewmodel.state.total == 101
     assert screen.library.queries[-1].text is None
+
+
+def test_refresh_preserves_selection_by_identity_after_reordering(screen: LibraryScreen) -> None:
+    screen.view._list.setCurrentIndex(screen.view._model.index(7))
+    selected = screen.viewmodel.state.assets[7]
+    screen.library.assets.insert(0, screen.library.assets.pop(7))
+
+    screen.viewmodel.refresh()
+
+    assert screen.view._list.currentIndex().row() == 0
+    assert screen.view._detail_content.isVisibleTo(screen.view)
+    assert screen.view._detail_fields["Name"].toPlainText() == selected.display_name
+
+
+def test_filtering_out_the_selection_clears_details_without_selecting_another_asset(
+    screen: LibraryScreen,
+) -> None:
+    screen.view._list.setCurrentIndex(screen.view._model.index(0))
+    screen.viewmodel.set_filter("Take 050")
+
+    assert not screen.view._list.currentIndex().isValid()
+    assert not screen.view._detail_content.isVisibleTo(screen.view)
+
+
+def test_long_asset_names_remain_available_without_horizontal_scrolling(
+    screen: LibraryScreen, qtbot: QtBot
+) -> None:
+    long_name = "Studio_" + "W" * 300
+    screen.library.assets[0] = replace(screen.library.assets[0], display_name=long_name)
+    screen.view.resize(740, 600)
+    screen.viewmodel.refresh()
+    screen.view._list.setCurrentIndex(screen.view._model.index(0))
+    qtbot.wait(30)
+
+    assert screen.view._list.horizontalScrollBar().maximum() == 0
+    assert (
+        screen.view._list.visualRect(screen.view._model.index(0)).width()
+        <= screen.view._list.viewport().width()
+    )
+    assert long_name in screen.view._model.index(0).data(Qt.ItemDataRole.ToolTipRole)
+    field = screen.view._detail_fields["Name"]
+    assert field.toPlainText() == long_name
+    assert field.document().size().width() <= field.viewport().width() + 1
+    assert field.height() >= field.document().size().height()
 
 
 class DeferredScheduler:

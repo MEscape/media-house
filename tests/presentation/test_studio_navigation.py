@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QLabel, QListWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QLineEdit, QListWidgetItem, QPushButton, QVBoxLayout, QWidget
 from pytestqt.qtbot import QtBot
 
 from media_house.presentation.application_window.main_window import MainWindow
@@ -192,3 +192,38 @@ def test_close_guard_can_keep_a_loaded_page_open(qtbot: QtBot) -> None:
     allow_close[0] = True
     assert window.close()
     assert not window.isVisible()
+
+
+def test_search_enter_focuses_content_and_restores_last_editing_field(
+    shell: Shell, qtbot: QtBot
+) -> None:
+    shell.navigator.navigate("story")
+    page = shell.navigator.stack.currentWidget()
+    assert page is not None
+    first = QPushButton("Start")
+    second = QLineEdit()
+    page.layout().addWidget(first)
+    page.layout().addWidget(second)
+    qtbot.waitUntil(first.isVisible)
+    shell.navigator.navigate("home")
+    shell.navigator.search.setFocus()
+    shell.navigator.search.setText("story")
+    QTest.keyClick(shell.navigator.search, Qt.Key.Key_Return)
+
+    assert page.isAncestorOf(shell.window.focusWidget())
+    assert shell.window.focusWidget() is not shell.navigator.stack
+    second.setFocus()
+    shell.navigator.navigate("home")
+    shell.navigator.search.setFocus()
+    shell.navigator.search.setText("story")
+    QTest.keyClick(shell.navigator.search, Qt.Key.Key_Return)
+
+    assert second.hasFocus()
+
+
+def test_search_enter_without_focusable_content_returns_to_named_navigation(shell: Shell) -> None:
+    shell.navigator.search.setFocus()
+    shell.navigator.search.setText("delivery")
+    QTest.keyClick(shell.navigator.search, Qt.Key.Key_Return)
+
+    assert shell.navigator._list.hasFocus()

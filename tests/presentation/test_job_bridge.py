@@ -1,14 +1,17 @@
 import threading
 
 import pytest
+from PySide6.QtCore import Qt
 from pytestqt.qtbot import QtBot
 
+from media_house.presentation.components.jobs_panel import JobsPanel
 from media_house.presentation.models.job_list_model import IS_ACTIVE_ROLE, JobListModel
 from media_house.presentation.qt.dispatcher import UiDispatcher
 from media_house.presentation.qt.job_bridge import UiJobRunner
 from media_house.shared.concurrency import JobContext, JobProgress, ThreadPoolJobScheduler
-from media_house.shared.errors import ErrorCategory
+from media_house.shared.errors import Err, ErrorCategory, ValidationError
 from media_house.shared.errors.handler import ErrorHandler, ErrorReport
+from tests.support.fakes import ImmediateJobScheduler
 
 pytestmark = pytest.mark.presentation
 MAIN = threading.main_thread()
@@ -222,3 +225,105 @@ def test_job_list_keeps_real_operation_details_with_progress_counts(
     assert "2/10" in display
     assert "Reading the next recording" in display
     assert "%" not in display
+
+
+@pytest.mark.parametrize(
+    ("problem", "expected"),
+    [
+        ("Add a source picture", "Add a source picture"),
+        (ValidationError("private path", user_message="Choose a recording"), "Choose a recording"),
+        (object(), "The operation could not be completed"),
+    ],
+)
+def test_rejected_result_is_failed_in_jobs_without_changing_result_callbacks(
+    qtbot: QtBot, runner: UiJobRunner, problem: object, expected: str
+) -> None:
+    model = JobListModel(runner)
+    delivered: list[object] = []
+    errors: list[ErrorReport] = []
+    finished: list[bool] = []
+    result = Err(problem)
+    runner.submit(
+        "Prepare production",
+        lambda _ctx: result,
+        on_success=delivered.append,
+        on_error=errors.append,
+        on_finished=lambda: finished.append(True),
+    )
+    qtbot.waitUntil(lambda: bool(finished), timeout=3000)
+
+    assert delivered == [result]
+    assert errors == []
+    assert finished == [True]
+    assert "failed" in model.index(0).data()
+    assert expected in model.index(0).data()
+    assert "private path" not in model.index(0).data()
+    assert model.index(0).data(IS_ACTIVE_ROLE) is False
+
+
+def test_synchronous_rejection_keeps_full_safe_reason_in_tooltip(dispatcher: UiDispatcher) -> None:
+    runner = UiJobRunner(ImmediateJobScheduler(), dispatcher, lambda _report: None)
+    model = JobListModel(runner)
+    reason = "Choose a recording. " * 30
+    runner.submit("Readiness", lambda _ctx: Err(reason))
+
+    assert "failed" in model.index(0).data()
+    assert len(model.index(0).data()) < 250
+    assert reason in model.index(0).data(Qt.ItemDataRole.ToolTipRole)
+
+
+def test_failed_job_retains_safe_error_reason_after_leaving_its_page(
+    qtbot: QtBot, runner: UiJobRunner
+) -> None:
+    model = JobListModel(runner)
+    reports: list[ErrorReport] = []
+
+    def fail(_ctx: JobContext) -> None:
+        raise ValidationError("private diagnostic", user_message="Select a valid source file.")
+
+    runner.submit("Import", fail, on_error=reports.append)
+    qtbot.waitUntil(lambda: bool(reports), timeout=3000)
+
+    assert "Select a valid source file." in model.index(0).data()
+    assert "private diagnostic" not in model.index(0).data(Qt.ItemDataRole.ToolTipRole)
+
+
+def test_jobs_follow_latest_until_user_selects_an_older_task(
+    qtbot: QtBot, dispatcher: UiDispatcher
+) -> None:
+    runner = UiJobRunner(ImmediateJobScheduler(), dispatcher, lambda _report: None)
+    model = JobListModel(runner)
+    panel = JobsPanel(model, runner)
+    qtbot.addWidget(panel)
+    panel.show()
+    runner.submit("Load projects", lambda _ctx: None)
+    runner.submit("Import recording", lambda _ctx: Err("Choose a readable file"))
+
+    assert panel._view.currentIndex().row() == 1
+    assert "failed" in panel._detail.text()
+    assert "Choose a readable file" in panel._detail.toolTip()
+    panel._view.setCurrentIndex(model.index(0))
+    runner.submit("Load references", lambda _ctx: None)
+    assert panel._view.currentIndex().row() == 0
+
+
+def test_opening_jobs_reveals_current_task_after_hidden_background_work(
+    qtbot: QtBot, dispatcher: UiDispatcher
+) -> None:
+    runner = UiJobRunner(ImmediateJobScheduler(), dispatcher, lambda _report: None)
+    model = JobListModel(runner)
+    panel = JobsPanel(model, runner)
+    qtbot.addWidget(panel)
+    panel.resize(800, 250)
+    for index in range(20):
+        runner.submit(f"Task {index}", lambda _ctx: None)
+    panel.show()
+
+    qtbot.waitUntil(
+        lambda: (
+            panel._view.viewport()
+            .rect()
+            .contains(panel._view.visualRect(panel._view.currentIndex()))
+        )
+    )
+    assert panel._view.currentIndex().row() == 19
