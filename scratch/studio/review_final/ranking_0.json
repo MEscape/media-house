@@ -1,0 +1,500 @@
+{
+ "asset_id": "a368098f25374a2d860bb1998225901e",
+ "total": 83,
+ "band": "strong",
+ "dimensions": [
+  {
+   "dimension": "concept",
+   "points": 11.25,
+   "maximum": 15,
+   "measured": 1.0,
+   "vision": null
+  },
+  {
+   "dimension": "composition",
+   "points": 13.5,
+   "maximum": 15,
+   "measured": 1.0,
+   "vision": 0.8
+  },
+  {
+   "dimension": "richness",
+   "points": 11.64,
+   "maximum": 15,
+   "measured": 0.853,
+   "vision": 0.7
+  },
+  {
+   "dimension": "face",
+   "points": 9.5,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": 0.9
+  },
+  {
+   "dimension": "object",
+   "points": 7.73,
+   "maximum": 10,
+   "measured": 0.796,
+   "vision": 0.75
+  },
+  {
+   "dimension": "typography",
+   "points": 8.81,
+   "maximum": 10,
+   "measured": 0.881,
+   "vision": null
+  },
+  {
+   "dimension": "lighting",
+   "points": 8.18,
+   "maximum": 10,
+   "measured": 0.936,
+   "vision": 0.7
+  },
+  {
+   "dimension": "colour",
+   "points": 3.83,
+   "maximum": 5,
+   "measured": 0.734,
+   "vision": 0.8
+  },
+  {
+   "dimension": "mobile",
+   "points": 4.75,
+   "maximum": 5,
+   "measured": 1.0,
+   "vision": null
+  },
+  {
+   "dimension": "relevance",
+   "points": 3.75,
+   "maximum": 5,
+   "measured": 0.8,
+   "vision": null
+  }
+ ],
+ "agents": [
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 1.0,
+    "richness": 0.91
+   },
+   "issues": [],
+   "summary": "One idea, face and object interacting, the hero lit.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 1.0,
+    "face": 1.0,
+    "object": 0.719
+   },
+   "issues": [],
+   "summary": "Clear hierarchy, nothing cut or glued to the edges.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.795
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "flat_colour",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "Colourfulness 0.24 against the reference's 0.42.",
+     "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+     "recommendation": "More punch.",
+     "expected": "",
+     "location": "",
+     "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+     "box": null,
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Richness 79%, clarity 99%, cohesion 95%; 0 empty region(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 0.881
+   },
+   "issues": [
+    {
+     "reviewer": "typography",
+     "category": "words_unreadable",
+     "severity": "high",
+     "dimension": "typography",
+     "observation": "The capitals are 19 px tall in the 320 px feed (need 20+).",
+     "problem": "Words that cannot be read on a phone are noise.",
+     "recommendation": "Bigger words (fewer letters per line if they are yours to change).",
+     "expected": "",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      97,
+      777,
+      1539,
+      988
+     ],
+     "fix": "enlarge_words",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Caps 19 px in the feed, 75% of the width, contrast 68%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "lighting": 0.936,
+    "colour": 0.734,
+    "object": 0.873
+   },
+   "issues": [
+    {
+     "reviewer": "lighting",
+     "category": "hero_blends",
+     "severity": "medium",
+     "dimension": "object",
+     "observation": "The object separates weakly from its surroundings (39%).",
+     "problem": "Without a light edge or back light it sinks into the background: no depth.",
+     "recommendation": "More back light and contrast around the object.",
+     "expected": "",
+     "location": "middle centre right",
+     "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+     "box": [
+      1028,
+      313,
+      1626,
+      847
+     ],
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Object separation 39%, face light 44%, set 26%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "mobile",
+   "scores": {
+    "mobile": 1.0
+   },
+   "issues": [],
+   "summary": "Checked at 320 and 160 px wide.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "packaging",
+   "scores": {
+    "concept": 1.0,
+    "relevance": 0.8,
+    "face": 1.0
+   },
+   "issues": [
+    {
+     "reviewer": "packaging",
+     "category": "unsupported_claim",
+     "severity": "high",
+     "dimension": "relevance",
+     "observation": "Words the title does not support: NUMMER.",
+     "problem": "A promise the video cannot keep is misleading clickbait.",
+     "recommendation": "Only keep them if the video really shows it.",
+     "expected": "",
+     "location": "",
+     "layer": "",
+     "box": null,
+     "fix": null,
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Format, curiosity gap, stakes and honesty checked.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 0.8,
+    "face": 0.9,
+    "object": 0.8
+   },
+   "issues": [],
+   "summary": "The composition is well-balanced with a clear visual flow from the reacting face to the product, supported by well-placed text and branding elements.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "empty_background",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "The dark blue grid background behind the logo and upper-left fireworks has empty patches.",
+     "problem": "Lacks the immersive, packed density of top-tier fireworks thumbnails.",
+     "recommendation": "Add subtle background spark trails or ambient smoke.",
+     "expected": "A richer, more layered environment.",
+     "location": "top centre left",
+     "layer": "",
+     "box": [
+      480,
+      0,
+      960,
+      360
+     ],
+     "fix": "add_bursts",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "This is a clean and intentionally minimal thumbnail with good core elements, though it could use a touch more environmental depth around the upper center.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "lighting": 0.7,
+    "colour": 0.8,
+    "object": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "lighting",
+     "category": "flat_lighting",
+     "severity": "medium",
+     "dimension": "lighting",
+     "observation": "The firework battery has even, neutral studio lighting that doesn't interact with the bright firework bursts right behind it.",
+     "problem": "Lacks integration and dramatic punch from the surrounding light sources.",
+     "recommendation": "Add strong rim lighting and warm yellow-orange highlights on the top and left edges facing the fireworks.",
+     "expected": "Better three-dimensional integration into the fiery background.",
+     "location": "middle centre right",
+     "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+     "box": [
+      1028,
+      313,
+      1626,
+      847
+     ],
+     "fix": "more_punch",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The thumbnail is clean and well-structured, but the product lacks interactive lighting from the surrounding firework bursts.",
+   "source": "vision:gemini-3.5-flash-lite"
+  }
+ ],
+ "issues": [
+  {
+   "reviewer": "typography",
+   "category": "words_unreadable",
+   "severity": "high",
+   "dimension": "typography",
+   "observation": "The capitals are 19 px tall in the 320 px feed (need 20+).",
+   "problem": "Words that cannot be read on a phone are noise.",
+   "recommendation": "Bigger words (fewer letters per line if they are yours to change).",
+   "expected": "",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    97,
+    777,
+    1539,
+    988
+   ],
+   "fix": "enlarge_words",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "typography"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "packaging",
+   "category": "unsupported_claim",
+   "severity": "high",
+   "dimension": "relevance",
+   "observation": "Words the title does not support: NUMMER.",
+   "problem": "A promise the video cannot keep is misleading clickbait.",
+   "recommendation": "Only keep them if the video really shows it.",
+   "expected": "",
+   "location": "",
+   "layer": "",
+   "box": null,
+   "fix": null,
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "packaging"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "flat_colour",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "Colourfulness 0.24 against the reference's 0.42.",
+   "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+   "recommendation": "More punch.",
+   "expected": "",
+   "location": "",
+   "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+   "box": null,
+   "fix": "more_punch",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density",
+    "lighting"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_background",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "The dark blue grid background behind the logo and upper-left fireworks has empty patches.",
+   "problem": "Lacks the immersive, packed density of top-tier fireworks thumbnails.",
+   "recommendation": "Add subtle background spark trails or ambient smoke.",
+   "expected": "A richer, more layered environment.",
+   "location": "top centre left",
+   "layer": "",
+   "box": [
+    480,
+    0,
+    960,
+    360
+   ],
+   "fix": "add_bursts",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": false
+  }
+ ],
+ "plan": {
+  "fixes": [
+   {
+    "fix": "enlarge_words",
+    "layer": "text",
+    "location": "",
+    "reason": "The capitals are 19 px tall in the 320 px feed (need 20+)."
+   },
+   {
+    "fix": "more_punch",
+    "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+    "location": "",
+    "reason": "Colourfulness 0.24 against the reference's 0.42."
+   },
+   {
+    "fix": "add_bursts",
+    "layer": "",
+    "location": "",
+    "reason": "The dark blue grid background behind the logo and upper-left fireworks has empty patches."
+   }
+  ],
+  "keep": [
+   "Composition & hierarchy",
+   "Face & reaction",
+   "Typography & graphics",
+   "Mobile readability"
+  ],
+  "conflicts": [],
+  "advice": [
+   "YouTube packaging: Only keep them if the video really shows it.",
+   "Visual density & richness: Add subtle background spark trails or ambient smoke."
+  ]
+ },
+ "comparison": [
+  {
+   "aspect": "Colour richness",
+   "reference": 0.425,
+   "picture": 0.2367,
+   "ratio": 0.557,
+   "verdict": "weaker",
+   "gap": "Needs colourful light (bursts, warm glow) around the object."
+  },
+  {
+   "aspect": "Detail density",
+   "reference": 0.428,
+   "picture": 0.4109,
+   "ratio": 0.96,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Lit set (1 - near-black)",
+   "reference": 0.93,
+   "picture": 0.9091,
+   "ratio": 0.978,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Face prominence",
+   "reference": 0.43,
+   "picture": 0.4667,
+   "ratio": 1.085,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Object prominence",
+   "reference": 0.17,
+   "picture": 0.1039,
+   "ratio": 0.611,
+   "verdict": "weaker",
+   "gap": "Needs a bigger main object."
+  },
+  {
+   "aspect": "Typography size",
+   "reference": 0.16,
+   "picture": 0.1065,
+   "ratio": 0.666,
+   "verdict": "weaker",
+   "gap": "Needs bigger words."
+  },
+  {
+   "aspect": "Supporting elements",
+   "reference": 4.0,
+   "picture": 3.0,
+   "ratio": 0.75,
+   "verdict": "weaker",
+   "gap": "Needs meaningful secondary elements."
+  },
+  {
+   "aspect": "Object separation",
+   "reference": 0.45,
+   "picture": 0.3927,
+   "ratio": 0.873,
+   "verdict": "on par",
+   "gap": ""
+  }
+ ],
+ "richness": 0.795,
+ "clarity": 0.987,
+ "cohesion": 0.949,
+ "passed": false,
+ "capped": false,
+ "vision": true
+}

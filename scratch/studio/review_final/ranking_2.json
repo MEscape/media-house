@@ -1,0 +1,510 @@
+{
+ "asset_id": "183166bd74e443a687a6951ab734b8c2",
+ "total": 83,
+ "band": "strong",
+ "dimensions": [
+  {
+   "dimension": "concept",
+   "points": 12.75,
+   "maximum": 15,
+   "measured": 1.0,
+   "vision": 0.7
+  },
+  {
+   "dimension": "composition",
+   "points": 12.75,
+   "maximum": 15,
+   "measured": 1.0,
+   "vision": 0.7
+  },
+  {
+   "dimension": "richness",
+   "points": 11.66,
+   "maximum": 15,
+   "measured": 0.854,
+   "vision": 0.7
+  },
+  {
+   "dimension": "face",
+   "points": 9.0,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": 0.8
+  },
+  {
+   "dimension": "object",
+   "points": 7.81,
+   "maximum": 10,
+   "measured": 0.863,
+   "vision": 0.7
+  },
+  {
+   "dimension": "typography",
+   "points": 7.5,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": 0.5
+  },
+  {
+   "dimension": "lighting",
+   "points": 9.5,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": null
+  },
+  {
+   "dimension": "colour",
+   "points": 3.7,
+   "maximum": 5,
+   "measured": 0.74,
+   "vision": null
+  },
+  {
+   "dimension": "mobile",
+   "points": 4.75,
+   "maximum": 5,
+   "measured": 1.0,
+   "vision": null
+  },
+  {
+   "dimension": "relevance",
+   "points": 3.75,
+   "maximum": 5,
+   "measured": 0.8,
+   "vision": null
+  }
+ ],
+ "agents": [
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 1.0,
+    "richness": 0.91
+   },
+   "issues": [],
+   "summary": "One idea, face and object interacting, the hero lit.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 1.0,
+    "face": 1.0,
+    "object": 0.725
+   },
+   "issues": [],
+   "summary": "Clear hierarchy, nothing cut or glued to the edges.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.798
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "flat_colour",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "Colourfulness 0.24 against the reference's 0.42.",
+     "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+     "recommendation": "More punch.",
+     "expected": "",
+     "location": "",
+     "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+     "box": null,
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Richness 80%, clarity 100%, cohesion 100%; 0 empty region(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 1.0
+   },
+   "issues": [],
+   "summary": "Caps 28 px in the feed, 98% of the width, contrast 82%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "lighting": 1.0,
+    "colour": 0.74,
+    "object": 1.0
+   },
+   "issues": [],
+   "summary": "Object separation 53%, face light 44%, set 29%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "mobile",
+   "scores": {
+    "mobile": 1.0
+   },
+   "issues": [],
+   "summary": "Checked at 320 and 160 px wide.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "packaging",
+   "scores": {
+    "concept": 1.0,
+    "relevance": 0.8,
+    "face": 1.0
+   },
+   "issues": [
+    {
+     "reviewer": "packaging",
+     "category": "unsupported_claim",
+     "severity": "high",
+     "dimension": "relevance",
+     "observation": "Words the title does not support: NUMMER.",
+     "problem": "A promise the video cannot keep is misleading clickbait.",
+     "recommendation": "Only keep them if the video really shows it.",
+     "expected": "",
+     "location": "",
+     "layer": "",
+     "box": null,
+     "fix": null,
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Format, curiosity gap, stakes and honesty checked.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 0.7,
+    "richness": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "creative_director",
+     "category": "text_cutoff",
+     "severity": "high",
+     "dimension": "concept",
+     "observation": "The text 'NUR NUMMER' is cut off at the right edge, missing the '1' from the video title words.",
+     "problem": "It leaves the central text incomplete and looks unfinished.",
+     "recommendation": "Scale down or reposition the text so 'NUR NUMMER 1' fits entirely within the frame.",
+     "expected": "Complete and readable title text.",
+     "location": "bottom centre right",
+     "layer": "text",
+     "box": [
+      43,
+      745,
+      1920,
+      1025
+     ],
+     "fix": "enlarge_words",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The thumbnail has a solid concept with good energy, but the title text is incomplete and gets cut off on the right.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 0.7,
+    "face": 0.8,
+    "object": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "composition",
+     "category": "text_cutoff",
+     "severity": "medium",
+     "dimension": "composition",
+     "observation": "The words 'NUR NUMMER' are partially cut off by the right frame edge, leaving the final word '1' missing from the visible text layer.",
+     "problem": "Clipping important text against the frame edge looks unprofessional and reduces readability.",
+     "recommendation": "Scale down the text slightly or shift it to the left so the complete phrase fits comfortably within the frame.",
+     "expected": "The entire text string is fully visible without touching the frame boundary.",
+     "location": "bottom far right",
+     "layer": "text",
+     "box": [
+      43,
+      745,
+      1920,
+      1025
+     ],
+     "fix": "enlarge_words",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The thumbnail has strong clarity and a solid layout, but the text is cropped on the right edge.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "empty_background",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "A large dark gap in the background grid behind the firework bursts and below the corner bar.",
+     "problem": "Creates a slight visual void that reduces the overall richness and impact of the explosive theme.",
+     "recommendation": "Add subtle background smoke, ambient sparks, or extend the firework glow to fill the dark gap.",
+     "expected": "A more cohesive and densely atmospheric background.",
+     "location": "top centre left",
+     "layer": "",
+     "box": [
+      480,
+      0,
+      960,
+      360
+     ],
+     "fix": "fill_empty",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "This thumbnail is rich and sophisticated with good layering, though a small area in the upper background could use more atmospheric density.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 0.5
+   },
+   "issues": [
+    {
+     "reviewer": "typography",
+     "category": "missing_text",
+     "severity": "high",
+     "dimension": "typography",
+     "observation": "The text reads 'NUR NUMMER' and cuts off before '1' which is in the video title.",
+     "problem": "Incomplete phrasing reduces the punchiness and fails to deliver the promised hook.",
+     "recommendation": "Extend the text band and typography to include the full phrase 'NUR NUMMER 1'.",
+     "expected": "The complete message is visible and readable at phone size.",
+     "location": "bottom centre right",
+     "layer": "text",
+     "box": [
+      43,
+      745,
+      1920,
+      1025
+     ],
+     "fix": "enlarge_words",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The typography is legible but cuts off the crucial end of the title phrase, leaving the text incomplete.",
+   "source": "vision:gemini-3.5-flash-lite"
+  }
+ ],
+ "issues": [
+  {
+   "reviewer": "creative_director",
+   "category": "text_cutoff",
+   "severity": "high",
+   "dimension": "concept",
+   "observation": "The text 'NUR NUMMER' is cut off at the right edge, missing the '1' from the video title words.",
+   "problem": "It leaves the central text incomplete and looks unfinished.",
+   "recommendation": "Scale down or reposition the text so 'NUR NUMMER 1' fits entirely within the frame.",
+   "expected": "Complete and readable title text.",
+   "location": "bottom centre right",
+   "layer": "text",
+   "box": [
+    43,
+    745,
+    1920,
+    1025
+   ],
+   "fix": "enlarge_words",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "creative_director",
+    "typography",
+    "composition"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "packaging",
+   "category": "unsupported_claim",
+   "severity": "high",
+   "dimension": "relevance",
+   "observation": "Words the title does not support: NUMMER.",
+   "problem": "A promise the video cannot keep is misleading clickbait.",
+   "recommendation": "Only keep them if the video really shows it.",
+   "expected": "",
+   "location": "",
+   "layer": "",
+   "box": null,
+   "fix": null,
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "packaging"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "flat_colour",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "Colourfulness 0.24 against the reference's 0.42.",
+   "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+   "recommendation": "More punch.",
+   "expected": "",
+   "location": "",
+   "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+   "box": null,
+   "fix": "more_punch",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_background",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "A large dark gap in the background grid behind the firework bursts and below the corner bar.",
+   "problem": "Creates a slight visual void that reduces the overall richness and impact of the explosive theme.",
+   "recommendation": "Add subtle background smoke, ambient sparks, or extend the firework glow to fill the dark gap.",
+   "expected": "A more cohesive and densely atmospheric background.",
+   "location": "top centre left",
+   "layer": "",
+   "box": [
+    480,
+    0,
+    960,
+    360
+   ],
+   "fix": "fill_empty",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": false
+  }
+ ],
+ "plan": {
+  "fixes": [
+   {
+    "fix": "enlarge_words",
+    "layer": "text",
+    "location": "",
+    "reason": "The text 'NUR NUMMER' is cut off at the right edge, missing the '1' from the video title words."
+   },
+   {
+    "fix": "more_punch",
+    "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+    "location": "",
+    "reason": "Colourfulness 0.24 against the reference's 0.42."
+   },
+   {
+    "fix": "fill_empty",
+    "layer": "",
+    "location": "top centre left",
+    "reason": "A large dark gap in the background grid behind the firework bursts and below the corner bar."
+   }
+  ],
+  "keep": [
+   "Concept & visual hook",
+   "Composition & hierarchy",
+   "Face & reaction",
+   "Light, depth & realism",
+   "Mobile readability"
+  ],
+  "conflicts": [],
+  "advice": [
+   "YouTube packaging: Only keep them if the video really shows it.",
+   "Visual density & richness: Add subtle background smoke, ambient sparks, or extend the firework glow to fill the dark gap."
+  ]
+ },
+ "comparison": [
+  {
+   "aspect": "Colour richness",
+   "reference": 0.425,
+   "picture": 0.2408,
+   "ratio": 0.567,
+   "verdict": "weaker",
+   "gap": "Needs colourful light (bursts, warm glow) around the object."
+  },
+  {
+   "aspect": "Detail density",
+   "reference": 0.428,
+   "picture": 0.4542,
+   "ratio": 1.061,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Lit set (1 - near-black)",
+   "reference": 0.93,
+   "picture": 0.9047,
+   "ratio": 0.973,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Face prominence",
+   "reference": 0.43,
+   "picture": 0.4667,
+   "ratio": 1.085,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Object prominence",
+   "reference": 0.17,
+   "picture": 0.1047,
+   "ratio": 0.616,
+   "verdict": "weaker",
+   "gap": "Needs a bigger main object."
+  },
+  {
+   "aspect": "Typography size",
+   "reference": 0.16,
+   "picture": 0.1537,
+   "ratio": 0.961,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Supporting elements",
+   "reference": 4.0,
+   "picture": 3.0,
+   "ratio": 0.75,
+   "verdict": "weaker",
+   "gap": "Needs meaningful secondary elements."
+  },
+  {
+   "aspect": "Object separation",
+   "reference": 0.45,
+   "picture": 0.5341,
+   "ratio": 1.187,
+   "verdict": "stronger",
+   "gap": ""
+  }
+ ],
+ "richness": 0.798,
+ "clarity": 1.0,
+ "cohesion": 1.0,
+ "passed": false,
+ "capped": false,
+ "vision": true
+}

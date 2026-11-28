@@ -1,0 +1,923 @@
+{
+ "asset_id": "fbe65ced154b44f88696034b8bf721c9",
+ "total": 64,
+ "band": "major",
+ "dimensions": [
+  {
+   "dimension": "concept",
+   "points": 13.5,
+   "maximum": 15,
+   "measured": 1.0,
+   "vision": 0.8
+  },
+  {
+   "dimension": "composition",
+   "points": 11.85,
+   "maximum": 15,
+   "measured": 0.88,
+   "vision": 0.7
+  },
+  {
+   "dimension": "richness",
+   "points": 11.89,
+   "maximum": 15,
+   "measured": 0.835,
+   "vision": 0.75
+  },
+  {
+   "dimension": "face",
+   "points": 9.0,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": 0.8
+  },
+  {
+   "dimension": "object",
+   "points": 6.14,
+   "maximum": 10,
+   "measured": 0.528,
+   "vision": 0.7
+  },
+  {
+   "dimension": "typography",
+   "points": 7.22,
+   "maximum": 10,
+   "measured": 0.944,
+   "vision": 0.5
+  },
+  {
+   "dimension": "lighting",
+   "points": 8.07,
+   "maximum": 10,
+   "measured": 0.915,
+   "vision": 0.7
+  },
+  {
+   "dimension": "colour",
+   "points": 3.95,
+   "maximum": 5,
+   "measured": 0.78,
+   "vision": 0.8
+  },
+  {
+   "dimension": "mobile",
+   "points": 4.5,
+   "maximum": 5,
+   "measured": 1.0,
+   "vision": 0.8
+  },
+  {
+   "dimension": "relevance",
+   "points": 3.75,
+   "maximum": 5,
+   "measured": 0.8,
+   "vision": null
+  }
+ ],
+ "agents": [
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 1.0,
+    "richness": 0.873
+   },
+   "issues": [],
+   "summary": "One idea, face and object interacting, the hero lit.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 0.88,
+    "face": 1.0,
+    "object": 0.227
+   },
+   "issues": [
+    {
+     "reviewer": "composition",
+     "category": "object_small",
+     "severity": "critical",
+     "dimension": "object",
+     "observation": "The main object covers 3% of the frame; this concept wants about 14% (reference 17%).",
+     "problem": "It is not dominant enough to carry the video's promise.",
+     "recommendation": "Enlarge the main object and give it the centre of the content side.",
+     "expected": "The object is recognisable at phone size.",
+     "location": "middle centre right",
+     "layer": "product:38e4744380564a9b94cdb66599303434",
+     "box": [
+      1178,
+      312,
+      1486,
+      831
+     ],
+     "fix": "enlarge_hero",
+     "evidence": "measured",
+     "amount": 2.099
+    },
+    {
+     "reviewer": "composition",
+     "category": "logo_competes",
+     "severity": "medium",
+     "dimension": "composition",
+     "observation": "The logo (6%) is nearly as big as the main object (3%).",
+     "problem": "Two equal weights split the eye; the reference's logo is less than half its hero.",
+     "recommendation": "Make the logo smaller so the object leads.",
+     "expected": "",
+     "location": "top centre right",
+     "layer": "logo",
+     "box": [
+      954,
+      82,
+      1354,
+      380
+     ],
+     "fix": "shrink_logo",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "2 spatial problem(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.797
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "empty_region",
+     "severity": "low",
+     "dimension": "richness",
+     "observation": "The bottom far right region holds no subject, almost no colour (0.09) and little light (23%).",
+     "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+     "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+     "expected": "Every region carries something that belongs to the idea.",
+     "location": "bottom far right",
+     "layer": "",
+     "box": [
+      1440,
+      720,
+      1920,
+      1080
+     ],
+     "fix": "fill_empty",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "density",
+     "category": "flat_colour",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "Colourfulness 0.27 against the reference's 0.42.",
+     "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+     "recommendation": "More punch.",
+     "expected": "",
+     "location": "",
+     "layer": "product:38e4744380564a9b94cdb66599303434",
+     "box": null,
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Richness 80%, clarity 100%, cohesion 93%; 1 empty region(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 0.944
+   },
+   "issues": [
+    {
+     "reviewer": "typography",
+     "category": "words_small",
+     "severity": "medium",
+     "dimension": "typography",
+     "observation": "Cap height 12% of the frame; the reference's word is 16%.",
+     "problem": "Small words look like a caption, not like a designed headline.",
+     "recommendation": "Make the words bigger; let them overlap the object's foot like the reference.",
+     "expected": "",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      115,
+      691,
+      1531,
+      1058
+     ],
+     "fix": "enlarge_words",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Caps 22 px in the feed, 74% of the width, contrast 75%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "lighting": 0.915,
+    "colour": 0.78,
+    "object": 0.83
+   },
+   "issues": [
+    {
+     "reviewer": "lighting",
+     "category": "hero_blends",
+     "severity": "medium",
+     "dimension": "object",
+     "observation": "The object separates weakly from its surroundings (37%).",
+     "problem": "Without a light edge or back light it sinks into the background: no depth.",
+     "recommendation": "More back light and contrast around the object.",
+     "expected": "",
+     "location": "middle centre right",
+     "layer": "product:38e4744380564a9b94cdb66599303434",
+     "box": [
+      1178,
+      312,
+      1486,
+      831
+     ],
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Object separation 37%, face light 44%, set 31%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "mobile",
+   "scores": {
+    "mobile": 1.0
+   },
+   "issues": [
+    {
+     "reviewer": "mobile",
+     "category": "object_vanishes_small",
+     "severity": "high",
+     "dimension": "mobile",
+     "observation": "The object is 3% of the frame: a few pixels at 160 px.",
+     "problem": "The focal point does not survive downscaling.",
+     "recommendation": "Enlarge the object.",
+     "expected": "",
+     "location": "middle centre right",
+     "layer": "product:38e4744380564a9b94cdb66599303434",
+     "box": [
+      1178,
+      312,
+      1486,
+      831
+     ],
+     "fix": "enlarge_hero",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Checked at 320 and 160 px wide.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "packaging",
+   "scores": {
+    "concept": 1.0,
+    "relevance": 0.8,
+    "face": 1.0
+   },
+   "issues": [
+    {
+     "reviewer": "packaging",
+     "category": "unsupported_claim",
+     "severity": "high",
+     "dimension": "relevance",
+     "observation": "Words the title does not support: MIST.",
+     "problem": "A promise the video cannot keep is misleading clickbait.",
+     "recommendation": "Only keep them if the video really shows it.",
+     "expected": "",
+     "location": "",
+     "layer": "",
+     "box": null,
+     "fix": null,
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Format, curiosity gap, stakes and honesty checked.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 0.8,
+    "richness": 0.8
+   },
+   "issues": [
+    {
+     "reviewer": "creative_director",
+     "category": "pointing_direction",
+     "severity": "medium",
+     "dimension": "concept",
+     "observation": "The presenter's finger points directly behind the text 'MIST?' rather than leading the viewer's eye clearly towards the smartphone hero object.",
+     "problem": "A pointing gesture loses its directional impact when it terminates abruptly into text instead of guiding the gaze to the main product.",
+     "recommendation": "Adjust the hand angle or position slightly so the index finger clearly points toward the smartphone.",
+     "expected": "A stronger visual flow from the presenter's reaction to the hero product.",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      115,
+      691,
+      1531,
+      1058
+     ],
+     "fix": "add_arrow",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The thumbnail has strong visual energy and clear hierarchy, though the pointing gesture could better connect the presenter to the smartphone.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 0.7,
+    "face": 0.8,
+    "object": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "composition",
+     "category": "object_size",
+     "severity": "medium",
+     "dimension": "composition",
+     "observation": "The smartphone object occupies about 15% of the frame height and is partially crowded by the logo and text.",
+     "problem": "As the central subject of the test, it lacks sufficient visual dominance compared to the reaction and fireworks.",
+     "recommendation": "Enlarge the smartphone object slightly and position it clearly away from overlapping background elements.",
+     "expected": "Clearer visual hierarchy making the product instantly recognizable on mobile.",
+     "location": "middle centre right",
+     "layer": "product:38e4744380564a9b94cdb66599303434",
+     "box": [
+      1178,
+      312,
+      1486,
+      831
+     ],
+     "fix": "enlarge_hero",
+     "evidence": "vision",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "composition",
+     "category": "text_overlapping",
+     "severity": "low",
+     "dimension": "composition",
+     "observation": "The text 'MIST? 99€ LOHNT?' sits very close to the bottom frame edge and intersects the pointing finger.",
+     "problem": "Creates visual clutter around the pointing gesture and risks being clipped by UI elements on small screens.",
+     "recommendation": "Shift the text block slightly upwards and ensure clear separation from the hand.",
+     "expected": "Clean readability and uncluttered gesture.",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      115,
+      691,
+      1531,
+      1058
+     ],
+     "fix": "move_words",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Strong facial reaction and clear layout, but the smartphone object and text need slight enlargement and better spacing to maximize visual impact.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "empty_background",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "The upper middle section between the reactor and the shop logo contains large open areas of flat dark grid background.",
+     "problem": "Reduces environmental storytelling and makes the upper middle frame feel slightly underdeveloped.",
+     "recommendation": "Add subtle ambient spark particles or light rays to fill the void organically.",
+     "expected": "A more cohesive and richly filled background atmosphere.",
+     "location": "top centre left",
+     "layer": "",
+     "box": [
+      480,
+      0,
+      960,
+      360
+     ],
+     "fix": "add_bursts",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "This thumbnail is clean and intentionally minimal with balanced placement, though the background above the center could use slightly more atmospheric richness.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 0.5
+   },
+   "issues": [
+    {
+     "reviewer": "typography",
+     "category": "missing_required_element",
+     "severity": "high",
+     "dimension": "typography",
+     "observation": "The words 'MIST? 99€ LOHNT?' are present, but the signature yellow brush band required by the channel's fixed look is missing underneath the lower line of text.",
+     "problem": "Inconsistent with the channel's established branding and reduces visual grounding for the typography.",
+     "recommendation": "Add the yellow brush band horizontally behind the lower text line.",
+     "expected": "Text has the signature channel backing, improving brand consistency.",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      115,
+      691,
+      1531,
+      1058
+     ],
+     "fix": "text_band",
+     "evidence": "vision",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "typography",
+     "category": "weak_contrast",
+     "severity": "medium",
+     "dimension": "typography",
+     "observation": "The lower white text '99€ LOHNT?' with a thin dark outline sits partially over the lighter yellow brush-stroke area and complex background fireworks.",
+     "problem": "Reduces readability at smartphone scale when competing with bright background elements.",
+     "recommendation": "Strengthen the dark drop shadow and outline on the white text.",
+     "expected": "Crisp separation between text and complex background.",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      115,
+      691,
+      1531,
+      1058
+     ],
+     "fix": null,
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The typography lacks the channel's signature brush band and needs stronger contrast for mobile readability.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "colour": 0.8,
+    "lighting": 0.7,
+    "object": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "lighting",
+     "category": "object_shadow",
+     "severity": "medium",
+     "dimension": "lighting",
+     "observation": "The smartphone cutout floats against the background without contact shadows or interaction with the surrounding firework light.",
+     "problem": "Lacks integration into the scene's lighting environment.",
+     "recommendation": "Add a soft warm rim glow from the nearby firework burst onto the phone's left edge.",
+     "expected": "Better spatial grounding and depth.",
+     "location": "middle centre right",
+     "layer": "product:38e4744380564a9b94cdb66599303434",
+     "box": [
+      1178,
+      312,
+      1486,
+      831
+     ],
+     "fix": "more_punch",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The thumbnail is clean and well-lit overall, but the smartphone hero asset needs better integration lighting to match the explosive background.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "mobile",
+   "scores": {
+    "mobile": 0.8
+   },
+   "issues": [
+    {
+     "reviewer": "mobile",
+     "category": "scale",
+     "severity": "medium",
+     "dimension": "mobile",
+     "observation": "The smartphone object is scaled moderately, but at 160px width, the app icons inside start losing distinct shape.",
+     "problem": "At small mobile sizes, the phone item blends slightly into the busy fireworks background.",
+     "recommendation": "Enlarge the main object slightly to preserve internal detail.",
+     "expected": "Clearer smartphone silhouette and icon visibility at thumbnail scales.",
+     "location": "middle centre right",
+     "layer": "product:38e4744380564a9b94cdb66599303434",
+     "box": [
+      1178,
+      312,
+      1486,
+      831
+     ],
+     "fix": "enlarge_hero",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Strong composition with clear facial expression and legible text, though the phone hero element can be slightly enlarged for better mobile impact.",
+   "source": "vision:gemini-3.5-flash-lite"
+  }
+ ],
+ "issues": [
+  {
+   "reviewer": "composition",
+   "category": "object_small",
+   "severity": "critical",
+   "dimension": "object",
+   "observation": "The main object covers 3% of the frame; this concept wants about 14% (reference 17%).",
+   "problem": "It is not dominant enough to carry the video's promise.",
+   "recommendation": "Enlarge the main object and give it the centre of the content side.",
+   "expected": "The object is recognisable at phone size.",
+   "location": "middle centre right",
+   "layer": "product:38e4744380564a9b94cdb66599303434",
+   "box": [
+    1178,
+    312,
+    1486,
+    831
+   ],
+   "fix": "enlarge_hero",
+   "evidence": "measured",
+   "amount": 2.099,
+   "reviewers": [
+    "composition",
+    "mobile"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "packaging",
+   "category": "unsupported_claim",
+   "severity": "high",
+   "dimension": "relevance",
+   "observation": "Words the title does not support: MIST.",
+   "problem": "A promise the video cannot keep is misleading clickbait.",
+   "recommendation": "Only keep them if the video really shows it.",
+   "expected": "",
+   "location": "",
+   "layer": "",
+   "box": null,
+   "fix": null,
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "packaging"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "typography",
+   "category": "missing_required_element",
+   "severity": "high",
+   "dimension": "typography",
+   "observation": "The words 'MIST? 99€ LOHNT?' are present, but the signature yellow brush band required by the channel's fixed look is missing underneath the lower line of text.",
+   "problem": "Inconsistent with the channel's established branding and reduces visual grounding for the typography.",
+   "recommendation": "Add the yellow brush band horizontally behind the lower text line.",
+   "expected": "Text has the signature channel backing, improving brand consistency.",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    115,
+    691,
+    1531,
+    1058
+   ],
+   "fix": "text_band",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "typography"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "density",
+   "category": "flat_colour",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "Colourfulness 0.27 against the reference's 0.42.",
+   "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+   "recommendation": "More punch.",
+   "expected": "",
+   "location": "",
+   "layer": "product:38e4744380564a9b94cdb66599303434",
+   "box": null,
+   "fix": "more_punch",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density",
+    "lighting"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "typography",
+   "category": "words_small",
+   "severity": "medium",
+   "dimension": "typography",
+   "observation": "Cap height 12% of the frame; the reference's word is 16%.",
+   "problem": "Small words look like a caption, not like a designed headline.",
+   "recommendation": "Make the words bigger; let them overlap the object's foot like the reference.",
+   "expected": "",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    115,
+    691,
+    1531,
+    1058
+   ],
+   "fix": "enlarge_words",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "typography"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "composition",
+   "category": "logo_competes",
+   "severity": "medium",
+   "dimension": "composition",
+   "observation": "The logo (6%) is nearly as big as the main object (3%).",
+   "problem": "Two equal weights split the eye; the reference's logo is less than half its hero.",
+   "recommendation": "Make the logo smaller so the object leads.",
+   "expected": "",
+   "location": "top centre right",
+   "layer": "logo",
+   "box": [
+    954,
+    82,
+    1354,
+    380
+   ],
+   "fix": "shrink_logo",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "creative_director",
+   "category": "pointing_direction",
+   "severity": "medium",
+   "dimension": "concept",
+   "observation": "The presenter's finger points directly behind the text 'MIST?' rather than leading the viewer's eye clearly towards the smartphone hero object.",
+   "problem": "A pointing gesture loses its directional impact when it terminates abruptly into text instead of guiding the gaze to the main product.",
+   "recommendation": "Adjust the hand angle or position slightly so the index finger clearly points toward the smartphone.",
+   "expected": "A stronger visual flow from the presenter's reaction to the hero product.",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    115,
+    691,
+    1531,
+    1058
+   ],
+   "fix": "add_arrow",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "creative_director"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_background",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "The upper middle section between the reactor and the shop logo contains large open areas of flat dark grid background.",
+   "problem": "Reduces environmental storytelling and makes the upper middle frame feel slightly underdeveloped.",
+   "recommendation": "Add subtle ambient spark particles or light rays to fill the void organically.",
+   "expected": "A more cohesive and richly filled background atmosphere.",
+   "location": "top centre left",
+   "layer": "",
+   "box": [
+    480,
+    0,
+    960,
+    360
+   ],
+   "fix": "add_bursts",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "typography",
+   "category": "weak_contrast",
+   "severity": "medium",
+   "dimension": "typography",
+   "observation": "The lower white text '99€ LOHNT?' with a thin dark outline sits partially over the lighter yellow brush-stroke area and complex background fireworks.",
+   "problem": "Reduces readability at smartphone scale when competing with bright background elements.",
+   "recommendation": "Strengthen the dark drop shadow and outline on the white text.",
+   "expected": "Crisp separation between text and complex background.",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    115,
+    691,
+    1531,
+    1058
+   ],
+   "fix": null,
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "typography"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_region",
+   "severity": "low",
+   "dimension": "richness",
+   "observation": "The bottom far right region holds no subject, almost no colour (0.09) and little light (23%).",
+   "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+   "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+   "expected": "Every region carries something that belongs to the idea.",
+   "location": "bottom far right",
+   "layer": "",
+   "box": [
+    1440,
+    720,
+    1920,
+    1080
+   ],
+   "fix": "fill_empty",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "composition",
+   "category": "text_overlapping",
+   "severity": "low",
+   "dimension": "composition",
+   "observation": "The text 'MIST? 99€ LOHNT?' sits very close to the bottom frame edge and intersects the pointing finger.",
+   "problem": "Creates visual clutter around the pointing gesture and risks being clipped by UI elements on small screens.",
+   "recommendation": "Shift the text block slightly upwards and ensure clear separation from the hand.",
+   "expected": "Clean readability and uncluttered gesture.",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    115,
+    691,
+    1531,
+    1058
+   ],
+   "fix": "move_words",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": false
+  }
+ ],
+ "plan": {
+  "fixes": [
+   {
+    "fix": "enlarge_hero",
+    "layer": "product:38e4744380564a9b94cdb66599303434",
+    "location": "",
+    "reason": "The main object covers 3% of the frame; this concept wants about 14% (reference 17%)."
+   },
+   {
+    "fix": "text_band",
+    "layer": "text",
+    "location": "",
+    "reason": "The words 'MIST? 99€ LOHNT?' are present, but the signature yellow brush band required by the channel's fixed look is missing underneath the lower line of text."
+   },
+   {
+    "fix": "more_punch",
+    "layer": "product:38e4744380564a9b94cdb66599303434",
+    "location": "",
+    "reason": "Colourfulness 0.27 against the reference's 0.42."
+   }
+  ],
+  "keep": [
+   "Concept & visual hook",
+   "Face & reaction",
+   "Mobile readability"
+  ],
+  "conflicts": [],
+  "advice": [
+   "YouTube packaging: Only keep them if the video really shows it.",
+   "Typography & graphic design: Add the yellow brush band horizontally behind the lower text line.",
+   "Creative director: Adjust the hand angle or position slightly so the index finger clearly points toward the smartphone.",
+   "Visual density & richness: Add subtle ambient spark particles or light rays to fill the void organically.",
+   "Typography & graphic design: Strengthen the dark drop shadow and outline on the white text.",
+   "Composition & space: Shift the text block slightly upwards and ensure clear separation from the hand."
+  ]
+ },
+ "comparison": [
+  {
+   "aspect": "Colour richness",
+   "reference": 0.425,
+   "picture": 0.2691,
+   "ratio": 0.633,
+   "verdict": "weaker",
+   "gap": "Needs colourful light (bursts, warm glow) around the object."
+  },
+  {
+   "aspect": "Detail density",
+   "reference": 0.428,
+   "picture": 0.3959,
+   "ratio": 0.925,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Lit set (1 - near-black)",
+   "reference": 0.93,
+   "picture": 0.9042,
+   "ratio": 0.972,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Face prominence",
+   "reference": 0.43,
+   "picture": 0.4667,
+   "ratio": 1.085,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Object prominence",
+   "reference": 0.17,
+   "picture": 0.0328,
+   "ratio": 0.193,
+   "verdict": "weaker",
+   "gap": "Needs a bigger main object."
+  },
+  {
+   "aspect": "Typography size",
+   "reference": 0.16,
+   "picture": 0.1222,
+   "ratio": 0.764,
+   "verdict": "weaker",
+   "gap": "Needs bigger words."
+  },
+  {
+   "aspect": "Supporting elements",
+   "reference": 4.0,
+   "picture": 3.0,
+   "ratio": 0.75,
+   "verdict": "weaker",
+   "gap": "Needs meaningful secondary elements."
+  },
+  {
+   "aspect": "Object separation",
+   "reference": 0.45,
+   "picture": 0.3734,
+   "ratio": 0.83,
+   "verdict": "weaker",
+   "gap": "Needs light behind the object."
+  }
+ ],
+ "richness": 0.797,
+ "clarity": 1.0,
+ "cohesion": 0.932,
+ "passed": false,
+ "capped": true,
+ "vision": true
+}

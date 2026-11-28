@@ -1,0 +1,819 @@
+{
+ "asset_id": "5c2d6ed788b4427d9c3564a36a85140e",
+ "total": 85,
+ "band": "strong",
+ "dimensions": [
+  {
+   "dimension": "concept",
+   "points": 12.45,
+   "maximum": 15,
+   "measured": 0.91,
+   "vision": 0.75
+  },
+  {
+   "dimension": "composition",
+   "points": 12.6,
+   "maximum": 15,
+   "measured": 0.88,
+   "vision": 0.8
+  },
+  {
+   "dimension": "richness",
+   "points": 11.88,
+   "maximum": 15,
+   "measured": 0.884,
+   "vision": 0.7
+  },
+  {
+   "dimension": "face",
+   "points": 9.5,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": 0.9
+  },
+  {
+   "dimension": "object",
+   "points": 8.75,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": 0.75
+  },
+  {
+   "dimension": "typography",
+   "points": 8.22,
+   "maximum": 10,
+   "measured": 0.944,
+   "vision": 0.7
+  },
+  {
+   "dimension": "lighting",
+   "points": 8.5,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": 0.7
+  },
+  {
+   "dimension": "colour",
+   "points": 3.87,
+   "maximum": 5,
+   "measured": 0.746,
+   "vision": 0.8
+  },
+  {
+   "dimension": "mobile",
+   "points": 4.5,
+   "maximum": 5,
+   "measured": 1.0,
+   "vision": 0.8
+  },
+  {
+   "dimension": "relevance",
+   "points": 4.25,
+   "maximum": 5,
+   "measured": 0.8,
+   "vision": 0.9
+  }
+ ],
+ "agents": [
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 0.82,
+    "richness": 0.963
+   },
+   "issues": [
+    {
+     "reviewer": "creative_director",
+     "category": "hero_not_lit",
+     "severity": "medium",
+     "dimension": "concept",
+     "observation": "The object (21% light) is barely brighter than the set (20%).",
+     "problem": "The promise of the video should be the brightest thing in the picture.",
+     "recommendation": "Put more light behind the object.",
+     "expected": "",
+     "location": "middle centre right",
+     "layer": "product:243788f032db42d7aa63158c1574afd8",
+     "box": [
+      1013,
+      243,
+      1647,
+      903
+     ],
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "1 concept problem(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 0.88,
+    "face": 1.0,
+    "object": 1.0
+   },
+   "issues": [
+    {
+     "reviewer": "composition",
+     "category": "covered",
+     "severity": "medium",
+     "dimension": "composition",
+     "observation": "The logo is covered by another layer: only 69% of it shows.",
+     "problem": "Cropped or hidden elements look accidental and unfinished.",
+     "recommendation": "Move it out from under the layer that hides it.",
+     "expected": "",
+     "location": "top centre right",
+     "layer": "logo",
+     "box": [
+      1090,
+      51,
+      1534,
+      381
+     ],
+     "fix": "uncover",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "1 spatial problem(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.805
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "empty_region",
+     "severity": "low",
+     "dimension": "richness",
+     "observation": "The bottom far right region holds no subject, almost no colour (0.08) and little light (14%).",
+     "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+     "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+     "expected": "Every region carries something that belongs to the idea.",
+     "location": "bottom far right",
+     "layer": "",
+     "box": [
+      1440,
+      720,
+      1920,
+      1080
+     ],
+     "fix": "fill_empty",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "density",
+     "category": "too_dark",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "15% of the frame is near-black (reference 7%; the grid look allows about 13%).",
+     "problem": "Large black areas carry no information and flatten the depth.",
+     "recommendation": "More light behind the object.",
+     "expected": "",
+     "location": "",
+     "layer": "product:243788f032db42d7aa63158c1574afd8",
+     "box": null,
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "density",
+     "category": "flat_colour",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "Colourfulness 0.25 against the reference's 0.42.",
+     "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+     "recommendation": "More punch.",
+     "expected": "",
+     "location": "",
+     "layer": "product:243788f032db42d7aa63158c1574afd8",
+     "box": null,
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Richness 80%, clarity 100%, cohesion 100%; 1 empty region(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 0.944
+   },
+   "issues": [
+    {
+     "reviewer": "typography",
+     "category": "words_small",
+     "severity": "medium",
+     "dimension": "typography",
+     "observation": "Cap height 12% of the frame; the reference's word is 16%.",
+     "problem": "Small words look like a caption, not like a designed headline.",
+     "recommendation": "Make the words bigger; let them overlap the object's foot like the reference.",
+     "expected": "",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      328,
+      705,
+      1378,
+      1059
+     ],
+     "fix": "enlarge_words",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Caps 22 px in the feed, 55% of the width, contrast 84%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "lighting": 1.0,
+    "colour": 0.746,
+    "object": 1.0
+   },
+   "issues": [],
+   "summary": "Object separation 78%, face light 44%, set 20%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "mobile",
+   "scores": {
+    "mobile": 1.0
+   },
+   "issues": [],
+   "summary": "Checked at 320 and 160 px wide.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "packaging",
+   "scores": {
+    "concept": 1.0,
+    "relevance": 0.8,
+    "face": 1.0
+   },
+   "issues": [
+    {
+     "reviewer": "packaging",
+     "category": "repeats_title",
+     "severity": "low",
+     "dimension": "relevance",
+     "observation": "The words only repeat the title.",
+     "problem": "Title and thumbnail should add to each other (the reference adds FEUERWERK to a title about the product).",
+     "recommendation": "Words that add an idea the title does not say.",
+     "expected": "",
+     "location": "",
+     "layer": "",
+     "box": null,
+     "fix": null,
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Format, curiosity gap, stakes and honesty checked.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 0.7,
+    "richness": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "creative_director",
+     "category": "mystery_element",
+     "severity": "medium",
+     "dimension": "concept",
+     "observation": "The black silhouette covering the product features a crisp white question mark right in the center.",
+     "problem": "It looks a bit literal and templated, reducing the organic mystery feel of a secret item.",
+     "recommendation": "Apply more mystery to the central mystery graphic so it feels integrated rather than stamped.",
+     "expected": "A more intriguing, less clipart-like mystery shape.",
+     "location": "middle centre right",
+     "layer": "product:243788f032db42d7aa63158c1574afd8",
+     "box": [
+      1013,
+      243,
+      1647,
+      903
+     ],
+     "fix": "more_mystery",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The mystery concept is clear and engaging, but the central question mark feels a bit generic and could use more atmospheric polish.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 0.8,
+    "face": 0.9,
+    "object": 0.8
+   },
+   "issues": [
+    {
+     "reviewer": "composition",
+     "category": "object_framing",
+     "severity": "low",
+     "dimension": "composition",
+     "observation": "The mystery-masked product occupies about 25% of the frame area in the centre right.",
+     "problem": "It is positioned quite centrally, which competes slightly with the text and logo placement.",
+     "recommendation": "Shift the product slightly further right to balance the composition against the face on the left.",
+     "expected": "Better visual distribution across the frame.",
+     "location": "middle centre right",
+     "layer": "product:243788f032db42d7aa63158c1574afd8",
+     "box": [
+      1013,
+      243,
+      1647,
+      903
+     ],
+     "fix": null,
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Strong composition with clear visual hierarchy, though slight horizontal balancing could optimize the product placement.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "empty_background",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "The upper right background quadrant behind the right firework burst is largely empty dark blue grid.",
+     "problem": "It leaves a dead zone that reduces the overall environmental richness compared to the busy center.",
+     "recommendation": "Add subtle background particle effects or ambient smoke.",
+     "expected": "A more evenly balanced and atmospheric background.",
+     "location": "middle far right",
+     "layer": "",
+     "box": [
+      1440,
+      360,
+      1920,
+      720
+     ],
+     "fix": "fill_empty",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "This is a clean and intentionally minimal thumbnail with good focal points, though the upper right background area could use slightly more atmospheric depth.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "typography",
+     "category": "text_placement",
+     "severity": "low",
+     "dimension": "typography",
+     "observation": "The words 'WAS IST' are in white italic caps, and 'DAS?' is in yellow italic caps overlapping a yellow brush band.",
+     "problem": "The text styling matches the channel's standard format, but the two-line stacked layout could have slightly more dynamic sizing for maximum mobile impact.",
+     "recommendation": "Slightly increase the size of 'DAS?' on the brush band to create stronger hierarchical punch.",
+     "expected": "Even faster readability at small phone sizes.",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      328,
+      705,
+      1378,
+      1059
+     ],
+     "fix": "enlarge_words",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The typography follows the channel's established signature style well, with solid contrast and clear hierarchy on the text layers.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "lighting": 0.7,
+    "colour": 0.8,
+    "object": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "lighting",
+     "category": "edge_quality",
+     "severity": "medium",
+     "dimension": "lighting",
+     "observation": "The right shoulder and side of the shirt have a slightly soft transition against the dark background.",
+     "problem": "Lacks crisp separation from the background grid.",
+     "recommendation": "Add a subtle rim light or edge sharpening to separate the subject.",
+     "expected": "Crisper, more dimensional subject separation.",
+     "location": "middle far left",
+     "layer": "reaction",
+     "box": [
+      0,
+      24,
+      916,
+      1080
+     ],
+     "fix": "more_punch",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The thumbnail is clean and coherent with good lighting on the face, but the subject needs slightly stronger edge separation from the background.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "mobile",
+   "scores": {
+    "mobile": 0.8
+   },
+   "issues": [],
+   "summary": "The thumbnail is clean, highly readable down to 160px, and maintains a clear focal hierarchy between the face, mystery object, and bold text.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "packaging",
+   "scores": {
+    "concept": 0.8,
+    "relevance": 0.9
+   },
+   "issues": [
+    {
+     "reviewer": "packaging",
+     "category": "mystery",
+     "severity": "medium",
+     "dimension": "concept",
+     "observation": "The product is heavily obscured in black with a simple white question mark.",
+     "problem": "While it creates an information gap, it looks a bit flat and unrefined compared to top-tier mystery packaging.",
+     "recommendation": "Add a glowing edge or stronger shadow to the silhouette to make the mystery object pop.",
+     "expected": "More intrigue and depth around the hidden item.",
+     "location": "middle centre right",
+     "layer": "product:243788f032db42d7aa63158c1574afd8",
+     "box": [
+      1013,
+      243,
+      1647,
+      903
+     ],
+     "fix": "more_mystery",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Strong concept with a clear mystery and great emotional reaction, though the hidden product silhouette could use more visual punch.",
+   "source": "vision:gemini-3.5-flash-lite"
+  }
+ ],
+ "issues": [
+  {
+   "reviewer": "creative_director",
+   "category": "mystery_element",
+   "severity": "medium",
+   "dimension": "concept",
+   "observation": "The black silhouette covering the product features a crisp white question mark right in the center.",
+   "problem": "It looks a bit literal and templated, reducing the organic mystery feel of a secret item.",
+   "recommendation": "Apply more mystery to the central mystery graphic so it feels integrated rather than stamped.",
+   "expected": "A more intriguing, less clipart-like mystery shape.",
+   "location": "middle centre right",
+   "layer": "product:243788f032db42d7aa63158c1574afd8",
+   "box": [
+    1013,
+    243,
+    1647,
+    903
+   ],
+   "fix": "more_mystery",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "creative_director",
+    "packaging"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "creative_director",
+   "category": "hero_not_lit",
+   "severity": "medium",
+   "dimension": "concept",
+   "observation": "The object (21% light) is barely brighter than the set (20%).",
+   "problem": "The promise of the video should be the brightest thing in the picture.",
+   "recommendation": "Put more light behind the object.",
+   "expected": "",
+   "location": "middle centre right",
+   "layer": "product:243788f032db42d7aa63158c1574afd8",
+   "box": [
+    1013,
+    243,
+    1647,
+    903
+   ],
+   "fix": "more_punch",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "creative_director",
+    "density"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "typography",
+   "category": "words_small",
+   "severity": "medium",
+   "dimension": "typography",
+   "observation": "Cap height 12% of the frame; the reference's word is 16%.",
+   "problem": "Small words look like a caption, not like a designed headline.",
+   "recommendation": "Make the words bigger; let them overlap the object's foot like the reference.",
+   "expected": "",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    328,
+    705,
+    1378,
+    1059
+   ],
+   "fix": "enlarge_words",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "typography"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "composition",
+   "category": "covered",
+   "severity": "medium",
+   "dimension": "composition",
+   "observation": "The logo is covered by another layer: only 69% of it shows.",
+   "problem": "Cropped or hidden elements look accidental and unfinished.",
+   "recommendation": "Move it out from under the layer that hides it.",
+   "expected": "",
+   "location": "top centre right",
+   "layer": "logo",
+   "box": [
+    1090,
+    51,
+    1534,
+    381
+   ],
+   "fix": "uncover",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_background",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "The upper right background quadrant behind the right firework burst is largely empty dark blue grid.",
+   "problem": "It leaves a dead zone that reduces the overall environmental richness compared to the busy center.",
+   "recommendation": "Add subtle background particle effects or ambient smoke.",
+   "expected": "A more evenly balanced and atmospheric background.",
+   "location": "middle far right",
+   "layer": "",
+   "box": [
+    1440,
+    360,
+    1920,
+    720
+   ],
+   "fix": "fill_empty",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "lighting",
+   "category": "edge_quality",
+   "severity": "medium",
+   "dimension": "lighting",
+   "observation": "The right shoulder and side of the shirt have a slightly soft transition against the dark background.",
+   "problem": "Lacks crisp separation from the background grid.",
+   "recommendation": "Add a subtle rim light or edge sharpening to separate the subject.",
+   "expected": "Crisper, more dimensional subject separation.",
+   "location": "middle far left",
+   "layer": "reaction",
+   "box": [
+    0,
+    24,
+    916,
+    1080
+   ],
+   "fix": "more_punch",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "lighting"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_region",
+   "severity": "low",
+   "dimension": "richness",
+   "observation": "The bottom far right region holds no subject, almost no colour (0.08) and little light (14%).",
+   "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+   "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+   "expected": "Every region carries something that belongs to the idea.",
+   "location": "bottom far right",
+   "layer": "",
+   "box": [
+    1440,
+    720,
+    1920,
+    1080
+   ],
+   "fix": "fill_empty",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "packaging",
+   "category": "repeats_title",
+   "severity": "low",
+   "dimension": "relevance",
+   "observation": "The words only repeat the title.",
+   "problem": "Title and thumbnail should add to each other (the reference adds FEUERWERK to a title about the product).",
+   "recommendation": "Words that add an idea the title does not say.",
+   "expected": "",
+   "location": "",
+   "layer": "",
+   "box": null,
+   "fix": null,
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "packaging"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "composition",
+   "category": "object_framing",
+   "severity": "low",
+   "dimension": "composition",
+   "observation": "The mystery-masked product occupies about 25% of the frame area in the centre right.",
+   "problem": "It is positioned quite centrally, which competes slightly with the text and logo placement.",
+   "recommendation": "Shift the product slightly further right to balance the composition against the face on the left.",
+   "expected": "Better visual distribution across the frame.",
+   "location": "middle centre right",
+   "layer": "product:243788f032db42d7aa63158c1574afd8",
+   "box": [
+    1013,
+    243,
+    1647,
+    903
+   ],
+   "fix": null,
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": false
+  }
+ ],
+ "plan": {
+  "fixes": [
+   {
+    "fix": "more_mystery",
+    "layer": "product:243788f032db42d7aa63158c1574afd8",
+    "location": "",
+    "reason": "The black silhouette covering the product features a crisp white question mark right in the center."
+   },
+   {
+    "fix": "more_punch",
+    "layer": "product:243788f032db42d7aa63158c1574afd8",
+    "location": "",
+    "reason": "The object (21% light) is barely brighter than the set (20%)."
+   },
+   {
+    "fix": "enlarge_words",
+    "layer": "text",
+    "location": "",
+    "reason": "Cap height 12% of the frame; the reference's word is 16%."
+   }
+  ],
+  "keep": [
+   "Face & reaction",
+   "Object presentation",
+   "Light, depth & realism",
+   "Mobile readability",
+   "Channel & video relevance"
+  ],
+  "conflicts": [],
+  "advice": [
+   "Visual density & richness: Add subtle background particle effects or ambient smoke.",
+   "Light, colour & integration: Add a subtle rim light or edge sharpening to separate the subject.",
+   "YouTube packaging: Words that add an idea the title does not say.",
+   "Composition & space: Shift the product slightly further right to balance the composition against the face on the left."
+  ]
+ },
+ "comparison": [
+  {
+   "aspect": "Colour richness",
+   "reference": 0.425,
+   "picture": 0.2452,
+   "ratio": 0.577,
+   "verdict": "weaker",
+   "gap": "Needs colourful light (bursts, warm glow) around the object."
+  },
+  {
+   "aspect": "Detail density",
+   "reference": 0.428,
+   "picture": 0.2761,
+   "ratio": 0.645,
+   "verdict": "weaker",
+   "gap": "Needs meaningful detail in more regions."
+  },
+  {
+   "aspect": "Lit set (1 - near-black)",
+   "reference": 0.93,
+   "picture": 0.8472,
+   "ratio": 0.911,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Face prominence",
+   "reference": 0.43,
+   "picture": 0.4667,
+   "ratio": 1.085,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Object prominence",
+   "reference": 0.17,
+   "picture": 0.1466,
+   "ratio": 0.862,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Typography size",
+   "reference": 0.16,
+   "picture": 0.1222,
+   "ratio": 0.764,
+   "verdict": "weaker",
+   "gap": "Needs bigger words."
+  },
+  {
+   "aspect": "Supporting elements",
+   "reference": 4.0,
+   "picture": 4.0,
+   "ratio": 1.0,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Object separation",
+   "reference": 0.45,
+   "picture": 0.7761,
+   "ratio": 1.725,
+   "verdict": "stronger",
+   "gap": ""
+  }
+ ],
+ "richness": 0.805,
+ "clarity": 1.0,
+ "cohesion": 1.0,
+ "passed": true,
+ "capped": false,
+ "vision": true
+}

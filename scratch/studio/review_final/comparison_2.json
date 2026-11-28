@@ -1,0 +1,839 @@
+{
+ "asset_id": "b418b2ed365440adaee1f738659a8dd4",
+ "total": 84,
+ "band": "strong",
+ "dimensions": [
+  {
+   "dimension": "concept",
+   "points": 12.75,
+   "maximum": 15,
+   "measured": 1.0,
+   "vision": 0.7
+  },
+  {
+   "dimension": "composition",
+   "points": 14.25,
+   "maximum": 15,
+   "measured": 1.0,
+   "vision": null
+  },
+  {
+   "dimension": "richness",
+   "points": 10.67,
+   "maximum": 15,
+   "measured": 0.773,
+   "vision": 0.65
+  },
+  {
+   "dimension": "face",
+   "points": 9.5,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": null
+  },
+  {
+   "dimension": "object",
+   "points": 7.46,
+   "maximum": 10,
+   "measured": 0.792,
+   "vision": 0.7
+  },
+  {
+   "dimension": "typography",
+   "points": 8.22,
+   "maximum": 10,
+   "measured": 0.944,
+   "vision": 0.7
+  },
+  {
+   "dimension": "lighting",
+   "points": 8.34,
+   "maximum": 10,
+   "measured": 0.968,
+   "vision": 0.7
+  },
+  {
+   "dimension": "colour",
+   "points": 3.96,
+   "maximum": 5,
+   "measured": 0.782,
+   "vision": 0.8
+  },
+  {
+   "dimension": "mobile",
+   "points": 4.75,
+   "maximum": 5,
+   "measured": 1.0,
+   "vision": null
+  },
+  {
+   "dimension": "relevance",
+   "points": 3.75,
+   "maximum": 5,
+   "measured": 0.8,
+   "vision": null
+  }
+ ],
+ "agents": [
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 1.0,
+    "richness": 0.798
+   },
+   "issues": [],
+   "summary": "One idea, face and object interacting, the hero lit.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 1.0,
+    "face": 1.0,
+    "object": 0.648
+   },
+   "issues": [
+    {
+     "reviewer": "composition",
+     "category": "object_small",
+     "severity": "high",
+     "dimension": "object",
+     "observation": "The main object covers 8% of the frame; this concept wants about 13% (reference 17%).",
+     "problem": "It is not dominant enough to carry the video's promise.",
+     "recommendation": "Enlarge the main object and give it the centre of the content side.",
+     "expected": "The object is recognisable at phone size.",
+     "location": "middle centre left",
+     "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+     "box": [
+      644,
+      345,
+      1208,
+      830
+     ],
+     "fix": "enlarge_hero",
+     "evidence": "measured",
+     "amount": 1.242
+    }
+   ],
+   "summary": "1 spatial problem(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.748
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "empty_region",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "The top centre left region holds no subject, almost no colour (0.08) and little light (16%).",
+     "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+     "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+     "expected": "Every region carries something that belongs to the idea.",
+     "location": "top centre left",
+     "layer": "",
+     "box": [
+      480,
+      0,
+      960,
+      360
+     ],
+     "fix": "fill_empty",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "density",
+     "category": "empty_region",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "The top far right region holds no subject, almost no colour (0.06) and little light (17%).",
+     "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+     "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+     "expected": "Every region carries something that belongs to the idea.",
+     "location": "top far right",
+     "layer": "",
+     "box": [
+      1440,
+      0,
+      1920,
+      360
+     ],
+     "fix": "fill_empty",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "density",
+     "category": "empty_region",
+     "severity": "low",
+     "dimension": "richness",
+     "observation": "The bottom far right region holds no subject, almost no colour (0.14) and little light (14%).",
+     "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+     "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+     "expected": "Every region carries something that belongs to the idea.",
+     "location": "bottom far right",
+     "layer": "",
+     "box": [
+      1440,
+      720,
+      1920,
+      1080
+     ],
+     "fix": "fill_empty",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "density",
+     "category": "flat_colour",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "Colourfulness 0.27 against the reference's 0.42.",
+     "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+     "recommendation": "Colourful firework bursts around the object.",
+     "expected": "",
+     "location": "",
+     "layer": "sparks",
+     "box": null,
+     "fix": "add_bursts",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Richness 75%, clarity 91%, cohesion 97%; 3 empty region(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 0.944
+   },
+   "issues": [
+    {
+     "reviewer": "typography",
+     "category": "words_small",
+     "severity": "medium",
+     "dimension": "typography",
+     "observation": "Cap height 12% of the frame; the reference's word is 16%.",
+     "problem": "Small words look like a caption, not like a designed headline.",
+     "recommendation": "Make the words bigger; let them overlap the object's foot like the reference.",
+     "expected": "",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      170,
+      706,
+      1493,
+      1061
+     ],
+     "fix": "enlarge_words",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Caps 22 px in the feed, 69% of the width, contrast 65%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "lighting": 0.968,
+    "colour": 0.782,
+    "object": 0.937
+   },
+   "issues": [
+    {
+     "reviewer": "lighting",
+     "category": "hero_blends",
+     "severity": "medium",
+     "dimension": "object",
+     "observation": "The object separates weakly from its surroundings (42%).",
+     "problem": "Without a light edge or back light it sinks into the background: no depth.",
+     "recommendation": "More back light and contrast around the object.",
+     "expected": "",
+     "location": "middle centre left",
+     "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+     "box": [
+      644,
+      345,
+      1208,
+      830
+     ],
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Object separation 42%, face light 45%, set 14%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "mobile",
+   "scores": {
+    "mobile": 1.0
+   },
+   "issues": [],
+   "summary": "Checked at 320 and 160 px wide.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "packaging",
+   "scores": {
+    "concept": 1.0,
+    "relevance": 0.8,
+    "face": 1.0
+   },
+   "issues": [
+    {
+     "reviewer": "packaging",
+     "category": "unsupported_claim",
+     "severity": "high",
+     "dimension": "relevance",
+     "observation": "Words the title does not support: FALLE.",
+     "problem": "A promise the video cannot keep is misleading clickbait.",
+     "recommendation": "Only keep them if the video really shows it.",
+     "expected": "",
+     "location": "",
+     "layer": "",
+     "box": null,
+     "fix": null,
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Format, curiosity gap, stakes and honesty checked.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 0.7,
+    "richness": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "creative_director",
+     "category": "composition",
+     "severity": "medium",
+     "dimension": "concept",
+     "observation": "The text 'FALLE WARNUNG' is placed over the lower portion of the left firework box and lower left area.",
+     "problem": "It slightly crowds the bottom and covers part of the product context.",
+     "recommendation": "Add a clear yellow brush band behind the words to anchor them better and separate them from the background.",
+     "expected": "Better visual hierarchy and punchiness for the main warning text.",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      170,
+      706,
+      1493,
+      1061
+     ],
+     "fix": "text_band",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Clear comparison concept with all necessary elements present, but the text lacks a dynamic brush band background.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.6
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "empty_background",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "The upper central grid area between the top-right silver bar and the Lidl logo is mostly blank dark blue background.",
+     "problem": "It leaves a dead zone that reduces the overall environmental richness and atmosphere of the thumbnail.",
+     "recommendation": "Add subtle background spark effects, smoke tendrils, or ember particles in the upper empty space.",
+     "expected": "A more cohesive, immersive background atmosphere that frames the central elements better.",
+     "location": "top centre left",
+     "layer": "",
+     "box": [
+      480,
+      0,
+      960,
+      360
+     ],
+     "fix": "add_bursts",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "This thumbnail is clean and intentionally minimal, featuring a balanced layout with two products, a clear versus element, and standard channel branding.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "typography",
+     "category": "font_contrast",
+     "severity": "low",
+     "dimension": "typography",
+     "observation": "The yellow text 'WARNUNG' sits partially over the white shirt and white text background.",
+     "problem": "Yellow on white reduces contrast and legibility at smaller phone sizes.",
+     "recommendation": "Add a dark drop shadow or thin black outline to the yellow word.",
+     "expected": "Crisper separation between text and background.",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      170,
+      706,
+      1493,
+      1061
+     ],
+     "fix": null,
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The typography and text placement adhere well to the channel style, with only a minor contrast adjustment needed for the yellow text over white areas.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "lighting": 0.7,
+    "colour": 0.8,
+    "object": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "lighting",
+     "category": "contact_shadow",
+     "severity": "medium",
+     "dimension": "lighting",
+     "observation": "The Viking fireworks box is floating without grounding shadows on the dark plane.",
+     "problem": "Lack of contact shadow makes the product look pasted onto the background.",
+     "recommendation": "Add a soft contact shadow underneath the base of the box.",
+     "expected": "The product appears grounded in the 3D space.",
+     "location": "middle far right",
+     "layer": "product:243788f032db42d7aa63158c1574afd8",
+     "box": [
+      1383,
+      365,
+      1848,
+      820
+     ],
+     "fix": null,
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The composition is clean and fits the channel's style well, though the right product lacks grounding contact shadows.",
+   "source": "vision:gemini-3.5-flash-lite"
+  }
+ ],
+ "issues": [
+  {
+   "reviewer": "composition",
+   "category": "object_small",
+   "severity": "high",
+   "dimension": "object",
+   "observation": "The main object covers 8% of the frame; this concept wants about 13% (reference 17%).",
+   "problem": "It is not dominant enough to carry the video's promise.",
+   "recommendation": "Enlarge the main object and give it the centre of the content side.",
+   "expected": "The object is recognisable at phone size.",
+   "location": "middle centre left",
+   "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+   "box": [
+    644,
+    345,
+    1208,
+    830
+   ],
+   "fix": "enlarge_hero",
+   "evidence": "measured",
+   "amount": 1.242,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "packaging",
+   "category": "unsupported_claim",
+   "severity": "high",
+   "dimension": "relevance",
+   "observation": "Words the title does not support: FALLE.",
+   "problem": "A promise the video cannot keep is misleading clickbait.",
+   "recommendation": "Only keep them if the video really shows it.",
+   "expected": "",
+   "location": "",
+   "layer": "",
+   "box": null,
+   "fix": null,
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "packaging"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "flat_colour",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "Colourfulness 0.27 against the reference's 0.42.",
+   "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+   "recommendation": "Colourful firework bursts around the object.",
+   "expected": "",
+   "location": "",
+   "layer": "sparks",
+   "box": null,
+   "fix": "add_bursts",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "typography",
+   "category": "words_small",
+   "severity": "medium",
+   "dimension": "typography",
+   "observation": "Cap height 12% of the frame; the reference's word is 16%.",
+   "problem": "Small words look like a caption, not like a designed headline.",
+   "recommendation": "Make the words bigger; let them overlap the object's foot like the reference.",
+   "expected": "",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    170,
+    706,
+    1493,
+    1061
+   ],
+   "fix": "enlarge_words",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "typography"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_region",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "The top centre left region holds no subject, almost no colour (0.08) and little light (16%).",
+   "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+   "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+   "expected": "Every region carries something that belongs to the idea.",
+   "location": "top centre left",
+   "layer": "",
+   "box": [
+    480,
+    0,
+    960,
+    360
+   ],
+   "fix": "fill_empty",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_region",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "The top far right region holds no subject, almost no colour (0.06) and little light (17%).",
+   "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+   "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+   "expected": "Every region carries something that belongs to the idea.",
+   "location": "top far right",
+   "layer": "",
+   "box": [
+    1440,
+    0,
+    1920,
+    360
+   ],
+   "fix": "fill_empty",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "lighting",
+   "category": "hero_blends",
+   "severity": "medium",
+   "dimension": "object",
+   "observation": "The object separates weakly from its surroundings (42%).",
+   "problem": "Without a light edge or back light it sinks into the background: no depth.",
+   "recommendation": "More back light and contrast around the object.",
+   "expected": "",
+   "location": "middle centre left",
+   "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+   "box": [
+    644,
+    345,
+    1208,
+    830
+   ],
+   "fix": "more_punch",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "lighting"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_background",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "The upper central grid area between the top-right silver bar and the Lidl logo is mostly blank dark blue background.",
+   "problem": "It leaves a dead zone that reduces the overall environmental richness and atmosphere of the thumbnail.",
+   "recommendation": "Add subtle background spark effects, smoke tendrils, or ember particles in the upper empty space.",
+   "expected": "A more cohesive, immersive background atmosphere that frames the central elements better.",
+   "location": "top centre left",
+   "layer": "",
+   "box": [
+    480,
+    0,
+    960,
+    360
+   ],
+   "fix": "add_bursts",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "lighting",
+   "category": "contact_shadow",
+   "severity": "medium",
+   "dimension": "lighting",
+   "observation": "The Viking fireworks box is floating without grounding shadows on the dark plane.",
+   "problem": "Lack of contact shadow makes the product look pasted onto the background.",
+   "recommendation": "Add a soft contact shadow underneath the base of the box.",
+   "expected": "The product appears grounded in the 3D space.",
+   "location": "middle far right",
+   "layer": "product:243788f032db42d7aa63158c1574afd8",
+   "box": [
+    1383,
+    365,
+    1848,
+    820
+   ],
+   "fix": null,
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "lighting"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "creative_director",
+   "category": "composition",
+   "severity": "medium",
+   "dimension": "concept",
+   "observation": "The text 'FALLE WARNUNG' is placed over the lower portion of the left firework box and lower left area.",
+   "problem": "It slightly crowds the bottom and covers part of the product context.",
+   "recommendation": "Add a clear yellow brush band behind the words to anchor them better and separate them from the background.",
+   "expected": "Better visual hierarchy and punchiness for the main warning text.",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    170,
+    706,
+    1493,
+    1061
+   ],
+   "fix": "text_band",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "creative_director"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_region",
+   "severity": "low",
+   "dimension": "richness",
+   "observation": "The bottom far right region holds no subject, almost no colour (0.14) and little light (14%).",
+   "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+   "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+   "expected": "Every region carries something that belongs to the idea.",
+   "location": "bottom far right",
+   "layer": "",
+   "box": [
+    1440,
+    720,
+    1920,
+    1080
+   ],
+   "fix": "fill_empty",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "typography",
+   "category": "font_contrast",
+   "severity": "low",
+   "dimension": "typography",
+   "observation": "The yellow text 'WARNUNG' sits partially over the white shirt and white text background.",
+   "problem": "Yellow on white reduces contrast and legibility at smaller phone sizes.",
+   "recommendation": "Add a dark drop shadow or thin black outline to the yellow word.",
+   "expected": "Crisper separation between text and background.",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    170,
+    706,
+    1493,
+    1061
+   ],
+   "fix": null,
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "typography"
+   ],
+   "objective": false
+  }
+ ],
+ "plan": {
+  "fixes": [
+   {
+    "fix": "enlarge_hero",
+    "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+    "location": "",
+    "reason": "The main object covers 8% of the frame; this concept wants about 13% (reference 17%)."
+   },
+   {
+    "fix": "add_bursts",
+    "layer": "sparks",
+    "location": "",
+    "reason": "Colourfulness 0.27 against the reference's 0.42."
+   },
+   {
+    "fix": "enlarge_words",
+    "layer": "text",
+    "location": "",
+    "reason": "Cap height 12% of the frame; the reference's word is 16%."
+   }
+  ],
+  "keep": [
+   "Concept & visual hook",
+   "Composition & hierarchy",
+   "Face & reaction",
+   "Mobile readability"
+  ],
+  "conflicts": [],
+  "advice": [
+   "YouTube packaging: Only keep them if the video really shows it.",
+   "Visual density & richness: Add subtle background spark effects, smoke tendrils, or ember particles in the upper empty space.",
+   "Light, colour & integration: Add a soft contact shadow underneath the base of the box.",
+   "Creative director: Add a clear yellow brush band behind the words to anchor them better and separate them from the background.",
+   "Typography & graphic design: Add a dark drop shadow or thin black outline to the yellow word."
+  ]
+ },
+ "comparison": [
+  {
+   "aspect": "Colour richness",
+   "reference": 0.425,
+   "picture": 0.2709,
+   "ratio": 0.637,
+   "verdict": "weaker",
+   "gap": "Needs colourful light (bursts, warm glow) around the object."
+  },
+  {
+   "aspect": "Detail density",
+   "reference": 0.428,
+   "picture": 0.3735,
+   "ratio": 0.873,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Lit set (1 - near-black)",
+   "reference": 0.93,
+   "picture": 0.9039,
+   "ratio": 0.972,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Face prominence",
+   "reference": 0.43,
+   "picture": 0.3574,
+   "ratio": 0.831,
+   "verdict": "weaker",
+   "gap": "Needs a bigger face."
+  },
+  {
+   "aspect": "Object prominence",
+   "reference": 0.17,
+   "picture": 0.0848,
+   "ratio": 0.499,
+   "verdict": "weaker",
+   "gap": "Needs a bigger main object."
+  },
+  {
+   "aspect": "Typography size",
+   "reference": 0.16,
+   "picture": 0.1222,
+   "ratio": 0.764,
+   "verdict": "weaker",
+   "gap": "Needs bigger words."
+  },
+  {
+   "aspect": "Supporting elements",
+   "reference": 4.0,
+   "picture": 3.0,
+   "ratio": 0.75,
+   "verdict": "weaker",
+   "gap": "Needs meaningful secondary elements."
+  },
+  {
+   "aspect": "Object separation",
+   "reference": 0.45,
+   "picture": 0.4215,
+   "ratio": 0.937,
+   "verdict": "on par",
+   "gap": ""
+  }
+ ],
+ "richness": 0.748,
+ "clarity": 0.912,
+ "cohesion": 0.975,
+ "passed": false,
+ "capped": false,
+ "vision": true
+}

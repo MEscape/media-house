@@ -1,0 +1,652 @@
+{
+ "asset_id": "91cc411dfb32474cb7996e6f699e3bed",
+ "total": 85,
+ "band": "strong",
+ "dimensions": [
+  {
+   "dimension": "concept",
+   "points": 13.5,
+   "maximum": 15,
+   "measured": 1.0,
+   "vision": 0.8
+  },
+  {
+   "dimension": "composition",
+   "points": 9.9,
+   "maximum": 15,
+   "measured": 0.66,
+   "vision": null
+  },
+  {
+   "dimension": "richness",
+   "points": 11.14,
+   "maximum": 15,
+   "measured": 0.885,
+   "vision": 0.6
+  },
+  {
+   "dimension": "face",
+   "points": 9.5,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": null
+  },
+  {
+   "dimension": "object",
+   "points": 9.5,
+   "maximum": 10,
+   "measured": 0.994,
+   "vision": null
+  },
+  {
+   "dimension": "typography",
+   "points": 9.5,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": null
+  },
+  {
+   "dimension": "lighting",
+   "points": 9.5,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": null
+  },
+  {
+   "dimension": "colour",
+   "points": 4.1,
+   "maximum": 5,
+   "measured": 0.821,
+   "vision": null
+  },
+  {
+   "dimension": "mobile",
+   "points": 4.75,
+   "maximum": 5,
+   "measured": 1.0,
+   "vision": null
+  },
+  {
+   "dimension": "relevance",
+   "points": 3.75,
+   "maximum": 5,
+   "measured": 0.8,
+   "vision": null
+  }
+ ],
+ "agents": [
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 1.0,
+    "richness": 0.925
+   },
+   "issues": [],
+   "summary": "One idea, face and object interacting, the hero lit.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 0.66,
+    "face": 1.0,
+    "object": 0.987
+   },
+   "issues": [
+    {
+     "reviewer": "composition",
+     "category": "covered",
+     "severity": "high",
+     "dimension": "composition",
+     "observation": "The product is covered by another layer: only 71% of it shows.",
+     "problem": "Cropped or hidden elements look accidental and unfinished.",
+     "recommendation": "Move it out from under the layer that hides it.",
+     "expected": "",
+     "location": "middle centre left",
+     "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+     "box": [
+      583,
+      290,
+      1270,
+      879
+     ],
+     "fix": "uncover",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "composition",
+     "category": "covered",
+     "severity": "medium",
+     "dimension": "composition",
+     "observation": "The versus is covered by another layer: only 91% of it shows.",
+     "problem": "Cropped or hidden elements look accidental and unfinished.",
+     "recommendation": "Move it out from under the layer that hides it.",
+     "expected": "",
+     "location": "middle centre right",
+     "layer": "versus",
+     "box": [
+      1130,
+      516,
+      1396,
+      683
+     ],
+     "fix": "uncover",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "2 spatial problem(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.846
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "empty_region",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "The top centre left region holds no subject, almost no colour (0.09) and little light (17%).",
+     "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+     "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+     "expected": "Every region carries something that belongs to the idea.",
+     "location": "top centre left",
+     "layer": "",
+     "box": [
+      480,
+      0,
+      960,
+      360
+     ],
+     "fix": "fill_empty",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "density",
+     "category": "empty_region",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "The top far right region holds no subject, almost no colour (0.10) and little light (23%).",
+     "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+     "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+     "expected": "Every region carries something that belongs to the idea.",
+     "location": "top far right",
+     "layer": "",
+     "box": [
+      1440,
+      0,
+      1920,
+      360
+     ],
+     "fix": "fill_empty",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "density",
+     "category": "flat_colour",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "Colourfulness 0.30 against the reference's 0.42.",
+     "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+     "recommendation": "More punch.",
+     "expected": "",
+     "location": "",
+     "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+     "box": null,
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Richness 85%, clarity 100%, cohesion 100%; 2 empty region(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 1.0
+   },
+   "issues": [],
+   "summary": "Caps 26 px in the feed, 83% of the width, contrast 60%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "lighting": 1.0,
+    "colour": 0.821,
+    "object": 1.0
+   },
+   "issues": [],
+   "summary": "Object separation 46%, face light 45%, set 15%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "mobile",
+   "scores": {
+    "mobile": 1.0
+   },
+   "issues": [],
+   "summary": "Checked at 320 and 160 px wide.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "packaging",
+   "scores": {
+    "concept": 1.0,
+    "relevance": 0.8,
+    "face": 1.0
+   },
+   "issues": [
+    {
+     "reviewer": "packaging",
+     "category": "unsupported_claim",
+     "severity": "high",
+     "dimension": "relevance",
+     "observation": "Words the title does not support: FALLE.",
+     "problem": "A promise the video cannot keep is misleading clickbait.",
+     "recommendation": "Only keep them if the video really shows it.",
+     "expected": "",
+     "location": "",
+     "layer": "",
+     "box": null,
+     "fix": null,
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Format, curiosity gap, stakes and honesty checked.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 0.8,
+    "richness": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "creative_director",
+     "category": "overlap",
+     "severity": "medium",
+     "dimension": "concept",
+     "observation": "The main text 'FALLE' heavily overlaps and obscures the front fireworks product.",
+     "problem": "It creates visual clutter and hides product details.",
+     "recommendation": "Reposition or scale the text so it doesn't cover the main product.",
+     "expected": "Clear separation between text and product.",
+     "location": "middle centre left",
+     "layer": "text",
+     "box": [
+      32,
+      625,
+      1631,
+      1056
+     ],
+     "fix": "enlarge_hero",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Solid comparison concept with clear elements, but text overlapping the product creates clutter.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.5
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "empty_background",
+     "severity": "high",
+     "dimension": "richness",
+     "observation": "The upper middle area behind the logo and above the products is stark, dark blue grid with only a slight radial glow.",
+     "problem": "It looks underdeveloped and leaves a large dead space that fails to build excitement.",
+     "recommendation": "Add fiery sparks and atmospheric smoke rising from behind the central products to fill the empty void.",
+     "expected": "A richer, more immersive background that supports the fireworks theme.",
+     "location": "top centre left",
+     "layer": "",
+     "box": [
+      480,
+      0,
+      960,
+      360
+     ],
+     "fix": "fill_empty",
+     "evidence": "vision",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "density",
+     "category": "missing_environmental_effects",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "The left firework cake has minimal lighting interaction and no particle effects surrounding its base.",
+     "problem": "It feels pasted onto the background rather than physically integrated into a high-energy scene.",
+     "recommendation": "Add dynamic firework bursts and ground-level sparks spilling out around the base of the product.",
+     "expected": "Stronger integration and visual punch for the hero item.",
+     "location": "middle centre left",
+     "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+     "box": [
+      583,
+      290,
+      1270,
+      879
+     ],
+     "fix": "add_bursts",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "This thumbnail is clean and intentionally minimal in the upper sections, but feels underdeveloped due to large unused background areas and a lack of environmental lighting effects around the products.",
+   "source": "vision:gemini-3.5-flash-lite"
+  }
+ ],
+ "issues": [
+  {
+   "reviewer": "density",
+   "category": "empty_region",
+   "severity": "high",
+   "dimension": "richness",
+   "observation": "The top centre left region holds no subject, almost no colour (0.09) and little light (17%).",
+   "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+   "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+   "expected": "Every region carries something that belongs to the idea.",
+   "location": "top centre left",
+   "layer": "",
+   "box": [
+    480,
+    0,
+    960,
+    360
+   ],
+   "fix": "fill_empty",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "composition",
+   "category": "covered",
+   "severity": "high",
+   "dimension": "composition",
+   "observation": "The product is covered by another layer: only 71% of it shows.",
+   "problem": "Cropped or hidden elements look accidental and unfinished.",
+   "recommendation": "Move it out from under the layer that hides it.",
+   "expected": "",
+   "location": "middle centre left",
+   "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+   "box": [
+    583,
+    290,
+    1270,
+    879
+   ],
+   "fix": "uncover",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "packaging",
+   "category": "unsupported_claim",
+   "severity": "high",
+   "dimension": "relevance",
+   "observation": "Words the title does not support: FALLE.",
+   "problem": "A promise the video cannot keep is misleading clickbait.",
+   "recommendation": "Only keep them if the video really shows it.",
+   "expected": "",
+   "location": "",
+   "layer": "",
+   "box": null,
+   "fix": null,
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "packaging"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_region",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "The top far right region holds no subject, almost no colour (0.10) and little light (23%).",
+   "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+   "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+   "expected": "Every region carries something that belongs to the idea.",
+   "location": "top far right",
+   "layer": "",
+   "box": [
+    1440,
+    0,
+    1920,
+    360
+   ],
+   "fix": "fill_empty",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "flat_colour",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "Colourfulness 0.30 against the reference's 0.42.",
+   "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+   "recommendation": "More punch.",
+   "expected": "",
+   "location": "",
+   "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+   "box": null,
+   "fix": "more_punch",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "composition",
+   "category": "covered",
+   "severity": "medium",
+   "dimension": "composition",
+   "observation": "The versus is covered by another layer: only 91% of it shows.",
+   "problem": "Cropped or hidden elements look accidental and unfinished.",
+   "recommendation": "Move it out from under the layer that hides it.",
+   "expected": "",
+   "location": "middle centre right",
+   "layer": "versus",
+   "box": [
+    1130,
+    516,
+    1396,
+    683
+   ],
+   "fix": "uncover",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "missing_environmental_effects",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "The left firework cake has minimal lighting interaction and no particle effects surrounding its base.",
+   "problem": "It feels pasted onto the background rather than physically integrated into a high-energy scene.",
+   "recommendation": "Add dynamic firework bursts and ground-level sparks spilling out around the base of the product.",
+   "expected": "Stronger integration and visual punch for the hero item.",
+   "location": "middle centre left",
+   "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+   "box": [
+    583,
+    290,
+    1270,
+    879
+   ],
+   "fix": "add_bursts",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "creative_director",
+   "category": "overlap",
+   "severity": "medium",
+   "dimension": "concept",
+   "observation": "The main text 'FALLE' heavily overlaps and obscures the front fireworks product.",
+   "problem": "It creates visual clutter and hides product details.",
+   "recommendation": "Reposition or scale the text so it doesn't cover the main product.",
+   "expected": "Clear separation between text and product.",
+   "location": "middle centre left",
+   "layer": "text",
+   "box": [
+    32,
+    625,
+    1631,
+    1056
+   ],
+   "fix": "enlarge_hero",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "creative_director"
+   ],
+   "objective": false
+  }
+ ],
+ "plan": {
+  "fixes": [
+   {
+    "fix": "fill_empty",
+    "layer": "",
+    "location": "top centre left",
+    "reason": "The top centre left region holds no subject, almost no colour (0.09) and little light (17%)."
+   },
+   {
+    "fix": "uncover",
+    "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+    "location": "",
+    "reason": "The product is covered by another layer: only 71% of it shows."
+   },
+   {
+    "fix": "more_punch",
+    "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+    "location": "",
+    "reason": "Colourfulness 0.30 against the reference's 0.42."
+   }
+  ],
+  "keep": [
+   "Concept & visual hook",
+   "Face & reaction",
+   "Object presentation",
+   "Typography & graphics",
+   "Light, depth & realism",
+   "Mobile readability"
+  ],
+  "conflicts": [],
+  "advice": [
+   "YouTube packaging: Only keep them if the video really shows it.",
+   "Visual density & richness: Add dynamic firework bursts and ground-level sparks spilling out around the base of the product.",
+   "Creative director: Reposition or scale the text so it doesn't cover the main product."
+  ]
+ },
+ "comparison": [
+  {
+   "aspect": "Colour richness",
+   "reference": 0.425,
+   "picture": 0.2982,
+   "ratio": 0.702,
+   "verdict": "weaker",
+   "gap": "Needs colourful light (bursts, warm glow) around the object."
+  },
+  {
+   "aspect": "Detail density",
+   "reference": 0.428,
+   "picture": 0.452,
+   "ratio": 1.056,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Lit set (1 - near-black)",
+   "reference": 0.93,
+   "picture": 0.8934,
+   "ratio": 0.961,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Face prominence",
+   "reference": 0.43,
+   "picture": 0.3574,
+   "ratio": 0.831,
+   "verdict": "weaker",
+   "gap": "Needs a bigger face."
+  },
+  {
+   "aspect": "Object prominence",
+   "reference": 0.17,
+   "picture": 0.1292,
+   "ratio": 0.76,
+   "verdict": "weaker",
+   "gap": "Needs a bigger main object."
+  },
+  {
+   "aspect": "Typography size",
+   "reference": 0.16,
+   "picture": 0.1472,
+   "ratio": 0.92,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Supporting elements",
+   "reference": 4.0,
+   "picture": 5.0,
+   "ratio": 1.25,
+   "verdict": "stronger",
+   "gap": ""
+  },
+  {
+   "aspect": "Object separation",
+   "reference": 0.45,
+   "picture": 0.4551,
+   "ratio": 1.011,
+   "verdict": "on par",
+   "gap": ""
+  }
+ ],
+ "richness": 0.846,
+ "clarity": 1.0,
+ "cohesion": 1.0,
+ "passed": false,
+ "capped": false,
+ "vision": true
+}

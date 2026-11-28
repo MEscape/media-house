@@ -1,0 +1,975 @@
+{
+ "asset_id": "7ae16eea2ea64aa39049ffd662dfb2bc",
+ "total": 79,
+ "band": "noticeable",
+ "dimensions": [
+  {
+   "dimension": "concept",
+   "points": 12.75,
+   "maximum": 15,
+   "measured": 1.0,
+   "vision": 0.7
+  },
+  {
+   "dimension": "composition",
+   "points": 9.45,
+   "maximum": 15,
+   "measured": 0.66,
+   "vision": 0.6
+  },
+  {
+   "dimension": "richness",
+   "points": 11.92,
+   "maximum": 15,
+   "measured": 0.889,
+   "vision": 0.7
+  },
+  {
+   "dimension": "face",
+   "points": 9.0,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": 0.8
+  },
+  {
+   "dimension": "object",
+   "points": 8.22,
+   "maximum": 10,
+   "measured": 0.994,
+   "vision": 0.65
+  },
+  {
+   "dimension": "typography",
+   "points": 8.0,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": 0.6
+  },
+  {
+   "dimension": "lighting",
+   "points": 8.0,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": 0.6
+  },
+  {
+   "dimension": "colour",
+   "points": 3.84,
+   "maximum": 5,
+   "measured": 0.836,
+   "vision": 0.7
+  },
+  {
+   "dimension": "mobile",
+   "points": 4.25,
+   "maximum": 5,
+   "measured": 1.0,
+   "vision": 0.7
+  },
+  {
+   "dimension": "relevance",
+   "points": 3.75,
+   "maximum": 5,
+   "measured": 0.8,
+   "vision": null
+  }
+ ],
+ "agents": [
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 1.0,
+    "richness": 0.925
+   },
+   "issues": [],
+   "summary": "One idea, face and object interacting, the hero lit.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 0.66,
+    "face": 1.0,
+    "object": 0.987
+   },
+   "issues": [
+    {
+     "reviewer": "composition",
+     "category": "covered",
+     "severity": "high",
+     "dimension": "composition",
+     "observation": "The product is covered by another layer: only 71% of it shows.",
+     "problem": "Cropped or hidden elements look accidental and unfinished.",
+     "recommendation": "Move it out from under the layer that hides it.",
+     "expected": "",
+     "location": "middle centre left",
+     "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+     "box": [
+      585,
+      291,
+      1269,
+      876
+     ],
+     "fix": "uncover",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "composition",
+     "category": "covered",
+     "severity": "medium",
+     "dimension": "composition",
+     "observation": "The versus is covered by another layer: only 91% of it shows.",
+     "problem": "Cropped or hidden elements look accidental and unfinished.",
+     "recommendation": "Move it out from under the layer that hides it.",
+     "expected": "",
+     "location": "middle centre right",
+     "layer": "versus",
+     "box": [
+      1130,
+      516,
+      1396,
+      683
+     ],
+     "fix": "uncover",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "2 spatial problem(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.854
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "empty_region",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "The top centre left region holds no subject, almost no colour (0.08) and little light (16%).",
+     "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+     "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+     "expected": "Every region carries something that belongs to the idea.",
+     "location": "top centre left",
+     "layer": "",
+     "box": [
+      480,
+      0,
+      960,
+      360
+     ],
+     "fix": "fill_empty",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "density",
+     "category": "empty_region",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "The top far right region holds no subject, almost no colour (0.10) and little light (23%).",
+     "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+     "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+     "expected": "Every region carries something that belongs to the idea.",
+     "location": "top far right",
+     "layer": "",
+     "box": [
+      1440,
+      0,
+      1920,
+      360
+     ],
+     "fix": "fill_empty",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "density",
+     "category": "flat_colour",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "Colourfulness 0.31 against the reference's 0.42.",
+     "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+     "recommendation": "More punch.",
+     "expected": "",
+     "location": "",
+     "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+     "box": null,
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Richness 85%, clarity 100%, cohesion 100%; 2 empty region(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 1.0
+   },
+   "issues": [],
+   "summary": "Caps 26 px in the feed, 83% of the width, contrast 64%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "lighting": 1.0,
+    "colour": 0.836,
+    "object": 1.0
+   },
+   "issues": [],
+   "summary": "Object separation 49%, face light 45%, set 14%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "mobile",
+   "scores": {
+    "mobile": 1.0
+   },
+   "issues": [],
+   "summary": "Checked at 320 and 160 px wide.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "packaging",
+   "scores": {
+    "concept": 1.0,
+    "relevance": 0.8,
+    "face": 1.0
+   },
+   "issues": [
+    {
+     "reviewer": "packaging",
+     "category": "unsupported_claim",
+     "severity": "high",
+     "dimension": "relevance",
+     "observation": "Words the title does not support: FALLE.",
+     "problem": "A promise the video cannot keep is misleading clickbait.",
+     "recommendation": "Only keep them if the video really shows it.",
+     "expected": "",
+     "location": "",
+     "layer": "",
+     "box": null,
+     "fix": null,
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Format, curiosity gap, stakes and honesty checked.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 0.7,
+    "richness": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "creative_director",
+     "category": "product_overlap",
+     "severity": "high",
+     "dimension": "concept",
+     "observation": "The left firework box partially covers the text 'FALLE' and competes with the face's eyeline.",
+     "problem": "Important elements overlap awkwardly, reducing the readability of the text and cluttering the center.",
+     "recommendation": "Separate the two firework boxes slightly further apart to give the VS badge and text more breathing room.",
+     "expected": "Cleaner separation between products and text elements.",
+     "location": "middle centre left",
+     "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+     "box": [
+      585,
+      291,
+      1269,
+      876
+     ],
+     "fix": "more_punch",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The comparison concept is clear with two distinct products and a central VS, but text overlap and crowding slightly reduce polish.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 0.6,
+    "face": 0.8,
+    "object": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "composition",
+     "category": "bad_overlap",
+     "severity": "high",
+     "dimension": "composition",
+     "observation": "The text 'FALLE' occupies about 20% of the frame width and heavily overlaps the front fireworks box, obscuring its packaging and details.",
+     "problem": "The text competes directly with the main product and makes the primary fireworks box unreadable.",
+     "recommendation": "Reposition the text layer slightly lower or scale it down to keep the product clearly visible.",
+     "expected": "Clear separation between typography and products.",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      32,
+      625,
+      1631,
+      1056
+     ],
+     "fix": "move_words",
+     "evidence": "vision",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "composition",
+     "category": "cluttered_layout",
+     "severity": "medium",
+     "dimension": "composition",
+     "observation": "The 'VS' badge and the Lidl logo are positioned very close to each other in the upper-middle region.",
+     "problem": "Elements feel crowded and create a slight visual bottleneck near the top center.",
+     "recommendation": "Shift the logo slightly higher or adjust the VS element for better breathing room.",
+     "expected": "A cleaner, less cramped central area.",
+     "location": "middle centre right",
+     "layer": "versus",
+     "box": [
+      1130,
+      516,
+      1396,
+      683
+     ],
+     "fix": null,
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The layout is well-populated with required elements, but the text overlapping the main fireworks box creates visual clutter.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "empty_background",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "The area behind the VS badge and between the two firework boxes contains only the basic dark grid background with minimal lighting.",
+     "problem": "This creates a dead zone between the two competing hero products where the energy drops.",
+     "recommendation": "Add subtle firework sparks or smoke to bridge the gap between the two products.",
+     "expected": "A more continuous field of energy across the central comparison zone.",
+     "location": "middle centre right",
+     "layer": "",
+     "box": [
+      960,
+      360,
+      1440,
+      720
+     ],
+     "fix": "add_bursts",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "This thumbnail is clean, intentional, and moderately rich, with a solid arrangement of products and reaction, though the central space between the items could use more atmospheric sparks.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 0.6
+   },
+   "issues": [
+    {
+     "reviewer": "typography",
+     "category": "inconsistent_typography",
+     "severity": "high",
+     "dimension": "typography",
+     "observation": "The two text elements ('FALLE' and 'WARNUNG') use completely different styles: 'FALLE' is white bold sans-serif with a strong black outline, while 'WARNUNG' is yellow, slanted sans-serif on a yellow brush band.",
+     "problem": "Using two entirely different text treatments creates visual confusion and lacks a unified thumbnail design language.",
+     "recommendation": "Apply the channel's signature yellow brush band and italic bold style to both words for consistency.",
+     "expected": "A cohesive typographic hierarchy that looks professionally finished.",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      32,
+      625,
+      1631,
+      1056
+     ],
+     "fix": "text_band",
+     "evidence": "vision",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "typography",
+     "category": "poor_contrast",
+     "severity": "medium",
+     "dimension": "typography",
+     "observation": "The yellow word 'WARNUNG' sits on top of a yellow brush stroke and partially overlaps the white word 'FALLE' against a dark background.",
+     "problem": "Yellow text on a yellow brush stroke lacks internal contrast and legibility at small mobile sizes.",
+     "recommendation": "Add a dark drop shadow or thin outline to 'WARNUNG' to separate it from the brush band and the word behind it.",
+     "expected": "Crisp, highly readable text even on small phone screens.",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      32,
+      625,
+      1631,
+      1056
+     ],
+     "fix": null,
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The typography suffers from inconsistent styles between the two words and low contrast on the yellow brush band.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "lighting": 0.6,
+    "colour": 0.7,
+    "object": 0.6
+   },
+   "issues": [
+    {
+     "reviewer": "lighting",
+     "category": "contact_shadow",
+     "severity": "medium",
+     "dimension": "lighting",
+     "observation": "The right firework box floats on the dark background without a grounding contact shadow.",
+     "problem": "It looks pasted onto the scene rather than sitting naturally in the space.",
+     "recommendation": "Add a dark, soft contact shadow underneath the base of the box.",
+     "expected": "The product will look firmly planted on an invisible surface.",
+     "location": "middle far right",
+     "layer": "product:243788f032db42d7aa63158c1574afd8",
+     "box": [
+      1305,
+      318,
+      1862,
+      871
+     ],
+     "fix": null,
+     "evidence": "vision",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "lighting",
+     "category": "edge_halos",
+     "severity": "low",
+     "dimension": "lighting",
+     "observation": "A faint bright halo line runs along the top-left edge of the right firework box.",
+     "problem": "It reveals the cutout process and reduces realism.",
+     "recommendation": "Defringe or slightly darken the edge pixels of the product cutout.",
+     "expected": "Clean, natural edges without glowing separation artifacts.",
+     "location": "middle far right",
+     "layer": "product:243788f032db42d7aa63158c1574afd8",
+     "box": [
+      1305,
+      318,
+      1862,
+      871
+     ],
+     "fix": null,
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The composition is clear and readable, but the right product needs grounding shadows and cleaner edge integration to feel fully part of the scene.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "mobile",
+   "scores": {
+    "mobile": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "mobile",
+     "category": "text_overlapping",
+     "severity": "medium",
+     "dimension": "mobile",
+     "observation": "The word FALLE heavily overlaps the front left firework cake at 320px and 160px sizes.",
+     "problem": "Overlapping text and product elements create visual clutter, reducing the legibility of both the product label and the text when scaled down on mobile feeds.",
+     "recommendation": "Shift the text slightly downward or scale down the product to create clear separation between the layers.",
+     "expected": "Both the product details and text will be instantly readable without competing for the same visual space.",
+     "location": "middle centre left",
+     "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+     "box": [
+      585,
+      291,
+      1269,
+      876
+     ],
+     "fix": "enlarge_words",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The thumbnail has strong composition and readable elements, but text-product overlap at smaller mobile sizes slightly reduces clarity.",
+   "source": "vision:gemini-3.5-flash-lite"
+  }
+ ],
+ "issues": [
+  {
+   "reviewer": "density",
+   "category": "flat_colour",
+   "severity": "high",
+   "dimension": "richness",
+   "observation": "Colourfulness 0.31 against the reference's 0.42.",
+   "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+   "recommendation": "More punch.",
+   "expected": "",
+   "location": "",
+   "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+   "box": null,
+   "fix": "more_punch",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density",
+    "creative_director"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "composition",
+   "category": "covered",
+   "severity": "high",
+   "dimension": "composition",
+   "observation": "The product is covered by another layer: only 71% of it shows.",
+   "problem": "Cropped or hidden elements look accidental and unfinished.",
+   "recommendation": "Move it out from under the layer that hides it.",
+   "expected": "",
+   "location": "middle centre left",
+   "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+   "box": [
+    585,
+    291,
+    1269,
+    876
+   ],
+   "fix": "uncover",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "packaging",
+   "category": "unsupported_claim",
+   "severity": "high",
+   "dimension": "relevance",
+   "observation": "Words the title does not support: FALLE.",
+   "problem": "A promise the video cannot keep is misleading clickbait.",
+   "recommendation": "Only keep them if the video really shows it.",
+   "expected": "",
+   "location": "",
+   "layer": "",
+   "box": null,
+   "fix": null,
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "packaging"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "composition",
+   "category": "bad_overlap",
+   "severity": "high",
+   "dimension": "composition",
+   "observation": "The text 'FALLE' occupies about 20% of the frame width and heavily overlaps the front fireworks box, obscuring its packaging and details.",
+   "problem": "The text competes directly with the main product and makes the primary fireworks box unreadable.",
+   "recommendation": "Reposition the text layer slightly lower or scale it down to keep the product clearly visible.",
+   "expected": "Clear separation between typography and products.",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    32,
+    625,
+    1631,
+    1056
+   ],
+   "fix": "move_words",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "typography",
+   "category": "inconsistent_typography",
+   "severity": "high",
+   "dimension": "typography",
+   "observation": "The two text elements ('FALLE' and 'WARNUNG') use completely different styles: 'FALLE' is white bold sans-serif with a strong black outline, while 'WARNUNG' is yellow, slanted sans-serif on a yellow brush band.",
+   "problem": "Using two entirely different text treatments creates visual confusion and lacks a unified thumbnail design language.",
+   "recommendation": "Apply the channel's signature yellow brush band and italic bold style to both words for consistency.",
+   "expected": "A cohesive typographic hierarchy that looks professionally finished.",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    32,
+    625,
+    1631,
+    1056
+   ],
+   "fix": "text_band",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "typography"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_region",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "The top centre left region holds no subject, almost no colour (0.08) and little light (16%).",
+   "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+   "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+   "expected": "Every region carries something that belongs to the idea.",
+   "location": "top centre left",
+   "layer": "",
+   "box": [
+    480,
+    0,
+    960,
+    360
+   ],
+   "fix": "fill_empty",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_region",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "The top far right region holds no subject, almost no colour (0.10) and little light (23%).",
+   "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+   "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+   "expected": "Every region carries something that belongs to the idea.",
+   "location": "top far right",
+   "layer": "",
+   "box": [
+    1440,
+    0,
+    1920,
+    360
+   ],
+   "fix": "fill_empty",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "composition",
+   "category": "covered",
+   "severity": "medium",
+   "dimension": "composition",
+   "observation": "The versus is covered by another layer: only 91% of it shows.",
+   "problem": "Cropped or hidden elements look accidental and unfinished.",
+   "recommendation": "Move it out from under the layer that hides it.",
+   "expected": "",
+   "location": "middle centre right",
+   "layer": "versus",
+   "box": [
+    1130,
+    516,
+    1396,
+    683
+   ],
+   "fix": "uncover",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_background",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "The area behind the VS badge and between the two firework boxes contains only the basic dark grid background with minimal lighting.",
+   "problem": "This creates a dead zone between the two competing hero products where the energy drops.",
+   "recommendation": "Add subtle firework sparks or smoke to bridge the gap between the two products.",
+   "expected": "A more continuous field of energy across the central comparison zone.",
+   "location": "middle centre right",
+   "layer": "",
+   "box": [
+    960,
+    360,
+    1440,
+    720
+   ],
+   "fix": "add_bursts",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "composition",
+   "category": "cluttered_layout",
+   "severity": "medium",
+   "dimension": "composition",
+   "observation": "The 'VS' badge and the Lidl logo are positioned very close to each other in the upper-middle region.",
+   "problem": "Elements feel crowded and create a slight visual bottleneck near the top center.",
+   "recommendation": "Shift the logo slightly higher or adjust the VS element for better breathing room.",
+   "expected": "A cleaner, less cramped central area.",
+   "location": "middle centre right",
+   "layer": "versus",
+   "box": [
+    1130,
+    516,
+    1396,
+    683
+   ],
+   "fix": null,
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "lighting",
+   "category": "contact_shadow",
+   "severity": "medium",
+   "dimension": "lighting",
+   "observation": "The right firework box floats on the dark background without a grounding contact shadow.",
+   "problem": "It looks pasted onto the scene rather than sitting naturally in the space.",
+   "recommendation": "Add a dark, soft contact shadow underneath the base of the box.",
+   "expected": "The product will look firmly planted on an invisible surface.",
+   "location": "middle far right",
+   "layer": "product:243788f032db42d7aa63158c1574afd8",
+   "box": [
+    1305,
+    318,
+    1862,
+    871
+   ],
+   "fix": null,
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "lighting"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "mobile",
+   "category": "text_overlapping",
+   "severity": "medium",
+   "dimension": "mobile",
+   "observation": "The word FALLE heavily overlaps the front left firework cake at 320px and 160px sizes.",
+   "problem": "Overlapping text and product elements create visual clutter, reducing the legibility of both the product label and the text when scaled down on mobile feeds.",
+   "recommendation": "Shift the text slightly downward or scale down the product to create clear separation between the layers.",
+   "expected": "Both the product details and text will be instantly readable without competing for the same visual space.",
+   "location": "middle centre left",
+   "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+   "box": [
+    585,
+    291,
+    1269,
+    876
+   ],
+   "fix": "enlarge_words",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "mobile"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "typography",
+   "category": "poor_contrast",
+   "severity": "medium",
+   "dimension": "typography",
+   "observation": "The yellow word 'WARNUNG' sits on top of a yellow brush stroke and partially overlaps the white word 'FALLE' against a dark background.",
+   "problem": "Yellow text on a yellow brush stroke lacks internal contrast and legibility at small mobile sizes.",
+   "recommendation": "Add a dark drop shadow or thin outline to 'WARNUNG' to separate it from the brush band and the word behind it.",
+   "expected": "Crisp, highly readable text even on small phone screens.",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    32,
+    625,
+    1631,
+    1056
+   ],
+   "fix": null,
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "typography"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "lighting",
+   "category": "edge_halos",
+   "severity": "low",
+   "dimension": "lighting",
+   "observation": "A faint bright halo line runs along the top-left edge of the right firework box.",
+   "problem": "It reveals the cutout process and reduces realism.",
+   "recommendation": "Defringe or slightly darken the edge pixels of the product cutout.",
+   "expected": "Clean, natural edges without glowing separation artifacts.",
+   "location": "middle far right",
+   "layer": "product:243788f032db42d7aa63158c1574afd8",
+   "box": [
+    1305,
+    318,
+    1862,
+    871
+   ],
+   "fix": null,
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "lighting"
+   ],
+   "objective": false
+  }
+ ],
+ "plan": {
+  "fixes": [
+   {
+    "fix": "more_punch",
+    "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+    "location": "",
+    "reason": "Colourfulness 0.31 against the reference's 0.42."
+   },
+   {
+    "fix": "uncover",
+    "layer": "product:4c1fb5050a7d4fd38134eca1fa28239d",
+    "location": "",
+    "reason": "The product is covered by another layer: only 71% of it shows."
+   },
+   {
+    "fix": "move_words",
+    "layer": "text",
+    "location": "",
+    "reason": "The text 'FALLE' occupies about 20% of the frame width and heavily overlaps the front fireworks box, obscuring its packaging and details."
+   }
+  ],
+  "keep": [
+   "Concept & visual hook",
+   "Face & reaction",
+   "Mobile readability"
+  ],
+  "conflicts": [],
+  "advice": [
+   "YouTube packaging: Only keep them if the video really shows it.",
+   "Composition & space: Reposition the text layer slightly lower or scale it down to keep the product clearly visible.",
+   "Typography & graphic design: Apply the channel's signature yellow brush band and italic bold style to both words for consistency.",
+   "Visual density & richness: Add subtle firework sparks or smoke to bridge the gap between the two products.",
+   "Composition & space: Shift the logo slightly higher or adjust the VS element for better breathing room.",
+   "Light, colour & integration: Add a dark, soft contact shadow underneath the base of the box.",
+   "Mobile readability: Shift the text slightly downward or scale down the product to create clear separation between the layers.",
+   "Typography & graphic design: Add a dark drop shadow or thin outline to 'WARNUNG' to separate it from the brush band and the word behind it."
+  ]
+ },
+ "comparison": [
+  {
+   "aspect": "Colour richness",
+   "reference": 0.425,
+   "picture": 0.3088,
+   "ratio": 0.727,
+   "verdict": "weaker",
+   "gap": "Needs colourful light (bursts, warm glow) around the object."
+  },
+  {
+   "aspect": "Detail density",
+   "reference": 0.428,
+   "picture": 0.4533,
+   "ratio": 1.059,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Lit set (1 - near-black)",
+   "reference": 0.93,
+   "picture": 0.8832,
+   "ratio": 0.95,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Face prominence",
+   "reference": 0.43,
+   "picture": 0.3472,
+   "ratio": 0.807,
+   "verdict": "weaker",
+   "gap": "Needs a bigger face."
+  },
+  {
+   "aspect": "Object prominence",
+   "reference": 0.17,
+   "picture": 0.1292,
+   "ratio": 0.76,
+   "verdict": "weaker",
+   "gap": "Needs a bigger main object."
+  },
+  {
+   "aspect": "Typography size",
+   "reference": 0.16,
+   "picture": 0.1472,
+   "ratio": 0.92,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Supporting elements",
+   "reference": 4.0,
+   "picture": 5.0,
+   "ratio": 1.25,
+   "verdict": "stronger",
+   "gap": ""
+  },
+  {
+   "aspect": "Object separation",
+   "reference": 0.45,
+   "picture": 0.4933,
+   "ratio": 1.096,
+   "verdict": "on par",
+   "gap": ""
+  }
+ ],
+ "richness": 0.854,
+ "clarity": 1.0,
+ "cohesion": 1.0,
+ "passed": false,
+ "capped": false,
+ "vision": true
+}

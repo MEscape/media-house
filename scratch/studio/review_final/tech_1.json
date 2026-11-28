@@ -1,0 +1,543 @@
+{
+ "asset_id": "2fc4089bcd7143a795d50f4e65a400ae",
+ "total": 82,
+ "band": "strong",
+ "dimensions": [
+  {
+   "dimension": "concept",
+   "points": 11.25,
+   "maximum": 15,
+   "measured": 1.0,
+   "vision": null
+  },
+  {
+   "dimension": "composition",
+   "points": 13.2,
+   "maximum": 15,
+   "measured": 0.88,
+   "vision": null
+  },
+  {
+   "dimension": "richness",
+   "points": 12.54,
+   "maximum": 15,
+   "measured": 0.836,
+   "vision": null
+  },
+  {
+   "dimension": "face",
+   "points": 9.5,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": null
+  },
+  {
+   "dimension": "object",
+   "points": 5.72,
+   "maximum": 10,
+   "measured": 0.572,
+   "vision": null
+  },
+  {
+   "dimension": "typography",
+   "points": 9.44,
+   "maximum": 10,
+   "measured": 0.944,
+   "vision": null
+  },
+  {
+   "dimension": "lighting",
+   "points": 8.22,
+   "maximum": 10,
+   "measured": 0.822,
+   "vision": null
+  },
+  {
+   "dimension": "colour",
+   "points": 3.92,
+   "maximum": 5,
+   "measured": 0.784,
+   "vision": null
+  },
+  {
+   "dimension": "mobile",
+   "points": 4.75,
+   "maximum": 5,
+   "measured": 1.0,
+   "vision": null
+  },
+  {
+   "dimension": "relevance",
+   "points": 3.75,
+   "maximum": 5,
+   "measured": 0.8,
+   "vision": null
+  }
+ ],
+ "agents": [
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 1.0,
+    "richness": 0.873
+   },
+   "issues": [],
+   "summary": "One idea, face and object interacting, the hero lit.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 0.88,
+    "face": 1.0,
+    "object": 0.501
+   },
+   "issues": [
+    {
+     "reviewer": "composition",
+     "category": "object_small",
+     "severity": "high",
+     "dimension": "object",
+     "observation": "The main object covers 7% of the frame; this concept wants about 14% (reference 17%).",
+     "problem": "It is not dominant enough to carry the video's promise.",
+     "recommendation": "Enlarge the main object and give it the centre of the content side.",
+     "expected": "The object is recognisable at phone size.",
+     "location": "middle centre right",
+     "layer": "product:38e4744380564a9b94cdb66599303434",
+     "box": [
+      1093,
+      158,
+      1565,
+      981
+     ],
+     "fix": "enlarge_hero",
+     "evidence": "measured",
+     "amount": 1.413
+    },
+    {
+     "reviewer": "composition",
+     "category": "logo_competes",
+     "severity": "medium",
+     "dimension": "composition",
+     "observation": "The logo (6%) is nearly as big as the main object (7%).",
+     "problem": "Two equal weights split the eye; the reference's logo is less than half its hero.",
+     "recommendation": "Make the logo smaller so the object leads.",
+     "expected": "",
+     "location": "top centre right",
+     "layer": "logo",
+     "box": [
+      954,
+      82,
+      1354,
+      380
+     ],
+     "fix": "shrink_logo",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "2 spatial problem(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.799
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "empty_region",
+     "severity": "low",
+     "dimension": "richness",
+     "observation": "The bottom far right region holds no subject, almost no colour (0.13) and little light (24%).",
+     "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+     "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+     "expected": "Every region carries something that belongs to the idea.",
+     "location": "bottom far right",
+     "layer": "",
+     "box": [
+      1440,
+      720,
+      1920,
+      1080
+     ],
+     "fix": "fill_empty",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "density",
+     "category": "flat_colour",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "Colourfulness 0.27 against the reference's 0.42.",
+     "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+     "recommendation": "More punch.",
+     "expected": "",
+     "location": "",
+     "layer": "product:38e4744380564a9b94cdb66599303434",
+     "box": null,
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Richness 80%, clarity 100%, cohesion 86%; 1 empty region(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 0.944
+   },
+   "issues": [
+    {
+     "reviewer": "typography",
+     "category": "words_small",
+     "severity": "medium",
+     "dimension": "typography",
+     "observation": "Cap height 12% of the frame; the reference's word is 16%.",
+     "problem": "Small words look like a caption, not like a designed headline.",
+     "recommendation": "Make the words bigger; let them overlap the object's foot like the reference.",
+     "expected": "",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      115,
+      691,
+      1531,
+      1058
+     ],
+     "fix": "enlarge_words",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Caps 22 px in the feed, 74% of the width, contrast 72%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "lighting": 0.822,
+    "colour": 0.784,
+    "object": 0.643
+   },
+   "issues": [
+    {
+     "reviewer": "lighting",
+     "category": "hero_blends",
+     "severity": "high",
+     "dimension": "object",
+     "observation": "The object separates weakly from its surroundings (29%).",
+     "problem": "Without a light edge or back light it sinks into the background: no depth.",
+     "recommendation": "More back light and contrast around the object.",
+     "expected": "",
+     "location": "middle centre right",
+     "layer": "product:38e4744380564a9b94cdb66599303434",
+     "box": [
+      1093,
+      158,
+      1565,
+      981
+     ],
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Object separation 29%, face light 44%, set 30%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "mobile",
+   "scores": {
+    "mobile": 1.0
+   },
+   "issues": [],
+   "summary": "Checked at 320 and 160 px wide.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "packaging",
+   "scores": {
+    "concept": 1.0,
+    "relevance": 0.8,
+    "face": 1.0
+   },
+   "issues": [
+    {
+     "reviewer": "packaging",
+     "category": "unsupported_claim",
+     "severity": "high",
+     "dimension": "relevance",
+     "observation": "Words the title does not support: MIST.",
+     "problem": "A promise the video cannot keep is misleading clickbait.",
+     "recommendation": "Only keep them if the video really shows it.",
+     "expected": "",
+     "location": "",
+     "layer": "",
+     "box": null,
+     "fix": null,
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Format, curiosity gap, stakes and honesty checked.",
+   "source": "measured"
+  }
+ ],
+ "issues": [
+  {
+   "reviewer": "lighting",
+   "category": "hero_blends",
+   "severity": "high",
+   "dimension": "object",
+   "observation": "The object separates weakly from its surroundings (29%).",
+   "problem": "Without a light edge or back light it sinks into the background: no depth.",
+   "recommendation": "More back light and contrast around the object.",
+   "expected": "",
+   "location": "middle centre right",
+   "layer": "product:38e4744380564a9b94cdb66599303434",
+   "box": [
+    1093,
+    158,
+    1565,
+    981
+   ],
+   "fix": "more_punch",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "lighting",
+    "density"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "composition",
+   "category": "object_small",
+   "severity": "high",
+   "dimension": "object",
+   "observation": "The main object covers 7% of the frame; this concept wants about 14% (reference 17%).",
+   "problem": "It is not dominant enough to carry the video's promise.",
+   "recommendation": "Enlarge the main object and give it the centre of the content side.",
+   "expected": "The object is recognisable at phone size.",
+   "location": "middle centre right",
+   "layer": "product:38e4744380564a9b94cdb66599303434",
+   "box": [
+    1093,
+    158,
+    1565,
+    981
+   ],
+   "fix": "enlarge_hero",
+   "evidence": "measured",
+   "amount": 1.413,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "packaging",
+   "category": "unsupported_claim",
+   "severity": "high",
+   "dimension": "relevance",
+   "observation": "Words the title does not support: MIST.",
+   "problem": "A promise the video cannot keep is misleading clickbait.",
+   "recommendation": "Only keep them if the video really shows it.",
+   "expected": "",
+   "location": "",
+   "layer": "",
+   "box": null,
+   "fix": null,
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "packaging"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "typography",
+   "category": "words_small",
+   "severity": "medium",
+   "dimension": "typography",
+   "observation": "Cap height 12% of the frame; the reference's word is 16%.",
+   "problem": "Small words look like a caption, not like a designed headline.",
+   "recommendation": "Make the words bigger; let them overlap the object's foot like the reference.",
+   "expected": "",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    115,
+    691,
+    1531,
+    1058
+   ],
+   "fix": "enlarge_words",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "typography"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "composition",
+   "category": "logo_competes",
+   "severity": "medium",
+   "dimension": "composition",
+   "observation": "The logo (6%) is nearly as big as the main object (7%).",
+   "problem": "Two equal weights split the eye; the reference's logo is less than half its hero.",
+   "recommendation": "Make the logo smaller so the object leads.",
+   "expected": "",
+   "location": "top centre right",
+   "layer": "logo",
+   "box": [
+    954,
+    82,
+    1354,
+    380
+   ],
+   "fix": "shrink_logo",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_region",
+   "severity": "low",
+   "dimension": "richness",
+   "observation": "The bottom far right region holds no subject, almost no colour (0.13) and little light (24%).",
+   "problem": "It reads as unfinished dark space, not as intended negative space - the reference has no such region.",
+   "recommendation": "Extend the object or the bursts into it, or bring the set's light there.",
+   "expected": "Every region carries something that belongs to the idea.",
+   "location": "bottom far right",
+   "layer": "",
+   "box": [
+    1440,
+    720,
+    1920,
+    1080
+   ],
+   "fix": "fill_empty",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": true
+  }
+ ],
+ "plan": {
+  "fixes": [
+   {
+    "fix": "more_punch",
+    "layer": "product:38e4744380564a9b94cdb66599303434",
+    "location": "",
+    "reason": "The object separates weakly from its surroundings (29%)."
+   },
+   {
+    "fix": "enlarge_hero",
+    "layer": "product:38e4744380564a9b94cdb66599303434",
+    "location": "",
+    "reason": "The main object covers 7% of the frame; this concept wants about 14% (reference 17%)."
+   },
+   {
+    "fix": "enlarge_words",
+    "layer": "text",
+    "location": "",
+    "reason": "Cap height 12% of the frame; the reference's word is 16%."
+   }
+  ],
+  "keep": [
+   "Composition & hierarchy",
+   "Face & reaction",
+   "Typography & graphics",
+   "Mobile readability"
+  ],
+  "conflicts": [],
+  "advice": [
+   "YouTube packaging: Only keep them if the video really shows it."
+  ]
+ },
+ "comparison": [
+  {
+   "aspect": "Colour richness",
+   "reference": 0.425,
+   "picture": 0.272,
+   "ratio": 0.64,
+   "verdict": "weaker",
+   "gap": "Needs colourful light (bursts, warm glow) around the object."
+  },
+  {
+   "aspect": "Detail density",
+   "reference": 0.428,
+   "picture": 0.3869,
+   "ratio": 0.904,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Lit set (1 - near-black)",
+   "reference": 0.93,
+   "picture": 0.9039,
+   "ratio": 0.972,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Face prominence",
+   "reference": 0.43,
+   "picture": 0.4667,
+   "ratio": 1.085,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Object prominence",
+   "reference": 0.17,
+   "picture": 0.0724,
+   "ratio": 0.426,
+   "verdict": "weaker",
+   "gap": "Needs a bigger main object."
+  },
+  {
+   "aspect": "Typography size",
+   "reference": 0.16,
+   "picture": 0.1222,
+   "ratio": 0.764,
+   "verdict": "weaker",
+   "gap": "Needs bigger words."
+  },
+  {
+   "aspect": "Supporting elements",
+   "reference": 4.0,
+   "picture": 3.0,
+   "ratio": 0.75,
+   "verdict": "weaker",
+   "gap": "Needs meaningful secondary elements."
+  },
+  {
+   "aspect": "Object separation",
+   "reference": 0.45,
+   "picture": 0.2895,
+   "ratio": 0.643,
+   "verdict": "weaker",
+   "gap": "Needs light behind the object."
+  }
+ ],
+ "richness": 0.799,
+ "clarity": 1.0,
+ "cohesion": 0.857,
+ "passed": false,
+ "capped": false,
+ "vision": false
+}

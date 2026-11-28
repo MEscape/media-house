@@ -1,0 +1,790 @@
+{
+ "asset_id": "e8e1ef53e7e543d3a3a3df5ac0a26510",
+ "total": 83,
+ "band": "strong",
+ "dimensions": [
+  {
+   "dimension": "concept",
+   "points": 13.5,
+   "maximum": 15,
+   "measured": 1.0,
+   "vision": 0.8
+  },
+  {
+   "dimension": "composition",
+   "points": 11.25,
+   "maximum": 15,
+   "measured": 0.7,
+   "vision": 0.8
+  },
+  {
+   "dimension": "richness",
+   "points": 11.88,
+   "maximum": 15,
+   "measured": 0.885,
+   "vision": 0.7
+  },
+  {
+   "dimension": "face",
+   "points": 9.5,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": 0.9
+  },
+  {
+   "dimension": "object",
+   "points": 7.88,
+   "maximum": 10,
+   "measured": 0.826,
+   "vision": 0.75
+  },
+  {
+   "dimension": "typography",
+   "points": 9.0,
+   "maximum": 10,
+   "measured": 1.0,
+   "vision": 0.8
+  },
+  {
+   "dimension": "lighting",
+   "points": 7.89,
+   "maximum": 10,
+   "measured": 0.878,
+   "vision": 0.7
+  },
+  {
+   "dimension": "colour",
+   "points": 4.11,
+   "maximum": 5,
+   "measured": 0.843,
+   "vision": 0.8
+  },
+  {
+   "dimension": "mobile",
+   "points": 4.5,
+   "maximum": 5,
+   "measured": 1.0,
+   "vision": 0.8
+  },
+  {
+   "dimension": "relevance",
+   "points": 3.75,
+   "maximum": 5,
+   "measured": 0.8,
+   "vision": null
+  }
+ ],
+ "agents": [
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 1.0,
+    "richness": 0.91
+   },
+   "issues": [],
+   "summary": "One idea, face and object interacting, the hero lit.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 0.7,
+    "face": 1.0,
+    "object": 0.896
+   },
+   "issues": [
+    {
+     "reviewer": "composition",
+     "category": "covered",
+     "severity": "high",
+     "dimension": "composition",
+     "observation": "The logo is covered by another layer: only 60% of it shows.",
+     "problem": "Cropped or hidden elements look accidental and unfinished.",
+     "recommendation": "Move it out from under the layer that hides it.",
+     "expected": "",
+     "location": "top centre right",
+     "layer": "logo",
+     "box": [
+      954,
+      82,
+      1354,
+      380
+     ],
+     "fix": "uncover",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "composition",
+     "category": "tangent",
+     "severity": "low",
+     "dimension": "composition",
+     "observation": "The product just touches the frame edge.",
+     "problem": "An edge that kisses the frame is an unintentional tangency: it looks cramped.",
+     "recommendation": "Either let it bleed clearly or give it air.",
+     "expected": "",
+     "location": "middle centre right",
+     "layer": "product:38e4744380564a9b94cdb66599303434",
+     "box": [
+      993,
+      0,
+      1663,
+      1080
+     ],
+     "fix": "bring_inside",
+     "evidence": "measured",
+     "amount": 0.0
+    },
+    {
+     "reviewer": "composition",
+     "category": "bar_collision",
+     "severity": "low",
+     "dimension": "composition",
+     "observation": "The silver corner bar runs across 2% of the product.",
+     "problem": "Two graphic elements fighting for the same corner look accidental and cramped.",
+     "recommendation": "Move it clear of the bar.",
+     "expected": "",
+     "location": "middle centre right",
+     "layer": "product:38e4744380564a9b94cdb66599303434",
+     "box": [
+      993,
+      0,
+      1663,
+      1080
+     ],
+     "fix": "clear_bar",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "3 spatial problem(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.859
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "flat_colour",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "Colourfulness 0.31 against the reference's 0.42.",
+     "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+     "recommendation": "More punch.",
+     "expected": "",
+     "location": "",
+     "layer": "product:38e4744380564a9b94cdb66599303434",
+     "box": null,
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Richness 86%, clarity 100%, cohesion 90%; 0 empty region(s).",
+   "source": "measured"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 1.0
+   },
+   "issues": [],
+   "summary": "Caps 26 px in the feed, 89% of the width, contrast 76%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "lighting": 0.878,
+    "colour": 0.843,
+    "object": 0.755
+   },
+   "issues": [
+    {
+     "reviewer": "lighting",
+     "category": "hero_blends",
+     "severity": "medium",
+     "dimension": "object",
+     "observation": "The object separates weakly from its surroundings (34%).",
+     "problem": "Without a light edge or back light it sinks into the background: no depth.",
+     "recommendation": "More back light and contrast around the object.",
+     "expected": "",
+     "location": "middle centre right",
+     "layer": "product:38e4744380564a9b94cdb66599303434",
+     "box": [
+      993,
+      0,
+      1663,
+      1080
+     ],
+     "fix": "more_punch",
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Object separation 34%, face light 44%, set 28%.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "mobile",
+   "scores": {
+    "mobile": 1.0
+   },
+   "issues": [],
+   "summary": "Checked at 320 and 160 px wide.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "packaging",
+   "scores": {
+    "concept": 1.0,
+    "relevance": 0.8,
+    "face": 1.0
+   },
+   "issues": [
+    {
+     "reviewer": "packaging",
+     "category": "unsupported_claim",
+     "severity": "high",
+     "dimension": "relevance",
+     "observation": "Words the title does not support: MIST.",
+     "problem": "A promise the video cannot keep is misleading clickbait.",
+     "recommendation": "Only keep them if the video really shows it.",
+     "expected": "",
+     "location": "",
+     "layer": "",
+     "box": null,
+     "fix": null,
+     "evidence": "measured",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Format, curiosity gap, stakes and honesty checked.",
+   "source": "measured"
+  },
+  {
+   "reviewer": "creative_director",
+   "scores": {
+    "concept": 0.8,
+    "richness": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "creative_director",
+     "category": "visual_overlap",
+     "severity": "medium",
+     "dimension": "concept",
+     "observation": "The text 'MIST?' overlaps the lower portion of the pointing finger and the middle of the smartphone edge.",
+     "problem": "It creates a cluttered intersection that reduces the clean separation of elements.",
+     "recommendation": "Reposition or slightly scale down the text layer so it sits more cleanly between the reaction and the hero object.",
+     "expected": "Clear visual hierarchy without overlapping elements.",
+     "location": "middle centre left",
+     "layer": "text",
+     "box": [
+      30,
+      618,
+      1748,
+      1061
+     ],
+     "fix": "enlarge_words",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The thumbnail has a clear concept and strong focal points, but minor overlapping on the text layer reduces overall polish.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "composition",
+   "scores": {
+    "composition": 0.8,
+    "face": 0.9,
+    "object": 0.8
+   },
+   "issues": [
+    {
+     "reviewer": "composition",
+     "category": "element_overlap",
+     "severity": "low",
+     "dimension": "composition",
+     "observation": "The logo occupies about 15% of the area and is positioned directly behind the top-left of the phone frame.",
+     "problem": "It creates a slight visual clutter where the phone intersects the rectangular logo badge.",
+     "recommendation": "Shift the logo slightly further left or scale it down to clear the smartphone edge.",
+     "expected": "Clean separation between the brand badge and the hero object.",
+     "location": "middle centre right",
+     "layer": "logo",
+     "box": [
+      954,
+      82,
+      1354,
+      380
+     ],
+     "fix": "shrink_logo",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Strong composition with a clear left-to-right eye flow from the expressive face to the product, needing only minor spacing polish.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "density",
+   "scores": {
+    "richness": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "density",
+     "category": "empty_background",
+     "severity": "medium",
+     "dimension": "richness",
+     "observation": "The upper right corner behind the corner bar and above the rightmost firework is mostly dark, empty grid background.",
+     "problem": "This area feels somewhat underdeveloped and lacks the density and atmosphere found around the center.",
+     "recommendation": "Extend subtle ambient glow or add faint background sparkles to fill the upper right corner.",
+     "expected": "A more balanced environmental richness across the top right.",
+     "location": "top far right",
+     "layer": "",
+     "box": [
+      1440,
+      0,
+      1920,
+      360
+     ],
+     "fix": "fill_empty",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "This thumbnail falls into the rich and sophisticated category, featuring solid layering and fireworks, with just a minor opportunity to enhance the top right corner's density.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "typography",
+   "scores": {
+    "typography": 0.8
+   },
+   "issues": [
+    {
+     "reviewer": "typography",
+     "category": "text_overlapping",
+     "severity": "low",
+     "dimension": "typography",
+     "observation": "The top text 'MIST?' slightly overlaps with the upper-left edge of the phone frame.",
+     "problem": "Minor tangent between text outline and product edge reduces visual cleanliness.",
+     "recommendation": "Shift the yellow text slightly upward or scale it down fractionally.",
+     "expected": "Clean separation between typography and the phone product.",
+     "location": "bottom centre left",
+     "layer": "text",
+     "box": [
+      30,
+      618,
+      1748,
+      1061
+     ],
+     "fix": null,
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "Solid typography with strong contrast and hierarchy, fitting the channel style well with only a minor overlap.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "lighting",
+   "scores": {
+    "colour": 0.8,
+    "lighting": 0.7,
+    "object": 0.7
+   },
+   "issues": [
+    {
+     "reviewer": "lighting",
+     "category": "edge_quality",
+     "severity": "medium",
+     "dimension": "lighting",
+     "observation": "The cutout around the hair and shoulders has a slightly harsh border without proper ambient light integration.",
+     "problem": "It makes the presenter look like a pasted-on sticker rather than part of the scene.",
+     "recommendation": "Softens the edge blending and add a subtle warm rim light on the left shoulder.",
+     "expected": "Natural integration into the background lighting environment.",
+     "location": "middle far left",
+     "layer": "reaction",
+     "box": [
+      0,
+      24,
+      916,
+      1080
+     ],
+     "fix": "more_punch",
+     "evidence": "vision",
+     "amount": 0.0
+    }
+   ],
+   "summary": "The thumbnail is cohesive and meets the channel's standard style, but the presenter cutout needs better edge blending and rim lighting for realism.",
+   "source": "vision:gemini-3.5-flash-lite"
+  },
+  {
+   "reviewer": "mobile",
+   "scores": {
+    "mobile": 0.8
+   },
+   "issues": [],
+   "summary": "The thumbnail maintains strong mobile readability with clear focal points, legible text, and distinct separation of elements across all scales.",
+   "source": "vision:gemini-3.5-flash-lite"
+  }
+ ],
+ "issues": [
+  {
+   "reviewer": "composition",
+   "category": "covered",
+   "severity": "high",
+   "dimension": "composition",
+   "observation": "The logo is covered by another layer: only 60% of it shows.",
+   "problem": "Cropped or hidden elements look accidental and unfinished.",
+   "recommendation": "Move it out from under the layer that hides it.",
+   "expected": "",
+   "location": "top centre right",
+   "layer": "logo",
+   "box": [
+    954,
+    82,
+    1354,
+    380
+   ],
+   "fix": "uncover",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "packaging",
+   "category": "unsupported_claim",
+   "severity": "high",
+   "dimension": "relevance",
+   "observation": "Words the title does not support: MIST.",
+   "problem": "A promise the video cannot keep is misleading clickbait.",
+   "recommendation": "Only keep them if the video really shows it.",
+   "expected": "",
+   "location": "",
+   "layer": "",
+   "box": null,
+   "fix": null,
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "packaging"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "density",
+   "category": "flat_colour",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "Colourfulness 0.31 against the reference's 0.42.",
+   "problem": "The picture looks grey-blue and flat; the reference lives from gold and magenta light against blue.",
+   "recommendation": "More punch.",
+   "expected": "",
+   "location": "",
+   "layer": "product:38e4744380564a9b94cdb66599303434",
+   "box": null,
+   "fix": "more_punch",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "density",
+    "lighting"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "creative_director",
+   "category": "visual_overlap",
+   "severity": "medium",
+   "dimension": "concept",
+   "observation": "The text 'MIST?' overlaps the lower portion of the pointing finger and the middle of the smartphone edge.",
+   "problem": "It creates a cluttered intersection that reduces the clean separation of elements.",
+   "recommendation": "Reposition or slightly scale down the text layer so it sits more cleanly between the reaction and the hero object.",
+   "expected": "Clear visual hierarchy without overlapping elements.",
+   "location": "middle centre left",
+   "layer": "text",
+   "box": [
+    30,
+    618,
+    1748,
+    1061
+   ],
+   "fix": "enlarge_words",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "creative_director"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "density",
+   "category": "empty_background",
+   "severity": "medium",
+   "dimension": "richness",
+   "observation": "The upper right corner behind the corner bar and above the rightmost firework is mostly dark, empty grid background.",
+   "problem": "This area feels somewhat underdeveloped and lacks the density and atmosphere found around the center.",
+   "recommendation": "Extend subtle ambient glow or add faint background sparkles to fill the upper right corner.",
+   "expected": "A more balanced environmental richness across the top right.",
+   "location": "top far right",
+   "layer": "",
+   "box": [
+    1440,
+    0,
+    1920,
+    360
+   ],
+   "fix": "fill_empty",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "density"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "lighting",
+   "category": "edge_quality",
+   "severity": "medium",
+   "dimension": "lighting",
+   "observation": "The cutout around the hair and shoulders has a slightly harsh border without proper ambient light integration.",
+   "problem": "It makes the presenter look like a pasted-on sticker rather than part of the scene.",
+   "recommendation": "Softens the edge blending and add a subtle warm rim light on the left shoulder.",
+   "expected": "Natural integration into the background lighting environment.",
+   "location": "middle far left",
+   "layer": "reaction",
+   "box": [
+    0,
+    24,
+    916,
+    1080
+   ],
+   "fix": "more_punch",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "lighting"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "composition",
+   "category": "tangent",
+   "severity": "low",
+   "dimension": "composition",
+   "observation": "The product just touches the frame edge.",
+   "problem": "An edge that kisses the frame is an unintentional tangency: it looks cramped.",
+   "recommendation": "Either let it bleed clearly or give it air.",
+   "expected": "",
+   "location": "middle centre right",
+   "layer": "product:38e4744380564a9b94cdb66599303434",
+   "box": [
+    993,
+    0,
+    1663,
+    1080
+   ],
+   "fix": "bring_inside",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "composition",
+   "category": "bar_collision",
+   "severity": "low",
+   "dimension": "composition",
+   "observation": "The silver corner bar runs across 2% of the product.",
+   "problem": "Two graphic elements fighting for the same corner look accidental and cramped.",
+   "recommendation": "Move it clear of the bar.",
+   "expected": "",
+   "location": "middle centre right",
+   "layer": "product:38e4744380564a9b94cdb66599303434",
+   "box": [
+    993,
+    0,
+    1663,
+    1080
+   ],
+   "fix": "clear_bar",
+   "evidence": "measured",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": true
+  },
+  {
+   "reviewer": "composition",
+   "category": "element_overlap",
+   "severity": "low",
+   "dimension": "composition",
+   "observation": "The logo occupies about 15% of the area and is positioned directly behind the top-left of the phone frame.",
+   "problem": "It creates a slight visual clutter where the phone intersects the rectangular logo badge.",
+   "recommendation": "Shift the logo slightly further left or scale it down to clear the smartphone edge.",
+   "expected": "Clean separation between the brand badge and the hero object.",
+   "location": "middle centre right",
+   "layer": "logo",
+   "box": [
+    954,
+    82,
+    1354,
+    380
+   ],
+   "fix": "shrink_logo",
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "composition"
+   ],
+   "objective": false
+  },
+  {
+   "reviewer": "typography",
+   "category": "text_overlapping",
+   "severity": "low",
+   "dimension": "typography",
+   "observation": "The top text 'MIST?' slightly overlaps with the upper-left edge of the phone frame.",
+   "problem": "Minor tangent between text outline and product edge reduces visual cleanliness.",
+   "recommendation": "Shift the yellow text slightly upward or scale it down fractionally.",
+   "expected": "Clean separation between typography and the phone product.",
+   "location": "bottom centre left",
+   "layer": "text",
+   "box": [
+    30,
+    618,
+    1748,
+    1061
+   ],
+   "fix": null,
+   "evidence": "vision",
+   "amount": 0.0,
+   "reviewers": [
+    "typography"
+   ],
+   "objective": false
+  }
+ ],
+ "plan": {
+  "fixes": [
+   {
+    "fix": "uncover",
+    "layer": "logo",
+    "location": "",
+    "reason": "The logo is covered by another layer: only 60% of it shows."
+   },
+   {
+    "fix": "more_punch",
+    "layer": "product:38e4744380564a9b94cdb66599303434",
+    "location": "",
+    "reason": "Colourfulness 0.31 against the reference's 0.42."
+   },
+   {
+    "fix": "enlarge_words",
+    "layer": "text",
+    "location": "",
+    "reason": "The text 'MIST?' overlaps the lower portion of the pointing finger and the middle of the smartphone edge."
+   }
+  ],
+  "keep": [
+   "Concept & visual hook",
+   "Face & reaction",
+   "Typography & graphics",
+   "Mobile readability"
+  ],
+  "conflicts": [],
+  "advice": [
+   "YouTube packaging: Only keep them if the video really shows it.",
+   "Creative director: Reposition or slightly scale down the text layer so it sits more cleanly between the reaction and the hero object.",
+   "Visual density & richness: Extend subtle ambient glow or add faint background sparkles to fill the upper right corner.",
+   "Light, colour & integration: Softens the edge blending and add a subtle warm rim light on the left shoulder.",
+   "Composition & space: Shift the logo slightly further left or scale it down to clear the smartphone edge.",
+   "Typography & graphic design: Shift the yellow text slightly upward or scale it down fractionally."
+  ]
+ },
+ "comparison": [
+  {
+   "aspect": "Colour richness",
+   "reference": 0.425,
+   "picture": 0.3139,
+   "ratio": 0.739,
+   "verdict": "weaker",
+   "gap": "Needs colourful light (bursts, warm glow) around the object."
+  },
+  {
+   "aspect": "Detail density",
+   "reference": 0.428,
+   "picture": 0.393,
+   "ratio": 0.918,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Lit set (1 - near-black)",
+   "reference": 0.93,
+   "picture": 0.8914,
+   "ratio": 0.958,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Face prominence",
+   "reference": 0.43,
+   "picture": 0.4667,
+   "ratio": 1.085,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Object prominence",
+   "reference": 0.17,
+   "picture": 0.1294,
+   "ratio": 0.761,
+   "verdict": "weaker",
+   "gap": "Needs a bigger main object."
+  },
+  {
+   "aspect": "Typography size",
+   "reference": 0.16,
+   "picture": 0.1472,
+   "ratio": 0.92,
+   "verdict": "on par",
+   "gap": ""
+  },
+  {
+   "aspect": "Supporting elements",
+   "reference": 4.0,
+   "picture": 3.0,
+   "ratio": 0.75,
+   "verdict": "weaker",
+   "gap": "Needs meaningful secondary elements."
+  },
+  {
+   "aspect": "Object separation",
+   "reference": 0.45,
+   "picture": 0.3399,
+   "ratio": 0.755,
+   "verdict": "weaker",
+   "gap": "Needs light behind the object."
+  }
+ ],
+ "richness": 0.859,
+ "clarity": 1.0,
+ "cohesion": 0.902,
+ "passed": false,
+ "capped": false,
+ "vision": true
+}
