@@ -1,5 +1,112 @@
 # Native studio refinement captures
 
+## Stress and navigation pass — 2026-11-21
+
+Current evidence: `edge-after` (420 general captures), `stress-after` (43 long-content,
+pagination and Jobs captures), and `stress-dpi150` (19 scaled stress captures).
+`edge-before` contains 96 baseline captures. All final reports have zero recorded geometry
+candidates. The stress harness uses actual persisted project identities and 101 imported
+synthetic images, within temporary application/vault homes.
+
+| Current screen/state | Native screenshot |
+|---|---|
+| Long project identities, minimum size | [Light](stress-after/long-project-identity-light-1000x680.png) |
+| Long project identity in production workspace | [Dark](stress-after/long-project-editor-dark-1000x680.png) |
+| Large library with long selectable metadata | [Dark](stress-after/large-library-long-name-dark-1000x680.png) |
+| Media selection after refresh | [Dark](stress-after/library-after-refresh-dark-1000x680.png) |
+| Paginated library | [Dark](stress-after/library-second-page-dark-1000x680.png) |
+| Failed import recovery | [Dark](stress-after/library-import-failed-dark-1000x680.png) |
+| Rejected production task with retained reason | [Dark](stress-after/jobs-rejected-operation-dark-1000x680.png) |
+| Generated thumbnail workspace | [Light](edge-after/thumbnail-generated-light-1440x900.png) |
+| Expanded thumbnail controls | [Dark](edge-after/thumbnail-tools-expanded-dark-1000x680.png) |
+| Brief review | [Light](edge-after/brief-stage-3-light-1000x680.png) |
+| Settings | [Dark](edge-after/core-settings-dark-1280x720.png) |
+| Geometry evidence | [General](edge-after/layout-report.json), [stress](stress-after/layout-report.json), [150% stress](stress-dpi150/layout-report.json) |
+
+```powershell
+uv run python scripts/audit_studio.py --output docs/ui-refinement/edge-after
+uv run python scripts/audit_studio.py --edge-cases-only --output docs/ui-refinement/stress-after
+uv run python scripts/audit_studio.py --edge-cases-only --quick --scale-factor 1.5 --output docs/ui-refinement/stress-dpi150
+```
+
+Sampled screenshots were inspected visually; delayed navigation and keyboard focus are verified
+by functional tests. Captures do not certify external engines, screen readers or physical displays.
+
+## Deeper pass — 2026-11-20
+
+The current screenshots are in `deep-after`; `deep-before` is this pass's starting point.
+These captures include real manual script entry/save and a real missing-source thumbnail
+failure, verifying that the prior design remains usable and the failure stays visible.
+Project and vault storage use temporary homes, and thumbnail pixels come from the existing
+local rendering pipeline using synthetic media. No external generation is requested.
+
+| Current interaction | Native screenshot |
+|---|---|
+| Manual script entry after saving a brief | [Dark, minimum window](deep-after/manual-script-start-dark-1000x680.png) |
+| Manually written script saved to the workflow | [Light, minimum window](deep-after/manual-script-saved-light-1000x680.png) |
+| Thumbnail comparison and visible output actions | [Light, 1440x900](deep-after/thumbnail-generated-light-1440x900.png) |
+| Thumbnail failure with previous design preserved | [Dark, minimum window](deep-after/thumbnail-failure-recovery-dark-1000x680.png) |
+| Expanded thumbnail controls | [Dark, minimum window](deep-after/thumbnail-tools-expanded-dark-1000x680.png) |
+| Brief save feedback | [Light, minimum window](deep-after/brief-saving-light-1000x680.png) |
+| Story and scenes | [Dark, 1280x720](deep-after/project-step-3-dark-1280x720.png) |
+| Asset Library | [Dark, minimum window](deep-after/media_library-vault-dark-1000x680.png) |
+| Layout evidence | [Full matrix](deep-after/layout-report.json), [150% scaling](deep-dpi150/layout-report.json) |
+
+```powershell
+uv run python scripts/audit_studio.py --output docs/ui-refinement/deep-after
+uv run python scripts/audit_studio.py --quick --scale-factor 1.5 --output docs/ui-refinement/deep-dpi150
+```
+
+The full run covers both themes at all five supported test dimensions. It asserts that the
+manual-writing route is actually open before capturing it; a stale cached project can no longer
+produce a misleading screenshot named as a Script screen. Functional tests separately verify
+per-session feedback, partial failures, draft retention, timers and undo/redo recovery.
+
+## Current follow-up — 2026-11-19
+
+The current gallery is `round2-after`; the older `after` gallery below records the earlier
+redesign. `round2-before` captures the actual newer regressions before this follow-up.
+All screenshots render real Qt widgets. Thumbnail results use real local rendering and
+measured review of a synthetic cached background, without remote image/word generation.
+The harness explicitly sets both the application home and the existing vault directory to
+temporary locations. It preserves production media and databases.
+
+| Current screen/state | Screenshot |
+|---|---|
+| Home | [Light, 1440x900](round2-after/control_center-home-light-1440x900.png) |
+| Projects | [Dark, 1280x720](round2-after/control_center-projects-dark-1280x720.png) |
+| Thumbnail start, minimum size | [Dark, 1000x680](round2-after/control_center-thumbnail-dark-1000x680.png) |
+| Generated thumbnail concepts | [Light, 1440x900](round2-after/thumbnail-generated-light-1440x900.png) |
+| Measured thumbnail review | [Dark, 1280x720](round2-after/thumbnail-review-dark-1280x720.png) |
+| Expanded thumbnail tools | [Light, 1000x680](round2-after/thumbnail-tools-expanded-light-1000x680.png) |
+| Reaction empty state | [Dark, 1000x680](round2-after/reactions-empty-dark-1000x680.png) |
+| Brief source | [Light, 1280x720](round2-after/brief-stage-1-light-1280x720.png) |
+| Optional direction | [Dark, 1280x720](round2-after/brief-stage-2-dark-1280x720.png) |
+| Brief review and section editing | [Light, 1000x680](round2-after/brief-stage-3-light-1000x680.png) |
+| Brief saving | [Light, 1000x680](round2-after/brief-saving-light-1000x680.png) |
+| Story and script | [Dark, 1280x720](round2-after/story-tab-2-dark-1280x720.png) |
+| Context editor | [Dark, 1000x680](round2-after/story-tab-6-dark-1000x680.png) |
+| Material and recordings | [Light, 1280x720](round2-after/project-step-4-light-1280x720.png) |
+| Reusable asset collection | [Dark, 1000x680](round2-after/media_library-vault-dark-1000x680.png) |
+| Project-folder recommendations | [Dark, 1000x680](round2-after/asset-recommendations-empty-dark-1000x680.png) |
+| Media details | [Light, 1280x720](round2-after/media-imported-details-light-1280x720.png) |
+| Review and delivery | [Light, 1280x720](round2-after/control_center-review-light-1280x720.png) |
+| Settings | [Dark, 1280x720](round2-after/core-settings-dark-1280x720.png) |
+| Layout evidence | [Full matrix](round2-after/layout-report.json), [150% scaling](round2-dpi150/layout-report.json) |
+
+Reproduce with:
+
+```powershell
+uv run python scripts/audit_studio.py --output docs/ui-refinement/round2-after
+uv run python scripts/audit_studio.py --quick --scale-factor 1.5 --output docs/ui-refinement/round2-dpi150
+```
+
+The full matrix includes 1000x680, 1280x720, 1440x900, 1920x1080 and 2560x1440 in both themes.
+Geometry checks now inspect secondary buttons too; earlier checks only covered primary buttons.
+Each inspector/content region scrolls vertically when needed. Structured media tables and
+editable text retain their native scroll behavior. Offscreen checks do not certify OS file
+pickers, physical monitor scaling, assistive technology or external production engines.
+
 All images come from the running PySide6 desktop against isolated temporary data. They are not
 visual mockups. The fixtures deliberately identify synthetic media; no production assets are used.
 

@@ -1,0 +1,469 @@
+{
+  "platform": "offscreen",
+  "device_pixel_ratio": 1.5,
+  "text_contrast_ratios": {
+    "light": {
+      "body_on_surface": 14.63,
+      "muted_on_background": 5.45,
+      "primary_label": 6.41,
+      "selected_label": 6.49,
+      "success_label": 5.13,
+      "warning_label": 4.77,
+      "error_label": 4.95
+    },
+    "dark": {
+      "body_on_surface": 13.84,
+      "muted_on_background": 7.35,
+      "primary_label": 9.03,
+      "selected_label": 8.4,
+      "success_label": 7.38,
+      "warning_label": 7.75,
+      "error_label": 6.36
+    }
+  },
+  "scope": "Real native Qt widgets; isolated temporary SQLite home; deterministic data",
+  "limitations": [
+    "Offscreen capture does not test operating-system chrome or native file dialogs.",
+    "Geometry findings are candidates requiring visual review, not automatic failures.",
+    "No external Resolve, model generation, rendering, or real-footage quality claim."
+  ],
+  "captures": [
+    {
+      "capture": "long-project-identity-light-1000x680.png",
+      "state": "long-project-identity",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "long-project-identity-light-1440x900.png",
+      "state": "long-project-identity",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "long-project-identity-dark-1000x680.png",
+      "state": "long-project-identity",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "long-project-identity-dark-1440x900.png",
+      "state": "long-project-identity",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "long-project-editor-light-1000x680.png",
+      "state": "long-project-editor",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "long-project-editor-light-1440x900.png",
+      "state": "long-project-editor",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "long-project-editor-dark-1000x680.png",
+      "state": "long-project-editor",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "long-project-editor-dark-1440x900.png",
+      "state": "long-project-editor",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "large-library-long-name-light-1000x680.png",
+      "state": "large-library-long-name",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "large-library-long-name-light-1440x900.png",
+      "state": "large-library-long-name",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "large-library-long-name-dark-1000x680.png",
+      "state": "large-library-long-name",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "large-library-long-name-dark-1440x900.png",
+      "state": "large-library-long-name",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "library-after-refresh-dark-1000x680.png",
+      "state": "library-after-refresh",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "library-second-page-dark-1000x680.png",
+      "state": "library-second-page",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "library-import-failed-dark-1000x680.png",
+      "state": "library-import-failed",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "jobs-rejected-operation-light-1000x680.png",
+      "state": "jobs-rejected-operation",
+      "theme": "light",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "jobs-rejected-operation-light-1440x900.png",
+      "state": "jobs-rejected-operation",
+      "theme": "light",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "jobs-rejected-operation-dark-1000x680.png",
+      "state": "jobs-rejected-operation",
+      "theme": "dark",
+      "requested_window": [
+        1000,
+        680
+      ],
+      "actual_window": [
+        1000,
+        680
+      ],
+      "captured_widget": [
+        1000,
+        680
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    },
+    {
+      "capture": "jobs-rejected-operation-dark-1440x900.png",
+      "state": "jobs-rejected-operation",
+      "theme": "dark",
+      "requested_window": [
+        1440,
+        900
+      ],
+      "actual_window": [
+        1440,
+        900
+      ],
+      "captured_widget": [
+        1440,
+        900
+      ],
+      "compressed_primary_controls": [],
+      "compressed_controls": [],
+      "page_horizontal_scroll": [],
+      "outside_parent_candidates": [],
+      "clipped_label_candidates": [],
+      "compressed_editor_candidates": []
+    }
+  ]
+}
