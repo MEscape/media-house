@@ -1,0 +1,17 @@
+{
+ "scene_id": "S01",
+ "title": "Reicht das Budget für den fetten Warenkorb?",
+ "intent": "Eröffne das Video, stelle die Leitfrage mit 37 Packungen gegen das Guthaben und nenne die ersten Produkte.",
+ "function": "Einstieg",
+ "graphics": "Warenkorb-Summe: 505,75 Euro, Guthaben: 500,00 Euro",
+ "spoken": [
+  "Was geht ab Pyros.",
+  "Reicht das Guthaben für alle 37 Packungen?",
+  "Im Korb liegen {{fact:figure_packungen}} Packungen mit einem Gesamtbetrag von {{fact:figure_gesamtbetrag-inkl-steuern}}.",
+  "Das Konto zeigt aber nur {{fact:figure_guthaben}} Guthaben.",
+  "Der Albert Candy Mountain mit {{fact:shots_albert-candy-mountain}} Schuss kostet {{fact:price_albert-candy-mountain}}.",
+  "[MEME: panik | blick auf den leeren kontostand]",
+  "Dazu kommt der Funke Superböller 2 Tiger Bomb \"Schinken\" mit {{fact:shots_funke-superboeller-2-tiger-bomb-schinken}} Schuss für {{fact:price_funke-superboeller-2-tiger-bomb-schinken}}.",
+  "Seht selbst, wie wir das Ding jetzt durchrechnen."
+ ]
+}

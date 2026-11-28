@@ -1,0 +1,27 @@
+{
+ "scene_id": "S06",
+ "title": "Restliche Effekte und Zubehör",
+ "intent": "Was machen die restlichen Effekte und das Zubehör im Warenkorb?",
+ "function": "product",
+ "graphics": "Warenkorb-Check: Argento Shellrockets 38 mm, Blackboxx Pyrodrohne, Schrreckschrauben, Crackling Beam, Tweet Tweet Boom, Rauchbombe Pink, Tape Match",
+ "spoken": [
+  "Sieben Positionen trennen uns noch vom Kassensturz, meine Freunde.",
+  "Den Anfang machen die Argento Shellrockets 38 mm mit {{fact:shots_argento-shellrockets-38-mm}}.",
+  "Dazu packen wir die Blackboxx Pyrodrohne mit {{fact:shots_blackboxx-pyrodrohne}}.",
+  "Das Ding schwirrt ab wie ein wütender Hornissenschwarm.",
+  "[schneller]",
+  "Pyroland Schrreckschrauben bringen {{fact:shots_pyroland-schrreckschrauben}} reinen Nervenkitzel.",
+  "Wer denkt sich bitte diesen Namen aus?",
+  "[MEME: verwirrt | Creator starrt ratlos auf die Packung]",
+  "Dahinter lauert der Pyroland Crackling Beam mit {{fact:shots_pyroland-crackling-beam}}.",
+  "Von Lesli Tweet Tweet Boom! wandern direkt {{fact:quantity_lesli-tweet-tweet-boom}} in den Wagen.",
+  "Mit {{fact:shots_lesli-tweet-tweet-boom}} pro Packung pfeift das ordentlich durch die Gasse.",
+  "Für die Farbe sorgt die Argento Rauchbombe Pink.",
+  "Zweimal Blackboxx Tape Match mit {{fact:quantity_blackboxx-tape-match}} sichert das Feuerwerk ab.",
+  "[trocken]",
+  "Ohne Klebeband brennt hier gar nichts.",
+  "Damit stehen alle siebenunddreißig Packungen fest.",
+  "[Blick in die Kamera]",
+  "Jetzt wird abgerechnet."
+ ]
+}

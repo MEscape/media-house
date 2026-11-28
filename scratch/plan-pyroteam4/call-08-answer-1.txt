@@ -1,0 +1,20 @@
+{
+ "scene_id": "S03",
+ "title": "Die dicken Brocken",
+ "intent": "Was kosten die beiden dicksten Brocken im Warenkorb?",
+ "function": "Was kosten die beiden dicksten Brocken im Warenkorb?",
+ "graphics": "Albert Candy Mountain (84,00 €) vs. Funke Superböller 2 Tiger Bomb Schinken (62,98 €)",
+ "spoken": [
+  "Schlagen diese beiden Posten unser ganzes Budget?",
+  "Zuerst zünden wir den Albert Candy Mountain.",
+  "Das Ding bringt {{fact:shots_albert-candy-mountain}} für {{fact:price_albert-candy-mountain}} in den Korb.",
+  "Das sind {PRICE_PER_SHOT_ALBERT_CANDY_MOUNTAIN} je Schuss.",
+  "Ein ziemlicher Klopper für den Garten.",
+  "Daneben liegt der Funke Superböller 2 Tiger Bomb Schinken.",
+  "Genau achtzig Böller kosten {{fact:price_funke-superboeller-2-tiger-bomb-schinken}}.",
+  "Rechnen wir das aus.",
+  "[MEME: skepsis | taschenrechner glüht im warenkorb]",
+  "Beide Brocken fressen fast ein Drittel vom gesamten Geld.",
+  "Schauen wir uns die mittleren Batterien im Schnelldurchlauf an."
+ ]
+}

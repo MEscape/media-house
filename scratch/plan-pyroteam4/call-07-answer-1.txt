@@ -1,0 +1,16 @@
+{
+ "scene_id": "S02",
+ "title": "Was gilt für den Einkauf und die Regeln?",
+ "intent": "Werbung und rechtliche Rahmenbedingungen für den Einkauf nennen.",
+ "function": "Zahlen",
+ "graphics": "Einblendung des Verkaufszeitraums vom {{fact:campaign_window}}",
+ "spoken": [
+  "Halten die harten Fakten dem Kassensturz stand?",
+  "[ruhiger, sachlicher Ton]",
+  "Hier handelt es sich um Werbung.",
+  "Der offizielle Verkauf läuft vom 29. bis zum 31.12.",
+  "Abgebrannt wird ausschließlich am 31.12. und 1.1.",
+  "Keine Minute früher.",
+  "Jetzt packen wir die Posten aus und schauen, was der Warenkorb hergibt."
+ ]
+}

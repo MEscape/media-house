@@ -1,0 +1,375 @@
+{
+  "articles": [
+    {
+      "name": "Albert Candy Mountain",
+      "brand": "Albert",
+      "quantity": 1,
+      "shots": 100,
+      "price": "84 €",
+      "category": "Verbund",
+      "quote": "Albert Candy Mountain, 100 Schuss, 84 €"
+    },
+    {
+      "name": "Funke Superböller 2 Tiger Bomb \"Schinken\"",
+      "brand": "Funke",
+      "quantity": 1,
+      "shots": 80,
+      "price": "62,98 €",
+      "category": "Böller",
+      "quote": "Funke Superböller 2 Tiger Bomb \"Schinken\", 62,98 €, enthält 20 × 4er-Päckchen, also 80 Böller"
+    },
+    {
+      "name": "Funke Honey Badger 5er",
+      "brand": "Funke",
+      "quantity": 1,
+      "shots": 5,
+      "price": "",
+      "category": "Böller",
+      "quote": "Funke Honey Badger 5er"
+    },
+    {
+      "name": "Funke Blauer Berber 20er",
+      "brand": "Funke",
+      "quantity": 1,
+      "shots": 20,
+      "price": "",
+      "category": "Böller",
+      "quote": "Funke Blauer Berber 20er"
+    },
+    {
+      "name": "Argento Titanball groß 3er",
+      "brand": "Argento",
+      "quantity": 2,
+      "shots": 3,
+      "price": "",
+      "category": "Böller",
+      "quote": "Argento Titanball groß 3er (2×)"
+    },
+    {
+      "name": "Argento Marina",
+      "brand": "Argento",
+      "quantity": 1,
+      "shots": 25,
+      "price": "",
+      "category": "Große Batterien",
+      "quote": "Große Batterien (25 Schuss): Argento Marina"
+    },
+    {
+      "name": "Argento Nebula",
+      "brand": "Argento",
+      "quantity": 1,
+      "shots": 25,
+      "price": "",
+      "category": "Große Batterien",
+      "quote": "Große Batterien (25 Schuss): Argento Nebula"
+    },
+    {
+      "name": "Argento Nobile",
+      "brand": "Argento",
+      "quantity": 1,
+      "shots": 10,
+      "price": "",
+      "category": "Mittlere Batterien",
+      "quote": "Argento Nobile (10)"
+    },
+    {
+      "name": "Smaragd",
+      "brand": "",
+      "quantity": 2,
+      "shots": 10,
+      "price": "",
+      "category": "Mittlere Batterien",
+      "quote": "Smaragd (10, 2×)"
+    },
+    {
+      "name": "Agathia",
+      "brand": "",
+      "quantity": 2,
+      "shots": 10,
+      "price": "",
+      "category": "Mittlere Batterien",
+      "quote": "Agathia (10, 2×)"
+    },
+    {
+      "name": "Mephisto",
+      "brand": "",
+      "quantity": 2,
+      "shots": 10,
+      "price": "",
+      "category": "Mittlere Batterien",
+      "quote": "Mephisto (10, 2×)"
+    },
+    {
+      "name": "Argento Harlekin",
+      "brand": "Argento",
+      "quantity": 1,
+      "shots": 0,
+      "price": "",
+      "category": "Mittlere Batterien",
+      "quote": "Argento Harlekin"
+    },
+    {
+      "name": "Orchid",
+      "brand": "",
+      "quantity": 2,
+      "shots": 0,
+      "price": "",
+      "category": "Mittlere Batterien",
+      "quote": "Orchid (2×)"
+    },
+    {
+      "name": "Hysteria",
+      "brand": "",
+      "quantity": 1,
+      "shots": 13,
+      "price": "",
+      "category": "Mittlere Batterien",
+      "quote": "Hysteria, Medusa und Veronica (je 13)"
+    },
+    {
+      "name": "Medusa",
+      "brand": "",
+      "quantity": 1,
+      "shots": 13,
+      "price": "",
+      "category": "Mittlere Batterien",
+      "quote": "Hysteria, Medusa und Veronica (je 13)"
+    },
+    {
+      "name": "Veronica",
+      "brand": "",
+      "quantity": 1,
+      "shots": 13,
+      "price": "",
+      "category": "Mittlere Batterien",
+      "quote": "Hysteria, Medusa und Veronica (je 13)"
+    },
+    {
+      "name": "Albert Cosmic Chicken",
+      "brand": "Albert",
+      "quantity": 2,
+      "shots": 12,
+      "price": "",
+      "category": "Mittlere Batterien",
+      "quote": "Albert Cosmic Chicken (12, 2×)"
+    },
+    {
+      "name": "Blackboxx Nexus",
+      "brand": "Blackboxx",
+      "quantity": 1,
+      "shots": 15,
+      "price": "",
+      "category": "Mittlere Batterien",
+      "quote": "Blackboxx Nexus (15)"
+    },
+    {
+      "name": "Albert Alpha",
+      "brand": "Albert",
+      "quantity": 1,
+      "shots": 7,
+      "price": "",
+      "category": "Günstige Mini-Batterien",
+      "quote": "Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)"
+    },
+    {
+      "name": "Aeon",
+      "brand": "",
+      "quantity": 1,
+      "shots": 7,
+      "price": "",
+      "category": "Günstige Mini-Batterien",
+      "quote": "Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)"
+    },
+    {
+      "name": "Aidos",
+      "brand": "",
+      "quantity": 1,
+      "shots": 7,
+      "price": "",
+      "category": "Günstige Mini-Batterien",
+      "quote": "Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)"
+    },
+    {
+      "name": "Asoka",
+      "brand": "",
+      "quantity": 1,
+      "shots": 7,
+      "price": "",
+      "category": "Günstige Mini-Batterien",
+      "quote": "Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)"
+    },
+    {
+      "name": "Argento Shellrockets 38 mm",
+      "brand": "Argento",
+      "quantity": 1,
+      "shots": 6,
+      "price": "",
+      "category": "Raketen",
+      "quote": "Argento Shellrockets 38 mm, 6er-Sortiment"
+    },
+    {
+      "name": "Blackboxx Pyrodrohne",
+      "brand": "Blackboxx",
+      "quantity": 1,
+      "shots": 4,
+      "price": "",
+      "category": "Effekte und Spaß",
+      "quote": "Blackboxx Pyrodrohne 4er"
+    },
+    {
+      "name": "Pyroland Schrreckschrauben",
+      "brand": "Pyroland",
+      "quantity": 1,
+      "shots": 5,
+      "price": "",
+      "category": "Effekte und Spaß",
+      "quote": "Pyroland Schrreckschrauben 5er (die Schreibweise stammt aus dem Shop)"
+    },
+    {
+      "name": "Pyroland Crackling Beam",
+      "brand": "Pyroland",
+      "quantity": 1,
+      "shots": 3,
+      "price": "",
+      "category": "Effekte und Spaß",
+      "quote": "Pyroland Crackling Beam 3er"
+    },
+    {
+      "name": "Lesli Tweet Tweet Boom!",
+      "brand": "Lesli",
+      "quantity": 2,
+      "shots": 2,
+      "price": "",
+      "category": "Effekte und Spaß",
+      "quote": "Lesli Tweet Tweet Boom! 2er (2×)"
+    },
+    {
+      "name": "Argento Rauchbombe Pink",
+      "brand": "Argento",
+      "quantity": 1,
+      "shots": 0,
+      "price": "",
+      "category": "Effekte und Spaß",
+      "quote": "Argento Rauchbombe Pink 38 mm"
+    },
+    {
+      "name": "Blackboxx Tape Match",
+      "brand": "Blackboxx",
+      "quantity": 2,
+      "shots": 0,
+      "price": "",
+      "category": "Zubehör",
+      "quote": "Blackboxx Tape Match 15 m (2×)"
+    }
+  ],
+  "figures": [
+    {
+      "label": "Anzahl Artikel",
+      "value": "29",
+      "unit": "",
+      "quote": "29 verschiedene Artikel"
+    },
+    {
+      "label": "Packungen",
+      "value": "37",
+      "unit": "",
+      "quote": "37 Packungen"
+    },
+    {
+      "label": "Netto-Artikelsumme vor Rabatt",
+      "value": "447",
+      "unit": "€",
+      "quote": "Netto-Artikelsumme vor Rabatt: ca. 447 €"
+    },
+    {
+      "label": "Rabattcode Betrag",
+      "value": "-22,37",
+      "unit": "€",
+      "quote": "Rabattcode 5MESCYT: −22,37 € (5 % der Netto-Artikelsumme)"
+    },
+    {
+      "label": "Rabattcode Prozent",
+      "value": "5",
+      "unit": "%",
+      "quote": "Rabattcode 5MESCYT: −22,37 € (5 % der Netto-Artikelsumme)"
+    },
+    {
+      "label": "Zwischensumme netto",
+      "value": "424,98",
+      "unit": "€",
+      "quote": "Zwischensumme netto: 424,98 €"
+    },
+    {
+      "label": "USt Betrag",
+      "value": "80,77",
+      "unit": "€",
+      "quote": "plus 80,77 € USt. (19 %)"
+    },
+    {
+      "label": "USt Prozent",
+      "value": "19",
+      "unit": "%",
+      "quote": "plus 80,77 € USt. (19 %)"
+    },
+    {
+      "label": "Gesamtbetrag inkl. Steuern",
+      "value": "505,75",
+      "unit": "€",
+      "quote": "Gesamtbetrag inkl. Steuern: 505,75 €"
+    },
+    {
+      "label": "Guthaben",
+      "value": "500,00",
+      "unit": "€",
+      "quote": "Im Warenkorb ist ein Guthaben von 500,00 € verrechnet"
+    },
+    {
+      "label": "Offener Betrag",
+      "value": "5,73",
+      "unit": "€",
+      "quote": "offen bleiben 5,73 €"
+    },
+    {
+      "label": "Versandkosten",
+      "value": "0",
+      "unit": "€",
+      "quote": "Abholung im Store Grevenbroich kostet 0 € Versand"
+    },
+    {
+      "label": "Schuss in Batterien und Verbund",
+      "value": "365",
+      "unit": "Schuss",
+      "quote": "Ca. 365 Schuss allein in Batterien und Verbund, plus 80 Böller"
+    },
+    {
+      "label": "Böller",
+      "value": "80",
+      "unit": "Böller",
+      "quote": "Ca. 365 Schuss allein in Batterien und Verbund, plus 80 Böller"
+    },
+    {
+      "label": "Preis für Candy Mountain und Superböller",
+      "value": "27",
+      "unit": "€",
+      "quote": "Candy Mountain und Superböller sind zusammen etwa ein Drittel des Budgets, also zwei Artikel gegen 27"
+    },
+    {
+      "label": "Preis pro Schuss Albert-Mini-Batterien",
+      "value": "0,47",
+      "unit": "€",
+      "quote": "Preis pro Schuss: Die Albert-Mini-Batterien liegen bei ca. 0,47 € pro Schuss"
+    },
+    {
+      "label": "Preis pro Schuss Candy Mountain",
+      "value": "0,84",
+      "unit": "€",
+      "quote": "Candy Mountain kostet ca. 0,84 € pro Schuss"
+    },
+    {
+      "label": "Preis pro Schuss Hysteria",
+      "value": "1,29",
+      "unit": "€",
+      "quote": "Hysteria ist mit ca. 1,29 € pro Schuss die teuerste mittlere Batterie"
+    }
+  ]
+}

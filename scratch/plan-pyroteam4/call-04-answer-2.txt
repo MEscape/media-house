@@ -1,0 +1,166 @@
+{
+ "promise": "Wir checken 37 Packungen für 505,75 Euro im Warenkorb gegen 500 Euro Guthaben und entscheiden live, was bleibt.",
+ "stakes": "Wer das Video verpasst, erfährt nicht, ob der Rabattcode 5MESCYT das Budget rettet oder 5,73 Euro übrig bleiben.",
+ "central_question": "Reicht das Guthaben am Ende für den gesamten Warenkorb?",
+ "mechanic": "Ein sichtbarer Budget-Balken zählt von 505,75 Euro runter und bei jedem Posten fragen wir: Passt das noch rein?",
+ "payoff": "Am Ende bleiben genau 5,73 Euro offener Betrag stehen.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Albert Candy Mountain"
+   ],
+   "question": "Reicht der Rabattcode für den vollen Warenkorb?",
+   "reveal": "Wir haben 37 Packungen für 505,75 Euro im Warenkorb und nur 500 Euro Guthaben.",
+   "emotion": "neugier",
+   "intensity": 5,
+   "opens": [
+    "L1: Reicht das Guthaben am Ende für den gesamten Warenkorb?"
+   ],
+   "closes": [],
+   "bridge": "Dafür schauen wir uns jetzt die harten Regeln und das Startbudget an."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Funke Superböller 2 Tiger Bomb \"Schinken\""
+   ],
+   "question": "Wie viel Geld haben wir netto vor Abzug im System?",
+   "reveal": "Netto-Artikelsumme vor Rabatt liegt bei 447 €.",
+   "emotion": "ernst",
+   "intensity": 3,
+   "opens": [
+    "L2: Wie schlägt sich der Rabatt im System nieder?"
+   ],
+   "closes": [],
+   "bridge": "Jetzt rollen wir den ersten dicken Posten aus dem Warenkorb auf."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Albert Candy Mountain"
+   ],
+   "question": "Passt das Ding noch ins Budget rein?",
+   "reveal": "Albert Candy Mountain liefert 100 Schuss als Verbund für 84,00 €.",
+   "emotion": "spannung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Direkt danach knallt der nächste schwere Brocken rein."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Funke Superböller 2 Tiger Bomb \"Schinken\""
+   ],
+   "question": "Wie viele Böller stecken in dem Schinken?",
+   "reveal": "Funke Superböller 2 Tiger Bomb \"Schinken\" bringt 80 Böller für 62,98 €.",
+   "emotion": "überraschung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Im Schnelldurchlauf jagen wir jetzt die mittleren Batterien durch."
+  },
+  {
+   "scene_id": "S05",
+   "function": "comparison",
+   "covers": [
+    "Funke Honey Badger 5er",
+    "Funke Blauer Berber 20er",
+    "Argento Marina",
+    "Argento Nobile",
+    "Smaragd",
+    "Agathia",
+    "Mephisto",
+    "Argento Harlekin",
+    "Orchid",
+    "Hysteria",
+    "Medusa",
+    "Veronica",
+    "Albert Cosmic Chicken",
+    "Blackboxx Nexus"
+   ],
+   "question": "Welche Batterien schießen am sparsamsten?",
+   "reveal": "Hysteria ist mit ca. 1,29 € pro Schuss die teuerste mittlere Batterie im Mittelfeld.",
+   "emotion": "skeskis",
+   "intensity": 3,
+   "opens": [
+    "L3: Welche Artikel sind die echten Preisfallen?"
+   ],
+   "closes": [],
+   "bridge": "Ein Hinweis vorab: Für einige Posten fehlen im System schlicht die Daten."
+  },
+  {
+   "scene_id": "S06",
+   "function": "callback",
+   "covers": [
+    "Albert Alpha",
+    "Aeon",
+    "Aidos",
+    "Asoka"
+   ],
+   "question": "Was kosten uns die günstigen Mini-Batterien pro Schuss?",
+   "reveal": "Albert Alpha, Aeon, Aidos und Asoka liegen bei ca. 0,47 € pro Schuss.",
+   "emotion": "erleichterung",
+   "intensity": 2,
+   "opens": [],
+   "closes": [
+    "L3"
+   ],
+   "bridge": "Jetzt kommen noch die restlichen Effekte und Spaßmacher in den Korb."
+  },
+  {
+   "scene_id": "S07",
+   "function": "pick",
+   "covers": [
+    "Argento Titanball groß 3er",
+    "Argento Shellrockets 38 mm",
+    "Blackboxx Pyrodrohne",
+    "Pyroland Schrreckschrauben",
+    "Pyroland Crackling Beam",
+    "Lesli Tweet Tweet Boom!",
+    "Argento Rauchbombe Pink",
+    "Blackboxx Tape Match"
+   ],
+   "question": "Welche Kleinteile packen wir noch dazu?",
+   "reveal": "Argento Titanball groß 3er und Blackboxx Tape Match füllen den Rest.",
+   "emotion": "humor",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Zeit für die Abrechnung an der Kasse."
+  },
+  {
+   "scene_id": "S08",
+   "function": "cta",
+   "covers": [],
+   "question": "Wie sieht die Zwischensumme nach Steuern aus?",
+   "reveal": "Zwischensumme netto 424,98 € plus 80,77 € USt. ergeben 505,75 € Gesamtbetrag.",
+   "emotion": "skepsis",
+   "intensity": 4,
+   "opens": [],
+   "closes": [
+    "L2"
+   ],
+   "bridge": "Jetzt greift der Rettungsanker in letzter Sekunde."
+  },
+  {
+   "scene_id": "S09",
+   "function": "outro",
+   "covers": [],
+   "question": "Was bleibt am Ende vom Budget übrig?",
+   "reveal": "Mit Rabattcode 5MESCYT bleiben genau 5,73 € offener Betrag übrig.",
+   "emotion": "stolz",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": ""
+  }
+ ]
+}

@@ -1,0 +1,170 @@
+{
+ "promise": "Wir checken live im Checkout 37 Packungen für 505,75 Euro gegen 500 Euro Guthaben und retten den Kauf mit dem Rabattcode 5MESCYT.",
+ "stakes": "Wer jetzt nicht genau rechnet, zahlt drauf oder fliegt am Ende raus.",
+ "central_question": "Reicht das Guthaben am Ende für den gesamten Warenkorb?",
+ "mechanic": "Ein Budget-Balken zählt von 505,75 Euro brutto live runter, begleitet von der ständigen Frage passt das noch rein.",
+ "payoff": "Am Ende bleiben exakt 5,73 Euro offen und der Kassensturz sitzt.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Albert Candy Mountain",
+    "Funke Superböller 2 Tiger Bomb \"Schinken\""
+   ],
+   "question": "Reicht das Budget für den fetten Warenkorb?",
+   "reveal": "Meine Freunde, ich habe 37 Packungen im Warenkorb für 505,75 Euro brutto, aber nur 500,00 Euro Guthaben auf dem Konto – reicht der Rabattcode noch?",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [
+    "L1: Reicht das Guthaben für alle 37 Packungen?"
+   ],
+   "closes": [],
+   "bridge": "Seht selbst, wie wir das Ding jetzt durchrechnen."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Werbung"
+   ],
+   "question": "Was gilt für den Einkauf und die Regeln?",
+   "reveal": "Werbung. Der Verkauf ist streng vom 29. bis zum 31.12. erlaubt und abgebrannt wird nur am 31.12. und 1.1.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [
+    "L2: Halten die harten Fakten dem Kassensturz stand?"
+   ],
+   "closes": [],
+   "bridge": "Jetzt packen wir die Posten aus und schauen, was der Warenkorb hergibt."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Albert Candy Mountain",
+    "Funke Superböller 2 Tiger Bomb \"Schinken\""
+   ],
+   "question": "Was kosten die beiden dicksten Brocken im Warenkorb?",
+   "reveal": "Albert Candy Mountain mit 100 Schuss für 84,00 € und der Funke Superböller 2 Tiger Bomb Schinken mit 80 Böllern für 62,98 € fressen ein Drittel des Budgets.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [
+    "L3: Schlagen diese beiden Posten unser ganzes Budget?"
+   ],
+   "closes": [],
+   "bridge": "Schauen wir uns die mittleren Batterien im Schnelldurchlauf an."
+  },
+  {
+   "scene_id": "S04",
+   "function": "comparison",
+   "covers": [
+    "Funke Honey Badger 5er",
+    "Funke Blauer Berber 20er",
+    "Argento Titanball groß 3er",
+    "Argento Marina",
+    "Argento Nobile",
+    "Smaragd",
+    "Agathia",
+    "Mephisto",
+    "Argento Harlekin",
+    "Orchid",
+    "Hysteria",
+    "Medusa",
+    "Veronica",
+    "Albert Cosmic Chicken",
+    "Blackboxx Nexus"
+   ],
+   "question": "Wie schlagen sich die mittleren Batterien und Böller im direkten Vergleich?",
+   "reveal": "Hysteria ist mit ca. 1,29 € pro Schuss die teuerste mittlere Batterie, während Argento Harlekin, Orchid, Argento Rauchbombe Pink und Blackboxx Tape Match ohne genaue Daten dastehen.",
+   "emotion": "überraschung",
+   "intensity": 4,
+   "opens": [
+    "L4: Welche dieser Batterien wird zur echten Budgetfalle?"
+   ],
+   "closes": [],
+   "bridge": "Weiter geht es mit den günstigen Mini-Batterien im direkten Preis-Check."
+  },
+  {
+   "scene_id": "S05",
+   "function": "pick",
+   "covers": [
+    "Albert Alpha",
+    "Aeon",
+    "Aidos",
+    "Asoka"
+   ],
+   "question": "Was kosten die günstigen Mini-Batterien im Schnitt?",
+   "reveal": "Albert Alpha, Aeon, Aidos und Asoka kommen mit je 7 Schuss und liegen bei ca. 0,47 € pro Schuss.",
+   "emotion": "erleichterung",
+   "intensity": 3,
+   "opens": [
+    "L5: Retten uns die Mini-Batterien die Bilanz?"
+   ],
+   "closes": [],
+   "bridge": "Zum Schluss noch der Kleinkram, bevor die Rechnung kommt."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Argento Shellrockets 38 mm",
+    "Blackboxx Pyrodrohne",
+    "Pyroland Schrreckschrauben",
+    "Pyroland Crackling Beam",
+    "Lesli Tweet Tweet Boom!",
+    "Argento Rauchbombe Pink",
+    "Blackboxx Tape Match"
+   ],
+   "question": "Was machen die restlichen Effekte und das Zubehör im Warenkorb?",
+   "reveal": "Raketen, Pyrodrohne, Schrreckschrauben, Crackling Beam, Tweet Tweet Boom, Rauchbombe und Tape Match runden die 37 Packungen ab.",
+   "emotion": "humor",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt wird abgerechnet."
+  },
+  {
+   "scene_id": "S07",
+   "function": "callback",
+   "covers": [],
+   "question": "Wie sieht die finale Rechnung nach Abzug des Rabatts aus?",
+   "reveal": "Die Netto-Artikelsumme vor Rabatt liegt bei ca. 447,00 €, der Rabattcode 5MESCYT zieht 5 Prozent ab, plus 80,77 € USt. (19 %) ergeben 505,75 € Gesamtbetrag inkl. Steuern.",
+   "emotion": "spannung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "bridge": "Das Fazit zum offenen Betrag."
+  },
+  {
+   "scene_id": "S08",
+   "function": "cta",
+   "covers": [],
+   "question": "Was bleibt am Ende vom Budget übrig?",
+   "reveal": "Mit 500,00 € Guthaben im Warenkorb bleiben am Ende exakt 5,73 € offen, und für Teil 2 holen wir die Kartons in Grevenbroich ab.",
+   "emotion": "stolz",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Abonnieren, liken und Schwarzpulver inhalieren, meine Freunde."
+  },
+  {
+   "scene_id": "S09",
+   "function": "outro",
+   "covers": [],
+   "question": "Welche Catchphrase beendet dieses Video?",
+   "reveal": "abonnieren, liken und Schwarzpulver inhalieren",
+   "emotion": "erleichterung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+[
+  {
+    "concept_id": "llm-1",
+    "logline": "Ein harter Budget-Check: 500 Euro Guthaben gegen 505,75 Euro Warenkorb – live beim Checkout entscheiden, was bleibt und was fliegt, mit Rabattcode-Rettung in letzter Sekunde.  ",
+    "hook": "Meine Freunde, ich habe 37 Packungen im Warenkorb für 505 Euro, aber nur 500 Euro Guthaben auf dem Konto – reicht der Rabattcode noch?  ",
+    "red_thread": "Ein sichtbarer Budget-Balken zählt von 505,75 Euro runter. Jede Kategorie ist ein Entscheidungsmoment: Passt der Verbund noch rein? Schaffe ich die 80 Böller dazu? Der Rabattcode 5MESCYT wird zum Zünglein an der Waage. Am Ende steht der offene Betrag von 5,73 Euro.  ",
+    "retention": [
+      "Budget-Counter: Laufender Stand netto/brutto nach jedem Block",
+      "Entscheidungs-Frage: \"Passt das noch rein?\" vor jedem Großposten",
+      "Rabattcode-Moment: Live-Einlösung als Cliffhanger vor Checkout"
+    ],
+    "callback": "In Teil 2 Abholung in Grevenbroich: Wiegen die Kartons so viel wie der Preis auf dem Bildschirm?  ",
+    "why_you": "Deine Community vertraut auf echte Zahlen am Bildschirm, nicht auf geschönte Hauls. Du machst den Checkout zum Spannungsmoment.  ",
+    "evidence": [
+      "rule:seed.hook.first_five_seconds",
+      "video:9etWVDZnyOs",
+      "rule:seed.structure.outro_catchphrase"
+    ],
+    "titles": [
+      "500 € Guthaben vs. 505 € Warenkorb: Reicht es für 37 Packungen?",
+      "Ich bestelle 365 Schuss + 80 Böller: Der Budget-Check live",
+      "Silvester-Haul: 29 Artikel, ein Rabattcode, 5,73 € Rest"
+    ]
+  },
+  {
+    "concept_id": "llm-2",
+    "logline": "Der Warenkorb als Show-Setlist: Vom ersten Böller-Opener über den Mini-Batterien-Buildup bis zum großen Verbund-Finale – jeder der 29 Artikel hat seinen festen Platz im Silvester-Drehbuch.  ",
+    "hook": "Meine Freunde, dieser Warenkorb ist keine Bestellung, das ist der Ablaufplan für Silvester – Opener, Buildup, Finale Candy Mountain.  ",
+    "red_thread": "Drei Akte strukturieren das Video. Akt 1: Böller & Effekte (Opener) – 80 Schuss Funke plus Spaßartikel. Akt 2: Mittlere Batterien (Buildup) – 14 Packungen von Smaragd bis Hysteria. Akt 3: Große Batterien & Verbund (Finale) – Marina, Nobile, Candy Mountain. Jeder Akt endet mit einem Setlist-Check: Zeit, Effekt, Budget.  ",
+    "retention": [
+      "Akt-Zähler: Opener, Buildup, Finale als visuelle Leiter",
+      "Neugier-Lücke: \"Was kommt nach den Minis?\" vor jedem Akt-Wechsel",
+      "Finale-Entscheidung: Reicht der Verbund für den großen Knall?"
+    ],
+    "callback": "Teil 2 Unboxing: Prüfen wir, ob die Verpackung hält, was der Plan verspricht – Schachtel für Schachtel.  ",
+    "why_you": "Du erzählst Feuerwerk wie einen Film, nicht wie einen Katalog. Deine Zuschauer kaufen nach Dramaturgie, nicht nach Liste.  ",
+    "evidence": [
+      "video:t_BTkcPy5sw",
+      "rule:seed.voice.scene_names_plain",
+      "rule:seed.voice.spoken_short"
+    ],
+    "titles": [
+      "Der perfekte Silvester-Ablaufplan: 29 Artikel, 1 Finale",
+      "Von Böller bis Verbund: Meine Show-Setlist für 500 €",
+      "Silvester-Warenkorb als Drehbuch: Opener, Buildup, Candy Mountain"
+    ]
+  },
+  {
+    "concept_id": "det-1",
+    "logline": "Ein Countdown durch 28 Produkte von Pyroteam-Store, von der letzten Wahl bis zum Favoriten.",
+    "hook": "{AUFHAENGER_HOOK}",
+    "red_thread": "Roter Faden: Countdown. Aufhänger aus deinem Alltag (dein eigener Einstieg (noch offen)): {AUFHAENGER}",
+    "retention": [
+      "Zähler: Platz 28 bis Platz 1",
+      "Leiter: jedes Produkt legt eine Stufe drauf"
+    ],
+    "callback": "Der letzte Platz ist der Anfang: der Favorit kommt zuerst als Frage zurück.",
+    "why_you": "Nutzt dein Muster „claim_hook“ (Ein klares Versprechen in einem Satz (ca. 25 s): „Diese zehn Feuerwerksartikel dürfen an Silvester auf keinen Fall fehlen“.) und dein eigener Einstieg (noch offen).",
+    "evidence": [
+      "video:t_BTkcPy5sw",
+      "video:d2ChnPz3FRg",
+      "video:bw7fkdSK1Vk"
+    ],
+    "titles": [
+      "Pyroteam-Store: 28 Produkte im Überblick",
+      "Das gibt es bei Pyroteam-Store: 28 Artikel (Countdown)",
+      "28 Produkte, ein Favorit. abonnieren"
+    ]
+  }
+]
