@@ -97,12 +97,39 @@ class FakeItem:
         self.markers: dict[int, dict[str, Any]] = {}
         self.linked: set[str] = set()
         self.timeline: FakeTimeline | None = None
+        self.name: str | None = None
+        self.color = ""
 
     def GetUniqueId(self) -> str:  # noqa: N802
         return self.uid
 
     def GetName(self) -> str:  # noqa: N802
-        return self.clip.GetName()
+        return self.name if self.name is not None else self.clip.GetName()
+
+    def SetName(self, name: str) -> bool:  # noqa: N802
+        # Measured on Resolve Studio 21.1: a name with ':' or '/' is refused, the old name stays.
+        if any(c in name for c in ":/\\"):
+            return False
+        self.name = name
+        return True
+
+    def GetClipColor(self) -> str:  # noqa: N802
+        return self.color
+
+    def SetClipColor(self, color: str) -> bool:  # noqa: N802
+        self.color = color
+        return True
+
+    def GetLinkedItems(self) -> list["FakeItem"]:  # noqa: N802
+        if self.timeline is None:
+            return []
+        return [
+            i
+            for lanes in self.timeline.tracks.values()
+            for lane in lanes
+            for i in lane
+            if i.uid in self.linked
+        ]
 
     def GetStart(self) -> int:  # noqa: N802
         assert self.timeline is not None
@@ -163,6 +190,7 @@ class FakeTimeline:
             "subtitle": [],
         }
         self.track_names: dict[tuple[str, int], str] = {}
+        self.locked: set[tuple[str, int]] = set()
         self.markers: dict[int, dict[str, Any]] = {}
 
     def GetName(self) -> str:  # noqa: N802
@@ -205,8 +233,15 @@ class FakeTimeline:
     def GetIsTrackEnabled(self, kind: str, index: int) -> bool:  # noqa: N802
         return True
 
+    def SetTrackLock(self, kind: str, index: int, locked: bool) -> bool:  # noqa: N802
+        # Measured on Resolve Studio 21.1: the call answers True on any page but only takes effect
+        # on the Edit page.
+        if self.project.resolve.page == "edit":
+            (self.locked.add if locked else self.locked.discard)((kind, index))
+        return True
+
     def GetIsTrackLocked(self, kind: str, index: int) -> bool:  # noqa: N802
-        return False
+        return (kind, index) in self.locked
 
     def GetItemListInTrack(self, kind: str, index: int) -> list[FakeItem]:  # noqa: N802
         lanes = self.tracks[kind]
@@ -313,8 +348,8 @@ class FakePool:
             kind = "video" if info.get("mediaType", 1) == 1 else "audio"
             lanes = timeline.tracks[kind]
             index = int(info.get("trackIndex", 1))
-            if not 0 < index <= len(lanes):
-                continue
+            if not 0 < index <= len(lanes) or (kind, index) in timeline.locked:
+                continue  # no such track, or a locked one: nothing is placed
             start = int(info["recordFrame"]) - timeline.start_frame
             last = int(info["endFrame"]) + (1 if self.project.resolve.end_inclusive else 0)
             duration = last - int(info["startFrame"])
@@ -537,6 +572,7 @@ class FakeResolve:
         self.alive = True
         self.placed = 0
         self.stopped = 0
+        self.page = "deliver"
         #: Resolve goes away once this many clips were placed (a crash in the middle of a run).
         self.die_after: int | None = None
         self.manager = FakeManager(self)
@@ -561,6 +597,15 @@ class FakeResolve:
     def GetProjectManager(self) -> FakeManager:  # noqa: N802
         self._live()
         return self.manager
+
+    def OpenPage(self, page: str) -> bool:  # noqa: N802
+        self._live()
+        self.page = page
+        return True
+
+    def GetCurrentPage(self) -> str:  # noqa: N802
+        self._live()
+        return self.page
 
     # --- what a person does in Resolve ---
     def human_item(self, element_tag: str, project: FakeProject) -> FakeItem:

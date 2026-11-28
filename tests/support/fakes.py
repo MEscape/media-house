@@ -101,3 +101,42 @@ class ImmediateJobScheduler:
 
     def shutdown(self, *, timeout: float) -> None:
         return None
+
+
+class HeldDeliveryScheduler:
+    """Finish work now, then deliver its captured result in the order chosen by a test."""
+
+    def __init__(self) -> None:
+        self.pending: list[Callable[[], None]] = []
+        self._errors = ErrorHandler()
+        self._serial = 0
+
+    def submit[T](
+        self,
+        name: str,
+        work: Callable[[JobContext], T],
+        *,
+        callbacks: JobCallbacks[T] | None = None,
+    ) -> JobHandle[T]:
+        self._serial += 1
+        handle: JobHandle[T] = JobHandle(str(self._serial), name, CancellationToken())
+        handle.mark_running()
+        try:
+            outcome: JobOutcome[T] = JobOutcome(
+                JobState.SUCCEEDED, value=work(JobContext.detached())
+            )
+        except OperationCancelledError:
+            outcome = JobOutcome(JobState.CANCELLED)
+        except Exception as exc:  # noqa: BLE001 - mirrors the scheduler's exception boundary
+            outcome = JobOutcome(JobState.FAILED, error=self._errors.handle(exc))
+        handle.complete(outcome)
+
+        def deliver() -> None:
+            if callbacks and callbacks.on_finished:
+                callbacks.on_finished(handle, outcome)
+
+        self.pending.append(deliver)
+        return handle
+
+    def shutdown(self, *, timeout: float) -> None:
+        return None
