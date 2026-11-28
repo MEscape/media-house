@@ -22,6 +22,8 @@ from media_house.modules.media_library.application.contracts import (
     JsonValue,
     MediaAssetDto,
     MediaLibrary,
+    MediaQuery,
+    MediaType,
 )
 from media_house.modules.thumbnail_design.application.advisor import ThumbnailAdvisorSlot
 from media_house.modules.thumbnail_design.application.inputs import (
@@ -35,7 +37,12 @@ from media_house.modules.thumbnail_design.application.inputs import (
 )
 from media_house.modules.thumbnail_design.application.ports import StudioRenderer, StudioScene
 from media_house.modules.thumbnail_design.application.reaction_library import ReactionLibrary
-from media_house.modules.thumbnail_design.domain.composer import compose
+from media_house.modules.thumbnail_design.application.studio_plates import StudioPlates
+from media_house.modules.thumbnail_design.domain.composer import (
+    COMPOSER_VERSION,
+    LayerKind,
+    compose,
+)
 from media_house.modules.thumbnail_design.domain.concepts import (
     CaptionAdvice,
     Concept,
@@ -43,6 +50,7 @@ from media_house.modules.thumbnail_design.domain.concepts import (
     VideoIdea,
     propose_concepts,
     refine,
+    unsupported_words,
     variations,
 )
 from media_house.modules.thumbnail_design.domain.design import (
@@ -57,6 +65,7 @@ from media_house.modules.thumbnail_design.domain.formats import (
     ThumbnailFormat,
     detect_format,
 )
+from media_house.modules.thumbnail_design.domain.qc import Box
 from media_house.modules.thumbnail_design.domain.reaction_library import ReactionInfo
 from media_house.modules.thumbnail_design.domain.scoring import ScoreCard, score
 from media_house.modules.visual_asset_generation.application.contracts import (
@@ -74,6 +83,10 @@ from media_house.shared.filesystem import AppPaths
 OPERATION: Final = "thumbnail_studio"
 VERSION: Final = 1
 PREVIEW_WIDTH: Final = 480
+#: A rendered thumbnail saved as a look to reuse (its ``preset_name`` metadata names it).
+PRESET_TAG: Final = "thumbnail_preset"
+#: The owner's own element pictures (stickers, emojis, arrows) for the studio.
+ELEMENT_TAG: Final = "thumbnail_element"
 
 type StudioError = InputError
 
@@ -94,6 +107,21 @@ class RenderedDesign:
     score: ScoreCard | None
     created: bool
     notes: tuple[str, ...] = field(default_factory=tuple)
+    #: Where each layer landed (master pixels, by layer name, plus ``text``): the canvas handles.
+    boxes: dict[str, Box] = field(default_factory=dict)
+    #: Measured facts of the finished picture (the review team reads these).
+    measures: dict[str, float] = field(default_factory=dict)
+    #: Cap height of the words in master pixels.
+    text_px: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class Preset:
+    """A saved look: a rendered studio thumbnail the owner named (its design is the look)."""
+
+    asset_id: str
+    name: str
+    path: Path | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,7 +169,9 @@ class ThumbnailStudioService:
         renderer: StudioRenderer,
         reactions: ReactionLibrary,
         advisors: ThumbnailAdvisorSlot,
+        plates: StudioPlates | None = None,
     ) -> None:
+        self._plates = plates
         self._library = library
         self._paths = paths
         self._clock = clock
@@ -169,7 +199,9 @@ class ThumbnailStudioService:
                     "format": fmt.value,
                     "price": idea.price,
                     "rules": (
-                        "German, ALL CAPS fine, 1-2 lines, at most 3 words and 14 characters per "
+                        "German, ALL CAPS fine, prefer ONE line of 1-2 words, never more than "
+                        "3 words "
+                        "in total, at most 14 characters per "
                         "line, only claims the title supports, accent = the one word to colour"
                     ),
                     "concepts": [
@@ -200,6 +232,9 @@ class ThumbnailStudioService:
         fmt = idea.format or detect_format(idea.title, idea.description).format
         ctx.progress.report(0, 4, "Thinking about the video")
         advice = self._advice(idea, fmt)
+        if idea.plate_id is None and self._plates is not None:
+            ctx.progress.report(0, 4, "Background plate")
+            idea = replace(idea, plate_id=self._plates.plate_for(fmt, ctx))
         try:
             guess, concepts = propose_concepts(idea, infos, advice)
         except InvariantViolation as exc:
@@ -213,7 +248,15 @@ class ThumbnailStudioService:
             )
             if isinstance(rendered, Err):
                 return rendered
-            results.append(ConceptResult(concept, rendered.value))
+            done_design = rendered.value
+            caption = concept.design.caption
+            if idea.caption is None and caption is not None:  # the owner's own words pass
+                claims = unsupported_words(caption, f"{idea.title} {idea.description}")
+                if claims:
+                    check = "Check the words: " + ", ".join(f"“{w}”" for w in claims)
+                    check += " not in the title. Only keep them if the video shows it."
+                    done_design = replace(done_design, notes=(check, *done_design.notes))
+            results.append(ConceptResult(concept, done_design))
         ctx.progress.report(4, 4, "Concepts ready")
         return Ok(Proposal(guess, tuple(results), "ai" if advice else "title"))
 
@@ -246,6 +289,7 @@ class ThumbnailStudioService:
             "style": look.style_fingerprint,
             "font": look.font_sha,
             "renderer": dict(self._renderer.identity()),
+            "composer": COMPOSER_VERSION,
         }
         fingerprint = self._library.fingerprint(source.value.id, OPERATION, config, VERSION)
         if isinstance(fingerprint, Err):
@@ -273,13 +317,15 @@ class ThumbnailStudioService:
             if isinstance(path, Err):
                 return path
             files[asset_id] = path.value
-        for asset_id, role in ((design.logo_id, "logo"), (design.plate_id, "plate")):
+        plain = [(design.logo_id, "logo"), (design.plate_id, "plate"), (design.page_id, "page")]
+        plain += [(s, "sticker") for s in design.stickers]
+        for asset_id, role in plain:
             if asset_id is None:
                 continue
-            plain = self._files.picture(role, asset_id, ctx)
-            if isinstance(plain, Err):
-                return plain
-            files[asset_id] = plain.value
+            picture = self._files.picture(role, asset_id, ctx)
+            if isinstance(picture, Err):
+                return picture
+            files[asset_id] = picture.value
         return Ok(files)
 
     def _draw(
@@ -335,6 +381,8 @@ class ThumbnailStudioService:
                     "score": card.to_json(),
                     "notes": list(composition.notes),
                     "measures": {k: round(v, 4) for k, v in report.measures.items()},
+                    "boxes": {k: list(v) for k, v in report.boxes.items()},
+                    "text_px": report.text_px,
                 },
             )
         if isinstance(registered, Err):
@@ -350,6 +398,9 @@ class ThumbnailStudioService:
                 score=card,
                 created=registered.value.created,
                 notes=composition.notes,
+                boxes=dict(report.boxes),
+                measures={k: round(v, 4) for k, v in report.measures.items()},
+                text_px=report.text_px,
             )
         )
 
@@ -366,6 +417,9 @@ class ThumbnailStudioService:
             score=card,
             created=False,
             notes=tuple(str(n) for n in notes) if isinstance(notes, list) else (),
+            boxes=_stored_boxes(asset.metadata.get("boxes"), design),
+            measures=_stored_measures(asset.metadata.get("measures")),
+            text_px=int(px) if isinstance(px := asset.metadata.get("text_px"), int) else 0,
         )
 
     # --- refinement and variations -------------------------------------------------------------
@@ -423,6 +477,73 @@ class ThumbnailStudioService:
         except (InvariantViolation, ValueError, KeyError):
             return None
 
+    # --- presets (saved looks) and the owner's own elements: library tags, no own storage ------
+
+    def presets(self) -> tuple[Preset, ...]:
+        found = self._library.search(
+            MediaQuery(tags=frozenset({PRESET_TAG}), page_size=MediaQuery.MAX_PAGE_SIZE)
+        ).items
+        out = []
+        for a in found:
+            local = self._library.local_path(a.id)
+            name = a.metadata.get("preset_name")
+            out.append(
+                Preset(
+                    a.id,
+                    str(name) if isinstance(name, str) and name else a.display_name,
+                    local.value if isinstance(local, Ok) else None,
+                )
+            )
+        return tuple(sorted(out, key=lambda p: p.name.casefold()))
+
+    def save_preset(self, asset_id: str, name: str) -> Result[Preset, StudioError]:
+        """Keep a rendered thumbnail's look under a name (the picture carries the design)."""
+        name = " ".join(name.split())[:60]
+        if not name:
+            return Err(NothingToShow("Give the preset a name."))
+        if self.reopen(asset_id) is None:
+            return Err(NothingToShow("Only a Thumbnail Studio picture can become a preset."))
+        tagged = self._library.add_tags(asset_id, (PRESET_TAG,))
+        if isinstance(tagged, Err):
+            return tagged
+        named = self._library.update_metadata(asset_id, {"preset_name": name})
+        if isinstance(named, Err):
+            return named
+        local = self._library.local_path(asset_id)
+        return Ok(Preset(asset_id, name, local.value if isinstance(local, Ok) else None))
+
+    def delete_preset(self, asset_id: str) -> Result[None, StudioError]:
+        """Forget the preset; the picture itself stays in the library."""
+        removed = self._library.remove_tags(asset_id, (PRESET_TAG,))
+        return removed if isinstance(removed, Err) else Ok(None)
+
+    def apply_preset(
+        self, design: ThumbnailDesign, preset_id: str
+    ) -> Result[tuple[ThumbnailDesign, str], StudioError]:
+        preset = self.reopen(preset_id)
+        if preset is None:
+            return Err(NothingToShow("That preset's picture no longer carries a design."))
+        return Ok((design.take_look(preset), "Look taken from the preset."))
+
+    def elements(self) -> tuple[MediaAssetDto, ...]:
+        """The owner's own element pictures, newest first."""
+        return tuple(
+            self._library.search(
+                MediaQuery(
+                    media_types=frozenset({MediaType.IMAGE}),
+                    tags=frozenset({ELEMENT_TAG}),
+                    page_size=MediaQuery.MAX_PAGE_SIZE,
+                )
+            ).items
+        )
+
+    def add_element(self, path: Path) -> Result[MediaAssetDto, StudioError]:
+        """Import a picture (PNG with transparency works best) into the element collection."""
+        imported = self._library.import_file(path)
+        if isinstance(imported, Err):
+            return imported
+        return self._library.add_tags(imported.value.asset.id, (ELEMENT_TAG,))
+
     # --- reference thumbnails ------------------------------------------------------------------
 
     def read_reference(
@@ -452,6 +573,30 @@ class ThumbnailStudioService:
                 notes=tuple(str(n) for n in notes)[:4] if isinstance(notes, list) else (),
             )
         )
+
+
+def _stored_measures(raw: JsonValue) -> dict[str, float]:
+    if not isinstance(raw, dict):
+        return {}
+    return {k: float(v) for k, v in raw.items() if isinstance(v, (int, float))}
+
+
+def _stored_boxes(raw: JsonValue, design: ThumbnailDesign) -> dict[str, Box]:
+    """The drawn boxes kept with the picture; older pictures fall back to the layout's boxes."""
+    if isinstance(raw, dict):
+        out: dict[str, Box] = {}
+        for name, v in raw.items():
+            n = [x for x in v if isinstance(x, int)] if isinstance(v, list) else []
+            if len(n) == 4:
+                out[name] = (n[0], n[1], n[2], n[3])
+        return out
+    comp = compose(design)
+    out = {
+        layer.name: layer.box.box() for layer in comp.layers if layer.kind is not LayerKind.SPARKS
+    }
+    if comp.text_box is not None:
+        out["text"] = comp.text_box.box()
+    return out
 
 
 def apply_reference(

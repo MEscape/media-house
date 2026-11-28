@@ -58,8 +58,19 @@ from media_house.modules.thumbnail_design.application.reactions import (
     REACTION_TAG,
     ReactionCandidate,
 )
+from media_house.modules.thumbnail_design.application.review import (
+    BENCHMARK_TAG,
+    Focus,
+    Iteration,
+    RefinementRun,
+    ReviewContext,
+    ReviewOptions,
+    ThumbnailReviewService,
+    reference_focus,
+)
 from media_house.modules.thumbnail_design.application.studio import (
     ConceptResult,
+    Preset,
     Proposal,
     ReferenceInfluence,
     ReferenceReading,
@@ -68,6 +79,7 @@ from media_house.modules.thumbnail_design.application.studio import (
     ThumbnailStudioService,
     apply_reference,
 )
+from media_house.modules.thumbnail_design.application.studio_plates import studio_plate_tag
 from media_house.modules.thumbnail_design.domain.brief import (
     MAX_CHARS_PER_LINE,
     MAX_LINES,
@@ -119,6 +131,24 @@ from media_house.modules.thumbnail_design.domain.reaction_library import (
     ReactionStatus,
 )
 from media_house.modules.thumbnail_design.domain.reactions import ReactionMoment
+from media_house.modules.thumbnail_design.domain.review import (
+    BAND_LABELS,
+    DIMENSION_LABELS,
+    FIX_LABELS,
+    REVIEWER_LABELS,
+    AgentReview,
+    Band,
+    ComparisonRow,
+    Dimension,
+    DimensionScore,
+    Fix,
+    MergedIssue,
+    PlannedFix,
+    QualityReview,
+    Reviewer,
+)
+from media_house.modules.thumbnail_design.domain.review import Issue as ReviewIssue
+from media_house.modules.thumbnail_design.domain.review import Severity as ReviewSeverity
 from media_house.modules.thumbnail_design.domain.scoring import DISCLAIMER, Category, ScoreCard
 from media_house.modules.visual_asset_generation.application.contracts import FrameError
 from media_house.shared.concurrency import JobContext
@@ -150,7 +180,11 @@ class ThumbnailExporter(Protocol):
 
 
 __all__ = [
+    "BAND_LABELS",
+    "BENCHMARK_TAG",
+    "DIMENSION_LABELS",
     "DISCLAIMER",
+    "FIX_LABELS",
     "MAX_CAPTION_LINES",
     "MAX_CHARS_PER_LINE",
     "MAX_DESIGN_PRODUCTS",
@@ -161,13 +195,17 @@ __all__ = [
     "POSES",
     "REACTION_TAG",
     "REFINEMENT_LABELS",
+    "REVIEWER_LABELS",
     "STRATEGIES",
     "UPLOAD_MAX_BYTES",
     "UPLOAD_WIDTH",
     "Accent",
     "Advice",
+    "AgentReview",
+    "Band",
     "Caption",
     "Category",
+    "ComparisonRow",
     "Concealment",
     "Concept",
     "ConceptResult",
@@ -176,19 +214,28 @@ __all__ = [
     "DesignedThumbnails",
     "DesignedVariant",
     "DeviceCard",
+    "Dimension",
+    "DimensionScore",
     "Element",
     "ElementKind",
     "Emphasis",
     "Expression",
+    "Fix",
+    "Focus",
     "FormatGuess",
     "FormatStrategy",
     "Gaze",
     "GenerationOutcome",
     "Headline",
     "InputUnusable",
+    "Iteration",
+    "MergedIssue",
+    "PlannedFix",
     "PoseSpec",
+    "Preset",
     "Proposal",
     "QcIssue",
+    "QualityReview",
     "ReactionCandidate",
     "ReactionCollection",
     "ReactionEntry",
@@ -201,7 +248,13 @@ __all__ = [
     "ReferenceInfluence",
     "ReferenceReading",
     "Refinement",
+    "RefinementRun",
     "RenderedDesign",
+    "ReviewContext",
+    "ReviewIssue",
+    "ReviewOptions",
+    "ReviewSeverity",
+    "Reviewer",
     "ScoreCard",
     "Severity",
     "Side",
@@ -218,7 +271,10 @@ __all__ = [
     "ThumbnailExporter",
     "ThumbnailFailed",
     "ThumbnailFormat",
+    "ThumbnailReviewService",
     "ThumbnailStudioService",
     "VideoIdea",
     "apply_reference",
+    "reference_focus",
+    "studio_plate_tag",
 ]

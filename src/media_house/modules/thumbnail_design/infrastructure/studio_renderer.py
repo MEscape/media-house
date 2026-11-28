@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Final
 
 import numpy as np
+from numpy.typing import NDArray
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
@@ -25,7 +26,10 @@ from media_house.modules.thumbnail_design.application.ports import (
 )
 from media_house.modules.thumbnail_design.domain.composer import (
     HEIGHT,
+    MARGIN,
+    STUDIO_BAR_THICKNESS,
     TEXT_TILT,
+    TIMESTAMP_ZONE,
     WIDTH,
     Anchor,
     Composition,
@@ -44,12 +48,12 @@ Array = px.Array
 
 NAME: Final = "studio_thumbnail"
 #: Bump when the pixels change for the same design: stored thumbnails are then re-rendered.
-VERSION: Final = "1"
-_BAR_THICKNESS: Final = 44
+VERSION: Final = "9"
+_BAR_THICKNESS: Final = STUDIO_BAR_THICKNESS
 _GRID_STEP: Final = 96
 #: Italic slant of the words (x shift per y).
 _SHEAR: Final = 0.21
-_WARM_GLOW: Final = (1.0, 0.92, 0.58)
+_WARM_GLOW: Final = (1.0, 0.84, 0.42)
 _WHITE: Final = (1.0, 1.0, 1.0)
 _INK: Final = (0.035, 0.035, 0.06)
 
@@ -83,24 +87,32 @@ class StudioThumbnailRenderer:
     ) -> StudioRenderReport:
         comp = scene.composition
         c = scene.colours
-        canvas = _background(comp, c)
-        if comp.plate_ref is not None:
-            _plate(canvas, _file(scene, comp.plate_ref, "plate"), comp.focus)
+        canvas = _background(
+            comp, c, _file(scene, comp.plate_ref, "plate") if comp.plate_ref else None
+        )
         _bars(canvas, c)
         cancellation.raise_if_cancelled()
         boxes: dict[str, Box] = {}
         coverage: dict[str, Array] = {}
+        totals: dict[str, float] = {}
         for layer in comp.layers:
             cancellation.raise_if_cancelled()
             drawn = _draw_layer(canvas, layer, scene)
             if drawn is not None:
-                boxes[layer.name], coverage[layer.name] = drawn
+                boxes[layer.name], coverage[layer.name], totals[layer.name] = drawn
+            if layer.kind is LayerKind.REACTION:
+                _bars(canvas, c, left_only=True)
         text_px = 0
         if comp.caption is not None and comp.text_box is not None:
             text_px, boxes["text"], coverage["text"] = _words(
                 canvas, comp, scene, comp.caption, comp.text_box
             )
-        measures = _measure(canvas, comp, coverage)
+        head = _head_box(comp, coverage.get("reaction"))
+        if head is not None:
+            boxes["reaction:head"] = head
+        measures = _measure(canvas, comp, coverage, head)
+        measures |= _visibility(comp, coverage, totals)
+        measures |= _bar_collisions(comp, coverage, c)
         out = Image.fromarray((np.clip(canvas, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
         destination.parent.mkdir(parents=True, exist_ok=True)
         buffer = io.BytesIO()  # one write: many small writes are slow on watched disks
@@ -110,6 +122,14 @@ class StudioThumbnailRenderer:
 
     def palette(self, source: Path) -> tuple[str, ...]:
         return _palette(source)
+
+    def inspect(self, source: Path) -> dict[str, float]:
+        try:
+            with Image.open(source) as im:
+                rgb = im.convert("RGB")
+        except OSError as exc:
+            raise InputUnusable("reference", "the file cannot be read") from exc
+        return picture_stats(np.asarray(rgb, np.float32) / np.float32(255))
 
     def preview(self, source: Path, destination: Path, width: int) -> Path:
         with Image.open(source) as im:
@@ -178,44 +198,71 @@ def _up2(a: Array) -> Array:
     return np.asarray(np.repeat(np.repeat(a, 2, axis=0), 2, axis=1)[:HEIGHT, :WIDTH], np.float32)
 
 
-def _background(comp: Composition, c: Colours) -> Array:
-    """Near-black, a flat grid, and a soft blue glow behind the hero (strength ``comp.glow``)."""
+def _background(comp: Composition, c: Colours, plate: Path | None) -> Array:
+    """Black, a real fireworks plate (when there is one), the grid, and a subtle blue glow.
+
+    The plate fills the frame (no empty black void) but stays behind a darkening and the grid,
+    so the channel's "black grid + blue glow" look still reads. A warm light behind the hero
+    makes it the brightest thing in the picture.
+    """
     yy, xx = np.mgrid[0:HEIGHT:2, 0:WIDTH:2].astype(np.float32)
     fx, fy = comp.focus
-    r = np.hypot((xx - fx) / (WIDTH * 0.42), (yy - fy) / (HEIGHT * 0.62))
-    glow = _up2(np.exp(-(r**2) * 1.6).astype(np.float32) * (0.25 + 0.75 * comp.glow))
-    core = _up2(np.exp(-(r**2) * 5.0).astype(np.float32) * comp.glow)
+    r = np.hypot((xx - fx) / (WIDTH * 0.48), (yy - fy) / (HEIGHT * 0.7))
+    glow = _up2(np.exp(-(r**2) * 1.3).astype(np.float32) * (0.3 + 0.7 * comp.glow))
+    core = _up2(np.exp(-(r**2) * 4.0).astype(np.float32) * comp.glow)
     angle = np.arctan2(yy - fy, xx - fx)
     rays = _up2(
-        ((0.5 + 0.5 * np.cos(angle * 22)) ** 10 * np.clip(r / 0.5, 0, 1) * np.exp(-r * 1.2)).astype(
+        ((0.5 + 0.5 * np.cos(angle * 22)) ** 10 * np.clip(r / 0.4, 0, 1) * np.exp(-r * 1.0)).astype(
             np.float32
         )
     )
+    halo = _up2(np.exp(-(r**2) * 9.0).astype(np.float32))
     vig = np.hypot((xx - WIDTH / 2) / (WIDTH / 2), (yy - HEIGHT / 2) / (HEIGHT / 2))
-    vignette = _up2((1 - 0.55 * np.clip((vig - 0.6) / 0.8, 0, 1) ** 1.4).astype(np.float32))
-    base = np.array([0.012, 0.016, 0.03], np.float32)
+    vignette = _up2((1 - 0.35 * np.clip((vig - 0.7) / 0.8, 0, 1) ** 1.4).astype(np.float32))
+    # a deep navy, not dead black: the grid look stays dark but the set reads as lit space
+    base = np.array([0.034, 0.05, 0.105], np.float32)
     blue = np.array(px.hex_rgb(c.blue), np.float32)
     light = px.hex_rgb(c.blue_light)
-    canvas = base[None, None, :] + (blue * 0.55)[None, None, :] * glow[..., None]
-    canvas = px.screen(canvas, light, core * 0.35)
-    # faint light streaks out of the glow (the channel's speed rays, toned right down)
-    canvas = px.screen(canvas, light, rays * np.float32(0.10 * comp.glow))
-    strength = 0.07 + 0.30 * np.clip(glow, 0, 1)
+    canvas = np.broadcast_to(base, (HEIGHT, WIDTH, 3)).astype(np.float32).copy()
+    if plate is not None:
+        canvas = _with_plate(canvas, plate, comp.plate_mirror, comp.focus)
+    canvas = canvas + (blue * 0.45)[None, None, :] * glow[..., None]
+    # a strong glow (> 0.5) lifts the whole set to the reference's royal blue (the 2026-11-23
+    # "500 EUR" thumbnail: mid blue about #0A3A75 with a bright halo, dark only at the rim)
+    lift = max(0.0, comp.glow - 0.5) / 0.5
+    if lift > 0:
+        wide = _up2(np.exp(-(r**2) * 0.40).astype(np.float32))
+        royal = np.array([0.035, 0.25, 0.60], np.float32)
+        canvas = canvas + royal[None, None, :] * (wide * 0.82 * lift)[..., None]
+    canvas = px.screen(canvas, light, core * 0.30)
+    # the channel's speed rays, toned down, and a warm light right behind the hero
+    canvas = px.screen(canvas, light, rays * np.float32(0.12 * comp.glow + 0.04))
+    canvas = px.screen(canvas, (1.0, 0.93, 0.78), halo * np.float32(0.18 + 0.22 * comp.intensity))
+    strength = 0.10 + 0.30 * np.clip(glow, 0, 1)
     canvas = px.screen(canvas, (0.45, 0.62, 0.95), _grid() * strength)
     canvas *= vignette[..., None]
     return np.asarray(np.clip(canvas, 0, 1), np.float32)
 
 
-def _plate(canvas: Array, path: Path, focus: tuple[float, float]) -> None:
+def _with_plate(canvas: Array, path: Path, mirror: bool, focus: tuple[float, float]) -> Array:
+    """The plate cover-fitted, darkened, brightest behind the content, dim behind the face."""
     try:
         with Image.open(path) as im:
-            fw = np.asarray(im.convert("RGB").resize((WIDTH, HEIGHT)), np.float32) / 255
+            src = im.convert("RGB")
     except OSError as exc:
         raise InputUnusable("plate", "the file cannot be read") from exc
-    yy, xx = np.mgrid[0:HEIGHT, 0:WIDTH].astype(np.float32)
-    r = np.hypot((xx - focus[0]) / (WIDTH * 0.45), (yy - focus[1]) / (HEIGHT * 0.7))
-    mask = np.clip(1.2 - r, 0, 1) ** 1.5 * 0.85
-    canvas[:] = 1 - (1 - canvas) * (1 - fw * mask[..., None])
+    scale = max(WIDTH / src.width, HEIGHT / src.height)
+    src = src.resize(
+        (round(src.width * scale), round(src.height * scale)), Image.Resampling.BILINEAR
+    )
+    left, top = (src.width - WIDTH) // 2, (src.height - HEIGHT) // 2
+    plate = np.asarray(src.crop((left, top, left + WIDTH, top + HEIGHT)), np.float32) / 255
+    if mirror:
+        plate = plate[:, ::-1]
+    xs = np.linspace(0, 1, WIDTH, dtype=np.float32)[None, :]
+    content = xs if focus[0] >= WIDTH / 2 else 1 - xs
+    weight = (0.40 + 0.60 * np.clip((content - 0.2) / 0.5, 0, 1))[..., None]
+    return np.asarray(1 - (1 - canvas) * (1 - plate * weight * 0.95), np.float32)
 
 
 @lru_cache(maxsize=4)
@@ -239,9 +286,18 @@ def _bar_layer(light_hex: str, mid_hex: str, dark_hex: str) -> tuple[Array, Arra
     return colour, mask_all, shade
 
 
-def _bars(canvas: Array, c: Colours) -> None:
-    """The channel's silver diagonal corner bars (banner motif), behind every subject."""
+def _bars(canvas: Array, c: Colours, *, left_only: bool = False) -> None:
+    """The channel's silver diagonal corner bars (banner motif), behind every subject.
+
+    ``left_only`` draws just the bottom-left bar again, over the reaction (the reference's
+    figure ends at that bar), without a second shadow.
+    """
     colour, mask, shade = _bar_layer(c.silver_light, c.silver_mid, c.silver_dark)
+    if left_only:
+        keep = slice(0, WIDTH // 2)
+        m = mask[:, keep]
+        canvas[:, keep] = colour[:, keep] * m[..., None] + canvas[:, keep] * (1 - m[..., None])
+        return
     canvas *= 1 - shade[..., None]
     canvas[:] = colour * mask[..., None] + canvas * (1 - mask[..., None])
 
@@ -338,14 +394,40 @@ def _put(
     layer: Layer,
     *,
     shadow: tuple[float, float, float, float] | None = (14, 22, 20, 0.55),
-) -> tuple[Box, Array]:
-    """Rotate, shadow and place a fitted layer; returns the drawn box and its canvas coverage."""
+) -> tuple[Box, Array, float]:
+    """Rotate, shadow and place a fitted layer, kept inside the frame (nothing is cut off)."""
     h0, w0 = a.shape
     rgb, a = px.rotate(rgb, a, layer.rotation)
     h, w = a.shape
     x, y = _position(h0, w0, layer.box, layer.anchor)
     x -= (w - w0) // 2
     y -= (h - h0) // 2
+    x, y = _inside(a, x, y)
+    return _place(canvas, rgb, a, x, y, shadow)
+
+
+def _inside(a: Array, x: int, y: int) -> tuple[int, int]:
+    """Shift a layer so its visible pixels stay ``MARGIN`` inside the frame (when they fit)."""
+    rows = np.nonzero((a > 0.05).any(axis=1))[0]
+    cols = np.nonzero((a > 0.05).any(axis=0))[0]
+    if rows.size == 0:
+        return x, y
+    bx0, bx1, by0, by1 = int(cols[0]), int(cols[-1]) + 1, int(rows[0]), int(rows[-1]) + 1
+    if bx1 - bx0 <= WIDTH - 2 * MARGIN:
+        x = min(max(x, MARGIN - bx0), WIDTH - MARGIN - bx1)
+    if by1 - by0 <= HEIGHT - 2 * MARGIN:
+        y = min(max(y, MARGIN - by0), HEIGHT - MARGIN - by1)
+    return x, y
+
+
+def _place(
+    canvas: Array,
+    rgb: Array,
+    a: Array,
+    x: int,
+    y: int,
+    shadow: tuple[float, float, float, float] | None,
+) -> tuple[Box, Array, float]:
     if shadow is not None:
         dx, dy, sigma, opacity = shadow
         px.darken(canvas, _shadow(a, dx=dx, dy=dy, sigma=sigma, opacity=opacity), x, y)
@@ -354,7 +436,7 @@ def _put(
     _stamp(cover, a, x, y)
     ys, xs = np.nonzero(cover > 0.2)
     drawn = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1) if ys.size else box
-    return drawn, cover
+    return drawn, cover, float((a > 0.5).sum())
 
 
 def _stamp(cover: Array, a: Array, x: int, y: int) -> None:
@@ -365,7 +447,7 @@ def _stamp(cover: Array, a: Array, x: int, y: int) -> None:
         np.maximum(region, a[y0 - y : y1 - y, x0 - x : x1 - x], out=region)
 
 
-def _draw_layer(canvas: Array, layer: Layer, scene: StudioScene) -> tuple[Box, Array] | None:
+def _draw_layer(canvas: Array, layer: Layer, scene: StudioScene) -> tuple[Box, Array, float] | None:
     comp = scene.composition
     c = scene.colours
     k = layer.kind
@@ -373,10 +455,20 @@ def _draw_layer(canvas: Array, layer: Layer, scene: StudioScene) -> tuple[Box, A
     if k is LayerKind.SPARKS:
         _sparks(canvas, layer, c)
         return None
+    if k is LayerKind.STICKER:  # the owner's own element: as it is, with a white sticker edge
+        rgb, a = _fit(*_picture(_file(scene, _ref(layer), "sticker"), "sticker"), layer.box)
+        rgb, a = _glow(rgb, a, spread=5, sigma=8, opacity=0.9, colour=_WHITE)
+        return _put(canvas, rgb, a, layer, shadow=(10, 16, 16, 0.5))
     if k is LayerKind.LOGO:
         rgb, a = _fit(*_picture(_file(scene, _ref(layer), "logo"), "logo"), layer.box.inset(0.04))
         rgb, a = _glow(rgb, a, spread=6, sigma=12, opacity=0.9, colour=_WHITE)
         return _put(canvas, rgb, a, layer, shadow=(10, 16, 18, 0.5))
+    if k is LayerKind.PAGE:  # a brochure page as it is (never cut out), turned a little
+        rgb, a = _fit(*_picture(_file(scene, _ref(layer), "page"), "page"), layer.box)
+        rgb, a = _keystone(rgb, a, 0.12)
+        rgb = _punch(rgb, 0.03 + 0.05 * punch)
+        rgb, a = _glow(rgb, a, spread=3, sigma=34, opacity=0.6, colour=px.hex_rgb(c.blue_light))
+        return _put(canvas, rgb, a, layer, shadow=(18, 26, 26, 0.6))
     if k is LayerKind.PRODUCT:
         rgb, a = _fit(
             *_picture(_file(scene, _ref(layer), "product"), "product"), layer.box.inset(0.05)
@@ -389,9 +481,13 @@ def _draw_layer(canvas: Array, layer: Layer, scene: StudioScene) -> tuple[Box, A
         else:
             if layer.conceal is Concealment.PARTIAL:
                 rgb = _partial(rgb, a)
-            rgb, a = _glow(rgb, a, spread=8, sigma=8, opacity=0.95, colour=_WHITE)
+            elif layer.conceal is Concealment.MOSAIC:
+                rgb = _mosaic(rgb, a)
+            # a thin light edge and a wide warm back light (the reference's gold glow), not a
+            # thick white sticker outline
+            rgb, a = _glow(rgb, a, spread=4, sigma=6, opacity=0.8, colour=(1.0, 0.97, 0.88))
             rgb, a = _glow(
-                rgb, a, spread=0, sigma=34, opacity=0.35 + 0.4 * punch, colour=_WARM_GLOW
+                rgb, a, spread=2, sigma=44, opacity=0.55 + 0.35 * punch, colour=_WARM_GLOW
             )
         return _put(canvas, rgb, a, layer)
     if k is LayerKind.MYSTERY_BOX:
@@ -408,6 +504,32 @@ def _draw_layer(canvas: Array, layer: Layer, scene: StudioScene) -> tuple[Box, A
     return _put(canvas, rgb, a, layer, shadow=(8, 14, 10, 0.6))
 
 
+def _keystone(rgb: Array, a: Array, squeeze: float) -> tuple[Array, Array]:
+    """A flat page turned away to the right: the far edge is ``squeeze`` shorter (perspective)."""
+    h, w = a.shape
+    inset = h * squeeze / 2
+    dst = ((0.0, 0.0), (w, inset), (w, h - inset), (0.0, h))  # where the page's corners go
+    src = ((0.0, 0.0), (w, 0.0), (w, h), (0.0, h))
+    rows: list[list[float]] = []
+    rhs: list[float] = []
+    for (x, y), (u, v) in zip(dst, src, strict=True):
+        rows.append([x, y, 1, 0, 0, 0, -u * x, -u * y])
+        rhs.append(u)
+        rows.append([0, 0, 0, x, y, 1, -v * x, -v * y])
+        rhs.append(v)
+    coef = tuple(float(c) for c in np.linalg.solve(np.array(rows, float), np.array(rhs, float)))
+
+    def warp(plane: Array) -> Array:
+        im = Image.fromarray(np.ascontiguousarray(plane, np.float32), mode="F")
+        out = im.transform((w, h), Image.Transform.PERSPECTIVE, coef, Image.Resampling.BICUBIC)
+        return np.asarray(out, np.float32)
+
+    alpha = np.clip(warp(a), 0, 1)
+    premultiplied = np.stack([warp(rgb[..., i] * a) for i in range(3)], axis=-1)
+    colour = premultiplied / np.maximum(alpha, 1e-3)[..., None]
+    return np.asarray(np.clip(colour, 0, 1), np.float32), alpha
+
+
 def _punch(rgb: Array, amount: float) -> Array:
     lum = rgb.mean(axis=2, keepdims=True)
     sat = np.clip(lum + (rgb - lum) * (1.0 + amount * 1.5), 0, 1).astype(np.float32)
@@ -422,20 +544,79 @@ def _silhouette(a: Array) -> Array:
     return np.broadcast_to(top * (1 - yy) + bottom * yy, (h, w, 3)).astype(np.float32).copy()
 
 
+def _mosaic(rgb: Array, a: Array, blocks: int = 20) -> Array:
+    """Pixelated: the picture's colours and shape stay, the details (names, faces) are gone.
+
+    ``blocks`` squares along the longer side; every square is the alpha-weighted mean of its
+    pixels, so the cut-out's edge never bleeds dark into the colours. The coarse squares get
+    a faint darker seam, like the censoring in a video editor.
+    """
+    h, w = a.shape
+    size = max(6, round(max(h, w) / blocks))
+    ph, pw = -(-h // size) * size, -(-w // size) * size
+    weight = np.pad(a, ((0, ph - h), (0, pw - w)))
+    colour = np.pad(rgb, ((0, ph - h), (0, pw - w), (0, 0))) * weight[..., None]
+    cells = (ph // size, size, pw // size, size)
+    mass = weight.reshape(cells).sum(axis=(1, 3))
+    mean = colour.reshape(*cells, 3).sum(axis=(1, 3)) / np.maximum(mass, 1e-6)[..., None]
+    out = np.repeat(np.repeat(mean, size, axis=0), size, axis=1)[:h, :w]
+    seam = np.zeros((h, w), np.float32)
+    seam[::size] = 1.0
+    seam[:, ::size] = 1.0
+    out = out * (1.0 - 0.10 * seam[..., None])
+    return np.asarray(np.clip(out, 0, 1), np.float32)
+
+
 def _partial(rgb: Array, a: Array) -> Array:
     soft = np.stack([ndimage.gaussian_filter(rgb[..., i], 6) for i in range(3)], axis=-1)
     lum = soft.mean(axis=2, keepdims=True)
     return np.asarray(np.clip((lum * 0.6 + soft * 0.4) * 0.28, 0, 1), np.float32)
 
 
-def _reaction(canvas: Array, layer: Layer, scene: StudioScene) -> tuple[Box, Array]:
+def _cut_at_bar(a: Array, x: int, y: int) -> Array:
+    """Nothing of a figure shows below the bottom-left bar's centre line (the bar covers it)."""
+    (bx, by), _ = BARS[0]
+    cols = np.arange(a.shape[1], dtype=np.float32) + x
+    rows = np.arange(a.shape[0], dtype=np.float32)[:, None] + y
+    line = by + (cols - bx) * BAR_SLOPE
+    return np.asarray(a * np.clip(line[None, :] - rows, 0.0, 1.0), np.float32)
+
+
+def _clear_hair_spill(rgb: Array, a: Array) -> tuple[Array, Array]:
+    """Remove the flat grey of the photo backdrop that background removal leaves between curls.
+
+    Only the head region (top third of the figure) near the outline is touched, and only pixels
+    that are light and nearly neutral: hair is brown and skin is warm, so neither matches.
+    """
+    h = a.shape[0]
+    sat = rgb.max(axis=2) - rgb.min(axis=2)
+    lum = rgb.mean(axis=2)
+    region = np.zeros(a.shape, bool)
+    region[: round(h * 0.34)] = True
+    scale = h / 2048  # the numbers below were tuned on a 2048 px figure
+    near = ndimage.distance_transform_edt(a > 0.05) < 70 * scale
+    spill = (sat < 0.14) & (lum > 0.50) & region & near & (a > 0)
+    spill = ndimage.binary_closing(spill, iterations=2)
+    spill = ndimage.binary_dilation(spill, iterations=3) & region & near & (sat < 0.22)
+    keep = 1.0 - ndimage.gaussian_filter(spill.astype(np.float32), 1.2)
+    return rgb, np.asarray(a * np.clip(keep, 0, 1), np.float32)
+
+
+def _reaction(canvas: Array, layer: Layer, scene: StudioScene) -> tuple[Box, Array, float]:
+    """The reaction scaled to the box HEIGHT (big head, chest cut by the frame), head centred
+    on the box's centre line, the top of the hair at the box top."""
     c = scene.colours
     rgb, a = _picture(_file(scene, _ref(layer), "reaction"), "reaction")
+    rgb, a = _clear_hair_spill(rgb, a)
     if layer.mirror:
         rgb, a = rgb[:, ::-1].copy(), a[:, ::-1].copy()
-    rgb, a = _fit(rgb, a, layer.box)
+    h, w = a.shape
+    scale = layer.box.h / h
+    if w * scale > WIDTH * 0.62:  # wide poses (arms out) must not swallow the content side
+        scale = WIDTH * 0.62 / w
+    rgb, a = px.resize(rgb, a, max(8, round(w * scale)))
     my, mx = np.mgrid[0 : a.shape[0], 0 : a.shape[1]].astype(np.float32)
-    head = a[: max(1, a.shape[0] * 2 // 5)]
+    head = a[: max(1, a.shape[0] // 4)]
     cols = head.sum(axis=0)
     centre = float((cols * np.arange(cols.size)).sum() / max(float(cols.sum()), 1e-6)) / a.shape[1]
     face = np.exp(
@@ -451,8 +632,22 @@ def _reaction(canvas: Array, layer: Layer, scene: StudioScene) -> tuple[Box, Arr
     )
     rim = px.inner_rim(a, 12) * weight
     rgb = px.screen(rgb, px.hex_rgb(c.blue_light), (rim * 0.8).astype(np.float32))
-    rgb, a = _glow(rgb, a, spread=5, sigma=12, opacity=0.85, colour=_WHITE)
-    return _put(canvas, rgb, a, layer, shadow=(18, 10, 28, 0.55))
+    x = round(layer.box.cx - centre * a.shape[1])
+    y = round(layer.box.y0)
+    h0 = a.shape[0]
+    lift = max(0.0, scene.composition.glow - 0.5) / 0.5  # the reference's wide white-blue halo
+    rgb, a = _glow(
+        rgb,
+        a,
+        spread=5 + 5 * lift,
+        sigma=12 + 16 * lift,
+        opacity=0.85 + 0.15 * lift,
+        colour=_WHITE,
+    )
+    pad = (a.shape[0] - h0) // 2
+    if x - pad < WIDTH // 2:  # a face on the left ends at the bottom-left bar (the reference)
+        a = _cut_at_bar(a, x - pad, y - pad)
+    return _place(canvas, rgb, a, x - pad, y - pad, (18, 10, 28, 0.55))
 
 
 # --- drawn elements -----------------------------------------------------------------------------
@@ -588,8 +783,9 @@ def _sparks(canvas: Array, layer: Layer, c: Colours) -> None:
     im = Image.new("RGB", (size, size), (0, 0, 0))
     d = ImageDraw.Draw(im)
     cx = cy = size / 2
-    gold = (255, 205, 110)
-    pink = (255, 120, 200) if seed % 2 else (255, 170, 80)
+    # the reference's bursts: a gold core running out into magenta / violet / amber tips
+    gold = (255, 214, 120)
+    pink = ((255, 70, 190), (190, 90, 255), (255, 150, 40))[seed % 3]
     for i in range(70):
         angle = i / 70 * math.tau + rng.uniform(-0.04, 0.04)
         length = size / 2 * rng.uniform(0.55, 0.98)
@@ -612,7 +808,7 @@ def _sparks(canvas: Array, layer: Layer, c: Colours) -> None:
                     ),
                 ],
                 fill=col,
-                width=max(2, size // 260),
+                width=max(3, size // 170),
             )
         d.ellipse(
             [
@@ -624,14 +820,14 @@ def _sparks(canvas: Array, layer: Layer, c: Colours) -> None:
             fill=(255, 235, 200),
         )
     light = np.asarray(im, np.float32) / 255
-    halo = np.stack([ndimage.gaussian_filter(light[..., i], size / 60) for i in range(3)], -1)
-    light = np.clip(light * 0.9 + halo * 1.4, 0, 1)
+    halo = np.stack([ndimage.gaussian_filter(light[..., i], size / 45) for i in range(3)], -1)
+    light = np.clip(light * 1.0 + halo * 2.2, 0, 1)
     x, y = round(layer.box.x0), round(layer.box.y0)
     x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + size, WIDTH), min(y + size, HEIGHT)
     if x0 >= x1 or y0 >= y1:
         return
     part = light[y0 - y : y1 - y, x0 - x : x1 - x]
-    canvas[y0:y1, x0:x1] = 1 - (1 - canvas[y0:y1, x0:x1]) * (1 - part * 0.85)
+    canvas[y0:y1, x0:x1] = 1 - (1 - canvas[y0:y1, x0:x1]) * (1 - part)
 
 
 # --- words --------------------------------------------------------------------------------------
@@ -710,7 +906,9 @@ def _words(
         f = _font(scene.font, sz)
         return max(sum(probe.textlength(t, font=f) for t, _ in line) for line in runs) + _SHEAR * sz
 
-    while size > 60 and width_at(size) > box.w:
+    # the band adds ~15 % and the tilt a little: the whole layer must fit the box
+    room = box.w / (1.2 if comp.text_band else 1.05)
+    while size > 60 and width_at(size) > room:
         size -= 4
     f = _font(scene.font, size)
     cap_top, cap_bottom = f.getbbox("H")[1], f.getbbox("H")[3]
@@ -759,7 +957,7 @@ def _words(
         by = min(max(0, by), big_h - band_h)
         big_a[by : by + band_h] = band * 0.95
         big_rgb[by : by + band_h] = _gradient_fill(band, _scaled(acc, 1.05), acc_dark, 0, band_h)
-        ox = (band_w - w) // 2 - round(w * 0.04)
+        ox = band_w - w - round(w * 0.03)  # the band runs out to the left, not under the chip
         # words OVER band
         wa = a
         big_rgb[:h, ox : ox + w] = rgb * wa[..., None] + big_rgb[:h, ox : ox + w] * (
@@ -770,10 +968,16 @@ def _words(
     else:
         layer_rgb, layer_a = rgb, a
     tilt = TEXT_TILT if comp.text_position.value == "bottom" else TEXT_TILT * 0.7
+    tilt += comp.text_rotation
     layer_rgb, layer_a = px.rotate(layer_rgb, layer_a, tilt)
     lh, lw = layer_a.shape
     x = round(box.cx - lw / 2)
     y = round(box.cy - lh / 2)
+    x, y = _inside(layer_a, x, y)
+    # the band's frayed end must not run under YouTube's duration chip (bottom right)
+    cols = np.nonzero((layer_a > 0.05).any(axis=0))[0]
+    if cols.size and y + lh > TIMESTAMP_ZONE[1] and x + int(cols[-1]) > TIMESTAMP_ZONE[0] - 10:
+        x = max(MARGIN - int(cols[0]), TIMESTAMP_ZONE[0] - 10 - int(cols[-1]))
     soft = _shadow(layer_a, dx=0, dy=size * 0.05, sigma=size * 0.06, opacity=0.75)
     hard = _shadow(layer_a, dx=size * 0.02, dy=size * 0.035, sigma=1.5, opacity=0.55)
     px.darken(canvas, np.maximum(soft, hard), x, y)
@@ -790,17 +994,113 @@ def _words(
 # --- measurements -------------------------------------------------------------------------------
 
 
-def _measure(canvas: Array, comp: Composition, cover: dict[str, Array]) -> dict[str, float]:
-    """Facts of the finished picture for the score (shares of the frame, luminance contrasts)."""
+#: The review grid (``domain.review``) and the size every picture is measured at, so a
+#: render and a reference picture of any size give comparable numbers.
+_GRID: Final = (3, 4)
+_STATS_SIZE: Final = (640, 360)
+
+
+def picture_stats(rgb: Array, subjects: Array | None = None) -> dict[str, float]:
+    """Statistics of a flat picture: light, colourfulness (Hasler-Suesstrunk style), near-black
+    share, edge detail, and the same per cell of a 4x3 grid (plus subject cover when known)."""
+    im = Image.fromarray((np.clip(rgb, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
+    small = np.asarray(im.resize(_STATS_SIZE, Image.Resampling.LANCZOS), np.float32) / np.float32(
+        255
+    )
+    luma = _luma(small)
+    edge = np.hypot(ndimage.sobel(luma, 1), ndimage.sobel(luma, 0))
+    rg = small[..., 0] - small[..., 1]
+    yb = 0.5 * (small[..., 0] + small[..., 1]) - small[..., 2]
+
+    def colour(sl: tuple[slice, slice]) -> float:
+        a, b = rg[sl], yb[sl]
+        return float(np.hypot(a.std(), b.std()) + 0.3 * np.hypot(a.mean(), b.mean()))
+
+    everything = (slice(None), slice(None))
+    out = {
+        "luma_mean": float(luma.mean()),
+        "colourfulness": colour(everything),
+        "dark_share": float((luma < 0.07).mean()),
+        "detail_mean": float(edge.mean()),
+    }
+    sub = None
+    if subjects is not None:
+        sub_im = Image.fromarray((np.clip(subjects, 0, 1) * 255).astype(np.uint8), "L")
+        sub = np.asarray(sub_im.resize(_STATS_SIZE, Image.Resampling.BILINEAR), np.float32) / 255
+    rows, cols = _GRID
+    h, w = luma.shape
+    for r in range(rows):
+        for c in range(cols):
+            sl = (
+                slice(r * h // rows, (r + 1) * h // rows),
+                slice(c * w // cols, (c + 1) * w // cols),
+            )
+            out[f"cell:{r}{c}:detail"] = float(edge[sl].mean())
+            out[f"cell:{r}{c}:colour"] = colour(sl)
+            out[f"cell:{r}{c}:luma"] = float(luma[sl].mean())
+            if sub is not None:
+                out[f"cell:{r}{c}:subject"] = float((sub[sl] > 0.5).mean())
+    return out
+
+
+def _head_box(comp: Composition, cover: Array | None) -> Box | None:
+    """The head of the drawn reaction: from the top of the hair down to the neck (the
+    narrowest row between 12 % and 50 % of the figure's height), the middle 90 % of its width."""
+    layer = comp.layer("reaction")
+    if layer is None or cover is None:
+        return None
+    mask = cover > 0.5
+    rows = np.nonzero(mask.any(axis=1))[0]
+    if rows.size < 8:
+        return None
+    top = int(rows[0])
+    full = max(layer.box.h, float(rows[-1] - top))
+    lo, hi = top + int(full * 0.12), min(HEIGHT - 1, top + int(full * 0.5))
+    widths = mask.sum(axis=1).astype(np.float32)
+    neck = top + int(full * 0.3)
+    if hi > lo + 4:
+        smooth = ndimage.uniform_filter1d(widths[lo:hi], 9)
+        neck = lo + int(np.argmin(smooth))
+    band = mask[top:neck]
+    xs = np.nonzero(band)[1]
+    if xs.size == 0:
+        return None
+    x0, x1 = np.percentile(xs, (5, 95))
+    return int(x0), top, int(x1) + 1, neck
+
+
+def _ring_contrast(luma: Array, m: NDArray[np.bool_], near: int, far: int) -> float:
+    ring = ndimage.binary_dilation(m, iterations=far) & ~ndimage.binary_dilation(m, iterations=near)
+    if not m.any() or not ring.any():
+        return 0.0
+    return float(min(1.0, abs(luma[m].mean() - luma[ring].mean()) * 2.2 + luma[ring].std()))
+
+
+def _measure(
+    canvas: Array, comp: Composition, cover: dict[str, Array], head: Box | None = None
+) -> dict[str, float]:
+    """Facts of the finished picture for the review (shares of the frame, light, colour,
+    density per region, readability at 160 px)."""
     luma = _luma(canvas)
     total = float(WIDTH * HEIGHT)
     subjects = np.zeros((HEIGHT, WIDTH), np.float32)
     for plane in cover.values():
         np.maximum(subjects, plane, out=subjects)
+    background = subjects < 0.1
     out: dict[str, float] = {
-        "background_luma": float(luma[subjects < 0.1].mean()) if (subjects < 0.1).any() else 0.0,
+        "background_luma": float(luma[background].mean()) if background.any() else 0.0,
         "subject_share": float((subjects > 0.5).sum() / total),
+        # dark, structure-less frame: what reads as "empty" in the feed
+        "empty_share": float((luma < 0.07).sum() / total),
     }
+    out |= picture_stats(canvas, subjects)
+    if background.any():
+        out["background_cool"] = float((canvas[..., 2] - canvas[..., 0])[background].mean())
+    if head is not None and "reaction" in cover:
+        x0, y0, x1, y1 = head
+        face = cover["reaction"][max(0, y0) : y1, max(0, x0) : x1] > 0.5
+        if face.any():
+            out["face_luma"] = float(luma[max(0, y0) : y1, max(0, x0) : x1][face].mean())
     hero = next(
         (
             layer.name
@@ -814,11 +1114,18 @@ def _measure(canvas: Array, comp: Composition, cover: dict[str, Array]) -> dict[
     if hero is not None and hero in cover:
         m = cover[hero] > 0.5
         out["hero_share"] = float(m.sum() / total)
-        ring = ndimage.binary_dilation(m, iterations=24) & ~ndimage.binary_dilation(m, iterations=6)
-        if m.any() and ring.any():
-            out["hero_separation"] = float(
-                min(1.0, abs(luma[m].mean() - luma[ring].mean()) * 2.2 + luma[ring].std())
-            )
+        if m.any():
+            # beyond the hero's own glow: does the lit object stand off the set?
+            out["hero_separation"] = _ring_contrast(luma, m, 34, 70)
+            out["hero_luma"] = float(luma[m].mean())
+            out["hero_warmth"] = float((canvas[..., 0] - canvas[..., 2])[m].mean())
+            # the same separation in a 160 px tile: does the focal point survive downscaling?
+            k = WIDTH // 160
+            tiny_luma = luma[: HEIGHT - HEIGHT % k, :].reshape(HEIGHT // k, k, WIDTH // k, k)
+            tiny_luma = tiny_luma.mean(axis=(1, 3))
+            tiny_m = m[: HEIGHT - HEIGHT % k, :].reshape(HEIGHT // k, k, WIDTH // k, k)
+            tiny_m = tiny_m.mean(axis=(1, 3)) > 0.5
+            out["mobile_hero_contrast"] = _ring_contrast(tiny_luma, tiny_m, 1, 3)
     if "text" in cover:
         m = cover["text"] > 0.5
         ring = ndimage.binary_dilation(m, iterations=10) & ~m
@@ -827,8 +1134,61 @@ def _measure(canvas: Array, comp: Composition, cover: dict[str, Array]) -> dict[
                 min(1.0, abs(luma[m].mean() - luma[ring].mean()) * 2.0 + 0.2)
             )
         if "reaction" in cover:
-            overlap = (cover["reaction"] > 0.5) & m
+            body = cover["reaction"] > 0.5
+            ys = np.nonzero(body.any(axis=1))[0]
+            if ys.size:  # only the head counts: words over the chest are the reference look
+                body[ys[0] + int((ys[-1] - ys[0]) * 0.45) :] = False
+            overlap = body & m
             out["text_over_face"] = float(overlap.sum() / max(1, int(m.sum())))
     elements = [layer for layer in comp.layers if layer.kind is not LayerKind.SPARKS]
     out["layer_count"] = float(len(elements) + (1 if comp.caption else 0))
+    return out
+
+
+#: Layers whose being cut off or covered is a defect (the face bleeds off the frame on purpose).
+_MUST_SHOW: Final = (
+    LayerKind.PRODUCT,
+    LayerKind.PAGE,
+    LayerKind.LOGO,
+    LayerKind.MYSTERY_BOX,
+    LayerKind.PRICE_TAG,
+    LayerKind.RANK_BADGE,
+    LayerKind.QUESTION,
+    LayerKind.VERSUS,
+    LayerKind.WARNING,
+    LayerKind.ARROW,
+    LayerKind.STICKER,
+)
+
+
+def _bar_collisions(comp: Composition, cover: dict[str, Array], c: Colours) -> dict[str, float]:
+    """``bar:<layer>``: the share of a must-show layer lying on a silver corner bar."""
+    _, bars, _ = _bar_layer(c.silver_light, c.silver_mid, c.silver_dark)
+    out: dict[str, float] = {}
+    for layer in comp.layers:
+        plane = cover.get(layer.name)
+        if plane is None or layer.kind not in _MUST_SHOW:
+            continue
+        mine = plane > 0.5
+        total = int(mine.sum())
+        if total:
+            out[f"bar:{layer.name}"] = float((mine & (bars > 0.5)).sum() / total)
+    return out
+
+
+def _visibility(
+    comp: Composition, cover: dict[str, Array], totals: dict[str, float]
+) -> dict[str, float]:
+    """``visible:<layer>``: the share of each must-show layer that is in the frame and not
+    covered by a layer drawn after it (the words count as drawn last)."""
+    out: dict[str, float] = {}
+    names = [layer.name for layer in comp.layers if layer.name in cover]
+    above = cover["text"].copy() if "text" in cover else np.zeros((HEIGHT, WIDTH), np.float32)
+    for name in reversed(names):
+        layer = comp.layer(name)
+        if layer is not None and layer.kind in _MUST_SHOW and totals.get(name, 0.0) > 0:
+            mine = cover[name] > 0.5
+            covered = mine & (above > 0.5)
+            out[f"visible:{name}"] = float((mine.sum() - covered.sum()) / totals[name])
+        np.maximum(above, cover[name], out=above)
     return out

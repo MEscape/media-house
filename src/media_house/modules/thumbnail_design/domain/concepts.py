@@ -16,6 +16,7 @@ from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Final
 
+from media_house.modules.thumbnail_design.domain.brief import upper
 from media_house.modules.thumbnail_design.domain.design import (
     Accent,
     Caption,
@@ -111,6 +112,10 @@ _RETAILERS: Final = (
 )
 
 
+#: Words in the whole picture before it stops reading at phone size (channel: 1-3).
+MAX_TOTAL_WORDS: Final = 3
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class VideoIdea:
     title: str
@@ -184,13 +189,43 @@ def suggest_caption(idea: VideoIdea, fmt: ThumbnailFormat) -> Caption | None:
         return None
 
 
+#: Words that carry emotion or structure but no claim: fine even when the title lacks them.
+_NO_CLAIM: Final = frozenset(
+    {
+        "TOP", "VS", "WOW", "OMG", "KRASS", "KRANK", "HEFTIG", "ACHTUNG", "WARNUNG", "NEU",
+        "NEW", "NEIN", "YES", "ECHT", "WAS", "WIE", "DAS", "DER", "DIE", "IST", "UND", "ODER",
+        "MIT", "FÜR", "ICH", "NUR", "ALLE", "ALLES",
+    }
+)  # fmt: skip
+
+
+def unsupported_words(caption: Caption, source: str) -> tuple[str, ...]:
+    """Caption words the title and description never say: a model may have invented a claim
+    ("GRATIS", "SCAM", "50 %"). Matched without spaces, so compounds and splits still count."""
+    known = re.sub(r"[^0-9A-ZÄÖÜ]", "", upper(source))
+    out: list[str] = []
+    for line in caption.caps:
+        for word in re.findall(r"[0-9A-ZÄÖÜ]+", line):
+            if (len(word) < 3 and not word.isdigit()) or word in _NO_CLAIM or word in known:
+                continue
+            out.append(word)
+    return tuple(dict.fromkeys(out))
+
+
 def _caption(advice: CaptionAdvice | None, fallback: Caption | None) -> tuple[Caption | None, str]:
     if advice is None:
         return fallback, ""
     try:
-        return Caption(advice.lines, advice.accent), advice.hook
+        caption = Caption(advice.lines, advice.accent)
     except InvariantViolation:
         return fallback, ""
+    # phone readability beats completeness: at most MAX_TOTAL_WORDS words in the picture
+    while len(caption.lines) > 1 and sum(len(x.split()) for x in caption.lines) > MAX_TOTAL_WORDS:
+        keep = next(
+            (ln for ln in caption.lines if advice.accent.lower() in ln.lower()), caption.lines[0]
+        )
+        caption = Caption((keep,), advice.accent)
+    return caption, advice.hook
 
 
 def _need(fmt: ThumbnailFormat, face_on_left: bool, prefer: Sequence[str] = ()) -> ReactionNeed:
@@ -242,7 +277,7 @@ def propose_concepts(
     cap, hook = _caption(advice_at(0), base_caption)
     face, mirror, why_face = _face(usable, fmt, side=Side.LEFT, prefer=("pointing", "excited"))
     elements_a: list[Element] = []
-    if fmt in (ThumbnailFormat.PRODUCT, ThumbnailFormat.HAUL, ThumbnailFormat.TEST) and products:
+    if products:  # the reference: colourful bursts frame the hero (a fireworks channel)
         elements_a.append(Element(ElementKind.SPARKS))
     if idea.price and fmt in (ThumbnailFormat.PRODUCT, ThumbnailFormat.HAUL):
         elements_a.append(Element(ElementKind.PRICE_TAG, idea.price))
@@ -265,7 +300,7 @@ def propose_concepts(
                 caption=cap,
                 reaction_id=face,
                 mirror_reaction=mirror,
-                products=products[: min(len(products), max(1, strat.max_products - 1))],
+                products=products[: 2 if fmt is ThumbnailFormat.HAUL else 1],  # one clear hero
                 logo_id=idea.logo_id,
                 plate_id=idea.plate_id,
                 elements=tuple(elements_a),
@@ -342,7 +377,10 @@ def _twist(
 
     if fmt is ThumbnailFormat.RANKING:
         r, m, why = face(("shocked", "excited"))
-        cap = caption or Caption(("Top 10",), "10")
+        # the twist IS the number: "TOP N" from the title beats any other words here
+        m_top = re.search(r"\btop\s*(\d{1,2})\b", idea.title, re.IGNORECASE)
+        n = m_top.group(1) if m_top else "10"
+        cap = Caption((f"Top {n}",), n)
         return Concept(
             concept_id="c",
             name="Top N + the secret winner",
@@ -543,6 +581,8 @@ def refine(
                 return design.with_element(
                     Element(ElementKind.MYSTERY_BOX)
                 ), "Added the secret box."
+            return design, "Already as mysterious as it gets."
+        if design.concealment is Concealment.MOSAIC:
             return design, "Already as mysterious as it gets."
         at = steps.index(design.concealment)
         out = replace(design, concealment=steps[min(at + 1, 2)])

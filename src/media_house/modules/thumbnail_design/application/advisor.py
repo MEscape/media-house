@@ -5,6 +5,7 @@ Advice is plain JSON-like data; the use cases validate it against the same rules
 own input before anything of it reaches a design.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol, runtime_checkable
@@ -41,6 +42,14 @@ class ThumbnailCreativeAdvisor(Protocol):
 
     def critique(self, picture: Path, context: Advice) -> tuple[str, ...]:
         """Up to four short notes on what is weak or confusing in the rendered thumbnail."""
+        ...
+
+    def look(
+        self, system: str, payload: Advice, pictures: Sequence[tuple[Path, int]]
+    ) -> Advice | None:
+        """One vision reviewer: its own instructions, the JSON payload and the pictures (each
+        sent at most ``side`` px on its longer edge). The reply as a JSON object, plus
+        ``"_model"`` (who looked); ``None`` when no vision model may or can look."""
         ...
 
 

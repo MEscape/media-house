@@ -1,5 +1,7 @@
 """Thumbnail Studio domain: formats, reactions, designs, composition, concepts, score."""
 
+from dataclasses import replace
+
 import pytest
 
 from media_house.modules.thumbnail_design.domain.composer import (
@@ -14,9 +16,11 @@ from media_house.modules.thumbnail_design.domain.concepts import (
     propose_concepts,
     refine,
     suggest_caption,
+    unsupported_words,
     variations,
 )
 from media_house.modules.thumbnail_design.domain.design import (
+    Accent,
     Caption,
     Concealment,
     Element,
@@ -35,6 +39,7 @@ from media_house.modules.thumbnail_design.domain.reaction_library import (
     ReactionKind,
     ReactionNeed,
     ReactionStatus,
+    base_photo,
     pick_reaction,
     pose_prompt,
 )
@@ -123,10 +128,20 @@ class TestReactionLibrary:
         pick = pick_reaction(LIBRARY, ReactionNeed((Expression.EXCITED,), face_on_left=True))
         assert pick is not None and pick.reaction.asset_id != "pending"
 
-    def test_pose_prompt_puts_identity_first(self) -> None:
+    def test_pose_prompt_edits_the_owners_photo(self) -> None:
         text = pose_prompt(POSES[0], 5, "mullet haircut")
-        assert text.index("identity") < text.index("Pose and expression")
-        assert "5 attached photos" in text and "mullet haircut" in text
+        assert "Edit image 1" in text and "Images 2-6 are close-ups" in text
+        assert "mullet haircut" in text and "do not smooth the skin" in text
+
+    def test_base_photo_matches_the_pose_direction_and_skips_profiles(self) -> None:
+        originals = [
+            reaction("front", Expression.NEUTRAL, Gaze.CAMERA),
+            reaction("right", Expression.NEUTRAL, Gaze.RIGHT),
+            reaction("profile", Expression.NEUTRAL, Gaze.LEFT, labels=("profile",)),
+        ]
+        by_id = {p.pose_id: p for p in POSES}
+        assert base_photo(originals, by_id["shocked_hands_head_r"]).asset_id == "right"  # type: ignore[union-attr]
+        assert base_photo(originals, by_id["shocked_hands_head_l"]).asset_id == "front"  # type: ignore[union-attr]
 
 
 class TestDesign:
@@ -315,3 +330,105 @@ class TestScore:
         assert card.total < 60
         assert not card.readable_small
         assert any("small" in w for w in card.weak)
+
+
+class TestCanvas:
+    """Hand placement (move, resize, turn, hide), own elements, presets, the word check."""
+
+    BASE = ThumbnailDesign(
+        caption=Caption(("FEUERWERK",), "WERK"),
+        reaction_id="calm",
+        products=("p", "q"),
+        logo_id="logo",
+    )
+
+    def test_unused_placement_keeps_the_old_cache_key(self) -> None:
+        config = self.BASE.to_config()
+        assert "edits" not in config and "stickers" not in config
+        assert self.BASE.placed("logo", dx=0).to_config() == config  # a no-op is dropped
+
+    def test_move_resize_turn_round_trips(self) -> None:
+        d = self.BASE.placed("product:p", dx=120, dy=-40, scale=1.5, turn=10)
+        d = d.placed("product:p", dx=30, scale=2.0)  # gestures add up
+        e = d.edit_of("product:p")
+        assert (e.dx, e.dy, e.scale, e.rotation) == (150, -40, 3.0, 10)
+        assert ThumbnailDesign.from_config(d.to_config()) == d
+        assert d.placed("product:p", scale=10).edit_of("product:p").scale == 3.0  # clamped
+
+    def test_the_layer_lands_where_it_was_dragged(self) -> None:
+        before = compose(self.BASE).layer("product:p")
+        after = compose(self.BASE.placed("product:p", dx=100, dy=50, scale=0.5, turn=8))
+        moved = after.layer("product:p")
+        assert before is not None and moved is not None
+        assert moved.box.cx == pytest.approx(before.box.cx + 100)
+        assert moved.box.cy == pytest.approx(before.box.cy + 50)
+        assert moved.box.w == pytest.approx(before.box.w * 0.5)
+        assert moved.rotation == pytest.approx(before.rotation + 8)
+        assert any("by hand" in n for n in after.notes)
+
+    def test_a_drag_on_a_mirrored_layout_moves_the_way_it_was_dragged(self) -> None:
+        right = replace(self.BASE, face_side=Side.RIGHT)
+        before = compose(right).layer("logo")
+        moved = compose(right.placed("logo", dx=100, turn=5)).layer("logo")
+        assert before is not None and moved is not None
+        assert moved.box.cx == pytest.approx(before.box.cx + 100)
+        assert moved.rotation == pytest.approx(before.rotation + 5)
+        # swapping sides keeps the arrangement (mirrored with the layout)
+        swapped = replace(right.placed("logo", dx=100), face_side=Side.LEFT)
+        left = compose(self.BASE).layer("logo")
+        logo = compose(swapped).layer("logo")
+        assert left is not None and logo is not None
+        assert logo.box.cx == pytest.approx(left.box.cx - 100)
+
+    def test_the_words_move_as_shown_on_both_sides(self) -> None:
+        for side in Side:
+            d = replace(self.BASE, face_side=side)
+            box = compose(d).text_box
+            moved = compose(d.placed("text", dx=-60, dy=-200, turn=4))
+            assert box is not None and moved.text_box is not None
+            assert moved.text_box.cx == pytest.approx(box.cx - 60)
+            assert moved.text_box.cy == pytest.approx(box.cy - 200)
+            assert moved.text_rotation == 4
+
+    def test_hide_and_reset(self) -> None:
+        hidden = self.BASE.hidden("logo").hidden("text")
+        comp = compose(hidden)
+        assert comp.layer("logo") is None and comp.text_box is None and comp.caption is None
+        assert compose(hidden.reset("logo")).layer("logo") is not None
+        assert hidden.reset().edits == ()
+
+    def test_own_elements_are_layers_and_removed_on_hide(self) -> None:
+        d = self.BASE.with_sticker("star").with_sticker("arrow")
+        comp = compose(d)
+        stickers = [layer for layer in comp.layers if layer.kind is LayerKind.STICKER]
+        assert [s.ref for s in stickers] == ["star", "arrow"]
+        assert "star" in d.picture_ids()
+        assert d.hidden("sticker:star").stickers == ("arrow",)
+        with pytest.raises(InvariantViolation):
+            d.with_sticker("c").with_sticker("d")
+        assert ThumbnailDesign(stickers=("star",)).stickers == ("star",)  # enough on its own
+
+    def test_a_preset_carries_the_look_not_the_pictures(self) -> None:
+        preset = replace(
+            self.BASE.placed("product:p", dx=80).placed("text", dy=-50),
+            accent=Accent.RED,
+            glow=0.2,
+            face_side=Side.RIGHT,
+        )
+        target = ThumbnailDesign(caption=Caption(("TOP 5",)), reaction_id="sus", products=("z",))
+        out = target.take_look(preset)
+        assert (out.accent, out.glow, out.face_side) == (Accent.RED, 0.2, Side.RIGHT)
+        assert (out.caption, out.reaction_id, out.products) == (
+            target.caption,
+            "sus",
+            ("z",),
+        )
+        assert out.edit_of("product:z").dx == preset.edit_of("product:p").dx
+        assert out.edit_of("text").dy == -50
+
+    def test_words_the_title_does_not_support_are_flagged(self) -> None:
+        title = "Ich teste das Feuerwerk von Lidl 2026"
+        assert unsupported_words(Caption(("FEUER WERK",), "WERK"), title) == ()
+        assert unsupported_words(Caption(("TOP 10", "LIDL")), "Top 10 Lidl Batterien") == ()
+        assert unsupported_words(Caption(("GRATIS", "LIDL")), title) == ("GRATIS",)
+        assert unsupported_words(Caption(("50 % BILLIGER",)), title) == ("50", "BILLIGER")

@@ -20,15 +20,34 @@ from media_house.modules.thumbnail_design.domain.design import (
     TextPosition,
     ThumbnailDesign,
 )
+from media_house.modules.thumbnail_design.domain.layout import BAR_SLOPE, BARS
 
+#: Bump when the same design is laid out differently: stored thumbnails are then re-rendered.
+COMPOSER_VERSION: Final = 9
 WIDTH: Final = 1920
 HEIGHT: Final = 1080
 #: YouTube's duration chip (bottom right): no text, price or face may sit here.
 TIMESTAMP_ZONE: Final = (1660, 970, WIDTH, HEIGHT)
-#: Face width as a share of the picture, per emphasis.
-_FACE_SHARE: Final = {Emphasis.FACE: 0.52, Emphasis.BALANCED: 0.45, Emphasis.OBJECT: 0.36}
 #: Text tilt (degrees, counter-clockwise): the reference's words rise slightly to the right.
 TEXT_TILT: Final = 3.0
+#: The silver corner bars of the studio look (drawn by the renderer, kept clear by the layout).
+STUDIO_BAR_THICKNESS: Final = 44
+#: How much of the logo the hero may cover (the channel's TOP 10 look overlaps its foot; the
+#: owner's 2026-11-17 reference shows it whole - so only a little).
+LOGO_OVERLAP: Final = 0.3
+#: A brochure page: where it starts in the content zone (share of its width), its height share,
+#: its tilt, and the width share the hero in front of it gets.
+PAGE_X: Final = 0.30
+PAGE_H: Final = 0.90
+PAGE_TILT: Final = 5.0
+HERO_W: Final = 0.66
+
+
+def clear_of_top_bar(y: float, gap: float = 16.0) -> float:
+    """The largest x at which something whose top edge is at ``y`` stays below-left of the
+    top-right corner bar (so the bar never runs across the logo)."""
+    (x0, y0), _ = BARS[1]
+    return x0 + (y - gap - y0 - STUDIO_BAR_THICKNESS / 2) / BAR_SLOPE
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,6 +78,12 @@ class Rect:
         dx, dy = self.w * fx, self.h * fy
         return Rect(self.x0 + dx, self.y0 + dy, self.x1 - dx, self.y1 - dy)
 
+    def moved(self, dx: float, dy: float, scale: float = 1.0) -> "Rect":
+        """Scaled about its centre, then shifted."""
+        hw, hh = self.w * scale / 2, self.h * scale / 2
+        cx, cy = self.cx + dx, self.cy + dy
+        return Rect(cx - hw, cy - hh, cx + hw, cy + hh)
+
     def mirrored(self) -> "Rect":
         return Rect(WIDTH - self.x1, self.y0, WIDTH - self.x0, self.y1)
 
@@ -70,6 +95,8 @@ class LayerKind(StrEnum):
     SPARKS = "sparks"
     LOGO = "logo"
     PRODUCT = "product"
+    #: A brochure page (flat picture, tilted, never cut out).
+    PAGE = "page"
     MYSTERY_BOX = "mystery_box"
     REACTION = "reaction"
     ARROW = "arrow"
@@ -78,6 +105,8 @@ class LayerKind(StrEnum):
     QUESTION = "question"
     VERSUS = "versus"
     WARNING = "warning"
+    #: One of the owner's own element pictures.
+    STICKER = "sticker"
     TEXT = "text"
 
 
@@ -114,9 +143,13 @@ class Composition:
     text_band: bool
     text_box: Rect | None
     accent: str
+    #: The owner's extra turn of the words (degrees), on top of the look's tilt.
+    text_rotation: float = 0.0
     glow: float
     intensity: float
     plate_ref: str | None = None
+    #: The plate is mirrored when the face is on the right (its bright side behind the content).
+    plate_mirror: bool = False
     #: Decisions the composer had to make (shown with the picture).
     notes: tuple[str, ...] = field(default_factory=tuple)
 
@@ -124,13 +157,30 @@ class Composition:
         return next((layer for layer in self.layers if layer.name == name), None)
 
 
+#: Reaction height as a share of the frame per emphasis: the cut-out is scaled to this HEIGHT
+#: (top of the hair near the top edge, the chest cut by the bottom edge, like the owner's
+#: reference) - so the head is big, whatever the pose's width.
+_FACE_HEIGHT: Final = {Emphasis.FACE: 1.34, Emphasis.BALANCED: 1.2, Emphasis.OBJECT: 1.0}
+#: Where the head's centre sits (share of the width) and where the content starts.
+_HEAD_X: Final = {Emphasis.FACE: 0.22, Emphasis.BALANCED: 0.2, Emphasis.OBJECT: 0.17}
+_CONTENT_X: Final = {Emphasis.FACE: 0.44, Emphasis.BALANCED: 0.40, Emphasis.OBJECT: 0.34}
+#: Safe margin every non-bleeding layer keeps from the frame edge.
+MARGIN: Final = 18
+#: Default size of one of the owner's own elements (the owner resizes it on the canvas).
+STICKER_SIZE: Final = 260.0
+
+
 def _content_zone(design: ThumbnailDesign) -> tuple[Rect | None, Rect]:
-    """(face box, content zone) with the face on the LEFT; mirrored by the caller."""
+    """(face box, content zone) with the face on the LEFT; mirrored by the caller.
+
+    The face box is centred on where the HEAD goes; its height is the reaction's height.
+    """
     if design.reaction_id is None:
-        return None, Rect(60, 30, WIDTH - 60, HEIGHT - 40)
-    share = _FACE_SHARE[design.emphasis]
-    face = Rect(-0.03 * WIDTH, 0.05 * HEIGHT, (share - 0.03) * WIDTH, HEIGHT + 30)
-    return face, Rect(face.x1 - 0.05 * WIDTH, 24, WIDTH - 40, HEIGHT - 40)
+        return None, Rect(60, 24, WIDTH - 60, HEIGHT - 30)
+    e = design.emphasis
+    head_x, height = _HEAD_X[e] * WIDTH, _FACE_HEIGHT[e] * HEIGHT
+    face = Rect(head_x - 0.3 * WIDTH, 0.03 * HEIGHT, head_x + 0.3 * WIDTH, 0.03 * HEIGHT + height)
+    return face, Rect(_CONTENT_X[e] * WIDTH, 24, WIDTH - 36, HEIGHT - 30)
 
 
 def compose(design: ThumbnailDesign) -> Composition:
@@ -142,25 +192,47 @@ def compose(design: ThumbnailDesign) -> Composition:
     # -- words ----------------------------------------------------------------------------------
     text_box: Rect | None = None
     if bottom_text:
-        text_box = Rect(110, 770, 1580, 1035)
-        zone = Rect(zone.x0, zone.y0, zone.x1, 840)
+        text_box = Rect(80, 730, 1600, 1052)
+        zone = Rect(zone.x0, zone.y0, zone.x1, 800)
     elif top_text:
-        text_box = Rect(max(zone.x0, 50), 22, zone.x1 - 10, 300)
-        zone = Rect(zone.x0, 290, zone.x1, zone.y1)
+        if design.logo_id is None or design.page_id is not None:
+            # nothing narrows the words, so they run under the corner bar: start below it
+            text_box = Rect(max(zone.x0, 40), 88, zone.x1 - 10, 340)
+            zone = Rect(zone.x0, 336, zone.x1, zone.y1)
+        else:
+            text_box = Rect(max(zone.x0, 40), 20, zone.x1 - 10, 290)
+            zone = Rect(zone.x0, 270, zone.x1, zone.y1)
+
+    # -- face (drawn first: products and words go over the shoulders, never under them) ---------
+    layers: list[Layer] = []
+    if face is not None:
+        layers.append(
+            Layer(
+                name="reaction",
+                kind=LayerKind.REACTION,
+                box=face,
+                anchor=Anchor.BOTTOM,
+                ref=design.reaction_id,
+                mirror=design.mirror_reaction,
+            )
+        )
 
     # -- logo -----------------------------------------------------------------------------------
-    layers: list[Layer] = []
     logo_box: Rect | None = None
-    if design.logo_id is not None:
+    if design.logo_id is not None and design.page_id is None:
+        top = 40.0
         if top_text and text_box is not None:  # outer top corner; the words make room
-            size = 0.19 * WIDTH
-            logo_box = Rect(zone.x1 - size, 26, zone.x1, 26 + size * 0.95)
+            size = 0.18 * WIDTH
+            x1 = min(zone.x1, clear_of_top_bar(top))
+            logo_box = Rect(x1 - size, top, x1, top + size * 0.95)
             text_box = Rect(text_box.x0, text_box.y0, logo_box.x0 - 16, text_box.y1)
         else:
-            size = min(zone.w * 0.36, 0.22 * WIDTH)
-            cx = zone.cx + zone.w * 0.12
-            logo_box = Rect(cx - size / 2, zone.y0, cx + size / 2, zone.y0 + size * 0.95)
-            zone = Rect(zone.x0, logo_box.y1 - size * 0.12, zone.x1, zone.y1)
+            # a big, upright badge over the hero (the reference), left of the corner bar;
+            # the hero may overlap only its foot
+            size = min(zone.w * 0.36, 0.21 * WIDTH)
+            x1 = min(zone.x1, clear_of_top_bar(top))
+            logo_box = Rect(x1 - size, top, x1, top + size * 0.95)
+            zone = Rect(zone.x0, top + size * 0.95 * (1 - LOGO_OVERLAP), zone.x1, zone.y1 + 40)
 
     # -- hero and the rest of the content -------------------------------------------------------
     mystery = design.element(ElementKind.MYSTERY_BOX) is not None
@@ -169,8 +241,22 @@ def compose(design: ThumbnailDesign) -> Composition:
     if mystery:
         at = 1 if len(items) >= 2 else len(items)
         items.insert(at, ("mystery_box", None))
-    boxes = _arrange(zone.inset(0.03, 0.02), len(items), versus=versus)
-    hero_box = zone.inset(0.1) if not boxes else boxes[-1][0]
+    # a brochure page sits back right, tilted; the hero overlaps its lower-left (a badge with the
+    # retailer's logo on its top-left corner)
+    page_box: Rect | None = None
+    hero_zone = zone
+    if design.page_id is not None:
+        page_box = Rect(
+            zone.x0 + zone.w * PAGE_X, zone.y0 + 6, zone.x1, zone.y0 + 6 + zone.h * PAGE_H
+        )
+        hero_zone = Rect(zone.x0 - 10, zone.y0 + zone.h * 0.20, zone.x0 + zone.w * HERO_W, zone.y1)
+        if design.logo_id is not None:  # a badge on the page's lower edge, clear of the chip
+            size = 0.13 * WIDTH
+            cx = min(page_box.x1 - size * 1.4, TIMESTAMP_ZONE[0] - size / 2 - 20)
+            cy = min(page_box.y1 + size * 0.05, HEIGHT - MARGIN - size / 2)
+            logo_box = Rect(cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2)
+    boxes = _arrange(hero_zone, len(items), versus=versus)
+    hero_box = hero_zone.inset(0.1) if not boxes else boxes[-1][0]
     if design.element(ElementKind.SPARKS) is not None:
         for i, (dx, dy, size) in enumerate(
             ((-0.35, -0.25, 0.55), (0.38, -0.30, 0.6), (0.05, -0.45, 0.45))
@@ -184,10 +270,18 @@ def compose(design: ThumbnailDesign) -> Composition:
                     box=Rect(cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2),
                 )
             )
-    if logo_box is not None:
+    if page_box is not None:
         layers.append(
-            Layer(name="logo", kind=LayerKind.LOGO, box=logo_box, ref=design.logo_id, rotation=-3.0)
+            Layer(
+                name="page",
+                kind=LayerKind.PAGE,
+                box=page_box,
+                rotation=PAGE_TILT,
+                ref=design.page_id,
+            )
         )
+    if logo_box is not None:
+        layers.append(Layer(name="logo", kind=LayerKind.LOGO, box=logo_box, ref=design.logo_id))
     # draw order: back items first, the hero (last of ``boxes``) on top
     order = _draw_order(len(items))
     hero_name = items[order[-1]][0] if items else ""
@@ -210,19 +304,6 @@ def compose(design: ThumbnailDesign) -> Composition:
             )
     if items:
         hero_box = boxes[order[-1]][0]
-
-    # -- face -----------------------------------------------------------------------------------
-    if face is not None:
-        layers.append(
-            Layer(
-                name="reaction",
-                kind=LayerKind.REACTION,
-                box=face,
-                anchor=Anchor.BOTTOM,
-                ref=design.reaction_id,
-                mirror=design.mirror_reaction,
-            )
-        )
 
     # -- elements -------------------------------------------------------------------------------
     for element in design.elements:
@@ -248,8 +329,9 @@ def compose(design: ThumbnailDesign) -> Composition:
             on_dark = design.concealment is Concealment.SILHOUETTE or hero_name == "mystery_box"
             if on_dark:
                 cx, cy = hero_box.cx, hero_box.cy
-            else:
-                cx, cy = hero_box.x1 - s * 0.25, hero_box.y0 + s * 0.3
+            else:  # on the object's top corner (the object fills a centred square of its box)
+                half = min(hero_box.w, hero_box.h) / 2
+                cx, cy = hero_box.cx + half * 0.85, hero_box.cy - half * 0.75
             layers.append(
                 Layer(
                     name="question",
@@ -287,12 +369,12 @@ def compose(design: ThumbnailDesign) -> Composition:
                 )
             )
         elif kind is ElementKind.PRICE_TAG:
-            w, h = 500.0, 180.0
-            x1 = min(hero_box.x1 + 20, WIDTH - 30)
-            y1 = min(
-                hero_box.cy + hero_box.h * 0.36 + h / 2,
-                (text_box.y0 + 40) if bottom_text and text_box else HEIGHT - 30,
-            )
+            # on the hero's lower outer corner: clear of the logo above and the words below
+            w, h = 470.0, 170.0
+            x1 = min(hero_box.x1 + 10, WIDTH - MARGIN)
+            y1 = hero_box.y1 - hero_box.h * 0.12
+            if text_box is not None and bottom_text:
+                y1 = min(y1, text_box.y0 + 20)
             layers.append(
                 Layer(
                     name="price_tag",
@@ -315,6 +397,19 @@ def compose(design: ThumbnailDesign) -> Composition:
                 )
             )
 
+    # -- the owner's own elements: a row along the top of the content side (moved by hand) -------
+    for i, sticker in enumerate(design.stickers):
+        s = STICKER_SIZE
+        x0 = zone.x0 + i * (s + 20)
+        layers.append(
+            Layer(
+                name=f"sticker:{sticker}",
+                kind=LayerKind.STICKER,
+                box=Rect(x0, zone.y0, x0 + s, zone.y0 + s),
+                ref=sticker,
+            )
+        )
+
     if design.text_position is TextPosition.TOP and face is not None and design.caption is not None:
         notes.append("words on top: they sit on the content side, clear of the face")
 
@@ -331,9 +426,46 @@ def compose(design: ThumbnailDesign) -> Composition:
         plate_ref=design.plate_id,
         notes=tuple(notes),
     )
+    composition = _apply_edits(composition, design, hero_name)
     if design.face_side is Side.RIGHT:
         composition = _mirror(composition)
-    return _clear_chip(composition)
+    return _clear_chip(_edit_text(composition, design))
+
+
+def _apply_edits(c: Composition, design: ThumbnailDesign, hero: str) -> Composition:
+    """The owner's hand placements over the rule-based layout (face-left frame). The glow
+    follows a moved hero; the duration-chip rule still applies afterwards."""
+    if not design.edits:
+        return c
+    from dataclasses import replace
+
+    layers: list[Layer] = []
+    focus = c.focus
+    for layer in c.layers:
+        e = design.edit_of(layer.name)
+        if e.hidden:
+            continue
+        box = layer.box.moved(e.dx, e.dy, e.scale)
+        layers.append(replace(layer, box=box, rotation=layer.rotation + e.rotation))
+        if layer.name == hero and not e.is_identity:
+            focus = (focus[0] + box.cx - layer.box.cx, focus[1] + box.cy - layer.box.cy)
+    hidden = len(c.layers) - len(layers)
+    note: tuple[str, ...] = (f"{len(design.edits)} layer(s) placed by hand",)
+    if hidden:
+        note += (f"{hidden} layer(s) hidden",)
+    return replace(c, layers=tuple(layers), focus=focus, notes=(*c.notes, *note))
+
+
+def _edit_text(c: Composition, design: ThumbnailDesign) -> Composition:
+    """The words' hand placement, in the frame as shown (the bottom words are never mirrored)."""
+    from dataclasses import replace
+
+    t = design.edit_of("text")
+    if t.is_identity or c.text_box is None:
+        return c
+    if t.hidden:
+        return replace(c, caption=None, text_box=None, text_band=False)
+    return replace(c, text_box=c.text_box.moved(t.dx, t.dy, t.scale), text_rotation=t.rotation)
 
 
 #: Layers that must never sit under the duration chip.
@@ -364,7 +496,7 @@ def _arrange(area: Rect, n: int, *, versus: bool) -> list[tuple[Rect, float]]:
     if n == 0:
         return []
     if n == 1:
-        return [(area.inset(0.02), -4.0)]
+        return [(area, -4.0)]
     if n == 2 and versus:
         gap = area.w * 0.12
         half = (area.w - gap) / 2
@@ -376,7 +508,7 @@ def _arrange(area: Rect, n: int, *, versus: bool) -> list[tuple[Rect, float]]:
         back = Rect(area.x0 + area.w * 0.48, area.y0, area.x1, area.y0 + area.h * 0.62)
         front = Rect(area.x0, area.y0 + area.h * 0.28, area.x0 + area.w * 0.72, area.y1)
         return [(front, -4.0), (back, 7.0)]
-    side_w = area.w * 0.44
+    side_w = area.w * 0.47
     left = Rect(area.x0 - area.w * 0.02, area.y0 + area.h * 0.30, area.x0 + side_w, area.y1)
     right = Rect(area.x1 - side_w, area.y0 + area.h * 0.30, area.x1 + area.w * 0.02, area.y1)
     centre_w = area.w * 0.50
@@ -412,4 +544,10 @@ def _mirror(c: Composition) -> Composition:
         text_box = Rect(
             text_box.x0, text_box.y0, min(text_box.x1, TIMESTAMP_ZONE[0] - 60), text_box.y1
         )
-    return replace(c, layers=layers, focus=(WIDTH - c.focus[0], c.focus[1]), text_box=text_box)
+    return replace(
+        c,
+        layers=layers,
+        focus=(WIDTH - c.focus[0], c.focus[1]),
+        text_box=text_box,
+        plate_mirror=True,
+    )

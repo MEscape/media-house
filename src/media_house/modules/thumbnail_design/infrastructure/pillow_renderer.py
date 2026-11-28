@@ -35,7 +35,7 @@ Array = px.Array
 
 NAME: Final = "pillow_thumbnail"
 #: Bump when the pixels change for the same scene: every stored thumbnail is then re-rendered.
-VERSION: Final = "1"
+VERSION: Final = "3"  # 3: fit counts rotation and glow; 2: products fit the frame, a wide logo sits below the corner bar
 _PHONE_W, _PHONE_H, _BEZEL, _RADIUS = 430, 860, 20, 64
 _GLOW_BLUE: Final = (0xBF / 255, 0xE0 / 255, 1.0)
 _RIM_BLUE: Final = (0x9F / 255, 0xD4 / 255, 1.0)
@@ -66,7 +66,8 @@ class PillowThumbnailRenderer:
         layout = scene.layout
         if scene.logo is not None and layout.logo is not None:
             rgb, a = _picture(scene.logo, "logo", crop=False)
-            boxes["logo"] = _sticker(canvas, rgb, a, layout.logo, glow=(6, 10, 0.85), shadow=False)
+            slot = _logo_slot(layout.logo, a.shape[1] / max(a.shape[0], 1))
+            boxes["logo"] = _sticker(canvas, rgb, a, slot, glow=(6, 10, 0.85), shadow=False)
         yy, xx = np.mgrid[0:HEIGHT, 0:WIDTH].astype(np.float32)
         burst = np.exp(-(((xx - 1300) / 420) ** 2 + ((yy - 330) / 300) ** 2)).astype(np.float32)
         canvas = px.screen(canvas, (1.0, 0.95, 0.8), burst * 0.35)
@@ -91,7 +92,12 @@ class PillowThumbnailRenderer:
             cancellation.raise_if_cancelled()
             rgb, a = _picture(scene.products[placed.asset_id], "product")
             boxes[f"product:{placed.asset_id}"] = _sticker(
-                canvas, px.contrast(rgb, 0.06), a, placed.slot, glow=(8, 9, 0.95), shadow=True
+                canvas,
+                px.contrast(rgb, 0.06),
+                a,
+                _fitted(placed.slot, a.shape[0] / max(a.shape[1], 1)),
+                glow=(8, 9, 0.95),
+                shadow=True,
             )
         if phone is not None and layout.device is not None:
             drawn = px.place(canvas, *phone, *_xy(layout.device))
@@ -140,6 +146,41 @@ def _picture(path: Path, role: str, *, crop: bool = True) -> tuple[Array, Array]
     if a.max() <= 0:
         raise InputUnusable(role, "nothing is left after background removal")
     return rgb, a
+
+
+#: A product may reach this share of its own size past the frame (a slight bleed reads as depth;
+#: more hides the product: a tall box at a low slot lost half of itself).
+_BLEED: Final = 0.03
+#: A logo wider than this (width / height) is a word mark: below the corner bar, larger.
+_WORD_MARK: Final = 2.5
+_WORD_MARK_W: Final = 440
+#: Room the glow and the rotation's corners take around a sticker (px).
+_GLOW_ROOM: Final = 40
+
+
+def _fitted(slot: Slot, aspect: float) -> Slot:
+    """The slot's width, shrunk until the product (height = width x ``aspect``), turned by the
+    slot's rotation and with its glow, stays inside the frame but for a slight bleed."""
+    t = math.radians(slot.rotation)
+    c, s = abs(math.cos(t)), abs(math.sin(t))
+    room_w = (WIDTH - slot.x - _GLOW_ROOM) / (1 - _BLEED)
+    room_h = (HEIGHT - slot.y - _GLOW_ROOM) / (1 - _BLEED)
+    width = min(slot.width, room_w / (c + aspect * s), room_h / (s + aspect * c))
+    return Slot(slot.x, slot.y, max(int(width), slot.width // 3), slot.rotation)
+
+
+def _logo_slot(slot: Slot, aspect: float) -> Slot:
+    """A square-ish logo peeks out under the top-right bar as designed; a wide word mark would
+    vanish beneath it, so it moves just below the bar, right-aligned and a little larger."""
+    if aspect < _WORD_MARK:
+        return slot
+    width = _WORD_MARK_W
+    t = math.radians(slot.rotation)
+    turned = width * abs(math.cos(t)) + width / aspect * abs(math.sin(t))
+    x = int(WIDTH - turned - _GLOW_ROOM - 20)
+    (x0, y0), (x1, y1) = BARS[1]
+    centre = y0 + (x + width - x0) * (y1 - y0) / (x1 - x0)
+    return Slot(x, int(centre + BAR_THICKNESS / 2 + 14), width, slot.rotation)
 
 
 def _sticker(

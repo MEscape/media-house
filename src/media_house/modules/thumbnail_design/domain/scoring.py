@@ -137,6 +137,16 @@ class _Tally:
         return Category(self.key, self.label, pts, self.maximum, tuple(self.good), tuple(self.weak))
 
 
+def _min_visible(layer: str, hero: str) -> float:
+    """How much of a layer must show: the hero and the elements whole; products behind the hero
+    and the logo behind the hero's top (the channel's TOP 10 look) at least half."""
+    if layer == hero:
+        return 0.85
+    if layer == "logo" or layer.startswith("product:"):
+        return 0.5
+    return 0.85
+
+
 def _words(design: ThumbnailDesign) -> int:
     return 0 if design.caption is None else sum(len(line.split()) for line in design.caption.lines)
 
@@ -265,7 +275,7 @@ def score(
     over = m.get("text_over_face", 0.0)
     p.add(
         over <= 0.45,
-        5,
+        4,
         "Words and face do not fight.",
         "The words cover too much of the face.",
         partial=2,
@@ -277,17 +287,39 @@ def score(
             clear = False
     p.add(
         clear,
-        5,
+        3,
         "Nothing important under the duration chip.",
         "Something sits under YouTube's duration chip (bottom right).",
     )
     share = m.get("subject_share", 0.0)
+    empty = m.get("empty_share", 0.0)
     p.add(
-        0.30 <= share <= 0.70,
-        5,
-        "Good fill: not empty, not crowded.",
-        "The frame looks empty." if share < 0.30 else "The frame is crowded.",
-        partial=2,
+        share >= 0.30 and empty <= 0.40 and share <= 0.75,
+        4,
+        "Full frame: no empty black areas, not crowded.",
+        f"{empty:.0%} of the frame is empty dark space: bigger subjects or a plate."
+        if (share < 0.30 or empty > 0.40)
+        else "The frame is crowded.",
+        partial=1,
+    )
+    hero_name = next(
+        (
+            layer.name
+            for layer in reversed(composition.layers)
+            if layer.kind in (LayerKind.PRODUCT, LayerKind.MYSTERY_BOX)
+        ),
+        "",
+    )
+    hidden = sorted(
+        k.split(":", 1)[1].split(":")[0]
+        for k, v in m.items()
+        if k.startswith("visible:") and v < _min_visible(k.split(":", 1)[1], hero_name)
+    )
+    p.add(
+        not hidden,
+        4,
+        "Every element is fully in the frame and visible.",
+        "Cut off or covered: " + ", ".join(hidden) + ".",
     )
 
     # -- object quality & integration (10)

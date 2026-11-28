@@ -23,6 +23,7 @@ from media_house.modules.thumbnail_design.application.contracts import (
 )
 from media_house.modules.thumbnail_design.application.design_thumbnails import DesignThumbnails
 from media_house.modules.thumbnail_design.application.export import ExportThumbnail
+from media_house.modules.thumbnail_design.application.inputs import PictureFiles
 from media_house.modules.thumbnail_design.application.ports import (
     StudioRenderer,
     ThumbnailRenderer,
@@ -32,9 +33,14 @@ from media_house.modules.thumbnail_design.application.reactions import (
     SuggestReactions,
     TaggedReactions,
 )
+from media_house.modules.thumbnail_design.application.review import ThumbnailReviewService
 from media_house.modules.thumbnail_design.application.studio import ThumbnailStudioService
+from media_house.modules.thumbnail_design.application.studio_plates import StudioPlates
 from media_house.modules.thumbnail_design.infrastructure.pillow_renderer import (
     PillowThumbnailRenderer,
+)
+from media_house.modules.thumbnail_design.infrastructure.reference_pictures import (
+    PillowReferencePictures,
 )
 from media_house.modules.thumbnail_design.infrastructure.studio_renderer import (
     StudioThumbnailRenderer,
@@ -115,6 +121,11 @@ class ThumbnailDesignModule:
                 c.resolve(ImageGenerationService),
                 c.resolve(ThumbnailAdvisorSlot),
                 lambda: uuid4().hex[:8],
+                files=PictureFiles(
+                    c.resolve(MediaLibrary), c.resolve(ImageAdjuster), c.resolve(FrameGrabber)
+                ),
+                references=PillowReferencePictures(),
+                paths=c.resolve(AppPaths),
             ),
         )
         container.register_factory(
@@ -129,6 +140,17 @@ class ThumbnailDesignModule:
                 fonts=c.resolve(FontFiles),
                 renderer=c.resolve(StudioRenderer),
                 reactions=c.resolve(ReactionLibrary),
+                advisors=c.resolve(ThumbnailAdvisorSlot),
+                plates=StudioPlates(c.resolve(MediaLibrary), c.resolve(ImageGenerationService)),
+            ),
+        )
+        container.register_factory(
+            ThumbnailReviewService,
+            lambda c: ThumbnailReviewService(
+                studio=c.resolve(ThumbnailStudioService),
+                reactions=c.resolve(ReactionLibrary),
+                library=c.resolve(MediaLibrary),
+                renderer=c.resolve(StudioRenderer),
                 advisors=c.resolve(ThumbnailAdvisorSlot),
             ),
         )

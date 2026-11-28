@@ -9,7 +9,7 @@ those photos (identity references) and always start as ``pending`` until the own
 gesture, gaze) and nothing else: the person stays the same.
 """
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Final
@@ -264,24 +264,40 @@ POSES: Final[tuple[PoseSpec, ...]] = (
 POSES_BY_ID: Final = {p.pose_id: p for p in POSES}
 
 
-def pose_prompt(pose: PoseSpec, references: int, appearance: str = "") -> str:
-    """The full prompt: identity first (it matters most), then the one thing that changes.
+def pose_prompt(pose: PoseSpec, closeups: int, appearance: str = "") -> str:
+    """An EDIT of the owner's own photo (image 1), with head close-ups (images 2..) as identity.
 
-    ``appearance`` is the owner's own note (for example the haircut) when the photos leave doubt.
+    Editing a real photo keeps the face far better than describing a new one (owner check,
+    2026-11-15: the first, generate-from-description batch looked "not like me"). Only the
+    pose and the expression change. ``appearance`` is the owner's own note on their look.
     """
     note = f" {appearance.strip()}" if appearance.strip() else ""
+    last = 1 + closeups
     return (
-        f"The {references} attached photos all show the same real person from different angles. "
-        "Make a NEW photo of exactly this person. Keep the identity exact: the same face shape, "
-        "facial proportions, eyes, eyebrows, nose, lips, ears, jawline, skin tone, freckles and "
-        "moles, and exactly the same hairstyle, hair length and hair colour as in the photos."
-        f"{note} Do not beautify, slim, age or restyle the person. Same clothes as in the photos. "
-        f"Pose and expression: {pose.direction}. Upper body framed from mid-chest up with the "
-        "whole head and hair in frame and a little space above the hair. Bright, crisp studio "
-        "light from the front, soft shadows, sharp focus, natural skin texture. Plain flat "
-        "light-grey seamless background with nothing else in it. Photorealistic photograph, "
-        "not an illustration."
+        f"Image 1 is a real photo of a person. Images 2-{last} are close-ups of the SAME person "
+        "from other angles. Edit image 1: change ONLY the pose and the facial expression to: "
+        f"{pose.direction}. The face must stay exactly this person - copy it from the "
+        "close-ups: the same eye shape and size, eyelids, eyebrows, nose shape, lip shape and "
+        "thickness, jawline, face length, ears, skin tone, freckles and moles, and exactly the "
+        f"same hair (style, length, colour).{note} Do not enlarge the eyes, do not smooth the "
+        "skin, do not make the face rounder, younger or prettier. A natural, real expression of "
+        "THIS person. Same clothes. Upper body from mid-chest up, the whole hair in frame. Plain "
+        "flat light-grey background, soft even studio light, sharp focus. Photorealistic "
+        "photograph, not an illustration."
     )
+
+
+def base_photo(originals: Sequence[ReactionInfo], pose: PoseSpec) -> ReactionInfo | None:
+    """The owner's photo to edit for a pose: the same head direction, never a profile shot."""
+    usable = [r for r in originals if "profile" not in r.labels]
+    if not usable:
+        usable = list(originals)
+    want = pose.gaze if pose.gaze in (Gaze.LEFT, Gaze.RIGHT) else Gaze.CAMERA
+    for gaze in (want, Gaze.CAMERA):
+        found = next((r for r in usable if r.gaze is gaze), None)
+        if found is not None:
+            return found
+    return usable[0] if usable else None
 
 
 @dataclass(frozen=True, slots=True)

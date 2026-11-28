@@ -117,3 +117,21 @@ class StudioRenderer(Protocol):
     def palette(self, source: Path) -> tuple[str, ...]:
         """The picture's most saturated colours as ``#RRGGBB``, strongest first (up to 5)."""
         ...
+
+    def inspect(self, source: Path) -> dict[str, float]:
+        """Statistics of any picture (a reference): light, colourfulness, near-black share,
+        detail, and the same per cell of the 4x3 review grid - measured exactly like a render.
+        Raises ``ThumbnailFailed`` for an unreadable file."""
+        ...
+
+
+class ReferencePictures(Protocol):
+    """Identity references for pose generation, made from the owner's cut-out photos."""
+
+    def on_grey(self, cutout: Path, destination: Path) -> Path:
+        """The whole cut-out on a flat light grey (the photo the model edits), as JPEG."""
+        ...
+
+    def head(self, cutout: Path, destination: Path) -> Path:
+        """A head-and-shoulders close-up on light grey (face detail for the model), as JPEG."""
+        ...
