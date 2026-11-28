@@ -1,0 +1,48 @@
+{
+ "promise": "Du bekommst eine komplette Silvester-Show-Planung mit 365 Schuss und 80 Böllern für ein Budget von 500 €.",
+ "stakes": "Wer ohne Plan kauft, zahlt zu viel pro Schuss oder hat am Ende ein Finale, das gegen die Opener abstinkt.",
+ "central_question": "Können wir mit genau 500 € Guthaben eine professionelle Setlist aus 29 Artikeln bauen, ohne am Ende draufzuzahlen?",
+ "mechanic": "Die Setlist-Leiter: Wir ordnen die 37 Packungen in Rollen (Opener, Aufbau, Höhepunkt, Finale) und prüfen bei jedem Schritt den Budget-Zähler.",
+ "payoff": "Die fertige Setlist für Silvester inklusive eines Rabattcodes, der die Versandkosten in Grevenbroich auf 0 € drückt.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "365 Schuss in Batterien und Verbund",
+    "80 Böller",
+    "500 € Budget"
+   ],
+   "question": "Was geht ab Pyros, reicht unser Budget für diese massive Show?",
+   "reveal": "Wir planen heute 29 Artikel für die perfekte Silvester-Setlist.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [
+    "L1: Reicht das 500 € Guthaben für alle 37 Packungen?",
+    "L2: Wie viel sparen wir durch den Rabattcode 5MESCYT?"
+   ],
+   "closes": [],
+   "bridge": "Bevor wir den ersten Artikel in den Warenkorb werfen, müssen wir die Regeln klären."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Werbekennzeichnung",
+    "Store Grevenbroich 0 € Versand",
+    "Lücken: Harlekin, Orchid, Rauchbombe Pink, Tape Match"
+   ],
+   "question": "Wo holen wir das Zeug ab und was fehlt uns an Daten?",
+   "reveal": "Abholung in Grevenbroich spart uns die Versandkosten komplett.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Starten wir die Show mit den kleinen Aufwärmern für den Boden."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Albert Alpha",
+    "Aeon",

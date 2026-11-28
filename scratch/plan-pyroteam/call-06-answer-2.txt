@@ -1,0 +1,222 @@
+{
+ "promise": "Wir bauen die perfekte Silvester-Show mit genau 365 Schuss und 80 Böllern aus 29 Artikeln.",
+ "stakes": "Wer jetzt nicht genau rechnet, zahlt am Ende drauf oder sprengt das Budget.",
+ "central_question": "Reicht das 500 € Guthaben für unsere komplette Setlist?",
+ "mechanic": "Budget-Zähler und Entscheidungsmomente prüfen jeden Artikel im Warenkorb.",
+ "payoff": "Die fertige Setlist liegt für die Abholung in Grevenbroich bereit.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "figure_schuss-in-batterien-und-verbund",
+    "figure_boeller"
+   ],
+   "question": "Was geht ab Pyros, wie planen wir heute unsere komplette Silvester-Show?",
+   "reveal": "Wir haben exakt 365 Schuss in Batterien und Verbund plus 80 Böller am Start.",
+   "emotion": "neugier",
+   "intensity": 2,
+   "opens": [
+    "L1: Hält unser Budget dem Warenkorb stand?"
+   ],
+   "closes": [],
+   "bridge": "Doch bevor wir abonnieren, liken und Schwarzpulver inhalieren, schauen wir auf die harten Fakten."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "figure_anzahl-artikel",
+    "figure_packungen",
+    "figure_guthaben"
+   ],
+   "question": "Wie viele Artikel und Packungen landen überhaupt im Warenkorb?",
+   "reveal": "Es sind 29 verschiedene Artikel in 37 Packungen mit 500,00 € verrechnetem Guthaben.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [
+    "L2: Bleibt am Ende wirklich nur ein Cent-Betrag offen?"
+   ],
+   "closes": [],
+   "bridge": "Wir müssen jede Position einzeln prüfen, um keine Budget-Falle zu tappen."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "shots_albert-candy-mountain",
+    "price_albert-candy-mountain",
+    "figure_preis-pro-schuss-candy-mountain"
+   ],
+   "question": "Was taugt der Verbund-Opener Albert Candy Mountain für 84,00 €?",
+   "reveal": "Er liefert 100 Schuss für ca. 0,84 € pro Schuss.",
+   "emotion": "staunen",
+   "intensity": 3,
+   "opens": [
+    "L3: Wie schlagen sich die Böller dagegen?"
+   ],
+   "closes": [],
+   "bridge": "Der Opener steht, aber im direkten Vergleich kommen die echten Kracher."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "shots_funke-superboeller-2-tiger-bomb-schinken",
+    "price_funke-superboeller-2-tiger-bomb-schinken"
+   ],
+   "question": "Was steckt im Funke Superböller 2 Tiger Bomb Schinken für 62,98 €?",
+   "reveal": "Er enthält 20 mal 4er-Päckchen und damit genau 80 Böller.",
+   "emotion": "spannung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [
+    "L3"
+   ],
+   "bridge": "Jetzt rasieren wir durch die kleineren Posten im Schnelldurchlauf."
+  },
+  {
+   "scene_id": "S05",
+   "function": "comparison",
+   "covers": [
+    "shots_funke-honey-badger-5er",
+    "shots_funke-blauer-berber-20er",
+    "quantity_argento-titanball-gross-3er"
+   ],
+   "question": "Wie halten sich die restlichen Böller und Batterien im Mittelfeld?",
+   "reveal": "Funke Honey Badger 5er, Funke Blauer Berber 20er und Argento Titanball groß 3er laufen im Paket durch.",
+   "emotion": "humor",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Weiter geht es mit den großen Batterien im Takt."
+  },
+  {
+   "scene_id": "S06",
+   "function": "comparison",
+   "covers": [
+    "shots_argento-marina",
+    "shots_argento-nebula",
+    "shots_argento-nobile"
+   ],
+   "question": "Welche Leistung bringen Argento Marina, Nebula und Nobile?",
+   "reveal": "Die großen Batterien bringen 25 Schuss, Nobile liefert 10 Schuss.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Ein paar Artikel lassen uns mangels Daten im Dunkeln stehen."
+  },
+  {
+   "scene_id": "S07",
+   "function": "product",
+   "covers": [
+    "category_argento-harlekin",
+    "quantity_orchid",
+    "category_argento-rauchbombe-pink",
+    "quantity_blackboxx-tape-match-15-m"
+   ],
+   "question": "Welche Produkte bringen Lücken in unsere Datenerfassung?",
+   "reveal": "Argento Harlekin, Orchid, Argento Rauchbombe Pink und Blackboxx Tape Match 15 m haben keine exakten Schuss-Daten im Briefing.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Davon lassen wir uns nicht stoppen, sondern blicken auf die Mini-Batterien."
+  },
+  {
+   "scene_id": "S08",
+   "function": "comparison",
+   "covers": [
+    "shots_albert-alpha",
+    "shots_aeon",
+    "shots_aidos",
+    "shots_asoka",
+    "figure_preis-pro-schuss-albert-mini-batterien"
+   ],
+   "question": "Wie günstig sind die Albert Mini-Batterien im Schuss-Vergleich?",
+   "reveal": "Albert Alpha, Aeon, Aidos und Asoka bieten je 7 Schuss für ca. 3,32 € und rund 0,47 € pro Schuss.",
+   "emotion": "staunen",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt zieht das Tempo an, denn die Rechnungslegung steht an."
+  },
+  {
+   "scene_id": "S09",
+   "function": "pick",
+   "covers": [
+    "figure_netto-artikelsumme-vor-rabatt",
+    "figure_rabattcode-5mescyt"
+   ],
+   "question": "Was bewirkt der neue Rabattcode 5MESCYT auf die Netto-Artikelsumme?",
+   "reveal": "Er zieht 22,37 € ab, was genau 5 Prozent der 447 € Netto-Artikelsumme entspricht.",
+   "emotion": "triumph",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Wir dürfen dabei netto und brutto niemals vermischen."
+  },
+  {
+   "scene_id": "S10",
+   "function": "product",
+   "covers": [
+    "figure_zwischensumme-netto",
+    "figure_ust",
+    "figure_gesamtbetrag-inkl-steuern"
+   ],
+   "question": "Wie hoch fällt die Zwischensumme netto plus Steuern aus?",
+   "reveal": "Die Zwischensumme netto liegt bei 424,98 €, dazu kommen 80,77 € USt. mit 19 Prozent.",
+   "emotion": "ernst",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Damit landen wir beim finalen Gesamtbetrag und der Restfrage."
+  },
+  {
+   "scene_id": "S11",
+   "function": "callback",
+   "covers": [
+    "figure_gesamtbetrag-inkl-steuern",
+    "figure_offener-betrag",
+    "figure_versand"
+   ],
+   "question": "Was bleibt nach Abzug des Guthabens vom Gesamtbetrag übrig?",
+   "reveal": "Von 505,75 € Gesamtbetrag inkl. Steuern und 500,00 € Guthaben bleiben exakt 5,73 € offen.",
+   "emotion": "erleichterung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1",
+    "L2"
+   ],
+   "bridge": "Die Abholung im Store Grevenbroich kostet 0 € Versand, und die Setlist ist startklar."
+  },
+  {
+   "scene_id": "S12",
+   "function": "cta",
+   "covers": [
+    "campaign_window"
+   ],
+   "question": "Wann steigt der echte Abbrenn-Spaß und wie holen wir alles ab?",
+   "reveal": "Der Verkauf ist vom 29. bis 31.12. erlaubt, abgebrannt wird nur am 31.12. und 1.1.",
+   "emotion": "stolz",
+   "intensity": 5,
+   "opens": [],
+   "closes": [],
+   "bridge": "Abonnieren, liken und Schwarzpulver inhalieren, meine Freunde."
+  },
+  {
+   "scene_id": "S13",
+   "function": "outro",
+   "covers": [],
+   "question": "Wie lautet der Schlusspunkt für unsere Setlist an Silvester?",
+   "reveal": "Die Setlist liegt bereit und wartet auf das große Finale im nächsten Teil.",
+   "emotion": "triumph",
+   "intensity": 5,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}

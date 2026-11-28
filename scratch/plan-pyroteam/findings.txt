@@ -1,0 +1,119 @@
+[warning] numbers.value_not_in_fact_table S24: „38 mm“ steht nicht in der Faktentabelle.
+[warning] slots.unfilled S33: Das Technik-Feld {DEIN_PICK} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S21: Das Technik-Feld {EFFEKTMASSE_AEON} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S13: Das Technik-Feld {EFFEKTMASSE_AGATHIA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S22: Das Technik-Feld {EFFEKTMASSE_AIDOS} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S20: Das Technik-Feld {EFFEKTMASSE_ALBERT_ALPHA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S04: Das Technik-Feld {EFFEKTMASSE_ALBERT_CANDY_MOUNTAIN} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S18: Das Technik-Feld {EFFEKTMASSE_ALBERT_COSMIC_CHICKEN} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S09: Das Technik-Feld {EFFEKTMASSE_ARGENTO_MARINA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S10: Das Technik-Feld {EFFEKTMASSE_ARGENTO_NEBULA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S11: Das Technik-Feld {EFFEKTMASSE_ARGENTO_NOBILE} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S24: Das Technik-Feld {EFFEKTMASSE_ARGENTO_SHELLROCKETS_38_MM} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S08: Das Technik-Feld {EFFEKTMASSE_ARGENTO_TITANBALL_GROSS_3ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S23: Das Technik-Feld {EFFEKTMASSE_ASOKA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S19: Das Technik-Feld {EFFEKTMASSE_BLACKBOXX_NEXUS} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S25: Das Technik-Feld {EFFEKTMASSE_BLACKBOXX_PYRODROHNE} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S07: Das Technik-Feld {EFFEKTMASSE_FUNKE_BLAUER_BERBER_20ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S06: Das Technik-Feld {EFFEKTMASSE_FUNKE_HONEY_BADGER_5ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S05: Das Technik-Feld {EFFEKTMASSE_FUNKE_SUPERBOELLER_2_TIGER_BOMB_SCHINKEN} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S15: Das Technik-Feld {EFFEKTMASSE_HYSTERIA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S28: Das Technik-Feld {EFFEKTMASSE_LESLI_TWEET_TWEET_BOOM} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S16: Das Technik-Feld {EFFEKTMASSE_MEDUSA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S14: Das Technik-Feld {EFFEKTMASSE_MEPHISTO} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S27: Das Technik-Feld {EFFEKTMASSE_PYROLAND_CRACKLING_BEAM_3ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S26: Das Technik-Feld {EFFEKTMASSE_PYROLAND_SCHRRECKSCHRAUBEN_5ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S12: Das Technik-Feld {EFFEKTMASSE_SMARAGD} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S17: Das Technik-Feld {EFFEKTMASSE_VERONICA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S21: Das Technik-Feld {EFFEKT_AEON} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S13: Das Technik-Feld {EFFEKT_AGATHIA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S22: Das Technik-Feld {EFFEKT_AIDOS} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S20: Das Technik-Feld {EFFEKT_ALBERT_ALPHA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S04: Das Technik-Feld {EFFEKT_ALBERT_CANDY_MOUNTAIN} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S18: Das Technik-Feld {EFFEKT_ALBERT_COSMIC_CHICKEN} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S09: Das Technik-Feld {EFFEKT_ARGENTO_MARINA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S10: Das Technik-Feld {EFFEKT_ARGENTO_NEBULA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S11: Das Technik-Feld {EFFEKT_ARGENTO_NOBILE} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S24: Das Technik-Feld {EFFEKT_ARGENTO_SHELLROCKETS_38_MM} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S08: Das Technik-Feld {EFFEKT_ARGENTO_TITANBALL_GROSS_3ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S23: Das Technik-Feld {EFFEKT_ASOKA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S19: Das Technik-Feld {EFFEKT_BLACKBOXX_NEXUS} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S25: Das Technik-Feld {EFFEKT_BLACKBOXX_PYRODROHNE} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S07: Das Technik-Feld {EFFEKT_FUNKE_BLAUER_BERBER_20ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S06: Das Technik-Feld {EFFEKT_FUNKE_HONEY_BADGER_5ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S05: Das Technik-Feld {EFFEKT_FUNKE_SUPERBOELLER_2_TIGER_BOMB_SCHINKEN} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S15: Das Technik-Feld {EFFEKT_HYSTERIA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S28: Das Technik-Feld {EFFEKT_LESLI_TWEET_TWEET_BOOM} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S16: Das Technik-Feld {EFFEKT_MEDUSA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S14: Das Technik-Feld {EFFEKT_MEPHISTO} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S27: Das Technik-Feld {EFFEKT_PYROLAND_CRACKLING_BEAM_3ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S26: Das Technik-Feld {EFFEKT_PYROLAND_SCHRRECKSCHRAUBEN_5ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S12: Das Technik-Feld {EFFEKT_SMARAGD} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S17: Das Technik-Feld {EFFEKT_VERONICA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S21: Das Technik-Feld {EINORDNUNG_AEON} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S13: Das Technik-Feld {EINORDNUNG_AGATHIA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S22: Das Technik-Feld {EINORDNUNG_AIDOS} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S20: Das Technik-Feld {EINORDNUNG_ALBERT_ALPHA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S04: Das Technik-Feld {EINORDNUNG_ALBERT_CANDY_MOUNTAIN} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S18: Das Technik-Feld {EINORDNUNG_ALBERT_COSMIC_CHICKEN} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S09: Das Technik-Feld {EINORDNUNG_ARGENTO_MARINA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S10: Das Technik-Feld {EINORDNUNG_ARGENTO_NEBULA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S11: Das Technik-Feld {EINORDNUNG_ARGENTO_NOBILE} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S24: Das Technik-Feld {EINORDNUNG_ARGENTO_SHELLROCKETS_38_MM} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S08: Das Technik-Feld {EINORDNUNG_ARGENTO_TITANBALL_GROSS_3ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S23: Das Technik-Feld {EINORDNUNG_ASOKA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S19: Das Technik-Feld {EINORDNUNG_BLACKBOXX_NEXUS} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S25: Das Technik-Feld {EINORDNUNG_BLACKBOXX_PYRODROHNE} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S07: Das Technik-Feld {EINORDNUNG_FUNKE_BLAUER_BERBER_20ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S06: Das Technik-Feld {EINORDNUNG_FUNKE_HONEY_BADGER_5ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S05: Das Technik-Feld {EINORDNUNG_FUNKE_SUPERBOELLER_2_TIGER_BOMB_SCHINKEN} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S15: Das Technik-Feld {EINORDNUNG_HYSTERIA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S28: Das Technik-Feld {EINORDNUNG_LESLI_TWEET_TWEET_BOOM} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S16: Das Technik-Feld {EINORDNUNG_MEDUSA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S14: Das Technik-Feld {EINORDNUNG_MEPHISTO} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S27: Das Technik-Feld {EINORDNUNG_PYROLAND_CRACKLING_BEAM_3ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S26: Das Technik-Feld {EINORDNUNG_PYROLAND_SCHRRECKSCHRAUBEN_5ER} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S12: Das Technik-Feld {EINORDNUNG_SMARAGD} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S17: Das Technik-Feld {EINORDNUNG_VERONICA} ist leer: die Sätze dazu entfallen.
+[warning] slots.unfilled S34: Das Technik-Feld {SICHERHEITSHINWEIS} ist leer: die Sätze dazu entfallen.
+[warning] facts.unverified price_albert-candy-mountain: Preis netto (Albert Candy Mountain) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_funke-superboeller-2-tiger-bomb-schinken: Preis netto (Funke Superböller 2 Tiger Bomb "Schinken") ist noch nicht gegen eine Quelle geprüft.
+[warning] grounding.not_in_brief S02: „Verpackung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S02: „Argument“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S03: „Preisrangliste“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S04: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S05: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S06: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S07: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S08: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S09: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S10: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S11: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S12: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S13: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S14: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S15: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S16: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S17: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S18: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S19: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S20: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S21: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S22: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S23: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S24: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S25: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S26: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S27: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S28: „Einordnung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S29: „Klassiker“ steht nirgends im Briefing oder Panel.
+[warning] grounding.foreign_term S29: „Harlekin“ kommt im Briefing nur bei Argento Harlekin vor, hier geht es um Blackboxx Tape Match 15 m.
+[warning] grounding.not_in_brief S29: „Vorjahr“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S29: „Prospekt“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S31: „Technikvergleich“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S31: „Angaben“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S32: „Prospekte“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S32: „Vitrine“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S33: „Auswahl“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S35: „Schlusspunkt“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S36: „Favorit“ steht nirgends im Briefing oder Panel.

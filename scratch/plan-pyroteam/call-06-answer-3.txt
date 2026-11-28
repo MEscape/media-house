@@ -1,0 +1,141 @@
+{
+  "promise": "Eine komplette Setlist für Silvester mit 365 Schuss in Batterien und Verbund sowie 80 Böllern, inklusive Preisvergleich, Budget-Planung und dem Rabattcode 5MESCYT.",
+  "stakes": "Wenn du gehst, verpasst du die Struktur der Show, die besten Angebote und die Entscheidungshilfen für den Kauf.",
+  "central_question": "Reicht das Budget von 500 € für die ultimative Silvester-Show?",
+  "mechanic": "Budget-Zähler mit Entscheidungsmomenten: Bei jedem Artikel wird geprüft, ob es noch reinpasst, mit einem Risiko-Artikel und einem Finale-Artikel. Der Zähler läuft Schritt für Schritt durch die 29 Artikel und 37 Packungen.",
+  "payoff": "Am Ende wird die Setlist für den Schlusspunkt an Silvester bereitgelegt, und der Rabattcode 5MESCYT wird als Mehrwert präsentiert.",
+  "beats": [
+    {
+      "scene_id": "S01",
+      "function": "hook",
+      "covers": ["Einstieg", "Gesamtzahl der Schuss", "Budget-Frage"],
+      "question": "Ist das Budget von 500 € genug für die Show?",
+      "reveal": "365 Schuss in Batterien und Verbund, plus 80 Böller, Gesamtkosten ca. 505 €",
+      "emotion": "neugier",
+      "intensity": 5,
+      "opens": ["L1: Budget-Frage"],
+      "closes": [],
+      "bridge": "Um zu sehen, wie wir die Setlist aufbauen."
+    },
+    {
+      "scene_id": "S02",
+      "function": "context",
+      "covers": ["Mitglieder-Hinweis", "Rabattcode"],
+      "question": "Warum solltest du abonnieren?",
+      "reveal": "Rabattcode 5MESCYT für 5 % Rabatt auf die Bestellung",
+      "emotion": "humor",
+      "intensity": 3,
+      "opens": [],
+      "closes": [],
+      "bridge": "Zum Countdown der Artikel."
+    },
+    {
+      "scene_id": "S03",
+      "function": "context",
+      "covers": ["Regeln und Budget", "Mechanik des Budget-Zählers"],
+      "question": "Wie funktioniert das Budget-System?",
+      "reveal": "Budget-Zähler mit Entscheidungsmomenten, Risiko-Artikel, Finale-Artikel, und die 29 Artikel werden Schritt für Schritt durchlaufen",
+      "emotion": "ernst",
+      "intensity": 2,
+      "opens": [],
+      "closes": [],
+      "bridge": "Zum Warenkorb-Countdown."
+    },
+    {
+      "scene_id": "S04",
+      "function": "product",
+      "covers": ["Platz 29 bis 20", "Schnelldurchlauf von Artikeln", "Lücken bei Daten"],
+      "question": "Welche Artikel sind weniger auffällig in der Setlist?",
+      "reveal": "Funke Honey Badger 5er, Funke Blauer Berber 20er, Argento Titanball groß 3er, Argento Marina, Argento Nebula, Argento Nobile, Smaragd, Agathia, Mephisto und andere. Für Argento Harlekin, Orchid, Argento Rauchbombe Pink, Blackboxx Tape Match 15 m fehlen Daten.",
+      "emotion": "humor",
+      "intensity": 3,
+      "opens": ["L2: Setlist-Struktur"],
+      "closes": [],
+      "bridge": "Zu den wichtigeren Artikeln."
+    },
+    {
+      "scene_id": "S05",
+      "function": "comparison",
+      "covers": ["Platz 19 bis 10", "Preisvergleich zwischen Mini- und Premium-Batterien"],
+      "question": "Welche Artikel bieten das beste Preis-Leistungs-Verhältnis?",
+      "reveal": "Albert Mini-Batterien bei ca. 0,47 € pro Schuss vs. Candy Mountain bei 0,84 € pro Schuss; Hysteria ist die teuerste mittlere Batterie mit 1,29 € pro Schuss",
+      "emotion": "skepsis",
+      "intensity": 4,
+      "opens": ["L3: Wert für Geld"],
+      "closes": [],
+      "bridge": "Zum Höhepunkt der Setlist."
+    },
+    {
+      "scene_id": "S06",
+      "function": "product",
+      "covers": ["Platz 9 bis 1", "Höhepunkt und Finale", "Albert Candy Mountain", "Funke Superböller 2 Tiger Bomb 'Schinken'"],
+      "question": "Was macht das Finale der Show großartig?",
+      "reveal": "Albert Candy Mountain mit 100 Schuss für 84 €, Funke Superböller 2 Tiger Bomb 'Schinken' mit 80 Böllern für 62,98 €, als krönender Abschluss",
+      "emotion": "spannung",
+      "intensity": 4,
+      "opens": ["L4: Finale-Effekt"],
+      "closes": [],
+      "bridge": "Zur Rückblick-Szene."
+    },
+    {
+      "scene_id": "S07",
+      "function": "callback",
+      "covers": ["Rückblick auf die Setlist", "Zusammenfassung"],
+      "question": "Wie hat die Setlist insgesamt funktioniert?",
+      "reveal": "Zusammenfassung der Artikel von Platz 29 bis 1, mit Fokus auf die Schlüsselpositionen",
+      "emotion": "stolz",
+      "intensity": 3,
+      "opens": [],
+      "closes": ["L2", "L3", "L4"],
+      "bridge": "Zur Frage für die Zuschauer."
+    },
+    {
+      "scene_id": "S08",
+      "function": "callback",
+      "covers": ["Kommentar-Frage", "Einbindung der Zuschauer"],
+      "question": "Was sagt ihr zu dieser Setlist?",
+      "reveal": "Frage an die Zuschauer, ihre Meinung zu äußern",
+      "emotion": "neugier",
+      "intensity": 3,
+      "opens": ["L5: Gesamtwert"],
+      "closes": [],
+      "bridge": "Zur Rechnung."
+    },
+    {
+      "scene_id": "S09",
+      "function": "context",
+      "covers": ["Rechnung", "Netto, Steuern, Guthaben"],
+      "question": "Reicht das Budget von 500 €?",
+      "reveal": "Netto-Artikelsumme 447 €, Rabatt -22,37 €, Zwischensumme 424,98 €, plus 80,77 € USt., Gesamtbetrag 505,75 €, Guthaben 500 €, offen 5,73 €, Versand 0 €",
+      "emotion": "erleichterung",
+      "intensity": 4,
+      "opens": [],
+      "closes": ["L1", "L5"],
+      "bridge": "Zum Cliffhanger zur Abholung."
+    },
+    {
+      "scene_id": "S10",
+      "function": "callback",
+      "covers": ["Abholung in Grevenbroich", "Cliffhanger"],
+      "question": "Wann erhalten wir die Artikel?",
+      "reveal": "Abholung im Store Grevenbroich für 0 € Versand, Cliffhanger für Teil 2",
+      "emotion": "spannung",
+      "intensity": 5,
+      "opens": ["L9: Nächster Teil"],
+      "closes": [],
+      "bridge": "Zur Catchphrase."
+    },
+    {
+      "scene_id": "S11",
+      "function": "cta",
+      "covers": ["Catchphrase", "Endscreen"],
+      "question": "Keine Frage, nur Handlung",
+      "reveal": "abonnieren, liken und Schwarzpulver inhalieren",
+      "emotion": "humor",
+      "intensity": 2,
+      "opens": [],
+      "closes": ["L9"],
+      "bridge": "Keine, Ende des Videos."
+    }
+  ]
+}

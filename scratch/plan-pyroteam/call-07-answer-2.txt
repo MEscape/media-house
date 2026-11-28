@@ -1,0 +1,48 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Hook mit Schusszahl und Budget-Frage",
+   "function": "hook",
+   "graphics": "Text-Overlay: 365 Schuss + 80 Böller | 500 € Budget",
+   "spoken": [
+    "Genau {{fact:figure_schuss-in-batterien-und-verbund}} in Batterien und dazu {{fact:figure_boeller}}.",
+    "Reichen {{fact:figure_titelbetrag}} Euro für eine komplette Silvester-Show?",
+    "Wir bauen heute die ultimative Setlist zusammen."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Begrüßung",
+   "intent": "Kanal-Intro und Mitglieder-Hinweis",
+   "function": "context",
+   "graphics": "MEsc Logo | Einblendung: Werbung",
+   "spoken": [
+    "Was geht ab Pyros.",
+    "Schön, dass ihr am Start seid, meine Freunde.",
+    "Checkt mal die Kanal-Mitgliedschaft für exklusive Einblicke aus dem Lager."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Regeln",
+   "intent": "Erklärung der Setlist-Leiter und Shop-Nennung",
+   "function": "context",
+   "graphics": "URL: pyroteam-store.de | Grafik: Setlist-Leiter 5 Stufen",
+   "spoken": [
+    "Wir bestellen heute bei pyroteam-store.de für genau {{fact:figure_gesamtbetrag-inkl-steuern}}.",
+    "Dafür gibt es {{fact:figure_packungen}} Packungen aus {{fact:figure_anzahl-artikel}} verschiedenen Artikeln.",
+    "Ich sortiere den Warenkorb als Setlist: vom Opener bis zum großen Finale.",
+    "Ein kleiner Hinweis vorab: Für Argento Harlekin, Orchid, die Rauchbombe Pink und das Tape Match fehlen uns noch ein paar Details.",
+    "Das klären wir beim Unboxing."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Platz fünf: Der Opener",
+   "intent": "Vorstellung der Mini-Batterien",
+   "function": "product",
+   "graphics": "Albert Alpha, Aeon, Aidos, Asoka | Preis: {{fact:figure_preis-mini-batterien-pro-stueck}}",
+   "spoken": [
+    "Wir starten günstig mit den Mini-Batterien von Albert

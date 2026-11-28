@@ -1,0 +1,141 @@
+{
+ "promise": "Wir bauen die perfekte Silvester-Show mit genau 365 Schuss und 80 Böllern aus 29 Artikeln.",
+ "stakes": "Wer jetzt nicht genau rechnet, zahlt am Ende drauf oder verpasst das perfekte Finale.",
+ "central_question": "Reicht unser Budget wirklich für die komplette 500-Euro-Setlist?",
+ "mechanic": "Budget-Zähler und Entscheidungsmomente für jede neue Position in der Setlist.",
+ "payoff": "Die fertige Setlist liegt bereit für den Schlusspunkt an Silvester.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "figure_anzahl-artikel",
+    "figure_packungen",
+    "figure_schuss-in-batterien-und-verbund",
+    "figure_boeller"
+   ],
+   "question": "Was geht ab Pyros, was taugt unsere heutige Silvester-Show?",
+   "reveal": "Wir planen eine komplette Silvester-Show mit genau 365 Schuss in Batterien und Verbund plus 80 Böllern aus 29 Artikeln in 37 Packungen.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [
+    "L1: Hält das Budget den Härtetest?"
+   ],
+   "closes": [],
+   "bridge": "Jetzt kommen die harten Regeln und das Budget auf den Tisch, meine Freunde."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "campaign_window",
+    "figure_guthaben",
+    "figure_offener-betrag",
+    "figure_versand"
+   ],
+   "question": "Wie viele Tage bleiben für den ganzen Spaß?",
+   "reveal": "Der Verkauf an Privatpersonen ist nur vom 29. bis 31.12. erlaubt und abgebrannt wird nur am 31.12. und 1.1.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [
+    "L2: Werden wir im Store in Grevenbroich alles rechtzeitig abholen?"
+   ],
+   "closes": [],
+   "bridge": "Schauen wir uns an, was die Artikel auf unserer Setlist kosten."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "brand_albert-candy-mountain",
+    "price_albert-candy-mountain",
+    "shots_albert-candy-mountain",
+    "figure_preis-pro-schuss-candy-mountain"
+   ],
+   "question": "Was liefert der Albert Candy Mountain als dicker Posten?",
+   "reveal": "Albert Candy Mountain bringt 100 Schuss als Verbund für 84,00 € mit rund 0,84 € pro Schuss.",
+   "emotion": "staunen",
+   "intensity": 4,
+   "opens": [
+    "L3: Ist der Candy Mountain jeden Cent wert?"
+   ],
+   "closes": [],
+   "bridge": "Dazu kommt der legendäre Schinken für die harte Fraktion."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "brand_funke-superboeller-2-tiger-bomb-schinken",
+    "price_funke-superboeller-2-tiger-bomb-schinken",
+    "shots_funke-superboeller-2-tiger-bomb-schinken"
+   ],
+   "question": "Hält der Funke Superböller 2 Tiger Bomb Schinken, was er verspricht?",
+   "reveal": "Der Funke Superböller 2 Tiger Bomb Schinken kostet 62,98 € und enthält 20 mal 4er-Päckchen, also genau 80 Böller.",
+   "emotion": "spannung",
+   "intensity": 4,
+   "opens": [
+    "L4: Lohnt sich der Schinken im direkten Vergleich?"
+   ],
+   "closes": [],
+   "bridge": "Machen wir den Check bei den Mini-Batterien im Schnelldurchlauf."
+  },
+  {
+   "scene_id": "S05",
+   "function": "comparison",
+   "covers": [
+    "brand_albert-alpha",
+    "shots_albert-alpha",
+    "figure_preis-pro-schuss-albert-mini-batterien",
+    "figure_preis-mini-batterien-pro-stueck",
+    "shots_aeon",
+    "shots_aidos",
+    "shots_asoka"
+   ],
+   "question": "Wie schlagen sich die kleinen Batterien gegen die Riesen?",
+   "reveal": "Albert Alpha, Aeon, Aidos und Asoka bieten je 7 Schuss für je ca. 3,32 € und liegen bei ca. 0,47 € pro Schuss.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Weiter geht es im Eiltempo durch den Rest unserer Artikelliste."
+  },
+  {
+   "scene_id": "S06",
+   "function": "callback",
+   "covers": [
+    "figure_netto-artikelsumme-vor-rabatt",
+    "figure_rabattcode-5mescyt",
+    "figure_zwischensumme-netto",
+    "figure_ust",
+    "figure_gesamtbetrag-inkl-steuern"
+   ],
+   "question": "Geht unsere Rechnung am Ende auf?",
+   "reveal": "Die Netto-Artikelsumme vor Rabatt liegt bei ca. 447 €, der Code 5MESCYT zieht 22,37 € ab, und am Ende landen wir bei 505,75 € Gesamtsumme.",
+   "emotion": "erleichterung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "bridge": "Abonnieren, liken und Schwarzpulver inhalieren, meine Freunde."
+  },
+  {
+   "scene_id": "S07",
+   "function": "cta",
+   "covers": [
+    "figure_versand"
+   ],
+   "question": "Wo schnappen wir uns das Material ab?",
+   "reveal": "Die Abholung im Store Grevenbroich kostet 0 € Versand und der Rabattcode 5MESCYT ist für euch am Start.",
+   "emotion": "stolz",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}

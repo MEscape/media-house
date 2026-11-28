@@ -1,0 +1,124 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Den Zuschauer mit einer konkreten Schusszahl und dem Warenkorb direkt fesseln.",
+   "function": "hook",
+   "graphics": "Warenkorb auf pyroteam-store.de mit 505,75 € Gesamtbetrag inkl. Steuern",
+   "spoken": [
+    "Was geht ab Pyros, wir planen heute eine komplette Silvester-Show mit genau 365 Schuss in Batterien und Verbund plus 80 Böllern.",
+    "Reichen fünfhundert Euro für den perfekten Warenkorb?"
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Regeln und Budget",
+   "intent": "Den Kanal vorstellen, die Regeln der Setlist und das Budget erklären.",
+   "function": "context",
+   "graphics": "Übersicht der Artikelanzahl und des Guthabens",
+   "spoken": [
+    "Was geht ab Pyros.",
+    "Wir bauen heute eine Setlist aus 29 Artikeln und 37 Packungen auf.",
+    "Im Warenkorb ist ein Guthaben von 500,00 € verrechnet, offen bleiben 5,73 €.",
+    "Abholung im Store Grevenbroich kostet 0 € Versand.",
+    "Der Verkauf an Privatpersonen ist nur vom 29. bis zum 31.12. erlaubt, abgebrannt wird nur am 31.12. und 1.1."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Zahlen",
+   "intent": "Die Struktur des Einkaufs von Mini-Batterien bis zum Verbund aufschlüsseln.",
+   "function": "facts",
+   "graphics": "Grafik zur Preis-pro-Schuss-Verteilung",
+   "spoken": [
+    "Die Albert-Mini-Batterien liegen bei ca. 0,47 € pro Schuss.",
+    "Candy Mountain kostet ca. 0,84 € pro Schuss.",
+    "Hysteria ist mit ca. 1,29 € pro Schuss die teuerste mittlere Batterie.",
+    "Das ergibt eine klare Value-Frage für unsere Show."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Vergleich",
+   "intent": "Den Opener und die ersten Batterien als Setlist-Start präsentieren.",
+   "function": "comparison",
+   "graphics": "Albert Candy Mountain und günstige Mini-Batterien im Warenkorb",
+   "spoken": [
+    "Den Einstieg machen Albert Alpha, Aeon, Aidos und Asoka.",
+    "Jeweils sieben Schuss für je ca. 3,32 €.",
+    "Danach zünden wir Albert Cosmic Chicken und Blackboxx Nexus.",
+    "So baut sich der Himmel langsam auf."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Produkt",
+   "intent": "Den Hauptartikel als absolutes Highlight der Setlist detailliert vorstellen.",
+   "function": "product",
+   "graphics": "Albert Candy Mountain Produktdetailseite",
+   "spoken": [
+    "Hier kommt der Kopf der Setlist: Albert Candy Mountain.",
+    "Ein {shots_albert-candy-mountain}-Verbund für {price_albert-candy-mountain}.",
+    "Das ist der größte Einzelposten in unserem Warenkorb.",
+    "Candy Mountain liefert eine heftige Performance."
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Produkt",
+   "intent": "Den großen Böller-Schinken als zweiten Hauptpfeiler zeigen.",
+   "function": "product",
+   "graphics": "Funke Superböller 2 Tiger Bomb Schinken",
+   "spoken": [
+    "Dazu packen wir den Funke Superböller 2 Tiger Bomb Schinken.",
+    "Für {price_funke-superboeller-2-tiger-bomb-schinken} bekommen wir {shots_funke-superboeller-2-tiger-bomb-schinken} Böller.",
+    "Das sind zwanzig mal vier Päckchen reiner Druck.",
+    "Zusammen mit dem Verbund sind das zwei Artikel gegen 27 Prozent des Budgets."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Schnelldurchlauf",
+   "intent": "Alle weiteren Artikel schnell und übersichtlich durchgehen.",
+   "function": "facts",
+   "graphics": "Schneller Wechsel der restlichen Artikel im Warenkorb",
+   "spoken": [
+    "Weiter geht es mit Funke Honey Badger 5er und Funke Blauer Berber 20er.",
+    "Wir legen Argento Titanball groß 3er in zweifacher Ausführung dazu.",
+    "Auch Argento Marina und Argento Nebula kommen als große Batterien in den Korb.",
+    "Dazu packen wir Argento Nobile, Smaragd, Agathia und Mephisto.",
+    "Argento Harlekin, Orchid, Hysteria, Medusa und Veronica runden das Mittelfeld ab.",
+    "Für den Himmel sorgen Argento Shellrockets 38 mm.",
+    "Für den Spaß zwischendurch nehmen wir Blackboxx Pyrodrohne, Pyroland Schrreckschrauben 5er und Pyroland Crackling Beam 3er.",
+    "Lesli Tweet Tweet Boom! und Argento Rauchbombe Pink dürfen nicht fehlen.",
+    "Zum Schluss sichern wir alles mit Blackboxx Tape Match 15 m."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Pick",
+   "intent": "Den persönlichen Favoriten und den Mehrwert des Codes nennen.",
+   "function": "pick",
+   "graphics": "Checkout-Fenster mit Rabattcode 5MESCYT",
+   "spoken": [
+    "Nutzt den Rabattcode 5MESCYT im Shop.",
+    "Der Code bringt euch fünf Prozent Ersparnis auf die Netto-Artikelsumme.",
+    "Der Code steht unten in der Beschreibung und im angepinnten Kommentar."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Callback",
+   "intent": "Den Bogen zum Einstieg spannen und zum nächsten Teil überleiten.",
+   "function": "callback",
+   "graphics": "Bestellbestätigung auf pyroteam-store.de",
+    "spoken": [
+    "Unsere Setlist mit 365 Schuss und 80 Böllern ist komplett bestellt.",
+    "Haben wir hier den perfekten Warenkorb für Silvester zusammengestellt?",
+    "Welcher Artikel aus der Liste fliegt bei dir als Erstes raus?",
+    "Abonnieren, liken und Schwarzpulver inhalieren."
+   ]
+  }
+ ]
+}

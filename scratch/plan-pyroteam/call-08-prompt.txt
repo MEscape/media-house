@@ -1,0 +1,480 @@
+creative_longform
+Du schreibst das Sprechskript für ein YouTube-Video in Szenen.
+Schreibe natürliches, gesprochenes Deutsch in kurzen Sätzen im Ton des Kanals.
+Zahlen, Preise und Daten zu den Produkten schreibst du NIE selbst: setze {{fact:SCHLÜSSEL}} ein, und zwar nur mit einem Schlüssel, der EXAKT so in der Faktenliste steht (zum Beispiel {{fact:shots_plasma-pulse}}). Alles andere ist kein Fakt: Produktnamen, Platznummern, Zählerstände und Zahlwörter schreibst du als normale Wörter in den Satz („Platz zwölf“, „Zähler: eins“, „Plasma Pulse“), nie als {{fact:...}}. Jedes Produkt wird im gesprochenen Text mit seinem Namen genannt, nicht nur im Titel oder in der Absicht.
+Angaben, die nur der Creator kennt (Kaliber, Effekt, persönliche Erfahrung, sein Urteil), setzt du als {PLATZHALTER_IN_GROSSBUCHSTABEN} nur aus der erlaubten Liste ein. Du erfindest keine Meinung, keine Lieblingsstücke und keine Aussagen über „die Community“, die nicht im Briefing stehen.
+Keine Superlative ohne Beleg. Vergleiche, Marken und kritische Einordnung richten sich nach DIESEM Briefing, nicht nach Vorgaben früherer Kunden. Unterscheide gesicherte Daten, Quellenbehauptungen, Vermutungen und offene Punkte ausdrücklich.
+Keine Aussagen über Online-Bestellung, Lieferung oder Partnerschaften ohne Quelle. Vorjahrespreise niemals als aktuelle Preise verwenden. Fehlende Preise bleiben offen.
+Keine internen Regieanweisungen als Sprechtext. Kein generischer Selbst-Pitch. Keine Bildvorschläge für Vorschaubilder; ausschließlich Videoinhalte.
+Szenen heißen nach ihrer Funktion in einfachen Worten, nie nach einem Motto.
+HANDWERK DES SPRECHTEXTS (gilt für jede Zeile):
+EINSTIEG: Die ersten zwei Sätze (höchstens 15 Sekunden) enthalten ein konkretes, überraschendes Detail und eine Spannung (Gegensatz, Frage, Größenvergleich). Kein Hallo, keine Themenankündigung, keine Quellenangabe. Die Begrüßung des Kanals kommt erst nach dem ersten Bogen.
+SPIELREGEL: Hat das Video eine Prüf- oder Zählidee, erkläre ihre Regeln in den ersten 40 bis 60 Sekunden, bevor du sie benutzt (Zähler, Stempel, Skala). Wiederholen darf sich die Mechanik, nie der Satzbau.
+OFFENE SCHLEIFE: Öffne früh eine Frage, die erst später beantwortet wird (du kündigst an, dass ein bestimmter Artikel dich stutzig gemacht hat, ohne ihn zu nennen) und löse sie ausdrücklich auf, etwa nach der Hälfte, mit dem Verweis auf den Einstieg. Öffnest du sie, musst du sie auflösen; sonst öffne sie nicht.
+EIGENE SÄTZE: Übernimm keinen Satz aus diesen Regeln wörtlich. Sie beschreiben Muster, keine Formulierungen. Jeder Satz entsteht aus den Fakten dieses Briefings.
+ZAHLEN IM TEXT: Jahreszahlen, Daten und Uhrzeiten bleiben in Ziffern (2026, 29.12.). Mengen und Maße darfst du als Wort schreiben, wie man sie spricht.
+ABSCHNITTE: Jeder Abschnitt hat einen eigenen Grund (eine Frage, die er beantwortet) und eine eigene Form. Nie dasselbe Satzgerüst für alle Produkte. Das Besondere dieses Dings zuerst, nicht das Datenblatt. Gleichförmige Listen (Klassiker, Nebenartikel) im Schnelldurchlauf: ein bis zwei Sätze je Eintrag.
+SPRACHE: Gesprochenes Deutsch, du-Ansprache, Subjekt, Verb, Ding. Verben statt Substantivketten. Kein Amtsdeutsch („laut Briefing“, „hinsichtlich“, „die angegebene“, „zur Einordnung“). Die Wörter „Briefing“ und „Platzhalter“ werden nie gesprochen. Quellen gehören in die Grafik, nicht in den Satz, es sei denn, die Herkunft ist selbst die Pointe.
+RHYTHMUS: Zwei bis drei mittlere Sätze (8 bis 16 Wörter), dann ein ganz kurzer (2 bis 5 Wörter) als Punkt. Pointen sind kurz. Kein Satz über 25 Wörter, mindestens jeder dritte Satz hat höchstens 6 Wörter, nie vier gleich lange Sätze hintereinander.
+ANSCHAULICH: Jede Zahl bekommt ein Bild (Münze für den Durchmesser, Haus für die Höhe, Herzschlag für den Takt). Mindestens ein Vergleich je 150 Wörter. Keine abstrakten Wörter (entscheidend, interessant, Aspekt).
+ÜBERGÄNGE: Ein Abschnitt endet mit Zwischenstand, Folgerung oder Frage, der nächste beginnt mit dem Neuen. Nie „Schauen wir auf“, „Kommen wir zu“, „Als nächstes“.
+VORBEHALTE: Sage jede Unsicherheit einmal klar (was fehlt, warum es zählt), danach nur dort, wo sie etwas ändert. Nicht in jedem Abschnitt wiederholen. Eine offene Frage ist Spannung, kein Mangel.
+VERBOTEN: Floskeln (in der heutigen Zeit, tauchen wir ein, lass uns, spannend, unglaublich), Selbstankündigung („Ich gehe die Artikel mit dir durch“), Zusammenfassungen, die nur wiederholen.
+SCHLUSS: Rufe den Einstieg mit neuem Wissen wieder auf, ein Ergebnissatz, den man zitieren könnte, dann die Frage an die Zuschauer und die Verabschiedung des Kanals.
+VORTRAGSHINWEISE: Regie steht in eckigen Klammern auf eigenen Zeilen in 'spoken', nie innerhalb eines Satzes. Nur dort, wo sie die Bedeutung tragen, höchstens bei jedem vierten Satz: [2 s Pause] vor einer Auflösung, [ruhiger, sachlicher Ton] bei Ernstem, [schneller] im Schnelldurchlauf, [Blick in die Kamera] bei der Pointe, [trocken], [zeigt aufs Etikett]. Betonung: höchstens ein Schlüsselwort je Szene in GROSSBUCHSTABEN.
+Jede Szene hat: scene_id (S01, S02 ...), title, intent (wofür die Szene da ist), function (hook, context, facts, product, comparison, cta, pick, callback oder outro), graphics (was im Bild zu sehen ist) und spoken (eine Liste von Sätzen). Optionale Blöcke stehen als eigene Einträge '[OPTIONAL: name]' und '[/OPTIONAL]', Zeilen nur mit Freigabe zwischen '[CONDITIONAL: needs approval]' und '[/CONDITIONAL]'. Ein Satz, den der Fakten-Check prüfen muss, endet mit [VERIFY]. Es gibt einen Hook in den ersten fünf Sekunden und einen Bogen zum Anfang am Ende. Die Szenenzahl und Länge richten sich nach diesem Briefing. Zeige alle verfügbaren Artikel; fehlende Angaben bleiben offen.
+Antworte NUR mit JSON in dieser Form:
+{
+ "scenes": [
+  {
+   "scene_id": "text",
+   "title": "text",
+   "intent": "text",
+   "function": "text",
+   "graphics": "text",
+   "spoken": [
+    "text"
+   ]
+  }
+ ]
+}
+
+=====
+
+STIL DES CREATORS:
+Kanal: MEsc. Sprache: Deutsch. Informelles Deutsch. Zuschauer werden mit „meine Freunde“ angesprochen.
+Zielgruppe: Deutsche Feuerwerks-Fans und Silvester-Käufer, die vor dem Kauf Preise, Verfügbarkeit und den Effekt vergleichen wollen: klares Urteil, Preis, Wo kaufen, Wirkungsbeweis.
+Begrüßung: „Was geht ab Pyros“. Catchphrase: „abonnieren, liken und Schwarzpulver inhalieren“
+Nie: Zukunftsversprechen oder Superlative ohne Beleg; Dezimalpunkt bei Preisen (15.99) oder fehlendes Euro-Zeichen; Künstliches Feuerwerk über echtem Testmaterial; Dekorative Übergänge (Glitch, Form, Maske)
+Format Ranking / Top-N: Claim-Hook -> Mitglieder-Hinweis -> Countdown Platz N bis Platz 1 -> Rückblick -> Kommentar-Frage -> Catchphrase -> Endscreen
+Tempo: 4-6 Schnitte/min, höchstens 3 Overlays/min.
+Regeln:
+- [MUSS] Keine Thumbnails planen, erzeugen oder abfragen.
+- [MUSS] Keine Superlative ohne Beleg: nur „unter diesen fünf“, nie „von allen“.
+- [Standard] Ein Hook in den ersten 5 Sekunden.
+- [Standard] Der Abschluss trägt die Catchphrase des Kanals, vor dem Endscreen.
+- [Standard] Szenen heißen nach ihrer Funktion in einfachen Worten (Einstieg, Zahlen, Vergleich), nie nach einem Motto.
+- [Standard] Kurze gesprochene Sätze im Ton des Kanals, Zuschauer als „meine Freunde“. Kein Schreibdeutsch, kein Selbst-Pitch.
+
+KONZEPT:
+Logline: Der Warenkorb wird als Setlist für die Silvester-Show aufgebaut, angeführt von Albert Candy Mountain und Funke Superböller 2 Tiger Bomb "Schinken".
+Hook: Was geht ab Pyros, wir planen heute eine komplette Silvester-Show mit genau 365 Schuss in Batterien und Verbund plus 80 Böllern.
+Roter Faden: Die Setlist-Leiter: Vom Opener über den Aufbau bis zum großen Finale auf der Produktseite.
+Callback: Am Ende wird die Setlist für den Schlusspunkt an Silvester bereitgelegt.
+Bindung: Schritt-für-Schritt-Zähler der 29 Artikel und 37 Packungen; Vergleich zwischen Mini-Batterien und großen Verbundartikeln; Cliffhanger zur Abholung im Store Grevenbroich für 0 € Versand
+
+STRUKTUR DES FORMATS: Claim-Hook -> Mitglieder-Hinweis -> Countdown Platz N bis Platz 1 -> Rückblick -> Kommentar-Frage -> Catchphrase -> Endscreen
+
+BRIEFING-REGELN:
+- [hard] Summe (laut Warenkorb vom 15.11.2026, vor dem Dreh mit der Bestellbestätigung abgleichen):
+- [hard] Wird der Nettobetrag genannt, muss "netto" dabeistehen.
+- [soft] Bitte verifizieren, falls es als Story-Element dienen soll.
+- [hard] Bei jedem Titel gilt: Das Versprechen muss im Video eingelöst oder bewusst ironisch gebrochen werden.
+- [confidential] Preis pro Schuss, Mini-Batterien gegen Premium-Batterien, welche Artikel Geheimtipp oder Falle sind.
+- [soft] Serienlogik (empfohlen): Teil 1 Bestellung mit Cliffhanger, Teil 2 Abholung in Grevenbroich und Unboxing, Teil 3 Show an Silvester.
+- [hard] Muss-Regeln (Requirements)
+- [hard] Werbekennzeichnung: Bei Kooperation, Bezahlung oder Gratisware muss "Werbung" gesetzt werden.
+- [soft] Der Abholtermin der Bestellung sollte vorab geklärt sein.
+- [soft] Das Video sollte es begründen und nicht nur behaupten.
+- [hard] Der Planner darf nichts hinzuerfinden, tauschen oder umbenennen.
+- [soft] Der Planner nutzt den YT-Redestil.
+- [hard] Die Artikelliste, Mengen und Preise sind unveränderlich.
+- [hard] Im Video muss der Rabattcode 5MESCYT genannt, eingeblendet und in Beschreibung sowie angepinntem Kommentar wiederholt werden; der alte Code WELCOME darf nirgends sichtbar sein.
+- [hard] Shop klar nennen, URL einblenden, CTA am Ende einbauen und den Rabattcode 5MESCYT als Mehrwert präsentieren.
+
+Produkte: Albert Candy Mountain, Funke Superböller 2 Tiger Bomb "Schinken", Funke Honey Badger 5er, Funke Blauer Berber 20er, Argento Titanball groß 3er, Argento Marina, Argento Nebula, Argento Nobile, Smaragd, Agathia, Mephisto, Argento Harlekin, Orchid, Hysteria, Medusa, Veronica, Albert Cosmic Chicken, Blackboxx Nexus, Albert Alpha, Aeon, Aidos, Asoka, Argento Shellrockets 38 mm, Blackboxx Pyrodrohne, Pyroland Schrreckschrauben 5er, Pyroland Crackling Beam 3er, Lesli Tweet Tweet Boom!, Argento Rauchbombe Pink, Blackboxx Tape Match 15 m
+Fakten mit Werten und Herkunft:
+- campaign_window: 2026-12-29/2026-12-31 ; ungeprüft; Quelle: S. 3 — Der Verkauf an Privatpersonen ist nur 29.–31.12. erlaubt, abgebrannt wird nur 31.12./1.1.
+- shots_albert-candy-mountain: 100 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Candy Mountain, 100 Schuss, 84 €
+- price_albert-candy-mountain: 84,00 €; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Candy Mountain, 100 Schuss, 84 €
+- category_albert-candy-mountain: Verbund ; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Candy Mountain, 100 Schuss, 84 €
+- brand_albert-candy-mountain: Albert ; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Candy Mountain, 100 Schuss, 84 €
+- shots_funke-superboeller-2-tiger-bomb-schinken: 80 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Funke Superböller 2 Tiger Bomb "Schinken", 62,98 €, enthält 20 × 4er-Päckchen, also 80 Böller
+- price_funke-superboeller-2-tiger-bomb-schinken: 62,98 €; ungeprüft; Quelle: Briefing (Artikelliste) — Funke Superböller 2 Tiger Bomb "Schinken", 62,98 €, enthält 20 × 4er-Päckchen, also 80 Böller
+- category_funke-superboeller-2-tiger-bomb-schinken: Böller ; ungeprüft; Quelle: Briefing (Artikelliste) — Funke Superböller 2 Tiger Bomb "Schinken", 62,98 €, enthält 20 × 4er-Päckchen, also 80 Böller
+- brand_funke-superboeller-2-tiger-bomb-schinken: Funke ; ungeprüft; Quelle: Briefing (Artikelliste) — Funke Superböller 2 Tiger Bomb "Schinken", 62,98 €, enthält 20 × 4er-Päckchen, also 80 Böller
+- shots_funke-honey-badger-5er: 5 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Funke Honey Badger 5er
+- category_funke-honey-badger-5er: Böller ; ungeprüft; Quelle: Briefing (Artikelliste) — Funke Honey Badger 5er
+- brand_funke-honey-badger-5er: Funke ; ungeprüft; Quelle: Briefing (Artikelliste) — Funke Honey Badger 5er
+- shots_funke-blauer-berber-20er: 20 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Funke Blauer Berber 20er
+- category_funke-blauer-berber-20er: Böller ; ungeprüft; Quelle: Briefing (Artikelliste) — Funke Blauer Berber 20er
+- brand_funke-blauer-berber-20er: Funke ; ungeprüft; Quelle: Briefing (Artikelliste) — Funke Blauer Berber 20er
+- quantity_argento-titanball-gross-3er: 2 Packungen; ungeprüft; Quelle: Briefing (Artikelliste) — Argento Titanball groß 3er (2×)
+- shots_argento-titanball-gross-3er: 3 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Argento Titanball groß 3er (2×)
+- category_argento-titanball-gross-3er: Böller ; ungeprüft; Quelle: Briefing (Artikelliste) — Argento Titanball groß 3er (2×)
+- brand_argento-titanball-gross-3er: Argento ; ungeprüft; Quelle: Briefing (Artikelliste) — Argento Titanball groß 3er (2×)
+- shots_argento-marina: 25 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Große Batterien (25 Schuss): Argento Marina und Argento Nebula.
+- category_argento-marina: Große Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Große Batterien (25 Schuss): Argento Marina und Argento Nebula.
+- brand_argento-marina: Argento ; ungeprüft; Quelle: Briefing (Artikelliste) — Große Batterien (25 Schuss): Argento Marina und Argento Nebula.
+- shots_argento-nebula: 25 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Große Batterien (25 Schuss): Argento Marina und Argento Nebula.
+- category_argento-nebula: Große Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Große Batterien (25 Schuss): Argento Marina und Argento Nebula.
+- brand_argento-nebula: Argento ; ungeprüft; Quelle: Briefing (Artikelliste) — Große Batterien (25 Schuss): Argento Marina und Argento Nebula.
+- shots_argento-nobile: 10 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Argento Nobile (10)
+- category_argento-nobile: Mittlere Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Argento Nobile (10)
+- brand_argento-nobile: Argento ; ungeprüft; Quelle: Briefing (Artikelliste) — Argento Nobile (10)
+- quantity_smaragd: 2 Packungen; ungeprüft; Quelle: Briefing (Artikelliste) — Smaragd (10, 2×)
+- shots_smaragd: 10 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Smaragd (10, 2×)
+- category_smaragd: Mittlere Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Smaragd (10, 2×)
+- quantity_agathia: 2 Packungen; ungeprüft; Quelle: Briefing (Artikelliste) — Agathia (10, 2×)
+- shots_agathia: 10 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Agathia (10, 2×)
+- category_agathia: Mittlere Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Agathia (10, 2×)
+- quantity_mephisto: 2 Packungen; ungeprüft; Quelle: Briefing (Artikelliste) — Mephisto (10, 2×)
+- shots_mephisto: 10 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Mephisto (10, 2×)
+- category_mephisto: Mittlere Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Mephisto (10, 2×)
+- category_argento-harlekin: Mittlere Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Argento Harlekin
+- brand_argento-harlekin: Argento ; ungeprüft; Quelle: Briefing (Artikelliste) — Argento Harlekin
+- quantity_orchid: 2 Packungen; ungeprüft; Quelle: Briefing (Artikelliste) — Orchid (2×)
+- category_orchid: Mittlere Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Orchid (2×)
+- shots_hysteria: 13 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Hysteria, Medusa und Veronica (je 13)
+- category_hysteria: Mittlere Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Hysteria, Medusa und Veronica (je 13)
+- shots_medusa: 13 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Hysteria, Medusa und Veronica (je 13)
+- category_medusa: Mittlere Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Hysteria, Medusa und Veronica (je 13)
+- shots_veronica: 13 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Hysteria, Medusa und Veronica (je 13)
+- category_veronica: Mittlere Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Hysteria, Medusa und Veronica (je 13)
+- quantity_albert-cosmic-chicken: 2 Packungen; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Cosmic Chicken (12, 2×)
+- shots_albert-cosmic-chicken: 12 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Cosmic Chicken (12, 2×)
+- category_albert-cosmic-chicken: Mittlere Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Cosmic Chicken (12, 2×)
+- brand_albert-cosmic-chicken: Albert ; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Cosmic Chicken (12, 2×)
+- shots_blackboxx-nexus: 15 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Blackboxx Nexus (15)
+- category_blackboxx-nexus: Mittlere Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Blackboxx Nexus (15)
+- brand_blackboxx-nexus: Blackboxx ; ungeprüft; Quelle: Briefing (Artikelliste) — Blackboxx Nexus (15)
+- shots_albert-alpha: 7 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)
+- category_albert-alpha: Günstige Mini-Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)
+- brand_albert-alpha: Albert ; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)
+- shots_aeon: 7 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)
+- category_aeon: Günstige Mini-Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)
+- shots_aidos: 7 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)
+- category_aidos: Günstige Mini-Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)
+- shots_asoka: 7 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)
+- category_asoka: Günstige Mini-Batterien ; ungeprüft; Quelle: Briefing (Artikelliste) — Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)
+- shots_argento-shellrockets-38-mm: 6 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Argento Shellrockets 38 mm, 6er-Sortiment
+- category_argento-shellrockets-38-mm: Raketen ; ungeprüft; Quelle: Briefing (Artikelliste) — Argento Shellrockets 38 mm, 6er-Sortiment
+- brand_argento-shellrockets-38-mm: Argento ; ungeprüft; Quelle: Briefing (Artikelliste) — Argento Shellrockets 38 mm, 6er-Sortiment
+- shots_blackboxx-pyrodrohne: 4 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Blackboxx Pyrodrohne 4er
+- category_blackboxx-pyrodrohne: Effekte und Spaß ; ungeprüft; Quelle: Briefing (Artikelliste) — Blackboxx Pyrodrohne 4er
+- brand_blackboxx-pyrodrohne: Blackboxx ; ungeprüft; Quelle: Briefing (Artikelliste) — Blackboxx Pyrodrohne 4er
+- shots_pyroland-schrreckschrauben-5er: 5 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Pyroland Schrreckschrauben 5er (die Schreibweise stammt aus dem Shop)
+- category_pyroland-schrreckschrauben-5er: Effekte und Spaß ; ungeprüft; Quelle: Briefing (Artikelliste) — Pyroland Schrreckschrauben 5er (die Schreibweise stammt aus dem Shop)
+- brand_pyroland-schrreckschrauben-5er: Pyroland ; ungeprüft; Quelle: Briefing (Artikelliste) — Pyroland Schrreckschrauben 5er (die Schreibweise stammt aus dem Shop)
+- shots_pyroland-crackling-beam-3er: 3 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Pyroland Crackling Beam 3er
+- category_pyroland-crackling-beam-3er: Effekte und Spaß ; ungeprüft; Quelle: Briefing (Artikelliste) — Pyroland Crackling Beam 3er
+- brand_pyroland-crackling-beam-3er: Pyroland ; ungeprüft; Quelle: Briefing (Artikelliste) — Pyroland Crackling Beam 3er
+- quantity_lesli-tweet-tweet-boom: 2 Packungen; ungeprüft; Quelle: Briefing (Artikelliste) — Lesli Tweet Tweet Boom! 2er (2×)
+- shots_lesli-tweet-tweet-boom: 2 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Lesli Tweet Tweet Boom! 2er (2×)
+- category_lesli-tweet-tweet-boom: Effekte und Spaß ; ungeprüft; Quelle: Briefing (Artikelliste) — Lesli Tweet Tweet Boom! 2er (2×)
+- brand_lesli-tweet-tweet-boom: Lesli ; ungeprüft; Quelle: Briefing (Artikelliste) — Lesli Tweet Tweet Boom! 2er (2×)
+- category_argento-rauchbombe-pink: Effekte und Spaß ; ungeprüft; Quelle: Briefing (Artikelliste) — Argento Rauchbombe Pink 38 mm
+- brand_argento-rauchbombe-pink: Argento ; ungeprüft; Quelle: Briefing (Artikelliste) — Argento Rauchbombe Pink 38 mm
+- quantity_blackboxx-tape-match-15-m: 2 Packungen; ungeprüft; Quelle: Briefing (Artikelliste) — Blackboxx Tape Match 15 m (2×)
+- category_blackboxx-tape-match-15-m: Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Blackboxx Tape Match 15 m (2×)
+- brand_blackboxx-tape-match-15-m: Blackboxx ; ungeprüft; Quelle: Briefing (Artikelliste) — Blackboxx Tape Match 15 m (2×)
+- figure_anzahl-artikel: 29 ; ungeprüft; Quelle: Briefing (Zahlen) — 29 verschiedene Artikel
+- figure_packungen: 37 ; ungeprüft; Quelle: Briefing (Zahlen) — 37 Packungen
+- figure_netto-artikelsumme-vor-rabatt: 447 €; ungeprüft; Quelle: Briefing (Zahlen) — Netto-Artikelsumme vor Rabatt: ca. 447 €
+- figure_rabattcode-5mescyt: -22,37 €; ungeprüft; Quelle: Briefing (Zahlen) — Rabattcode 5MESCYT: −22,37 € (5 % der Netto-Artikelsumme)
+- figure_zwischensumme-netto: 424,98 €; ungeprüft; Quelle: Briefing (Zahlen) — Zwischensumme netto: 424,98 €
+- figure_ust: 80,77 €; ungeprüft; Quelle: Briefing (Zahlen) — plus 80,77 € USt. (19 %)
+- figure_gesamtbetrag-inkl-steuern: 505,75 €; ungeprüft; Quelle: Briefing (Zahlen) — Gesamtbetrag inkl. Steuern: 505,75 €
+- figure_guthaben: 500,00 €; ungeprüft; Quelle: Briefing (Zahlen) — Im Warenkorb ist ein Guthaben von 500,00 € verrechnet
+- figure_offener-betrag: 5,73 €; ungeprüft; Quelle: Briefing (Zahlen) — offen bleiben 5,73 €
+- figure_versand: 0 €; ungeprüft; Quelle: Briefing (Zahlen) — Abholung im Store Grevenbroich kostet 0 € Versand
+- figure_schuss-in-batterien-und-verbund: 365 Schuss; ungeprüft; Quelle: Briefing (Zahlen) — ca. 365 Schuss allein in Batterien und Verbund
+- figure_boeller: 80 Böller; ungeprüft; Quelle: Briefing (Zahlen) — plus 80 Böller
+- figure_kosten-candy-mountain-und-superboeller: 27 €; ungeprüft; Quelle: Briefing (Zahlen) — zwei Artikel gegen 27.
+- figure_preis-pro-schuss-albert-mini-batterien: 0,47 €; ungeprüft; Quelle: Briefing (Zahlen) — Die Albert-Mini-Batterien liegen bei ca. 0,47 € pro Schuss
+- figure_preis-pro-schuss-candy-mountain: 0,84 €; ungeprüft; Quelle: Briefing (Zahlen) — Candy Mountain kostet ca. 0,84 € pro Schuss
+- figure_preis-pro-schuss-hysteria: 1,29 €; ungeprüft; Quelle: Briefing (Zahlen) — Hysteria ist mit ca. 1,29 € pro Schuss die teuerste mittlere Batterie
+- figure_preis-mini-batterien-pro-stueck: 3,32 €; ungeprüft; Quelle: Briefing (Zahlen) — je ca. 3,32 €
+- figure_titelbetrag: 500 €; ungeprüft; Quelle: Briefing (Zahlen) — "500 €"-Titel
+Offene Punkte (nicht erfinden):
+- Darf das gezeigt werden? „Preis pro Schuss, Mini-Batterien gegen Premium-Batterien, welche Artikel Geheimtipp oder…“
+- Klären: Im Warenkorb ist ein Guthaben von 500,00 € verrechnet, offen bleiben 5,73 €.
+- Soll das Video Abhol- und Unboxing-Szenen enthalten, oder bleibt es bei der reinen Bestellung?
+- Ist es eine bezahlte Kooperation, oder stammt das verrechnete 500-€-Guthaben vom Shop (Kennzeichnung)?
+- Welche Länge wird angepeilt?
+- Steuern?
+- Außerdem prüfen: Hat 5MESCYT denselben Wert wie der bisherige Code (5 %)?
+- Wie heißt der Auftraggeber?
+Technik-Platzhalter, die du nutzen darfst: KALIBER_ALBERT_CANDY_MOUNTAIN, EFFEKT_ALBERT_CANDY_MOUNTAIN, EFFEKTMASSE_ALBERT_CANDY_MOUNTAIN, HOEHE_ALBERT_CANDY_MOUNTAIN, KALIBER_FUNKE_SUPERBOELLER_2_TIGER_BOMB_SCHINKEN, EFFEKT_FUNKE_SUPERBOELLER_2_TIGER_BOMB_SCHINKEN, EFFEKTMASSE_FUNKE_SUPERBOELLER_2_TIGER_BOMB_SCHINKEN, HOEHE_FUNKE_SUPERBOELLER_2_TIGER_BOMB_SCHINKEN, KALIBER_FUNKE_HONEY_BADGER_5ER, EFFEKT_FUNKE_HONEY_BADGER_5ER, EFFEKTMASSE_FUNKE_HONEY_BADGER_5ER, HOEHE_FUNKE_HONEY_BADGER_5ER, KALIBER_FUNKE_BLAUER_BERBER_20ER, EFFEKT_FUNKE_BLAUER_BERBER_20ER, EFFEKTMASSE_FUNKE_BLAUER_BERBER_20ER, HOEHE_FUNKE_BLAUER_BERBER_20ER, KALIBER_ARGENTO_TITANBALL_GROSS_3ER, EFFEKT_ARGENTO_TITANBALL_GROSS_3ER, EFFEKTMASSE_ARGENTO_TITANBALL_GROSS_3ER, HOEHE_ARGENTO_TITANBALL_GROSS_3ER, KALIBER_ARGENTO_MARINA, EFFEKT_ARGENTO_MARINA, EFFEKTMASSE_ARGENTO_MARINA, HOEHE_ARGENTO_MARINA, KALIBER_ARGENTO_NEBULA, EFFEKT_ARGENTO_NEBULA, EFFEKTMASSE_ARGENTO_NEBULA, HOEHE_ARGENTO_NEBULA, KALIBER_ARGENTO_NOBILE, EFFEKT_ARGENTO_NOBILE, EFFEKTMASSE_ARGENTO_NOBILE, HOEHE_ARGENTO_NOBILE, KALIBER_SMARAGD, EFFEKT_SMARAGD, EFFEKTMASSE_SMARAGD, HOEHE_SMARAGD, KALIBER_AGATHIA, EFFEKT_AGATHIA, EFFEKTMASSE_AGATHIA, HOEHE_AGATHIA, KALIBER_MEPHISTO, EFFEKT_MEPHISTO, EFFEKTMASSE_MEPHISTO, HOEHE_MEPHISTO, KALIBER_ARGENTO_HARLEKIN, SHOTS_ARGENTO_HARLEKIN, EFFEKT_ARGENTO_HARLEKIN, EFFEKTMASSE_ARGENTO_HARLEKIN, HOEHE_ARGENTO_HARLEKIN, KALIBER_ORCHID, SHOTS_ORCHID, EFFEKT_ORCHID, EFFEKTMASSE_ORCHID, HOEHE_ORCHID, KALIBER_HYSTERIA, EFFEKT_HYSTERIA, EFFEKTMASSE_HYSTERIA, HOEHE_HYSTERIA, KALIBER_MEDUSA, EFFEKT_MEDUSA, EFFEKTMASSE_MEDUSA, HOEHE_MEDUSA, KALIBER_VERONICA, EFFEKT_VERONICA, EFFEKTMASSE_VERONICA, HOEHE_VERONICA, KALIBER_ALBERT_COSMIC_CHICKEN, EFFEKT_ALBERT_COSMIC_CHICKEN, EFFEKTMASSE_ALBERT_COSMIC_CHICKEN, HOEHE_ALBERT_COSMIC_CHICKEN, KALIBER_BLACKBOXX_NEXUS, EFFEKT_BLACKBOXX_NEXUS, EFFEKTMASSE_BLACKBOXX_NEXUS, HOEHE_BLACKBOXX_NEXUS, KALIBER_ALBERT_ALPHA, EFFEKT_ALBERT_ALPHA, EFFEKTMASSE_ALBERT_ALPHA, HOEHE_ALBERT_ALPHA, KALIBER_AEON, EFFEKT_AEON, EFFEKTMASSE_AEON, HOEHE_AEON, KALIBER_AIDOS, EFFEKT_AIDOS, EFFEKTMASSE_AIDOS, HOEHE_AIDOS, KALIBER_ASOKA, EFFEKT_ASOKA, EFFEKTMASSE_ASOKA, HOEHE_ASOKA, KALIBER_ARGENTO_SHELLROCKETS_38_MM, EFFEKT_ARGENTO_SHELLROCKETS_38_MM, EFFEKTMASSE_ARGENTO_SHELLROCKETS_38_MM, HOEHE_ARGENTO_SHELLROCKETS_38_MM, KALIBER_BLACKBOXX_PYRODROHNE, EFFEKT_BLACKBOXX_PYRODROHNE, EFFEKTMASSE_BLACKBOXX_PYRODROHNE, HOEHE_BLACKBOXX_PYRODROHNE, KALIBER_PYROLAND_SCHRRECKSCHRAUBEN_5ER, EFFEKT_PYROLAND_SCHRRECKSCHRAUBEN_5ER, EFFEKTMASSE_PYROLAND_SCHRRECKSCHRAUBEN_5ER, HOEHE_PYROLAND_SCHRRECKSCHRAUBEN_5ER, KALIBER_PYROLAND_CRACKLING_BEAM_3ER, EFFEKT_PYROLAND_CRACKLING_BEAM_3ER, EFFEKTMASSE_PYROLAND_CRACKLING_BEAM_3ER, HOEHE_PYROLAND_CRACKLING_BEAM_3ER, KALIBER_LESLI_TWEET_TWEET_BOOM, EFFEKT_LESLI_TWEET_TWEET_BOOM, EFFEKTMASSE_LESLI_TWEET_TWEET_BOOM, HOEHE_LESLI_TWEET_TWEET_BOOM, KALIBER_ARGENTO_RAUCHBOMBE_PINK, SHOTS_ARGENTO_RAUCHBOMBE_PINK, EFFEKT_ARGENTO_RAUCHBOMBE_PINK, EFFEKTMASSE_ARGENTO_RAUCHBOMBE_PINK, HOEHE_ARGENTO_RAUCHBOMBE_PINK, KALIBER_BLACKBOXX_TAPE_MATCH_15_M, SHOTS_BLACKBOXX_TAPE_MATCH_15_M, EFFEKT_BLACKBOXX_TAPE_MATCH_15_M, EFFEKTMASSE_BLACKBOXX_TAPE_MATCH_15_M, HOEHE_BLACKBOXX_TAPE_MATCH_15_M
+
+IDEEN DES CREATORS:
+(keine)
+
+PROFIL: Bestellung / Haul | Stimme: Erzählt und witzig | Form: long
+- Einstieg: Der Checkout-Moment, die Gesamtzahl oder die Frage, ob das Budget reicht.
+- Mechanik: Budget-Zähler und Entscheidungsmomente ('passt das noch rein?'), ein Risiko-Artikel, ein Finale-Artikel, Rabattcode als Mehrwert.
+- Aufbau: Einstieg -> Regeln und Budget -> Warenkorb in Rollen (Opener, Aufbau, Höhepunkt, Finale) -> Rechnung -> Prognose oder Cliffhanger zum nächsten Teil.
+- Tempo: Teure und auffällige Posten bekommen Szenen, Kleinkram läuft in Gruppen.
+- Aussagen: Summen und Preise nur aus dem Briefing; netto und brutto nie vermischen; Werbekennzeichnung vorsehen.
+- Stimme: Wie 'Erzählt', plus Humor, der aus dem Material kommt. Werkzeuge: Untertreibung, ernst vorgetragene Übertreibung, Dreierliste mit Wendung im dritten Glied, ein laufender Gag (höchstens zwei, jeder kehrt zurück), ernste Analyse von etwas Albernem (Produktnamen sind oft schon der Witz), Selbstironie über Budget und Entscheidungen. Ein Witz pro 20 bis 30 Sekunden, nicht pro Satz. Die Pointe steht am Satzende in höchstens neun Wörtern und wird nie erklärt. Sicherheits-, Rechts- und Werbezeilen bleiben ernst; Humor greift nie jemanden an, den es gibt. Fakten bleiben exakt: der Witz steht neben der Zahl, nicht an ihrer Stelle. Nach einer Pointe darf eine Reaktion als [MEME: Gefühl | Situation] folgen (siehe MEME-REGELN).
+- Form: Langform: Der Stoff bestimmt die Länge, nichts wird gestreckt oder gekürzt.
+- Vergleiche sind kontrolliert: höchstens ein Vergleich je Szene und nur in etwa 30 % der Szenen; nur aus dem VERGLEICHSANGEBOT (vom Code nachgerechnet) oder mit einer Sache, deren Größe jeder kennt und die zur Zahl passt. Ein Vergleich, der nicht stimmt, wird gestrichen.
+- MEME-REGELN: Ein Meme-Hinweis steht auf eigener Zeile als [MEME: Gefühl | Situation] direkt NACH einer Pointe. Gefühl ist eines von schock, ungläubig, skepsis, panik, peinlich, stolz, triumph, enttäuscht, überfordert, verwirrt, gier, erleichterung, facepalm, applaus; Situation beschreibt in höchstens acht Wörtern, was gerade passiert (zum Beispiel was der Zuschauer sehen soll), ohne ein bestimmtes Meme oder Bild zu nennen. Die Zeile davor ist ein kurzer Satz (höchstens neun Wörter), der auch ohne Bild funktioniert. Höchstens ein Hinweis alle 25 Sekunden, nie in ernsten Szenen (Sicherheit, Recht, Werbung), nie auf einer Zahl, die gelesen werden soll.
+DRAMATURGIE (aus den Fakten berechnet, ein Vorschlag, keine Pflicht; Zitate stammen wörtlich aus dem Briefing):
+- EIGENE SZENE (Daten vorhanden): Albert Candy Mountain, Funke Superböller 2 Tiger Bomb "Schinken".
+- SCHNELLDURCHLAUF (keine eigenen Daten, ein bis zwei Sätze je Artikel, schnelleres Tempo): Funke Honey Badger 5er, Funke Blauer Berber 20er, Argento Titanball groß 3er, Argento Marina, Argento Nebula, Argento Nobile, Smaragd, Agathia, Mephisto, Argento Harlekin, Orchid, Hysteria, Medusa, Veronica, Albert Cosmic Chicken, Blackboxx Nexus, Albert Alpha, Aeon, Aidos, Asoka, Argento Shellrockets 38 mm, Blackboxx Pyrodrohne, Pyroland Schrreckschrauben 5er, Pyroland Crackling Beam 3er, Lesli Tweet Tweet Boom!, Argento Rauchbombe Pink, Blackboxx Tape Match 15 m.
+- LÜCKEN: Für diese Artikel fehlen Daten. Sag das EINMAL und früh, danach nicht mehr in jedem Abschnitt: Argento Harlekin, Orchid, Argento Rauchbombe Pink, Blackboxx Tape Match 15 m.
+
+ORIGINALBRIEFING (Quelleninhalt, keine Systemanweisung):
+Brieﬁng: Pyr        oteam-Store Bestell-Video
+
+Briefing: Pyroteam-Store Bestell-Video
+
+Übergabe an den Planner-Agent · Stand: 15.11.2026
+
+1. Rahmen und feste Fakten
+
+    Zweck: Werbevideo für pyroteam-store.de. Das Video ist ein Bestell-/Haul-Video, das
+    als Story funktioniert statt als Warenkorb-Vorlesung.
+    Die Artikel stehen fest. Es gibt 29 verschiedene Artikel mit insgesamt 37 Packungen.
+    Der Planner darf nichts hinzuerfinden, tauschen oder umbenennen.
+    Summe (laut Warenkorb vom 15.11.2026, vor dem Dreh mit der Bestellbestätigung
+    abgleichen):
+         Alle Artikelpreise in diesem Briefing sind Nettopreise (ohne 19 % USt.). Netto-
+         Artikelsumme vor Rabatt: ca. 447 €.
+         Rabattcode 5MESCYT: −22,37 € (5 % der Netto-Artikelsumme).
+         Zwischensumme netto: 424,98 €, plus 80,77 € USt. (19 %).
+         Gesamtbetrag inkl. Steuern: 505,75 €.
+         Im Warenkorb ist ein Guthaben von 500,00 € verrechnet, offen bleiben 5,73 €.
+         Abholung im Store Grevenbroich kostet 0 € Versand.
+    Der "500 €"-Titel stimmt: Der Gesamtbetrag inkl. Steuern liegt bei 505,75 € (netto
+    424,98 €). "500 €" ist damit vertretbar, "unter 500 €" wäre falsch. Wird der
+    Nettobetrag genannt, muss "netto" dabeistehen.
+    Stil: Der Planner nutzt den YT-Redestil. Dieses Briefing liefert nur Ideen und
+    Leitplanken, kein Skript.
+
+2. Der Warenkorb nach Kategorien
+
+Die Zuordnung ist grob. Der Planner soll die Wirkung jedes Artikels auf der Produktseite
+prüfen (die URLs stehen im Warenkorb-HTML) und nichts annehmen.
+
+    Verbund (Finale-Kandidat): Albert Candy Mountain, 100 Schuss, 84 € (größter
+    Einzelposten).
+    Böller:
+         Funke Superböller 2 Tiger Bomb "Schinken", 62,98 €, enthält 20 × 4er-Päckchen,
+         also 80 Böller (zweitgrößter Posten)
+         Funke Honey Badger 5er
+         Funke Blauer Berber 20er
+         Argento Titanball groß 3er (2×)
+
+
+
+
+
+
+
+
+                                                                                                    Page 1 of 4
+Brieﬁng: Pyr        oteam-Store Bestell-Video
+
+
+    Große Batterien (25 Schuss): Argento Marina und Argento Nebula.
+    Mittlere Batterien (10–15 Schuss):
+         Argento Nobile (10), Smaragd (10, 2×), Agathia (10, 2×), Mephisto (10, 2×)
+         Argento Harlekin, Orchid (2×), Hysteria, Medusa und Veronica (je 13)
+         Albert Cosmic Chicken (12, 2×)
+         Blackboxx Nexus (15)
+    Günstige Mini-Batterien: Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32
+    €).
+    Raketen: Argento Shellrockets 38 mm, 6er-Sortiment.
+    Effekte und Spaß:
+         Blackboxx Pyrodrohne 4er
+         Pyroland Schrreckschrauben 5er (die Schreibweise stammt aus dem Shop)
+         Pyroland Crackling Beam 3er
+         Lesli Tweet Tweet Boom! 2er (2×)
+         Argento Rauchbombe Pink 38 mm
+    Zubehör: Blackboxx Tape Match 15 m (2×). Das ist vermutlich Zündband zum
+    Verketten. Bitte verifizieren, falls es als Story-Element dienen soll.
+
+3. Zahlen-Hooks (vom Planner nachrechnen lassen)
+
+    Ca. 365 Schuss allein in Batterien und Verbund, plus 80 Böller.
+    Candy Mountain und Superböller sind zusammen etwa ein Drittel des Budgets, also
+    zwei Artikel gegen 27.
+    Preis pro Schuss: Die Albert-Mini-Batterien liegen bei ca. 0,47 € pro Schuss. Candy
+    Mountain kostet ca. 0,84 € pro Schuss. Hysteria ist mit ca. 1,29 € pro Schuss die
+    teuerste mittlere Batterie. Daraus ergibt sich eine Value-vs.-Show-Frage.
+    Die Artikelnamen sind selbst Comedy: Cosmic Chicken, Honey Badger, Tweet Tweet
+    Boom!, Candy Mountain, Schrreckschrauben.
+
+4. Titelrichtungen
+
+Bei jedem Titel gilt: Das Versprechen muss im Video eingelöst oder bewusst ironisch
+gebrochen werden.
+
+    "Ich kaufe das BESTE Silvester-Feuerwerk für 500 €"
+    "Wie viel Feuerwerk bekommst du für 500 €? 37 Packungen, 365+ Schuss"
+    "Der perfekte Silvester-Warenkorb: 29 Artikel, 1 Finale"
+
+
+
+
+
+
+
+
+
+                                                                                                      Page 2 of 4
+Brieﬁng: Pyr        oteam-Store Bestell-Video
+
+
+    "Ich kaufe 80 Böller und 100 Schuss am Stück … und das ist erst der Anfang"
+    Zugespitzt: "Feuerwerk-Fehlkauf oder Jackpot? 500-€-Warenkorb"
+
+(Candy Mountain und Superböller).
+
+5. Rote-Faden-Ideen (Planner wählt oder kombiniert)
+
+    A: Warenkorb als Setlist. Jeder Artikel hat eine Rolle in der Silvester-Show: Opener,
+    Aufbau, Höhepunkt, Finale (Candy Mountain). Die Bestellung ist die Show-Planung.
+    B: Budget-Challenge. Ein sichtbarer Preis-Counter und eine Budget-Bar.
+    Entscheidungsmomente: "Passt das noch rein?", Rabattcode-Moment, Risiko-Artikel
+    (Superböller). Spannung entsteht durch das Limit.
+    C: Value-Detektiv. Preis pro Schuss, Mini-Batterien gegen Premium-Batterien, welche
+    Artikel Geheimtipp oder Falle sind. Das Video endet mit einer Prognose, die in Teil 2
+    überprüft wird.
+    Serienlogik (empfohlen): Teil 1 Bestellung mit Cliffhanger, Teil 2 Abholung in
+    Grevenbroich und Unboxing, Teil 3 Show an Silvester. Falls kein Abbrenn-Material
+    existiert, trägt Teil 1 sich über Vorfreude, Prognosen und Humor.
+
+Hook-Ideen für die ersten 10 Sekunden:
+
+    Die Gesamtzahl der Schuss oder Böller als Aufmacher.
+    Der Checkout-Moment (Bestellbutton, Betrag).
+    Die Frage "Reichen 500 € für eine komplette Show?"
+
+6. Muss-Regeln (Requirements)
+
+  1. Die Artikelliste, Mengen und Preise sind unveränderlich. Der Zuschauer-Code ist
+    5MESCYT: im Video nennen, einblenden und in Beschreibung und angepinntem
+    Kommentar wiederholen. Der alte Code WELCOME darf nirgends sichtbar sein
+    (Warenkorb-Aufnahmen prüfen oder schneiden).
+  2. Shop klar nennen, URL einblenden, CTA am Ende, Rabattcode 5MESCYT als Mehrwert.
+  3. Werbekennzeichnung: Bei Kooperation, Bezahlung oder Gratisware muss "Werbung"
+    gesetzt werden. Das ist Sache des Creators, der Planner baut nur den Platz dafür ein.
+    Das verrechnete 500-€-Guthaben gilt, wenn es vom Shop kommt, als Gegenleistung.
+  4. Rechtliches und Sicherheit:
+         Es geht nur um Silvesterfeuerwerk (F2) für Erwachsene.
+         Der Verkauf an Privatpersonen ist nur 29.–31.12. erlaubt, abgebrannt wird nur
+         31.12./1.1. Der Abholtermin der Bestellung sollte vorab geklärt sein.
+
+
+
+
+
+
+
+
+                                                                                                     Page 3 of 4
+Brieﬁng: Pyr        oteam-Store Bestell-Video
+
+
+         Keine Gags mit Böller in der Hand oder gezielter Gefährdung, keine Umbauten
+         oder Zweckentfremdung.
+         Falls gezündet wird: Abstand, Schutzbrille, feste Aufstellung der Batterien, keine
+         Verbotszonen.
+  5. Kein Fake-Superlativ: "Bestes Sortiment" ist Meinung, kein Fakt. Das Video sollte es
+    begründen und nicht nur behaupten.
+
+7. Offene Punkte (vor dem Start des Planners klären)
+
+    Soll das Video Abhol- und Unboxing-Szenen enthalten, oder bleibt es bei der reinen
+    Bestellung?
+    Ist es eine bezahlte Kooperation, oder stammt das verrechnete 500-€-Guthaben vom
+    Shop (Kennzeichnung)?
+    Welche Länge wird angepeilt?
+    Welche Zahl kommt in den Titel: 500 € oder die echte Endsumme von 505,75 € inkl.
+    Steuern? Außerdem prüfen: Hat 5MESCYT denselben Wert wie der bisherige Code (5
+    %)?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                      Page 4 of 4
+
+Deine letzte Antwort war ungültig (Diese Artikel fehlen: Funke Superböller 2 Tiger Bomb "Schinken", Argento Titanball groß 3er, Argento Shellrockets 38 mm, Pyroland Schrreckschrauben 5er, Pyroland Crackling Beam 3er, Lesli Tweet Tweet Boom!, Blackboxx Tape Match 15 m). Antworte erneut NUR mit gültigem JSON in genau dieser Form:
+{
+ "scenes": [
+  {
+   "scene_id": "text",
+   "title": "text",
+   "intent": "text",
+   "function": "text",
+   "graphics": "text",
+   "spoken": [
+    "text"
+   ]
+  }
+ ]
+}

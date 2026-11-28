@@ -1,0 +1,128 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Die Zuschauer sofort mit einer großen Schusszahl abholen und das Thema der Silvester-Show setzen.",
+   "function": "hook",
+   "graphics": "Warenkorb-Ansicht mit 365 Schuss und 80 Böllern",
+   "spoken": [
+    "Was geht ab Pyros, wir planen heute eine komplette Silvester-Show mit genau 365 Schuss in Batterien und Verbund plus 80 Böllern.",
+    "Reichen 500 € für eine komplette Show?",
+    "Was geht ab Pyros!",
+    "Abonnieren, liken und Schwarzpulver inhalieren."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Regeln",
+   "intent": "Die Regeln der Setlist und den Ablauf des Warenkorbs erklären.",
+   "function": "context",
+   "graphics": "Grafik der Setlist-Leiter von Opener bis Finale",
+   "spoken": [
+    "Wir bauen den Warenkorb heute wie eine Setlist für ein Konzert auf.",
+    "Vom Opener über den Aufbau bis zum großen Finale auf der Produktseite.",
+    "Der Zähler läuft bei 29 verschiedenen Artikeln und 37 Packungen mit.",
+    "Jeder Posten hat seinen festen Platz in der Nacht.",
+    "[MEME: überfordert | Warenkorb scrollt endlos nach unten]"
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Zahlen",
+   "intent": "Die finanziellen Eckdaten und den Rabattcode vorstellen.",
+   "function": "facts",
+   "graphics": "Rechnung auf dem Bildschirm mit Rabattcode 5MESCYT",
+   "spoken": [
+    "Der Gesamtbetrag liegt bei 505,75 € inklusive Steuern, bei einer Netto-Artikelsumme von 447 €.",
+    "Unser Rabattcode 5MESCYT zieht direkt fünf Prozent ab.",
+    "Im Warenkorb ist ein Guthaben von 500,00 € verrechnet, so dass nur 5,73 € offen bleiben.",
+    "Die Abholung im Store Grevenbroich kostet 0 € Versand.",
+    "Der Verkauf an Privatpersonen ist vom 29.12. bis 31.12. erlaubt."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Vergleich",
+   "intent": "Den Unterschied zwischen Mini-Batterien und großen Verbundartikeln zeigen.",
+   "function": "comparison",
+   "graphics": "Vergleichstabelle Schusszahl und Preis pro Schuss",
+   "spoken": [
+    "Die Albert-Mini-Batterien liegen bei rund 0,47 € pro Schuss.",
+    "Hysteria schlägt mit etwa 1,29 € pro Schuss zu Buche.",
+    "Candy Mountain kostet ungefähr 0,84 € pro Schuss.",
+    "Das ist der direkte Weg vom Warm-up zum Hauptfilm.",
+    "[MEME: skepsis | Blick auf die Preistabelle]"
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Produkt",
+   "intent": "Den Verbund Albert Candy Mountain als Finale präsentieren.",
+   "function": "product",
+   "graphics": "Produktseite Albert Candy Mountain",
+    "spoken": [
+    "Albert Candy Mountain liefert 100 Schuss für das große Ende.",
+    "Der Preis liegt bei 84 € für diesen einen Verbund.",
+    "Das Ding bildet den absoluten Schlusspunkt unserer Show.",
+    "[MEME: stolz | Feuerwerk explodiert im Kopf]"
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Produkt",
+   "intent": "Die Funke Superböller 2 Tiger Bomb als zweiten Hauptpfeiler vorstellen.",
+   "function": "product",
+   "graphics": "Produktseite Funke Superböller 2 Tiger Bomb Schinken",
+   "spoken": [
+    "Funke Superböller 2 Tiger Bomb im Schinken bringen 80 Böller ins Spiel.",
+    "Der Preis liegt bei 62,98 € für diesen Posten.",
+    "Enthalten sind 20 Päckchen mit je vier Stück.",
+    "Das sorgt für den nötigen Bodenkracher im Ablauf."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Schnelldurchlauf",
+   "intent": "Alle weiteren Artikel im Schnelldurchlauf abhaken.",
+   "function": "facts",
+   "graphics": "Schnelle Einblendung der restlichen Artikelliste",
+   "spoken": [
+    "Funke Honey Badger 5er und Funke Blauer Berber 20er starten die Böller-Runde.",
+    "Argento Titanball groß in zwei Packungen bringt noch mehr Druck.",
+    "Argento Marina und Argento Nebula liefern als große Batterien jeweils 25 Schuss.",
+    "Argento Nobile, Smaragd, Agathia und Mephisto füllen den mittleren Bereich auf.",
+    "Argento Harlekin, Orchid, Hysteria, Medusa und Veronica setzen bunte Akzente.",
+    "Albert Cosmic Chicken, Blackboxx Nexus und die günstigen Mini-Batterien Albert Alpha, Aeon, Aidos und Asoka runden das Feld ab.",
+    "Argento Shellrockets als 6er-Sortiment bringen die Raketen in den Himmel.",
+    "Blackboxx Pyrodrohne, Pyroland Schrreckschrauben, Pyroland Crackling Beam, Lesli Tweet Tweet Boom und die Argento Rauchbombe Pink sorgen für Effekte und Spaß.",
+    "Blackboxx Tape Match in zwei Packungen dient als Zündband zum Verketten."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Callback",
+   "intent": "Die Setlist für Silvester bereitlegen und zum nächsten Teil überleiten.",
+   "function": "callback",
+   "graphics": "Warenkorb-Zusammenfassung und Store-Logo pyroteam-store.de",
+    "spoken": [
+    "Unsere Setlist für Silvester steht und wartet auf den Einsatz.",
+    "Wir holen die Bestellung im Store Grevenbroich ab.",
+    "Der Rabattcode 5MESCYT wartet in der Beschreibung auf euch.",
+    "Werbung wegen des verrechneten Guthabens vom Shop.",
+    "Teil zwei bringt uns direkt zur Abholung und zum Unboxing."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Abschluss",
+   "intent": "Das Video mit einer Frage an die Zuschauer und der Catchphrase beenden.",
+   "function": "cta",
+   "graphics": "Endscreen",
+   "spoken": [
+    "Welcher Artikel darf in eurem Warenkorb auf keinen Fall fehlen?",
+    "Abonnieren, liken und Schwarzpulver inhalieren."
+   ]
+  }
+ ]
+}

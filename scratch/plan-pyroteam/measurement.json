@@ -1,0 +1,83 @@
+{
+  "project_id": "01948afb284b4a478d0e47f38826874e",
+  "title": "Pyroteam-Store Bestell-Video",
+  "profile": {
+    "type": "order",
+    "voice": "story_funny",
+    "form": "long",
+    "confirmed": false
+  },
+  "profile_reasons": [
+    "Typ „Bestellung / Haul“: Bestell, Warenkorb, Haul, Rabattcode, Checkout, Store, Abholung",
+    "Stimme „Erzählt und witzig“ (dein Wunsch: SELTIX-Art mit Humor und Meme-Platz) und das Briefing nennt Humor",
+    "Form: long"
+  ],
+  "facts": 134,
+  "articles": 29,
+  "script_by": "deterministic",
+  "script_audit": "deterministic craft=58/revise fallback: No eligible AI providers could complete this request. plan=no profile=order/story_funny/long (vorgeschlagen)",
+  "craft": {
+    "score": 58,
+    "verdict": "revise",
+    "criteria": {
+      "hook": 50,
+      "spoken": 100,
+      "variety": 0,
+      "rhythm": 75,
+      "curiosity": 35,
+      "momentum": 88,
+      "concreteness": 80,
+      "filler": 100,
+      "delivery": 65,
+      "memes": 0
+    },
+    "measures": {
+      "scenes": 37,
+      "sentences": 152,
+      "words": 736,
+      "minutes": 3.24,
+      "questions": 1,
+      "directions": 4,
+      "delivery_directions": 4,
+      "median_sentence_words": 3.0
+    }
+  },
+  "findings": {
+    "facts.unverified [warning]": 2,
+    "grounding.foreign_term [warning]": 1,
+    "grounding.not_in_brief [warning]": 38,
+    "numbers.value_not_in_fact_table [warning]": 1,
+    "slots.unfilled [warning]": 77
+  },
+  "grounding_blockers": 0,
+  "grounding_warnings": 39,
+  "scenes": 37,
+  "ai_calls": [
+    {
+      "call": 1,
+      "profile": "reasoning_editorial",
+      "model": "openai/gpt-oss-120b",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 2,
+      "profile": "reasoning_editorial",
+      "model": "openai/gpt-oss-120b",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 3,
+      "profile": "creative_longform",
+      "model": "gemini-3.5-flash-lite",
+      "answers": [
+        "document.concepts[0]: missing field hook",
+        "Unterminated string starting at: line 26 column 18 (char 1795)",
+        "ok"
+      ]
+    }
+  ]
+}

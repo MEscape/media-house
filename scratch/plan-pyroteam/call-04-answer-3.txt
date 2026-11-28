@@ -1,0 +1,183 @@
+{
+ "promise": "Wir bauen heute eine komplette Silvester-Show mit exakt 365 Schuss in Batterien und Verbund plus 80 Böllern aus 29 Artikeln.",
+ "stakes": "Wer jetzt nicht genau aufpasst, verpasst die perfekte Setlist für unter 505 Euro und zahlt am Ende drauf.",
+ "central_question": "Reicht das Budget von 500 Euro Guthaben plus 5,73 Euro Rest für die gesamte Show?",
+ "mechanic": "Wir nutzen einen fortlaufenden Budget-Zähler und prüfen bei jedem Schritt, ob der Artikel noch in die Setlist passt.",
+ "payoff": "Am Ende legen wir die fertige Setlist für den Schlusspunkt an Silvester bereit und zeigen die finale Abholung in Grevenbroich für 0 Euro Versand.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Was geht ab Pyros",
+    "365 Schuss in Batterien und Verbund plus 80 Böllern"
+   ],
+   "question": "Wie plant man eine komplette Silvester-Show ohne das Budget zu sprengen?",
+   "reveal": "Wir starten direkt mit dem Checkout-Moment und 29 verschiedenen Artikeln.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [
+    "L1: Reicht das 500-Euro-Guthaben für alle 37 Packungen?"
+   ],
+   "closes": [],
+   "bridge": "Bevor wir den Warenkorb zerlegen, schauen wir uns die harten Regeln und das Budget an."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Werbung",
+    "500,00 € Guthaben",
+    "offen bleiben 5,73 €",
+    "Gesamtbetrag inkl. Steuern: 505,75 €",
+    "Zwischensumme netto: 424,98 €",
+    "plus 80,77 € USt. (19 %)",
+    "Netto-Artikelsumme vor Rabatt: 447 €",
+    "Rabattcode 5MESCYT: −22,37 €"
+   ],
+   "question": "Was kostet uns der Spaß nach Abzug des Rabatts wirklich?",
+   "reveal": "Der Rabattcode 5MESCYT zieht 22,37 Euro ab, sodass am Ende exakt 5,73 Euro offen bleiben.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [
+    "L2: Lohnt sich der neue Code 5MESCYT im Vergleich zu alten Rabatten?"
+   ],
+   "closes": [],
+   "bridge": "Jetzt wo die Finanzen stehen, gehen wir direkt in den ersten Teil unserer Setlist über."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Albert Candy Mountain",
+    "shots_albert-candy-mountain",
+    "price_albert-candy-mountain",
+    "preis-pro-schuss-candy-mountain"
+   ],
+   "question": "Was taugt der Albert Candy Mountain als erster großer Verbund im Warenkorb?",
+   "reveal": "Er liefert 100 Schuss für 84,00 Euro, was ca. 0,84 Euro pro Schuss entspricht.",
+   "emotion": "überraschung",
+   "intensity": 4,
+   "opens": [
+    "L3: Ist der Candy Mountain der beste Opener für das Finale?"
+   ],
+   "closes": [],
+   "bridge": "Direkt daneben packen wir die passenden Böller für den perfekten Kontrast."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Funke Superböller 2 Tiger Bomb Schinken",
+    "shots_funke-superboeller-2-tiger-bomb-schinken",
+    "price_funke-superboeller-2-tiger-bomb-schinken"
+   ],
+   "question": "Wie schlägt sich der Schinken im direkten Budget-Check?",
+   "reveal": "Der Funke Superböller 2 Tiger Bomb Schinken kostet 62,98 Euro und enthält 20 mal 4er-Päckchen, also 80 Böller.",
+   "emotion": "staunen",
+   "intensity": 5,
+   "opens": [],
+   "closes": [],
+   "bridge": "Nach den Top-Artikeln rasen wir im Schnelldurchlauf durch die nächste Welle an Effekten."
+  },
+  {
+   "scene_id": "S05",
+   "function": "comparison",
+   "covers": [
+    "Funke Honey Badger 5er",
+    "Funke Blauer Berber 20er",
+    "Argento Titanball groß 3er",
+    "Argento Marina",
+    "Argento Nebula",
+    "Argento Nobile",
+    "Smaragd",
+    "Agathia",
+    "Mephisto",
+    "Albert Cosmic Chicken",
+    "Blackboxx Nexus",
+    "Argento Shellrockets 38 mm",
+    "Blackboxx Pyrodrohne",
+    "Pyroland Schrreckschrauben 5er",
+    "Pyroland Crackling Beam 3er",
+    "Lesli Tweet Tweet Boom!"
+   ],
+   "question": "Wie schlagen sich die mittleren Batterien und Spezialartikel im Tempo-Check?",
+   "reveal": "Wir jagen durch die Liste von Funke Honey Badger bis Lesli Tweet Tweet Boom!, während Hysteria mit ca. 1,29 Euro pro Schuss heraussticht.",
+   "emotion": "spannung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Einige Artikel geben uns Rätsel auf, weil dazu kaum Daten vorliegen."
+  },
+  {
+   "scene_id": "S06",
+   "function": "pick",
+   "covers": [
+    "Argento Harlekin",
+    "Orchid",
+    "Argento Rauchbombe Pink",
+    "Blackboxx Tape Match 15 m"
+   ],
+   "question": "Was hat es mit den Artikeln auf sich, bei denen Daten fehlen?",
+   "reveal": "Argento Harlekin, Orchid, Argento Rauchbombe Pink und Blackboxx Tape Match 15 m laufen als reine Lückenfüller mit.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Als Nächstes vergleichen wir die winzigen Schätze mit den dicken Dingern."
+  },
+  {
+   "scene_id": "S07",
+   "function": "comparison",
+   "covers": [
+    "Albert Alpha",
+    "Aeon",
+    "Aidos",
+    "Asoka",
+    "preis-pro-schuss-albert-mini-batterien",
+    "preis-mini-batterien-pro-stueck"
+   ],
+   "question": "Lohnen sich die Günstige Mini-Batterien im Vergleich zu den teuren Verbünden?",
+   "reveal": "Albert Alpha, Aeon, Aidos und Asoka kosten je ca. 3,32 Euro und liegen bei ca. 0,47 Euro pro Schuss.",
+   "emotion": "erleichterung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Wir bringen alle Teile zusammen und ziehen Bilanz für den großen Tag."
+  },
+  {
+   "scene_id": "S08",
+   "function": "callback",
+   "covers": [
+    "Abholung im Store Grevenbroich",
+    "campaign_window"
+   ],
+   "question": "Wo holen wir das Material ab und wann wird gezündet?",
+   "reveal": "Die Abholung im Store Grevenbroich kostet 0 Euro Versand, und der Verkauf läuft vom 29. bis 31.12.",
+   "emotion": "stolz",
+   "intensity": 4,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": "Zum Schluss fassen wir den Plan zusammen und geben euch den finalen Befehl."
+  },
+  {
+   "scene_id": "S09",
+   "function": "cta",
+   "covers": [
+    "5MESCYT"
+   ],
+   "question": "Wie sichert ihr euch euren Rabatt für die Bestellung?",
+   "reveal": "Nutzt den Rabattcode 5MESCYT in der Beschreibung und im angepinnten Kommentar.",
+   "emotion": "triumph",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L2",
+    "L3"
+   ],
+   "bridge": "Was geht ab Pyros, abonnieren, liken und Schwarzpulver inhalieren!"
+  }
+]
+}

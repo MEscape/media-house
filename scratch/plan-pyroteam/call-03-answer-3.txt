@@ -1,0 +1,70 @@
+{
+ "concepts": [
+  {
+   "logline": "Der Warenkorb wird als Setlist für die Silvester-Show aufgebaut, angeführt von Albert Candy Mountain und Funke Superböller 2 Tiger Bomb \"Schinken\".",
+   "hook": "Was geht ab Pyros, wir planen heute eine komplette Silvester-Show mit genau 365 Schuss in Batterien und Verbund plus 80 Böllern.",
+   "red_thread": "Die Setlist-Leiter: Vom Opener über den Aufbau bis zum großen Finale auf der Produktseite.",
+   "retention": [
+    "Schritt-für-Schritt-Zähler der 29 Artikel und 37 Packungen",
+    "Vergleich zwischen Mini-Batterien und großen Verbundartikeln",
+    "Cliffhanger zur Abholung im Store Grevenbroich für 0 € Versand"
+   ],
+   "callback": "Am Ende wird die Setlist für den Schlusspunkt an Silvester bereitgelegt.",
+   "why_you": "Passt perfekt zu MEsc, da hier die Artikel direkt über die Produktseiten besprochen und als Show geplant werden.",
+   "evidence": [
+    "video:t_BTkcPy5sw",
+    "rule:seed.hook.first_five_seconds",
+    "rule:seed.voice.spoken_short"
+   ],
+   "titles": [
+    "Ich kaufe das BESTE Silvester-Feuerwerk für 500 €",
+    "Der perfekte Silvester-Warenkorb: 29 Artikel, 1 Finale",
+    "Ich kaufe 80 Böller und 100 Schuss am Stück … und das ist erst der Anfang"
+   ]
+  },
+  {
+   "logline": "Eine harte Budget-Challenge mit einem Live-Preis-Counter zeigt jeden Cent des 500-Euro-Guthabens und des offenen Betrags.",
+   "hook": "Was geht ab Pyros, wir drücken jetzt auf den Bestellbutton und schauen, was von unserem Guthaben übrig bleibt.",
+   "red_thread": "Der Budget-Counter: Jeder Artikel treibt den Preis nach oben, bis zum finalen Betrag inklusive Steuern.",
+   "retention": [
+    "Einblendung des Rabattcodes 5MESCYT als Ersparnis",
+    "Prüfung der Zwischensumme netto und der USt.",
+    "Der offene Betrag als finale Überraschung"
+   ],
+   "callback": "Rückbezug auf die anfangs gestellte Frage, ob der Betrag für eine komplette Show reicht.",
+   "why_you": "Ideal für MEsc, um finanzielle Transparenz und echte Preise direkt im Warenkorb zu zeigen.",
+   "evidence": [
+    "video:d2ChnPz3FRg",
+    "rule:seed.never.unsupported_superlatives",
+    "rule:seed.structure.outro_catchphrase"
+   ],
+   "titles": [
+    "Wie viel Feuerwerk bekommst du für 500 €? 37 Packungen, 365+ Schuss",
+    "Feuerwerk-Fehlkauf oder Jackpot? 500-€-Warenkorb",
+    "Der perfekte Silvester-Warenkorb: 29 Artikel, 1 Finale"
+   ]
+  },
+  {
+   "logline": "Als Value-Detektiv nimmt der Creator den Preis pro Schuss unter die Lupe und vergleicht günstige Mini-Batterien mit Premium-Artikeln.",
+   "hook": "Was geht ab Pyros, wir finden heute heraus, welche Artikel echte Geheimtipps sind und wo wir nur für den Namen zahlen.",
+   "red_thread": "Die Wert-Leiter: Vom günstigsten Schuss der Albert-Mini-Batterien bis zur teuersten mittleren Batterie.",
+   "retention": [
+    "Berechnung der Kosten für Albert Candy Mountain und Funke Superböller 2 Tiger Bomb \"Schinken\"",
+    "Gegenüberstellung von Preis pro Schuss bei verschiedenen Kategorien",
+    "Vorschau auf Teil zwei der Serie mit Abholung und Unboxing"
+   ],
+   "callback": "Am Ende steht die Prognose für den Praxistest an Silvester.",
+   "why_you": "Unterstreicht die Rolle von MEsc als Preis- und Effektexperte für die Community.",
+   "evidence": [
+    "video:bw7fkdSK1Vk",
+    "rule:seed.voice.scene_names_plain",
+    "rule:seed.never.thumbnails"
+   ],
+   "titles": [
+    "Der perfekte Silvester-Warenkorb: 29 Artikel, 1 Finale",
+    "Feuerwerk-Fehlkauf oder Jackpot? 500-€-Warenkorb",
+    "Wie viel Feuerwerk bekommst du für 500 €? 37 Packungen, 365+ Schuss"
+   ]
+  }
+ ]
+}

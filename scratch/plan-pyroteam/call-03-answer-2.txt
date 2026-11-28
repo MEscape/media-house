@@ -1,0 +1,30 @@
+{
+ "concepts": [
+  {
+   "logline": "Der Creator plant seine komplette Silvester-Show mit einem 500-Euro-Warenkorb vom Pyroteam-Store und nutzt den Albert Candy Mountain als Finale.",
+   "hook": "Was geht ab Pyros, wir planen heute die komplette Silvester-Show mit genau {{fact:figure_schuss-in-batterien-und-verbund}} Schuss aus einem einzigen Warenkorb.",
+   "red_thread": "Die Show-Leiter: Wir ordnen die Artikel nach ihrer Funktion für die Nacht, vom Opener mit den Albert Alpha bis zum {KRASSES_FINALE} mit dem Albert Candy Mountain.",
+   "retention": [
+    "Show-Fortschrittsbalken (Einleitung, Hauptteil, Finale)",
+    "Zähler für die verbleibenden Artikel von insgesamt neunundzwanzig Stück",
+    "Neugier-Lücke: Welcher Artikel für nur {{fact:figure_preis-mini-batterien-pro-stueck}} Euro wird der heimliche Star?"
+   ],
+   "callback": "Der Name Albert Cosmic Chicken wird am Ende beim großen Verbund Albert Candy Mountain als kleiner Bruder wieder aufgegriffen.",
+   "why_you": "MEsc ist bekannt für seine ehrliche Planung und die direkte Ansprache als „meine Freunde“, was perfekt zum gemeinsamen Zusammenstellen einer Show passt.",
+   "evidence": [
+    "video:t_BTkcPy5sw"
+   ],
+   "titles": [
+    "Der perfekte Silvester-Warenkorb: 29 Artikel, 1 Finale",
+    "Ich plane meine Silvester-Show für {{fact:figure_titelbetrag}} €",
+    "{{fact:figure_schuss-in-batterien-und-verbund}} Schuss für Silvester: Mein Pyroteam-Store Plan"
+   ]
+  },
+  {
+   "logline": "Ein knallharter Budget-Check, bei dem MEsc prüft, wie viel Masse und Qualität er für 500 Euro inklusive Rabattcode 5MESCYT wirklich bekommt.",
+   "hook": "Meine Freunde, wir ballern heute {{fact:figure_titelbetrag}} Euro für Feuerwerk raus und ich zeige euch, wie ihr mit dem Code 5MESCYT ordentlich spart.",
+   "red_thread": "Die Budget-Bar: Ein Live-Counter zieht die Preise der Artikel wie Funke Superböller 2 Tiger Bomb Schinken oder Argento Marina vom Guthaben ab, bis nur noch {{fact:figure_offener-betrag}} Euro übrig sind.",
+   "retention": [
+    "Live-Preis-Counter in der Ecke",
+    "Vergleich: Zwei teure Artikel gegen siebenundzwanzig andere",
+    "Rabatt

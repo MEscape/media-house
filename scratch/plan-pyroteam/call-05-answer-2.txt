@@ -1,0 +1,172 @@
+{
+ "promise": "Ich zeige euch, wie wir für exakt 500 Euro eine komplette Silvester-Show mit 365 Schuss und 80 Böllern zusammenstellen, inklusive Profi-Finale.",
+ "stakes": "Wer wahllos kauft, zahlt bei 500 Euro Budget locker 100 Euro zu viel oder verpasst die fettesten Effekte von Funke und Albert.",
+ "central_question": "Reicht das 500-Euro-Budget aus, um vom leisen Opener bis zum massiven Verbund-Finale alles abzudecken, ohne bei der Qualität zu sparen?",
+ "mechanic": "Die Setlist-Leiter: Wir arbeiten uns chronologisch durch die Show-Rollen (Opener, Aufbau, Höhepunkt, Finale) und prüfen bei jedem Schritt den Budget-Zähler.",
+ "payoff": "Die fertige Setlist für Silvester steht, der Rabattcode 5MESCYT ist aktiviert und die Abholung in Grevenbroich für 0 Euro Versand ist gesichert.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Was geht ab Pyros",
+    "365 Schuss in Batterien",
+    "80 Böller",
+    "500 Euro Budget"
+   ],
+   "question": "Kriegen wir für 500 Euro wirklich eine komplette Show hin?",
+   "reveal": "Der Warenkorb ist randvoll mit 29 verschiedenen Artikeln.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [
+    "L1: Reicht das Budget am Ende für das fette Finale?",
+    "L2: Wie viel spart uns der exklusive Rabattcode wirklich?"
+   ],
+   "closes": [],
+   "bridge": "Bevor wir zünden, müssen wir die Regeln für diesen 500-Euro-Plan festlegen."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Werbung",
+    "Shop Grevenbroich",
+    "0 Euro Versand",
+    "Fehlende Daten Hinweis"
+   ],
+   "question": "Woher kommt das Zeug und was kostet der Versand?",
+   "reveal": "Abholung im Store Grevenbroich kostet 0 Euro Versand.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Regeln stehen, jetzt wird es laut – wir starten mit der Basis für jeden Pyro."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Funke Superböller 2 Tiger Bomb Schinken",
+    "Funke Honey Badger 5er",
+    "Funke Blauer Berber 20er",
+    "Argento Titanball groß 3er"
+   ],
+   "question": "Welche Böller bilden das Fundament der Show?",
+   "reveal": "Der Tiger Bomb Schinken liefert allein 80 Böller für 62,98 Euro.",
+   "emotion": "stolz",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Böller sind abgehakt, aber wie starten wir die eigentliche Batterie-Show?"
+  },
+  {
+   "scene_id": "S04",
+   "function": "comparison",
+   "covers": [
+    "Albert Alpha",
+    "Aeon",
+    "Aidos",
+    "Asoka",
+    "Preis pro Schuss Vergleich"
+   ],
+   "question": "Lohnen sich die Mini-Batterien für den Einstieg?",
+   "reveal": "Mit 0,47 Euro pro Schuss sind die Albert-Minis unschlagbare Opener.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Der Einstieg war günstig, jetzt brauchen wir mehr Volumen am Himmel."
+  },
+  {
+   "scene_id": "S05",
+   "function": "product",
+   "covers": [
+    "Argento Nobile",
+    "Smaragd",
+    "Agathia",
+    "Mephisto",
+    "Argento Harlekin",
+    "Orchid"
+   ],
+   "question": "Welche 10-Schuss-Batterien füllen das Mittelfeld?",
+   "reveal": "Die Mischung aus Argento und Smaragd sorgt für die nötige Abwechslung.",
+   "emotion": "überraschung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Das Mittelfeld steht, aber jetzt kommen die Artikel, die richtig Eindruck schinden."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Hysteria",
+    "Medusa",
+    "Veronica",
+    "Argento Marina",
+    "Argento Nebula",
+    "Blackboxx Nexus"
+   ],
+   "question": "Was sind die Highlights vor dem großen Finale?",
+   "reveal": "Hysteria ist mit 1,29 Euro pro Schuss die teuerste, aber auch heftigste mittlere Batterie.",
+   "emotion": "spannung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt wird es ernst: Reicht das restliche Geld noch für den absoluten Endgegner?"
+  },
+  {
+   "scene_id": "S07",
+   "function": "product",
+   "covers": [
+    "Albert Candy Mountain",
+    "100 Schuss",
+    "84 Euro"
+   ],
+   "question": "Ist der Candy Mountain das ultimative Finale?",
+   "reveal": "100 Schuss für 84 Euro setzen den perfekten Schlusspunkt der Show.",
+   "emotion": "triumph",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": "Die Show steht, aber haben wir uns beim Bezahlen komplett verzockt?"
+  },
+  {
+   "scene_id": "S08",
+   "function": "product",
+   "covers": [
+    "Netto-Artikelsumme 447 Euro",
+    "Rabattcode 5MESCYT",
+    "Gesamtbetrag 505,75 Euro",
+    "Guthaben 500 Euro"
+   ],
+   "question": "Wie sieht die finale Rechnung aus?",
+   "reveal": "Dank 5MESCYT sparen wir 22,37 Euro netto und landen fast punktgenau bei 500 Euro.",
+   "emotion": "erleichterung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [
+    "L2"
+   ],
+   "bridge": "Alles im Korb, alles im Budget – jetzt seid ihr dran, meine Freunde."
+  },
+  {
+   "scene_id": "S09",
+   "function": "cta",
+   "covers": [
+    "Rabattcode 5MESCYT einblenden",
+    "Kommentar-Frage",
+    "Abonnieren liken und Schwarzpulver inhalieren"
+   ],
+   "question": "Was landet in eurem Warenkorb?",
+   "reveal": "Die Setlist liegt bereit für den Schlusspunkt an Silvester.",
+   "emotion": "humor",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}

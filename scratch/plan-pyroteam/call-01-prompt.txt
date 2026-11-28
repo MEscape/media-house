@@ -1,0 +1,260 @@
+reasoning_editorial
+Du liest ein Briefing und nennst Vorgaben, die nur durch Sinn, nicht durch Stichworte erkennbar sind. Jede Vorgabe braucht das wörtliche Zitat aus dem Briefing. kind ist hard (Verstoß = Strafe oder Ablehnung), soft, conditional (nur nach Freigabe) oder confidential. Erfinde nichts.
+Antworte NUR mit JSON in dieser Form:
+{
+ "constraints": [
+  {
+   "kind": "text",
+   "text": "text",
+   "quote": "text"
+  }
+ ]
+}
+
+=====
+
+BRIEFING:
+Brieﬁng: Pyr        oteam-Store Bestell-Video
+
+Briefing: Pyroteam-Store Bestell-Video
+
+Übergabe an den Planner-Agent · Stand: 15.11.2026
+
+1. Rahmen und feste Fakten
+
+    Zweck: Werbevideo für pyroteam-store.de. Das Video ist ein Bestell-/Haul-Video, das
+    als Story funktioniert statt als Warenkorb-Vorlesung.
+    Die Artikel stehen fest. Es gibt 29 verschiedene Artikel mit insgesamt 37 Packungen.
+    Der Planner darf nichts hinzuerfinden, tauschen oder umbenennen.
+    Summe (laut Warenkorb vom 15.11.2026, vor dem Dreh mit der Bestellbestätigung
+    abgleichen):
+         Alle Artikelpreise in diesem Briefing sind Nettopreise (ohne 19 % USt.). Netto-
+         Artikelsumme vor Rabatt: ca. 447 €.
+         Rabattcode 5MESCYT: −22,37 € (5 % der Netto-Artikelsumme).
+         Zwischensumme netto: 424,98 €, plus 80,77 € USt. (19 %).
+         Gesamtbetrag inkl. Steuern: 505,75 €.
+         Im Warenkorb ist ein Guthaben von 500,00 € verrechnet, offen bleiben 5,73 €.
+         Abholung im Store Grevenbroich kostet 0 € Versand.
+    Der "500 €"-Titel stimmt: Der Gesamtbetrag inkl. Steuern liegt bei 505,75 € (netto
+    424,98 €). "500 €" ist damit vertretbar, "unter 500 €" wäre falsch. Wird der
+    Nettobetrag genannt, muss "netto" dabeistehen.
+    Stil: Der Planner nutzt den YT-Redestil. Dieses Briefing liefert nur Ideen und
+    Leitplanken, kein Skript.
+
+2. Der Warenkorb nach Kategorien
+
+Die Zuordnung ist grob. Der Planner soll die Wirkung jedes Artikels auf der Produktseite
+prüfen (die URLs stehen im Warenkorb-HTML) und nichts annehmen.
+
+    Verbund (Finale-Kandidat): Albert Candy Mountain, 100 Schuss, 84 € (größter
+    Einzelposten).
+    Böller:
+         Funke Superböller 2 Tiger Bomb "Schinken", 62,98 €, enthält 20 × 4er-Päckchen,
+         also 80 Böller (zweitgrößter Posten)
+         Funke Honey Badger 5er
+         Funke Blauer Berber 20er
+         Argento Titanball groß 3er (2×)
+
+
+
+
+
+
+
+
+                                                                                                    Page 1 of 4Brieﬁng: Pyr        oteam-Store Bestell-Video
+
+
+    Große Batterien (25 Schuss): Argento Marina und Argento Nebula.
+    Mittlere Batterien (10–15 Schuss):
+         Argento Nobile (10), Smaragd (10, 2×), Agathia (10, 2×), Mephisto (10, 2×)
+         Argento Harlekin, Orchid (2×), Hysteria, Medusa und Veronica (je 13)
+         Albert Cosmic Chicken (12, 2×)
+         Blackboxx Nexus (15)
+    Günstige Mini-Batterien: Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32
+    €).
+    Raketen: Argento Shellrockets 38 mm, 6er-Sortiment.
+    Effekte und Spaß:
+         Blackboxx Pyrodrohne 4er
+         Pyroland Schrreckschrauben 5er (die Schreibweise stammt aus dem Shop)
+         Pyroland Crackling Beam 3er
+         Lesli Tweet Tweet Boom! 2er (2×)
+         Argento Rauchbombe Pink 38 mm
+    Zubehör: Blackboxx Tape Match 15 m (2×). Das ist vermutlich Zündband zum
+    Verketten. Bitte verifizieren, falls es als Story-Element dienen soll.
+
+3. Zahlen-Hooks (vom Planner nachrechnen lassen)
+
+    Ca. 365 Schuss allein in Batterien und Verbund, plus 80 Böller.
+    Candy Mountain und Superböller sind zusammen etwa ein Drittel des Budgets, also
+    zwei Artikel gegen 27.
+    Preis pro Schuss: Die Albert-Mini-Batterien liegen bei ca. 0,47 € pro Schuss. Candy
+    Mountain kostet ca. 0,84 € pro Schuss. Hysteria ist mit ca. 1,29 € pro Schuss die
+    teuerste mittlere Batterie. Daraus ergibt sich eine Value-vs.-Show-Frage.
+    Die Artikelnamen sind selbst Comedy: Cosmic Chicken, Honey Badger, Tweet Tweet
+    Boom!, Candy Mountain, Schrreckschrauben.
+
+4. Titelrichtungen
+
+Bei jedem Titel gilt: Das Versprechen muss im Video eingelöst oder bewusst ironisch
+gebrochen werden.
+
+    "Ich kaufe das BESTE Silvester-Feuerwerk für 500 €"
+    "Wie viel Feuerwerk bekommst du für 500 €? 37 Packungen, 365+ Schuss"
+    "Der perfekte Silvester-Warenkorb: 29 Artikel, 1 Finale"
+
+
+
+
+
+
+
+
+
+                                                                                                      Page 2 of 4Brieﬁng: Pyr        oteam-Store Bestell-Video
+
+
+    "Ich kaufe 80 Böller und 100 Schuss am Stück … und das ist erst der Anfang"
+    Zugespitzt: "Feuerwerk-Fehlkauf oder Jackpot? 500-€-Warenkorb"
+
+Thumbnail-Idee: der Warenkorb mit der Zahl, dazu ein Gesicht und die zwei Highlights
+(Candy Mountain und Superböller).
+
+5. Rote-Faden-Ideen (Planner wählt oder kombiniert)
+
+    A: Warenkorb als Setlist. Jeder Artikel hat eine Rolle in der Silvester-Show: Opener,
+    Aufbau, Höhepunkt, Finale (Candy Mountain). Die Bestellung ist die Show-Planung.
+    B: Budget-Challenge. Ein sichtbarer Preis-Counter und eine Budget-Bar.
+    Entscheidungsmomente: "Passt das noch rein?", Rabattcode-Moment, Risiko-Artikel
+    (Superböller). Spannung entsteht durch das Limit.
+    C: Value-Detektiv. Preis pro Schuss, Mini-Batterien gegen Premium-Batterien, welche
+    Artikel Geheimtipp oder Falle sind. Das Video endet mit einer Prognose, die in Teil 2
+    überprüft wird.
+    Serienlogik (empfohlen): Teil 1 Bestellung mit Cliffhanger, Teil 2 Abholung in
+    Grevenbroich und Unboxing, Teil 3 Show an Silvester. Falls kein Abbrenn-Material
+    existiert, trägt Teil 1 sich über Vorfreude, Prognosen und Humor.
+
+Hook-Ideen für die ersten 10 Sekunden:
+
+    Die Gesamtzahl der Schuss oder Böller als Aufmacher.
+    Der Checkout-Moment (Bestellbutton, Betrag).
+    Die Frage "Reichen 500 € für eine komplette Show?"
+
+6. Muss-Regeln (Requirements)
+
+  1. Die Artikelliste, Mengen und Preise sind unveränderlich. Der Zuschauer-Code ist
+    5MESCYT: im Video nennen, einblenden und in Beschreibung und angepinntem
+    Kommentar wiederholen. Der alte Code WELCOME darf nirgends sichtbar sein
+    (Warenkorb-Aufnahmen prüfen oder schneiden).
+  2. Shop klar nennen, URL einblenden, CTA am Ende, Rabattcode 5MESCYT als Mehrwert.
+  3. Werbekennzeichnung: Bei Kooperation, Bezahlung oder Gratisware muss "Werbung"
+    gesetzt werden. Das ist Sache des Creators, der Planner baut nur den Platz dafür ein.
+    Das verrechnete 500-€-Guthaben gilt, wenn es vom Shop kommt, als Gegenleistung.
+  4. Rechtliches und Sicherheit:
+         Es geht nur um Silvesterfeuerwerk (F2) für Erwachsene.
+         Der Verkauf an Privatpersonen ist nur 29.–31.12. erlaubt, abgebrannt wird nur
+         31.12./1.1. Der Abholtermin der Bestellung sollte vorab geklärt sein.
+
+
+
+
+
+
+
+
+                                                                                                     Page 3 of 4Brieﬁng: Pyr        oteam-Store Bestell-Video
+
+
+         Keine Gags mit Böller in der Hand oder gezielter Gefährdung, keine Umbauten
+         oder Zweckentfremdung.
+         Falls gezündet wird: Abstand, Schutzbrille, feste Aufstellung der Batterien, keine
+         Verbotszonen.
+  5. Kein Fake-Superlativ: "Bestes Sortiment" ist Meinung, kein Fakt. Das Video sollte es
+    begründen und nicht nur behaupten.
+
+7. Offene Punkte (vor dem Start des Planners klären)
+
+    Soll das Video Abhol- und Unboxing-Szenen enthalten, oder bleibt es bei der reinen
+    Bestellung?
+    Ist es eine bezahlte Kooperation, oder stammt das verrechnete 500-€-Guthaben vom
+    Shop (Kennzeichnung)?
+    Welche Länge wird angepeilt?
+    Welche Zahl kommt in den Titel: 500 € oder die echte Endsumme von 505,75 € inkl.
+    Steuern? Außerdem prüfen: Hat 5MESCYT denselben Wert wie der bisherige Code (5
+    %)?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                      Page 4 of 4
