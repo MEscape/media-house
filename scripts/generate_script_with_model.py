@@ -99,7 +99,12 @@ class LoggedRouter(RouterTextGenerator):
         outcome = super().generate_for_task(
             profile, system, user, cancellation, validator=spy, **kw
         )
-        print(f"  call {n} [{profile.value}]: {outcome.provenance.model} ({len(seen)} answer(s))")
+        prov = outcome.provenance
+        print(
+            f"  call {n} [{profile.value}]: {prov.model} ({len(seen)} answer(s))"
+            f" served={prov.served_model or '-'}@{prov.served_provider or '-'}"
+            f" usd={prov.cost_usd:.5f} ({prov.cost_source})"
+        )
         return outcome
 
 
