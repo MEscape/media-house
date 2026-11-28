@@ -61,6 +61,10 @@ _PUNCH = (1.0, 0.8, 1.2)
 _PUNCH_EVERY = (2.4, 3.3, 2.7, 3.6)
 #: A framing cut is not placed within this many seconds of the clip's end.
 _PUNCH_TAIL = Fraction(9, 10)
+#: A framing step moves to an emphasis point (a figure, a card, a sticker landing) this close to
+#: its metronome time, and never closer than ``_PUNCH_MIN`` to the previous step.
+_EMPHASIS_REACH = Fraction(7, 10)
+_PUNCH_MIN = Fraction(8, 10)
 
 
 def camera_arcs(
@@ -69,6 +73,8 @@ def camera_arcs(
     arc: Fraction,
     fps: Fraction = Fraction(30),
     cut_punch: float = 0.0,
+    punch_scale: float = 1.0,
+    emphasis: Sequence[Fraction] = (),
 ) -> tuple[VideoItem, ...]:
     """Frame every clip of the main picture along its run's continuous path (``zoom`` = the
     tightest framing a push reaches, ``arc`` = seconds from one turn of the path to the next).
@@ -76,7 +82,10 @@ def camera_arcs(
     ``cut_punch`` > 0 adds the classic jump-cut alternation on top: every second clip of a run is
     framed ``cut_punch`` (about 0.06-0.12) tighter than its neighbours, so a cut inside one take
     reads as an edit, not a glitch. Inside a long take it steps the framing every 2.4-3.6 s too (a
-    stepped key, no split of the clip). 0 = a cut never changes the framing."""
+    stepped key, no split of the clip). 0 = a cut never changes the framing.
+
+    ``emphasis`` (timeline seconds where something lands: a figure, a card) pulls a framing step
+    onto the moment it lands when one is due close by, so the picture punches WITH the point."""
     if cut_punch <= 0 and (zoom <= 1.0 or arc <= 0):
         return tuple(video)
     if arc <= 0:
@@ -102,7 +111,9 @@ def camera_arcs(
             begin = fr(item.timeline_start) - origin
             last = _last_frame(item, fps)
             if cut_punch > 0:
-                keys = _stepped(path, begin, last, fps, cut_punch, rhythm)
+                at = fr(item.timeline_start)
+                marks = [e - at for e in emphasis if at < e < fr(item.timeline_end)]
+                keys = _stepped(path, begin, last, fps, cut_punch, rhythm, punch_scale, marks)
             else:
                 keys = _sample(path, begin, last)
             if _hidden(item, covers):
@@ -134,6 +145,8 @@ def _stepped(
     fps: Fraction,
     punch: float,
     rhythm: _Rhythm,
+    scale: float = 1.0,
+    marks: Sequence[Fraction] = (),
 ) -> tuple[Key, ...]:
     """The slow path of a clip with a framing step at its cut and every few seconds inside it:
     every second stretch is ``punch`` (varying) tighter. A step is a ``hold`` key (the value stays
@@ -146,10 +159,20 @@ def _stepped(
     stretches: list[tuple[Fraction, int, int]] = [(Fraction(0), rhythm.parity, rhythm.count)]
     here = Fraction(0)
     while True:
-        every = Fraction(_PUNCH_EVERY[rhythm.count % len(_PUNCH_EVERY)]).limit_denominator(10)
+        base = _PUNCH_EVERY[rhythm.count % len(_PUNCH_EVERY)]
+        every = Fraction(base * scale).limit_denominator(10)
         nxt = here + (every - rhythm.since)
         if nxt >= duration - _PUNCH_TAIL:
             break
+        close = [
+            m
+            for m in marks
+            if abs(m - nxt) <= _EMPHASIS_REACH
+            and m - here >= _PUNCH_MIN
+            and m <= duration - _PUNCH_TAIL
+        ]
+        if close:  # the step lands with the figure, not beside it
+            nxt = min(close, key=lambda m: abs(m - nxt))
         nxt = Fraction(round(nxt * fps)) / fps  # on a frame
         rhythm.parity ^= 1
         rhythm.count += 1
@@ -297,14 +320,121 @@ def frame_screens(
         if style == "card":
             out.append(_card(v, window, duration))
             continue
+        if style == "page":
+            out.append(_page(v, window, duration))
+            continue
+        if style == "fill":
+            out.append(_fill(v, window, duration))
+            continue
         pivot = (_pivot(x, w), _pivot(y, h))
         start = 1.0 / max(w, h)
-        keys: tuple[Key, ...] = (
-            (Fraction(0), start, "hold"),
-            (duration, start * _SCREEN_PUSH, "ease_in_out"),
-        )
-        out.append(_framed(v, keys, pivot, "screen_window"))
+        out.append(_framed(v, _screen_keys(duration, start), pivot, "screen_window"))
     return tuple(out)
+
+
+#: A page held longer than this gets a look closer (a quick push-in on the page, the text gets
+#: bigger) and, longer still, back out and in again: a still page with only captions moving
+#: loses the viewer (the gate measures it as a stretch without a visible change).
+_LOOK_AT = Fraction(11, 10)
+_LOOK_EVERY = Fraction(21, 10)
+_LOOK_FOR = Fraction(14, 10)
+_LOOK_ZOOM = 1.22
+_LOOK_RAMP = Fraction(1, 4)
+
+
+def _screen_keys(duration: Fraction, start: float) -> tuple[Key, ...]:
+    """The zoom of a screen recording over its clip: the page at rest, then a quick push in on it
+    every ~2 s of the clip and back out after ~1.4 s, the end slightly pushed."""
+    if duration < _LOOK_AT + 2 * _LOOK_RAMP:
+        return ((Fraction(0), start, "hold"), (duration, start * _SCREEN_PUSH, "ease_in_out"))
+    keys: list[Key] = [(Fraction(0), start, "hold")]
+    at = _LOOK_AT
+    while at + _LOOK_RAMP < duration - Fraction(1, 5):
+        keys.append((at, start, "linear"))
+        keys.append((at + _LOOK_RAMP, start * _LOOK_ZOOM, "ease_out"))
+        back = at + _LOOK_RAMP + _LOOK_FOR
+        if back + _LOOK_RAMP >= duration - Fraction(1, 5):
+            break
+        keys.append((back, start * _LOOK_ZOOM, "linear"))
+        keys.append((back + _LOOK_RAMP, start, "ease_in_out"))
+        at = back + _LOOK_RAMP + (_LOOK_EVERY - _LOOK_FOR - _LOOK_RAMP)
+    keys.append((duration, keys[-1][1] * 1.02, "linear"))
+    return tuple(keys)
+
+
+def _page(
+    item: VideoItem, window: tuple[float, float, float, float], duration: Fraction
+) -> VideoItem:
+    """The page window cropped whole and shown full width (strategy ``screen_page``): the keys
+    are the window narrowing for a look closer, so the text of a held page grows."""
+    x, y, w, h = window
+    start = fr(item.source_start)
+    keys = []
+    for at, zoom, curve in _screen_keys(duration, 1.0):
+        nw, nh = w / zoom, h / zoom
+        keys.append(
+            CropKey(
+                source_time=_rational(start + at),
+                x=round(x + (w - nw) / 2, 6),
+                y=round(y + (h - nh) / 2, 6),
+                w=round(nw, 6),
+                h=round(nh, 6),
+                interpolation=curve,
+            )
+        )
+    reframe = Reframe(
+        target="source",
+        recommendation_id=f"screen_page:{item.item_id}",
+        analysis_id="screen_page",
+        strategy="screen_page",
+        keys=tuple(keys),
+    )
+    return replace(item, reframe=(*item.reframe, reframe))
+
+
+#: A page filling a portrait frame is shown through a window of the frame's own shape (9:16 of a
+#: 16:9 recording: this share of the page's height as its width), panning from the picture
+#: (left of a product page) to the title and price (right) over the clip.
+_FILL_ASPECT = (9 / 16) / (16 / 9)
+_FILL_FROM = 0.27
+_FILL_TO = 0.76
+
+
+def _fill(
+    item: VideoItem, window: tuple[float, float, float, float], duration: Fraction
+) -> VideoItem:
+    """The page fills the whole portrait frame (strategy ``screen_fill``): a window of the page's
+    full height and the frame's shape, panning across the page, with the quick look-closer
+    pushes of a held page. Keys are the window (x = its left edge) at each moment."""
+    x, y, w, h = window
+    ww = min(w, h * _FILL_ASPECT)
+    start = fr(item.source_start)
+    total = float(duration) or 1.0
+    keys = []
+    for at, zoom, curve in _screen_keys(duration, 1.0):
+        along = min(max(float(at) / total, 0.0), 1.0)
+        eased = along * along * (3 - 2 * along)
+        centre = x + w * (_FILL_FROM + (_FILL_TO - _FILL_FROM) * eased)
+        nw, nh = ww / zoom, h / zoom
+        left = min(max(centre - nw / 2, x), x + w - nw)
+        keys.append(
+            CropKey(
+                source_time=_rational(start + at),
+                x=round(left, 6),
+                y=round(y + (h - nh) / 2, 6),
+                w=round(nw, 6),
+                h=round(nh, 6),
+                interpolation=curve,
+            )
+        )
+    reframe = Reframe(
+        target="source",
+        recommendation_id=f"screen_fill:{item.item_id}",
+        analysis_id="screen_fill",
+        strategy="screen_fill",
+        keys=tuple(keys),
+    )
+    return replace(item, reframe=(*item.reframe, reframe))
 
 
 def _card(

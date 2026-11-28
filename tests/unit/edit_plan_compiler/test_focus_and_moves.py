@@ -117,6 +117,26 @@ class TestCameraArcs:
         assert len(jumps) == len(steps)  # a step at every hold key, smooth everywhere else
         assert len({round(j, 3) for j in jumps}) > 1  # strength varies
 
+    def test_a_framing_step_lands_with_a_figure_that_lands_close_to_it(self) -> None:
+        video = [clip("a", 0, 14)]
+        (plain,) = camera_arcs(video, 1.0, Fraction(0), FPS, 0.08)
+        first = next(k for k in plain.reframe[0].keys[1:] if k.interpolation == "hold")
+        due = float(fr(first.source_time) - 100)
+        landing = Fraction(round((due + 0.4) * 10), 10)  # a figure lands 0.4 s after the step
+        (synced,) = camera_arcs(video, 1.0, Fraction(0), FPS, 0.08, 1.0, [landing])
+        step = next(k for k in synced.reframe[0].keys[1:] if k.interpolation == "hold")
+        assert abs(float(fr(step.source_time) - 100) - float(landing)) <= 1 / 30
+        far = [Fraction(5, 1) + Fraction(due).limit_denominator(10) + 2]  # out of reach
+        (alone,) = camera_arcs(video, 1.0, Fraction(0), FPS, 0.08, 1.0, far)
+        assert alone.reframe[0].keys[1:3] == plain.reframe[0].keys[1:3]
+
+    def test_a_short_steps_its_framing_more_often_with_a_smaller_punch_scale(self) -> None:
+        video = [clip("a", 0, 14)]
+        (wide,) = camera_arcs(video, 1.0, Fraction(0), FPS, 0.08)
+        (quick,) = camera_arcs(video, 1.0, Fraction(0), FPS, 0.08, 0.75)
+        count = lambda v: len([k for k in v.reframe[0].keys[1:] if k.interpolation == "hold"])  # noqa: E731
+        assert count(quick) > count(wide)
+
     def test_cut_punch_alone_works_without_the_slow_path(self) -> None:
         video = [clip(f"c{i}", i * 2.0, i * 2.0 + 2.0) for i in range(4)]
         moved = {v.item_id: v for v in camera_arcs(video, 1.0, Fraction(0), FPS, 0.1)}
@@ -214,3 +234,161 @@ def test_each_full_frame_card_gets_its_own_part_of_the_background() -> None:
     assert (first.layer, first.asset_id) == (1, "bg")
     assert fr(first.source_start) != fr(second.source_start)
     assert fr(second.source_end) - fr(second.source_start) == 5
+
+
+def test_a_floating_screen_card_blurs_the_picture_behind_it() -> None:
+    main = clip("a", 0, 10)
+    (card,) = frame_screens(
+        [clip("s", 3, 6, layer=1, asset="screen")], {"screen": (0.1, 0.1, 0.8, 0.8)}, "card", FPS
+    )
+    first, _ = focus_blur([main, card], [], 0.0, FPS, card_blur=9.0)
+    assert [k.size for k in first.blur] == [0.0, 9.0, 9.0, 0.0]
+    assert float(fr(first.blur[0].source_time) - 100) == 3.0
+
+
+def test_without_a_card_blur_a_screen_card_leaves_the_picture_sharp() -> None:
+    main = clip("a", 0, 10)
+    (card,) = frame_screens(
+        [clip("s", 3, 6, layer=1, asset="screen")], {"screen": (0.1, 0.1, 0.8, 0.8)}, "card", FPS
+    )
+    first, _ = focus_blur([main, card], [], 0.0, FPS)
+    assert first.blur == ()
+
+
+class TestScreenLooks:
+    def test_a_short_screen_stays_one_slow_push(self) -> None:
+        (v,) = frame_screens(
+            [clip("s", 0, 1.0, layer=1, asset="screen")],
+            {"screen": (0.0, 0.1, 1.0, 0.8)},
+            "crop",
+            FPS,
+        )
+        assert len(v.reframe[0].keys) == 2
+
+    def test_a_long_screen_gets_quick_looks_closer_with_increasing_times(self) -> None:
+        (v,) = frame_screens(
+            [clip("s", 0, 6.0, layer=1, asset="screen")],
+            {"screen": (0.0, 0.1, 1.0, 0.8)},
+            "crop",
+            FPS,
+        )
+        keys = v.reframe[0].keys
+        times = [float(fr(k.source_time) - 100) for k in keys]
+        assert times == sorted(set(times))
+        zooms = [zoom_of(k.w) for k in keys]
+        assert max(zooms) / min(zooms) > 1.15  # the page gets bigger for a moment
+        assert sum(1 for a, b in pairwise(zooms) if b > a * 1.1) >= 2  # and more than once
+
+
+def test_the_page_style_crops_the_page_whole_and_narrows_it_for_a_look_closer() -> None:
+    (v,) = frame_screens(
+        [clip("s", 0, 6.0, layer=1, asset="screen")], {"screen": (0.0, 0.1, 1.0, 0.8)}, "page", FPS
+    )
+    (reframe,) = v.reframe
+    assert reframe.strategy == "screen_page"
+    first = reframe.keys[0]
+    assert (first.x, first.y, first.w, first.h) == (0.0, 0.1, 1.0, 0.8)  # the whole page
+    assert any(k.w < 0.9 for k in reframe.keys)  # and a narrower window: the text grows
+
+
+def test_the_compiler_config_accepts_the_page_screen_style() -> None:
+    from media_house.modules.edit_plan_compiler.domain.profile import CompilerConfig
+
+    CompilerConfig(screen_style="page").check()
+
+
+def test_the_fill_style_covers_the_portrait_frame_and_pans_across_the_page() -> None:
+    (v,) = frame_screens(
+        [clip("s", 0, 6.0, layer=1, asset="screen")], {"screen": (0.0, 0.1, 1.0, 0.8)}, "fill", FPS
+    )
+    (reframe,) = v.reframe
+    assert reframe.strategy == "screen_fill"
+    first = reframe.keys[0]
+    # the window has the frame's own shape: 9:16 cut from a 16:9 recording, the page's full height
+    assert first.h == 0.8 and abs(first.w - 0.8 * (9 / 16) / (16 / 9)) < 1e-4
+    lefts = [k.x for k in reframe.keys]
+    assert lefts[-1] > lefts[0] + 0.1  # it pans from the picture to the title and price
+    assert all(0.0 <= k.x and k.x + k.w <= 1.0 + 1e-6 for k in reframe.keys)  # never off the page
+
+
+def test_the_compiler_config_accepts_the_fill_screen_style() -> None:
+    from media_house.modules.edit_plan_compiler.domain.profile import CompilerConfig
+
+    CompilerConfig(screen_style="fill").check()
+
+
+def test_a_rendered_stage_covers_its_spans_frame_aligned() -> None:
+    from media_house.modules.edit_plan_compiler.domain.focus import stage_plate
+
+    plate = AssetFacts(asset_id="stage", exists=True, duration=Rational(60, 1))
+    first, second = stage_plate(plate, [(0.0, 10.02), (12.5, 70.0)], FPS)
+    assert (first.layer, first.asset_id, first.start_frame, first.end_frame) == (1, "stage", 0, 301)
+    assert fr(first.source_start) == fr(first.timeline_start)  # the plate runs on timeline time
+    assert second.end_frame == 1800  # never beyond the plate
+
+
+def test_over_a_stage_only_full_frame_graphics_stay() -> None:
+    from media_house.modules.edit_plan_compiler.domain.engine import _clear_stage
+
+    kept = _clear_stage(
+        (
+            overlay("tag", "price_tag", 2, 4, "callout_left"),
+            overlay("table", "comparison", 3, 8, FULL_FRAME_ZONE),
+            overlay("late", "price_tag", 40, 42, "callout_left"),
+        ),
+        ((0.0, 30.0),),
+    )
+    assert [o.item_id for o in kept] == ["table", "late"]
+
+
+def test_over_a_stage_a_generic_price_punch_gives_way_to_the_brochures_own_price() -> None:
+    from media_house.modules.edit_plan_compiler.domain.engine import _clear_stage
+
+    kept = _clear_stage(
+        (
+            overlay("short:punch:product:p1:preis", "callout", 2, 4, FULL_FRAME_ZONE),
+            overlay("short:punch:product:p1:neu", "callout", 5, 7, FULL_FRAME_ZONE),
+            overlay("short:punch:product:p2:preis", "callout", 40, 42, FULL_FRAME_ZONE),
+        ),
+        ((0.0, 30.0),),
+    )
+    assert [o.item_id for o in kept] == [
+        "short:punch:product:p1:neu",
+        "short:punch:product:p2:preis",
+    ]
+
+
+def test_an_end_screen_touching_the_stage_stays() -> None:
+    from media_house.modules.edit_plan_compiler.domain.engine import _clear_stage
+
+    kept = _clear_stage((overlay("end", "end_screen", 29.98, 50, "card_safe"),), ((0.0, 30.0),))
+    assert [o.item_id for o in kept] == ["end"]
+
+
+def test_over_a_stage_a_decorative_scene_gives_way_but_facts_stay() -> None:
+    from media_house.modules.edit_plan_compiler.domain.engine import _clear_stage
+
+    kept = _clear_stage(
+        (
+            overlay("scene:0:keyword:detector", "scene", 0.3, 5.8, FULL_FRAME_ZONE),
+            overlay("scene:1:search:detector", "scene", 6, 9, FULL_FRAME_ZONE),
+            overlay("scene:2:date_chip:detector", "scene", 10, 12, FULL_FRAME_ZONE),
+            overlay("scene:4:split_compare:opp_1", "scene", 14, 20, FULL_FRAME_ZONE),
+        ),
+        ((0.0, 30.0),),
+    )
+    # the address, the date and the comparison are facts the brochure does not print
+    assert [o.item_id for o in kept] == [
+        "scene:1:search:detector",
+        "scene:2:date_chip:detector",
+        "scene:4:split_compare:opp_1",
+    ]
+
+
+def test_the_werbung_label_stays_over_a_stage() -> None:
+    from media_house.modules.edit_plan_compiler.domain.engine import _clear_stage
+
+    kept = _clear_stage(
+        (overlay("brand:sponsor:0", "sponsor_label", 0, 30, "top_right"),), ((0.0, 30.0),)
+    )
+    assert [o.item_id for o in kept] == ["brand:sponsor:0"]

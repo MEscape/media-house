@@ -68,6 +68,9 @@ class SourceClip:
     linked: str | None = None
     reuse_of: str | None = None
     framing: tuple[FramingRef, ...] = ()
+    #: The channel's intro / outro played whole: its mastered sound is production audio, not
+    #: dialogue, and it plays even when the edit placed it as a picture only (streams unknown).
+    bookend: bool = False
 
     @property
     def timeline_end(self) -> Rational:

@@ -9,9 +9,15 @@ from enum import StrEnum
 
 SCHEMA_VERSION = 1
 #: 8: a portrait Short's camera beats and zoom-through cuts
-COMPILER_VERSION = 13
+#: 14: a bookend (channel intro / outro) plays its own sound, on the production track
+#: 19: a typed address, a date and a time may take over a brochure stage
+#: 20: no generic price punch over a brochure stage (it prints the brochure's price)
+COMPILER_VERSION = 20
 #: The zone of a graphic that fills the frame (placed with the cover footage, under graphics).
 FULL_FRAME_ZONE = "full_frame"
+#: A transparent full-canvas VFX layer (stage ``overlay``): above the picture like any graphic,
+#: never a card (no background footage under it, no focus blur, not on the cover track).
+OVERLAY_ZONE = "fx_overlay"
 VOCABULARY_VERSION = 1
 PROFILE_VERSION = 1
 DOCUMENT_TYPE = "timeline_specification"

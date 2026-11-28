@@ -1,7 +1,8 @@
 """Picture treatments that follow the graphics: focus blur and full-frame backgrounds.
 
 * Focus blur: while a graphic that wants the viewer's attention (a chart, a list, a comparison, a
-  timeline) is on screen over the talking picture, the main picture blurs: in fast and eased when
+  timeline, a product sticker held large in the middle) is on screen over the talking picture,
+  the main picture blurs: in fast and eased when
   the graphic arrives, out fast when it leaves. Small graphics (stickers, price tags, labels,
   captions, a counting figure in a side callout zone) never blur the picture, and a full-frame
   card hides it anyway.
@@ -18,7 +19,11 @@ from media_house.modules.edit_plan_compiler.domain.facts import AssetFacts
 from media_house.modules.edit_plan_compiler.domain.model import BlurKey, OverlayItem, VideoItem
 from media_house.modules.edit_plan_compiler.domain.punch import crop_in
 from media_house.modules.edit_plan_compiler.domain.timing import fr
-from media_house.modules.edit_plan_compiler.domain.values import FULL_FRAME_ZONE, ItemOrigin
+from media_house.modules.edit_plan_compiler.domain.values import (
+    FULL_FRAME_ZONE,
+    OVERLAY_ZONE,
+    ItemOrigin,
+)
 
 #: Graphic kinds that take the stage: the picture behind them blurs.
 FOCUS_KINDS = frozenset(
@@ -44,12 +49,21 @@ _PLATE_ZOOM = 1.16
 
 
 def focus_blur(
-    video: Sequence[VideoItem], overlays: Sequence[OverlayItem], size: float, fps: Fraction
+    video: Sequence[VideoItem],
+    overlays: Sequence[OverlayItem],
+    size: float,
+    fps: Fraction,
+    card_blur: float = 0.0,
 ) -> tuple[VideoItem, ...]:
-    """Blur keys on every main-picture clip a focus graphic is shown over (``size`` 0 = off)."""
-    if size <= 0:
+    """Blur keys on every main-picture clip a focus graphic is shown over (``size`` 0 = off).
+
+    ``card_blur`` > 0 also blurs the picture while a screen recording floats over it as a card:
+    the card then stands on a soft ambient fill, not on a sharp head peeking around it."""
+    cards = _card_spans(video) if card_blur > 0 else []
+    if size <= 0 and not cards:
         return tuple(video)
-    spans = _spans(overlays)
+    spans = _merge(_spans(overlays) if size > 0 else [], cards)
+    size = max(size, card_blur if cards else 0.0)
     if not spans:
         return tuple(video)
     out: list[VideoItem] = []
@@ -64,12 +78,27 @@ def _spans(overlays: Sequence[OverlayItem]) -> list[tuple[Fraction, Fraction]]:
         (fr(o.timeline_start), fr(o.timeline_end))
         for o in overlays
         if o.origin is ItemOrigin.GRAPHICS
-        and o.kind in FOCUS_KINDS
-        and o.zone != FULL_FRAME_ZONE
+        and (o.kind in FOCUS_KINDS or (o.kind == "product_sticker" and o.zone == "card_safe"))
+        and o.zone not in (FULL_FRAME_ZONE, OVERLAY_ZONE)
         and not o.zone.startswith("callout")  # a figure beside the speaker: the speaker stays sharp
     )
+    return _merge(found, [])
+
+
+def _card_spans(video: Sequence[VideoItem]) -> list[tuple[Fraction, Fraction]]:
+    """Where a screen recording floats over the main picture as a card."""
+    return [
+        (fr(v.timeline_start), fr(v.timeline_end))
+        for v in video
+        if v.layer >= 1 and any(r.strategy in ("screen_card", "screen_page") for r in v.reframe)
+    ]
+
+
+def _merge(
+    first: Sequence[tuple[Fraction, Fraction]], second: Sequence[tuple[Fraction, Fraction]]
+) -> list[tuple[Fraction, Fraction]]:
     merged: list[tuple[Fraction, Fraction]] = []
-    for a, b in found:
+    for a, b in sorted([*first, *second]):
         if merged and a <= merged[-1][1] + _BRIDGE:
             merged[-1] = (merged[-1][0], max(merged[-1][1], b))
         else:
@@ -159,6 +188,49 @@ def backgrounds(
             source_variable_rate=footage.frame_rate_variable,
         )
         out.append(crop_in(plate, _PLATE_ZOOM, (0.5, 0.0), "plate"))
+    return tuple(out)
+
+
+def stage_plate(
+    footage: AssetFacts | None, spans: Sequence[tuple[float, float]], fps: Fraction
+) -> tuple[VideoItem, ...]:
+    """A rendered stage (a brochure show) that covers the main picture where it runs: one cover
+    clip per span, the plate's own time equal to the timeline's, frame-aligned."""
+    if footage is None or footage.duration is None:
+        return ()
+    length = fr(footage.duration)
+    out: list[VideoItem] = []
+    for k, (a, b) in enumerate(spans):
+        first = round(Fraction(str(a)) * fps)
+        last = min(round(Fraction(str(b)) * fps), int(length * fps))
+        if last <= first:
+            continue
+        start, end = Fraction(first) / fps, Fraction(last) / fps
+        out.append(
+            VideoItem(
+                item_id=f"v:stage:{k}",
+                unit_id="unit:stage",
+                clip_id=f"stage:{k}",
+                track_id="",
+                origin=ItemOrigin.EDIT,
+                asset_id=footage.asset_id,
+                # the stage is rendered from the anchor recording: it traces to it
+                original_asset_id=footage.original_asset_id or footage.asset_id,
+                source_start=_rational(start),
+                source_end=_rational(end),
+                source_start_frame=first,
+                timeline_start=_rational(start),
+                timeline_end=_rational(end),
+                start_frame=first,
+                end_frame=last,
+                speed=Rational(1, 1),
+                layer=1,
+                section_id=None,
+                beat_id=None,
+                source_frame_rate=footage.frame_rate,
+                source_variable_rate=footage.frame_rate_variable,
+            )
+        )
     return tuple(out)
 
 

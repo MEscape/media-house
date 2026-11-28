@@ -6,6 +6,7 @@ hash. The same inputs and config always give the same specification (``spec_hash
 the hash comes from the clock or from a run.
 """
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -14,7 +15,11 @@ from typing import Any
 
 from media_house.modules.edit_plan_compiler.domain.digest import canon, digest
 from media_house.modules.edit_plan_compiler.domain.facts import CompileInputs
-from media_house.modules.edit_plan_compiler.domain.focus import backgrounds, focus_blur
+from media_house.modules.edit_plan_compiler.domain.focus import (
+    backgrounds,
+    focus_blur,
+    stage_plate,
+)
 from media_house.modules.edit_plan_compiler.domain.global_units import (
     captions_unit,
     graphics_unit,
@@ -117,6 +122,55 @@ class Compiled:
     critical: tuple[Issue, ...]
 
 
+def _clear_stage(
+    overlays: tuple[OverlayItem, ...], spans: tuple[tuple[float, float], ...]
+) -> tuple[OverlayItem, ...]:
+    """Over a rendered stage only full-frame graphics are shown: the stage draws its own names
+    and prices, and a side or band graphic would cover its face cam or brochure."""
+
+    def on_stage(o: OverlayItem) -> bool:
+        a, b = float(fr(o.timeline_start)), float(fr(o.timeline_end))
+        # more than a touch: an end screen that starts where the last talk ends stays
+        return any(min(b, e) - max(a, s) > 0.5 for s, e in spans)
+
+    def data_scene(o: OverlayItem) -> bool:
+        """A full-frame graphic that adds facts (a comparison, a ranking, an address, a date),
+        not a decorative scene that would cover the brochure for nothing."""
+        if o.zone != FULL_FRAME_ZONE:
+            return False
+        if o.kind == "callout" and _PRICE_PUNCH.search(o.source_ref):
+            return False  # the stage prints the brochure's own price: no second, generic one
+        if o.kind != "scene":
+            return True
+        parts = o.source_ref.split(":")
+        return len(parts) > 2 and parts[2] in _STAGE_SCENES
+
+    return tuple(
+        o
+        for o in overlays
+        if o.origin is not ItemOrigin.GRAPHICS
+        or o.kind in _ALWAYS_SHOWN
+        or data_scene(o)
+        or not on_stage(o)
+    )
+
+
+#: A Short's "fact punch" for a spoken price (motion graphics ``short:punch:<product>:preis``).
+_PRICE_PUNCH = re.compile(r"short:punch:.*:preis\b", re.IGNORECASE)
+#: Graphics that stay over any stage: the mandatory "Werbung" label and the end screen.
+_ALWAYS_SHOWN = frozenset({"sponsor_label", "end_screen"})
+#: Scene parts that may take over a brochure stage for a moment: they compare or rank, or they
+#: hold a fact the viewer must keep and the brochure does not print (the address that is typed
+#: into the browser, the date and the time a sale starts).
+_STAGE_SCENES = frozenset(
+    {
+        "split_compare", "matrix", "bars", "leaderboard", "equation", "price_ladder", "rank",
+        "spec_card", "lineup", "two_lane", "waterfall", "scatter", "small_multiples",
+        "search", "url_bar", "date_chip", "clock",
+    }
+)  # fmt: skip
+
+
 def cache_key(inputs: CompileInputs, config: CompilerConfig) -> dict[str, Any]:
     """Everything that can change the result, nothing that cannot (time, job, device)."""
     s = inputs.source
@@ -178,8 +232,23 @@ def compile_timeline(
     if arc is None:  # by the output format: a portrait Short turns its path faster
         arc = SHORT_ARC if portrait else LONG_ARC
     zoom = config.beat_zoom if portrait or config.camera_beat is not None else config.jump_cut_zoom
-    video = camera_arcs(framed, zoom, Fraction(str(arc)), fps, config.cut_punch)
+    # a portrait Short steps its framing about every two seconds: a still head loses the viewer
     overlays = tuple(o for u in units for o in u.overlays)
+    # the picture punches WITH the points the graphics make (a figure or a card landing)
+    landings = tuple(
+        fr(o.timeline_start)
+        for o in overlays
+        if o.origin is ItemOrigin.GRAPHICS and o.zone != FULL_FRAME_ZONE
+    )
+    video = camera_arcs(
+        framed,
+        zoom,
+        Fraction(str(arc)),
+        fps,
+        config.cut_punch,
+        0.75 if portrait else 1.0,
+        landings,
+    )
     audio = tuple(a for u in units for a in u.audio)
     effects = tuple(e for u in units for e in u.effects)
     transitions = tuple(t for u in units for t in u.transitions)
@@ -188,11 +257,16 @@ def compile_timeline(
 
     overlays, dropped = _drop_violations(inputs, config, overlays)
     issues += dropped
-    video = focus_blur(video, overlays, config.focus_blur, fps)
+    if config.stage_plate:
+        overlays = _clear_stage(overlays, config.stage_spans)
+    video = focus_blur(video, overlays, config.focus_blur, fps, config.card_blur)
     if config.background_footage:
         # a reused graphics unit brings the plates of the previous compile: they are made anew
         video = tuple(v for v in video if not v.clip_id.startswith("background:"))
         video += backgrounds(overlays, inputs.assets.get(config.background_footage))
+    if config.stage_plate:
+        video = tuple(v for v in video if not v.clip_id.startswith("stage:"))
+        video += stage_plate(inputs.assets.get(config.stage_plate), config.stage_spans, fps)
 
     duration = _duration(inputs, video, fps)
     timebase = Timebase(

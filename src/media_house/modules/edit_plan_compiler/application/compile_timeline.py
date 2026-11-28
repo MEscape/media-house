@@ -255,6 +255,8 @@ class CompileTimeline:
         wanted |= {b.asset_id for b in resolved.brand_assets if b.asset_id}
         if command.config.background_footage:
             wanted.add(command.config.background_footage)
+        if command.config.stage_plate:
+            wanted.add(command.config.stage_plate)
         assets = self._assets.read(
             wanted,
             with_derivatives=command.config.derivative_policy is DerivativePolicy.PREFER_IMPROVED,

@@ -208,7 +208,9 @@ class Context:
 
     def _sound_sources(self) -> tuple[SoundSource, ...]:
         """One audio item per audio-track placement. Without any (no-speech path, or an edit
-        that never separated its sound) the picture clips that play their own sound make them."""
+        that never separated its sound) the picture clips that play their own sound make them.
+        A bookend (channel intro / outro) is production sound, never levelled as dialogue; placed
+        as a picture only (its streams were unknown to the edit) it still plays its own sound."""
         source = self.inputs.source
         found: list[SoundSource] = []
         sound = source.sound()
@@ -220,33 +222,39 @@ class Context:
                         item_id=f"a:{c.clip_id}",
                         clip_id=c.clip_id,
                         asset_id=c.asset_id,
-                        role=TrackRole.DIALOGUE if c.layer == 0 else TrackRole.PRODUCTION,
+                        role=TrackRole.DIALOGUE
+                        if c.layer == 0 and not c.bookend
+                        else TrackRole.PRODUCTION,
                         start=start,
                         end=start + fr(c.timeline_duration),
                         source_start=fr(c.source_start),
                         linked_picture=f"v:{c.linked}" if c.linked in self.clips else None,
                     )
                 )
-        else:
-            for c in source.picture():
-                if c.audio != "source_sync":
-                    continue
-                facts = self.facts(c.asset_id)
-                if facts is not None and facts.inspected and not facts.has_audio:
-                    continue
-                start = fr(c.timeline_start)
-                found.append(
-                    SoundSource(
-                        item_id=f"a:{c.clip_id}",
-                        clip_id=c.clip_id,
-                        asset_id=c.asset_id,
-                        role=TrackRole.DIALOGUE if c.layer == 0 else TrackRole.PRODUCTION,
-                        start=start,
-                        end=start + fr(c.timeline_duration),
-                        source_start=fr(c.source_start),
-                        linked_picture=f"v:{c.clip_id}",
-                    )
+        voiced = {c.asset_id for c in sound if c.bookend}
+        for c in source.picture():
+            if sound and not (c.bookend and c.asset_id not in voiced):
+                continue
+            if c.audio != "source_sync":
+                continue
+            facts = self.facts(c.asset_id)
+            if facts is not None and facts.inspected and not facts.has_audio:
+                continue
+            start = fr(c.timeline_start)
+            found.append(
+                SoundSource(
+                    item_id=f"a:{c.clip_id}",
+                    clip_id=c.clip_id,
+                    asset_id=c.asset_id,
+                    role=TrackRole.DIALOGUE
+                    if c.layer == 0 and not c.bookend
+                    else TrackRole.PRODUCTION,
+                    start=start,
+                    end=start + fr(c.timeline_duration),
+                    source_start=fr(c.source_start),
+                    linked_picture=f"v:{c.clip_id}",
                 )
+            )
         return tuple(sorted(found, key=lambda s: (s.start, s.end, s.item_id)))
 
     def sound_near(self, at: Fraction) -> tuple[SoundSource, ...]:

@@ -468,6 +468,24 @@ class TestBridgesAndNoSpeech:
 
         assert spec.audio == ()
 
+    def test_an_uninspected_bookend_placed_as_a_picture_plays_its_own_sound(self) -> None:
+        """The channel outro nobody inspected is placed as a picture only; it still plays its
+        mastered sound, as production audio (never levelled as dialogue)."""
+        base = f.source()
+        outro = replace(f.clip("pO", "outro1", 0, 4, 8, section=None), bookend=True)
+        src = replace(base, duration=f.r(12), clips=(*base.clips, outro))
+        assets = dict(f.assets())
+        assets["outro1"] = AssetFacts(asset_id="outro1", exists=True, file_available=True)
+
+        spec = build(source=src, assets=assets, sound=None).spec
+
+        [audio] = [a for a in spec.audio if a.asset_id == "outro1"]
+        assert audio.origin is ItemOrigin.EDIT and audio.linked_item_id == "v:pO"
+        assert audio.role is TrackRole.PRODUCTION
+        assert (audio.timeline_start, audio.timeline_end) == (f.r(8), f.r(12))
+        dialogue = {a.asset_id for a in spec.audio if a.role is TrackRole.DIALOGUE}
+        assert dialogue == {"rec1"}
+
 
 class TestSoundtrack:
     def test_music_and_effects_land_on_their_tracks_with_exact_samples(self) -> None:

@@ -174,14 +174,15 @@ class CompilerConfig:
             "advanced": True,
         },
     )
-    #: ``crop`` shows only the page window, filling the frame; ``card`` floats the whole page
-    #: window as a card over a dark ground (nothing of the page is cut off).
+    #: ``crop`` zooms toward the page window; ``card`` floats the whole page window as a card over
+    #: a dark ground; ``page`` cuts the page window out whole and shows it full width over the
+    #: picture (no browser bar, no taskbar, nothing around it).
     screen_style: str = field(
         default="crop",
         metadata={
             "label": "Screen recording look",
-            "help": "crop = the page fills the frame; card = the page floats as a card",
-            "choices": ("crop", "card"),
+            "help": "crop = zoom; card = dark ground; page = cut out whole; fill = fills a Short",
+            "choices": ("crop", "card", "page", "fill"),
             "kind": "choice",
         },
     )
@@ -197,6 +198,17 @@ class CompilerConfig:
             "kind": "float",
         },
     )
+    #: Blur of the talking picture while a screen recording floats over it as a card; 0 = off.
+    card_blur: float = field(
+        default=0.0,
+        metadata={
+            "label": "Background blur under screen cards",
+            "help": "Blur size of the picture behind a floating screen recording; 0 = off.",
+            "min": 0.0,
+            "max": 30.0,
+            "kind": "float",
+        },
+    )
     #: Footage (asset id) that plays muted under every full-frame graphic; ``None`` = none.
     background_footage: str | None = field(
         default=None,
@@ -206,6 +218,21 @@ class CompilerConfig:
             "kind": "asset",
             "advanced": True,
         },
+    )
+    #: A rendered stage (asset id) that covers the main picture over ``stage_spans`` (timeline
+    #: seconds): the brochure show; ``None`` = none.
+    stage_plate: str | None = field(
+        default=None,
+        metadata={
+            "label": "Rendered stage over the talking picture",
+            "help": "A library video (a brochure show) shown over the talking clips.",
+            "kind": "asset",
+            "advanced": True,
+        },
+    )
+    stage_spans: tuple[tuple[float, float], ...] = field(
+        default=(),
+        metadata={"label": "Stage spans", "kind": "windows", "advanced": True},
     )
     version: int = PROFILE_VERSION
 
@@ -219,10 +246,12 @@ class CompilerConfig:
             found.append("cut_punch must be between 0 and 0.25")
         if not 1.05 <= self.beat_zoom <= 1.45:
             found.append("beat_zoom must be between 1.05 and 1.45")
-        if self.screen_style not in ("crop", "card"):
-            found.append("screen_style must be crop or card")
+        if self.screen_style not in ("crop", "card", "page", "fill"):
+            found.append("screen_style must be crop, card, page or fill")
         if not 0.0 <= self.focus_blur <= 30.0:
             found.append("focus_blur must be between 0 and 30")
+        if not 0.0 <= self.card_blur <= 30.0:
+            found.append("card_blur must be between 0 and 30")
         if self.timeline_frame_rate is not None and fr(self.timeline_frame_rate) <= 0:
             found.append("timeline_frame_rate must be positive")
         if not 8_000 <= self.sample_rate <= 192_000:
@@ -257,6 +286,9 @@ class CompilerConfig:
             "screen_windows": [list(w) for w in self.screen_windows],
             "screen_style": self.screen_style,
             "focus_blur": self.focus_blur,
+            "card_blur": self.card_blur,
             "background_footage": self.background_footage,
+            "stage_plate": self.stage_plate,
+            "stage_spans": [list(w) for w in self.stage_spans],
             "version": self.version,
         }
