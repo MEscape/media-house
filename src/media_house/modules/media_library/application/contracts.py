@@ -29,6 +29,12 @@ from media_house.modules.media_library.application.dto import (
     MediaGroupDto,
     TagDto,
 )
+from media_house.modules.media_library.application.vault import (
+    AddToVault,
+    AssetVault,
+    CandidateReader,
+    VaultStore,
+)
 from media_house.modules.media_library.domain.errors import (
     GroupNotFound,
     InvalidMedia,
@@ -53,6 +59,24 @@ from media_house.modules.media_library.domain.values import (
     JsonValue,
     MediaType,
     SourceType,
+)
+from media_house.modules.media_library.domain.vault import (
+    SHOWABLE,
+    VAULT_METADATA_KEY,
+    VAULT_TAG,
+    Candidate,
+    Hit,
+    Mention,
+    ProjectSignals,
+    Recommendation,
+    VaultEntry,
+    VaultKind,
+    VaultQuery,
+    entity_of_file,
+    fold,
+    mentions,
+    pick,
+    split_brand,
 )
 from media_house.shared.errors import ConflictError, NotFoundError, Result, ValidationError
 
@@ -193,8 +217,15 @@ class MediaLibrary(Protocol):
 
 
 __all__ = [
+    "SHOWABLE",
+    "VAULT_METADATA_KEY",
+    "VAULT_TAG",
+    "AddToVault",
     "AssetRole",
     "AssetStatus",
+    "AssetVault",
+    "Candidate",
+    "CandidateReader",
     "DeleteSummaryDto",
     "DerivationDto",
     "DerivedAssetRegistered",
@@ -202,6 +233,7 @@ __all__ = [
     "DerivedDocuments",
     "DocumentSpec",
     "GroupNotFound",
+    "Hit",
     "ImportResultDto",
     "InvalidMedia",
     "JsonValue",
@@ -215,10 +247,22 @@ __all__ = [
     "MediaNotFound",
     "MediaQuery",
     "MediaType",
+    "Mention",
     "Page",
+    "ProjectSignals",
+    "Recommendation",
     "SortField",
     "SortOrder",
     "SourceType",
     "TagDto",
     "UnsupportedMediaType",
+    "VaultEntry",
+    "VaultKind",
+    "VaultQuery",
+    "VaultStore",
+    "entity_of_file",
+    "fold",
+    "mentions",
+    "pick",
+    "split_brand",
 ]

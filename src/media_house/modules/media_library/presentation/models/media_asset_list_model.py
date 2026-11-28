@@ -34,5 +34,11 @@ class MediaAssetListModel(QAbstractListModel):
         if role == Qt.ItemDataRole.DisplayRole:
             return item.display_name
         if role == Qt.ItemDataRole.ToolTipRole:
-            return f"Role: {item.role.value}\nAdded: {item.created_at:%Y-%m-%d %H:%M} UTC"
+            return (
+                f"{item.display_name}\n{item.original_filename}\n"
+                f"Type: {item.media_type.value}\nRole: {item.role.value}\n"
+                f"Added: {item.created_at:%Y-%m-%d %H:%M} UTC"
+            )
+        if role == Qt.ItemDataRole.AccessibleTextRole:
+            return f"{item.display_name}, {item.media_type.value}"
         return None

@@ -1,6 +1,11 @@
 """The Media Library page. A passive view: it renders view-model state and forwards intent."""
 
+from collections.abc import Sequence
+from math import ceil
+from typing import override
+
 from PySide6.QtCore import QModelIndex, Qt, QTimer
+from PySide6.QtGui import QResizeEvent, QTextOption
 from PySide6.QtWidgets import (
     QComboBox,
     QFormLayout,
@@ -15,6 +20,7 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QSplitter,
     QStackedWidget,
+    QTextBrowser,
     QVBoxLayout,
     QWidget,
 )
@@ -30,11 +36,40 @@ from media_house.modules.media_library.presentation.viewmodels.media_library_vie
 )
 
 
+class _AssetDetailText(QTextBrowser):
+    """Selectable metadata that wraps long identifiers inside the outer details scroll area."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.setAccessibleName(name)
+        self.setAcceptRichText(False)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        self.setStyleSheet("QTextBrowser { background: transparent; border: none; padding: 0; }")
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setWordWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.document().setDocumentMargin(0)
+        self.document().documentLayout().documentSizeChanged.connect(self._update_height)
+
+    @override
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        super().resizeEvent(event)
+        self._update_height()
+
+    def _update_height(self) -> None:
+        self.document().setTextWidth(max(1, self.viewport().width()))
+        height = ceil(self.document().size().height()) + self.frameWidth() * 2
+        if self.height() != height:
+            self.setFixedHeight(height)
+
+
 class MediaLibraryView(QWidget):
     def __init__(self, viewmodel: MediaLibraryViewModel) -> None:
         super().__init__()
         self._vm = viewmodel
         self._model = MediaAssetListModel(self)
+        self._selected_asset_id: str | None = None
 
         self._import_button = QPushButton("Import media…")
         self._import_button.setProperty("role", "primary")
@@ -99,6 +134,9 @@ class MediaLibraryView(QWidget):
         self._list.setModel(self._model)
         self._list.setAccessibleName(strings.LIST_LABEL)
         self._list.setUniformItemSizes(True)
+        self._list.setTextElideMode(Qt.TextElideMode.ElideRight)
+        self._list.setResizeMode(QListView.ResizeMode.Adjust)
+        self._list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._list.setSpacing(4)
         self._empty_title = QLabel()
         self._empty_title.setProperty("role", "heading")
@@ -139,7 +177,7 @@ class MediaLibraryView(QWidget):
         metadata.setContentsMargins(0, 0, 0, 0)
         metadata.setVerticalSpacing(12)
         metadata.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)
-        self._detail_fields: dict[str, QLabel] = {}
+        self._detail_fields: dict[str, _AssetDetailText] = {}
         for field in (
             "Name",
             "Filename",
@@ -153,11 +191,7 @@ class MediaLibraryView(QWidget):
         ):
             field_label = QLabel(field)
             field_label.setProperty("role", "muted")
-            value = QLabel()
-            value.setWordWrap(True)
-            value.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-            value.setTextFormat(Qt.TextFormat.PlainText)
-            value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            value = _AssetDetailText(field)
             self._detail_fields[field] = value
             metadata.addRow(field_label, value)
         detail_layout.addWidget(self._detail_content)
@@ -211,7 +245,7 @@ class MediaLibraryView(QWidget):
         self._list.selectionModel().currentChanged.connect(self._on_selected)
 
         # view model -> view (state)
-        self._vm.assets_changed.connect(self._model.set_assets)
+        self._vm.assets_changed.connect(self._set_assets)
         self._vm.busy_changed.connect(lambda busy: self._import_button.setEnabled(not busy))
         self._vm.error_changed.connect(self._show_error)
         self._vm.state_changed.connect(self._render_state)
@@ -273,7 +307,19 @@ class MediaLibraryView(QWidget):
 
     def _on_selected(self, current: QModelIndex, _previous: QModelIndex) -> None:
         assets = self._vm.state.assets
-        self._show_asset(assets[current.row()] if 0 <= current.row() < len(assets) else None)
+        asset = assets[current.row()] if 0 <= current.row() < len(assets) else None
+        self._selected_asset_id = asset.id if asset is not None else None
+        self._show_asset(asset)
+
+    def _set_assets(self, assets: Sequence[MediaAssetDto]) -> None:
+        selected_id = self._selected_asset_id
+        self._model.set_assets(assets)
+        for row, asset in enumerate(assets):
+            if asset.id == selected_id:
+                self._list.setCurrentIndex(self._model.index(row))
+                return
+        self._selected_asset_id = None
+        self._show_asset(None)
 
     def _show_asset(self, asset: MediaAssetDto | None) -> None:
         self._detail_hint.setVisible(asset is None)
@@ -300,7 +346,7 @@ class MediaLibraryView(QWidget):
             ),
         }
         for field, value in values.items():
-            self._detail_fields[field].setText(value)
+            self._detail_fields[field].setPlainText(value)
 
     def _on_import_clicked(self) -> None:
         from PySide6.QtWidgets import QFileDialog

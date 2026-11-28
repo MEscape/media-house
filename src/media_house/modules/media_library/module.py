@@ -22,6 +22,7 @@ from media_house.modules.media_library.application.ports import (
 )
 from media_house.modules.media_library.application.queries import MediaQueries
 from media_house.modules.media_library.application.thumbnails import Thumbnails
+from media_house.modules.media_library.application.vault import AssetVault
 from media_house.modules.media_library.domain.repository import (
     MediaAssetRepository,
     MediaGroupRepository,
@@ -43,13 +44,22 @@ from media_house.modules.media_library.infrastructure.sqlite_database import Sql
 from media_house.modules.media_library.infrastructure.sqlite_group_repository import (
     SqliteMediaGroupRepository,
 )
+from media_house.modules.media_library.infrastructure.vault_store import (
+    FileCandidateReader,
+    JsonVaultStore,
+    vault_root,
+)
 from media_house.modules.media_library.presentation.contributor import MediaLibraryUiContributor
+from media_house.modules.media_library.presentation.viewmodels.asset_vault_viewmodel import (
+    AssetVaultViewModel,
+)
 from media_house.modules.media_library.presentation.viewmodels.media_library_viewmodel import (
     MediaLibraryViewModel,
 )
 from media_house.presentation.extension import UiContributor
 from media_house.presentation.qt.job_bridge import UiJobRunner
 from media_house.presentation.qt.status import StatusReporter
+from media_house.shared.configuration import AppSettings
 from media_house.shared.events import EventPublisher
 from media_house.shared.filesystem import AppPaths
 
@@ -157,6 +167,17 @@ class MediaLibraryModule:
             ),
         )
 
+        # The vault lives outside the home (shared by every home and project); the setting
+        # library.vault_dir (MEDIA_HOUSE_LIBRARY__VAULT_DIR) moves it (tests, a NAS).
+        container.register_factory(
+            AssetVault,
+            lambda c: AssetVault(
+                JsonVaultStore(vault_root(c.resolve(AppSettings).library.vault_dir)),
+                c.resolve(MediaLibrary),
+                FileCandidateReader(),
+            ),
+        )
+
         container.add_to_collection(
             UiContributor,
             lambda c: MediaLibraryUiContributor(
@@ -164,6 +185,11 @@ class MediaLibraryModule:
                     c.resolve(MediaLibrary),
                     c.resolve(UiJobRunner),
                     c.resolve(StatusReporter),
-                )
+                ),
+                lambda: AssetVaultViewModel(
+                    c.resolve(AssetVault),
+                    c.resolve(UiJobRunner),
+                    c.resolve(StatusReporter),
+                ),
             ),
         )

@@ -142,6 +142,10 @@ class DerivedDocuments:
             return registered
         return Ok(registered.value.asset)
 
+    def discard(self, asset: MediaAssetDto) -> None:
+        """Remove a stored document so the next request computes it again."""
+        self._discard(asset)
+
     def _discard(self, asset: MediaAssetDto) -> None:
         removed = self._library.delete(asset.id, include_derived=False)
         if isinstance(removed, Err):

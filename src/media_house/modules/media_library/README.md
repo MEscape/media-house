@@ -58,3 +58,31 @@ def process_asset(library: MediaLibrary, asset_id: str, ctx: JobContext) -> None
 ## Not in scope
 
 Direct audio analysis, background removal, or video encoding. The media library manages storage, cataloging, and thumbnails; other vertical slices (like `audio_intelligence` or `visual_asset_generation`) do the heavy media processing and store their results back here.
+
+## Asset vault (assets kept across projects)
+
+Logos, packshots, fireworks plates, sounds: assets a channel uses again in the next video. The
+vault is ONE folder outside any app home (`~/Documents/MediaHouseAssets/library`, setting
+`library.vault_dir` / `MEDIA_HOUSE_LIBRARY__VAULT_DIR`) with a `library.json` index, so it survives
+a deleted home and every project sees it. `AssetVault.sync()` puts a tagged copy of every entry
+into the current home's library (`vault`, `vault:kind:<k>`, `vault:entity:<slug>`, metadata
+`vault`), so cut-outs, the planner and the UI work on normal asset ids. Files are copied in;
+project folders are never changed.
+
+* Entry (`domain/vault.py`): kind, entity + aliases, brand, season (`era`), tags, licence,
+  commercial use (`None` = not cleared), use count.
+* Queries: `VaultQuery(text, kinds, entity, brand, era, tags, commercial_only)`; `era` may be a
+  season or `latest` / `previous` per entity ("last season's box").
+* Mentions: `mentions(words, entries)` finds every named entity in a transcript (recogniser
+  spellings such as "Colorbeast" match; names of 4 letters or fewer only exactly); `pick()`
+  takes the oldest season after "letztes Jahr / früher / Vorjahr", else the newest.
+* Recommendations: `recommend(candidates, kept, signals)` scores each project file with reasons:
+  logos and packshots of entities that are named often or compared ("gegen", "Vorgänger",
+  "letztes Jahr") are kept; presenter recordings, screen captures, other creators' footage,
+  dated one-offs (news, brochure pages, shelf photos) are not; an already kept file is a
+  duplicate, another season of a kept entity a new version; one file per entity and season.
+
+CLI: `scripts/asset_vault.py list|search|add|recommend|sync|remove` (see its docstring).
+UI: page "Asset-Bibliothek" (search, licence state, "Projektordner prüfen" with reasons,
+"Angehakte speichern"). The pipeline (`scratch/run_pipeline.py`) syncs the vault on every run,
+shows its pictures when their entity is named and prints what to keep (`--no-vault` turns it off).
