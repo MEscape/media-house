@@ -266,7 +266,7 @@ def _crop(v: VideoClip) -> CropFact | None:
     plan = window or camera
     if plan is None:
         return None
-    if plan.strategy == "screen_card":
+    if plan.strategy in ("screen_card", "screen_page", "screen_fill"):
         return _card(v, plan)
     middle = (v.start_frame + v.end_frame) // 2
     if camera is not None and window is not None:
@@ -336,6 +336,36 @@ def _card(v: VideoClip, plan: CropPlan) -> CropFact:
         else (ZoomKey(frame=0, size=1.0, pivot_x=0.5, pivot_y=0.5, curve="hold"),)
     )
     window = (first.x, first.y, first.w, first.h)
+    if plan.strategy == "screen_fill":
+        # the cropped window keeps the first key's width and pans (its centre moves); the zoom
+        # is the window narrowing about that centre
+        fills = tuple(
+            ZoomKey(
+                frame=max(0, k.timeline_frame - v.start_frame),
+                size=first.w / max(k.w, 1e-6),
+                pivot_x=0.5,
+                pivot_y=0.5,
+                curve=k.interpolation or "linear",
+                x=round(k.x + k.w / 2 - first.w / 2, 6),
+            )
+            for k in plan.keys
+            if k.timeline_frame is not None
+        )
+        return CropFact(*window, True, len(plan.keys), fills or motion, window, True)
+    if plan.strategy == "screen_page":
+        # the keys are the page window narrowing to a look closer: its size is the zoom
+        looks = tuple(
+            ZoomKey(
+                frame=max(0, k.timeline_frame - v.start_frame),
+                size=first.w / max(k.w, 1e-6),
+                pivot_x=0.5,
+                pivot_y=0.5,
+                curve=k.interpolation or "linear",
+            )
+            for k in plan.keys
+            if k.timeline_frame is not None
+        )
+        return CropFact(*window, True, len(plan.keys), looks or motion, window, True)
     return CropFact(*window, True, len(plan.keys), motion, window)
 
 

@@ -15,6 +15,7 @@ therefore ``NOT_VERIFIED`` in the capability matrix until a live run reads it ba
 import functools
 import inspect
 import threading
+import traceback
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager
 from pathlib import Path
@@ -33,6 +34,7 @@ from media_house.modules.resolve_adapter.domain.errors import (
 from media_house.modules.resolve_adapter.domain.facts import BlurKey, ZoomKey
 from media_house.modules.resolve_adapter.domain.grade import Cdl
 from media_house.modules.resolve_adapter.domain.live import (
+    ItemStyle,
     LiveItem,
     LiveMarker,
     LiveTrack,
@@ -104,7 +106,9 @@ def _guarded[S: _Alive, **P, R](
             operation = fn.__name__.replace("_", " ")
             if not owner.alive():
                 raise ResolveConnectionLost(operation) from exc
-            raise ResolveCallFailed(operation, str(exc)) from exc
+            where = traceback.extract_tb(exc.__traceback__)[-1]
+            # the line that raised, so a vendor quirk can be found from the report alone
+            raise ResolveCallFailed(operation, f"{exc} (at {where.name}: {where.line})") from exc
 
     return inner
 
@@ -447,6 +451,42 @@ class ScriptingResolveBackend:
         return bool(self._call("name the track", self._timeline().SetTrackName, kind, index, name))
 
     @_guarded
+    def open_page(self, page: str) -> bool:
+        return bool(self._call("open the page", self._need().OpenPage, page))
+
+    @_guarded
+    def lock_track(self, kind: str, index: int, locked: bool) -> bool:
+        timeline = self._timeline()
+        accepted = bool(self._call("lock the track", timeline.SetTrackLock, kind, index, locked))
+        # Resolve answers True and does nothing off the Edit page: only the read-back counts.
+        return accepted and bool(timeline.GetIsTrackLocked(kind, index)) == locked
+
+    @_guarded
+    def style_items(self, styles: Sequence[ItemStyle]) -> dict[str, bool]:
+        wanted = {s.item_id: s for s in styles}
+        timeline = self._timeline()
+        offset = int(timeline.GetStartFrame() or 0)
+        done: dict[str, bool] = {}
+        for kind in ("video", "audio"):
+            for index in range(1, int(timeline.GetTrackCount(kind) or 0) + 1):
+                for raw in timeline.GetItemListInTrack(kind, index) or []:
+                    style = wanted.get(
+                        self._item_id(raw, kind, index, int(raw.GetStart()) - offset)
+                    )
+                    if style is None:
+                        continue
+                    ok = True
+                    if style.name:
+                        ok = bool(self._call("name the clip", raw.SetName, style.name)) and ok
+                    if style.color:
+                        ok = (
+                            bool(self._call("colour the clip", raw.SetClipColor, style.color))
+                            and ok
+                        )
+                    done[style.item_id] = ok
+        return done
+
+    @_guarded
     def place(self, requests: Sequence[PlaceRequest]) -> tuple[Placed, ...]:
         pool, timeline = self._pool(), self._timeline()
         offset = int(timeline.GetStartFrame() or 0)
@@ -501,6 +541,7 @@ class ScriptingResolveBackend:
         keys: Sequence[ZoomKey],
         blur: Sequence[BlurKey] = (),
         card: tuple[float, float, float, float] | None = None,
+        page: bool = False,
     ) -> bool:
         item = self._find_item(item_id)
         comp = self._call("add a Fusion composition", item.AddFusionComp)
@@ -511,7 +552,7 @@ class ScriptingResolveBackend:
             return False
         last, ok = media_in, True
         if card is not None:
-            last, ok = _float_card(comp, media_in, card, keys)
+            last, ok = _float_card(comp, media_in, card, keys, page)
         elif keys:
             last, ok = _zoom(comp, media_in, keys)
         if blur:
@@ -519,6 +560,14 @@ class ScriptingResolveBackend:
             ok = ok and blurred
         media_out.Input = last.Output
         return ok
+
+    @_guarded
+    def clear_animation(self, item_id: str) -> bool:
+        item = self._find_item(item_id)
+        names = list(item.GetFusionCompNameList() or [])
+        what = "remove a Fusion composition"
+        removed = [self._call(what, item.DeleteFusionCompByName, n) for n in names]
+        return all(removed)
 
     @_guarded
     def grade_item(self, item_id: str, grade: Cdl) -> bool:
@@ -832,6 +881,14 @@ class ScriptingResolveBackend:
             left_offset=int(raw.GetLeftOffset() or 0),
             enabled=bool(raw.GetClipEnabled()) if hasattr(raw, "GetClipEnabled") else True,
             properties=props,
+            color=str(raw.GetClipColor() or "") if hasattr(raw, "GetClipColor") else "",
+            linked=tuple(
+                str(other.GetUniqueId())
+                for other in (raw.GetLinkedItems() or [])
+                if hasattr(other, "GetUniqueId")
+            )
+            if hasattr(raw, "GetLinkedItems")
+            else (),
         )
 
 
@@ -930,7 +987,11 @@ _CARD_GROUND = (0.03, 0.03, 0.04)
 
 
 def _float_card(
-    comp: Raw, source: Raw, window: tuple[float, float, float, float], keys: Sequence[ZoomKey]
+    comp: Raw,
+    source: Raw,
+    window: tuple[float, float, float, float],
+    keys: Sequence[ZoomKey],
+    page: bool = False,
 ) -> tuple[Raw, bool]:
     """The page window cut out whole (source pixels), with a soft shadow, merged centred over
     a dark ground and fitted to ``_CARD_FILL`` of the frame; ``keys`` scale the fitted card."""
@@ -942,7 +1003,13 @@ def _float_card(
     crop = comp.AddTool("Crop", -32768, -32768)
     crop.SetAttrs({"TOOLS_Name": "MH_Card"})
     crop.Input = source.Output
-    crop.SetInput("XOffset", round(x * width))
+    panning = [k for k in keys if k.x is not None]
+    pans = True
+    if len(panning) > 1:
+        points = [(k.frame, float(round((k.x or 0.0) * width)), k.curve) for k in panning]
+        pans = _keyed(crop, "XOffset", points)
+    else:
+        crop.SetInput("XOffset", round(x * width))
     crop.SetInput("YOffset", round((1.0 - y - h) * height))  # Fusion counts from the bottom
     crop.SetInput("XSize", round(w * width))
     crop.SetInput("YSize", round(h * height))
@@ -956,16 +1023,22 @@ def _float_card(
     ground.SetInput("Height", int(frame_h))
     for channel, value in zip(("Red", "Green", "Blue"), _CARD_GROUND, strict=True):
         ground.SetInput(f"TopLeft{channel}", value)
+    if page:  # a page has nothing around it: the picture behind shows
+        ground.SetInput("TopLeftAlpha", 0.0)
     merge = comp.AddTool("Merge", -32768, -32768)
     merge.Background = ground.Output
     merge.Foreground = card.Output
     # Merge sizes the foreground relative to the comp: fit the card's width or height
     picture = min(frame_w / width, frame_h / height)
-    fit = min(
-        _CARD_FILL * frame_w / (w * width * picture), _CARD_FILL * frame_h / (h * height * picture)
-    )
+    fill = 1.0 if page else _CARD_FILL
+    fit = min(fill * frame_w / (w * width * picture), fill * frame_h / (h * height * picture))
+    if panning:
+        # a page filling a portrait frame: the window is as high as the comp's canvas (the clip's
+        # own picture); the clip is then enlarged by its Resolve zoom (``translate``) so that
+        # this window fills the timeline frame
+        fit = frame_h / (h * height * picture)
     ok = _keyed(merge, "Size", [(k.frame, fit * k.size, k.curve) for k in keys])
-    return merge, ok
+    return merge, ok and pans
 
 
 def _blur(comp: Raw, source: Raw, keys: Sequence[BlurKey]) -> tuple[Raw, bool]:

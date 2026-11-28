@@ -65,3 +65,48 @@ def test_a_clip_at_normal_speed_fills_its_slot_whatever_its_source_times_round_t
     fact = next(c for c in to_facts(timeline, name=f.NAME).clips if c.clip_id == clip.clip_id)
 
     assert fact.source_frames == slot
+
+
+def test_a_screen_page_is_a_cropped_card_whose_look_closer_keys_are_zooms() -> None:
+    t = bf.built()
+    track = next(tr for tr in t.tracks if tr.video)
+    clip = track.video[0]
+    a, b = clip.start_frame, clip.end_frame
+    mid = (a + b) // 2
+    page = CropPlan(
+        crop_id="p", target="source", recommendation_id=f"screen_page:{clip.clip_id}",
+        analysis_id="screen_page", strategy="screen_page",
+        keys=(_key(a, 0.0, 1.0, 0.8), _key(mid, 0.1, 0.8, 0.64), _key(b, 0.1, 0.8, 0.64)),
+    )  # fmt: skip
+    moved = replace(track, video=(replace(clip, crops=(page,)), *track.video[1:]))
+    timeline = replace(t, tracks=tuple(moved if tr is track else tr for tr in t.tracks))
+
+    fact = next(c for c in to_facts(timeline, name=f.NAME).clips if c.clip_id == clip.clip_id)
+
+    assert fact.crop is not None and fact.crop.page
+    assert fact.crop.card == (0.0, 0.0, 1.0, 0.8)  # the whole page window is cut out
+    sizes = [k.size for k in fact.crop.motion]
+    assert sizes[0] == 1.0 and abs(sizes[1] - 1.25) < 1e-6  # then the look closer
+
+
+def test_a_filling_page_pans_its_cropped_window_and_zooms_about_the_centre() -> None:
+    t = bf.built()
+    track = next(tr for tr in t.tracks if tr.video)
+    clip = track.video[0]
+    a, b = clip.start_frame, clip.end_frame
+    mid = (a + b) // 2
+    fill = CropPlan(
+        crop_id="p", target="source", recommendation_id=f"screen_fill:{clip.clip_id}",
+        analysis_id="screen_fill", strategy="screen_fill",
+        keys=(_key(a, 0.2, 0.3, 0.8), _key(mid, 0.4, 0.25, 0.64), _key(b, 0.5, 0.3, 0.8)),
+    )  # fmt: skip
+    moved = replace(track, video=(replace(clip, crops=(fill,)), *track.video[1:]))
+    timeline = replace(t, tracks=tuple(moved if tr is track else tr for tr in t.tracks))
+
+    fact = next(c for c in to_facts(timeline, name=f.NAME).clips if c.clip_id == clip.clip_id)
+
+    assert fact.crop is not None and fact.crop.page
+    xs = [k.x for k in fact.crop.motion]
+    assert all(x is not None for x in xs)  # every key says where the window sits
+    assert xs[0] == 0.2 and xs[-1] == 0.5  # the first and last window edges (first width kept)
+    assert fact.crop.motion[1].size > 1.0  # the narrower middle window is a look closer

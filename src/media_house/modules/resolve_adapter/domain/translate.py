@@ -11,6 +11,7 @@ replaced by a look of its own.
 from dataclasses import dataclass
 
 from media_house.core.domain import Rational
+from media_house.modules.resolve_adapter.domain.appearance import color_for, readable_name
 from media_house.modules.resolve_adapter.domain.capabilities import CapabilityMatrix
 from media_house.modules.resolve_adapter.domain.config import ResolveAdapterConfig
 from media_house.modules.resolve_adapter.domain.errors import TimelineNotExecutable
@@ -70,6 +71,9 @@ class ExpectedTrack:
     index: int  # Resolve's, 1 = bottom
     name: str
     enabled: bool
+    #: What the track holds (the builder's role) and whether it is locked on delivery.
+    role: str = ""
+    lock: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,8 +97,14 @@ class ExpectedItem:
     #: A keyframed blur after the framing, and a screen recording floated as a card (window).
     blur: tuple[BlurKey, ...] = ()
     card: tuple[float, float, float, float] | None = None
+    #: The card is a page (cropped whole, full width, no ground).
+    page: bool = False
     #: A recording of the main picture or the cover footage (an auto grade applies to it).
     gradable: bool = False
+    #: What the editor sees: the clip's readable name and its colour (by track role). Not part of
+    #: ``fields``: they are written once and never merged, a person's rename or recolour stays.
+    label: str = ""
+    color: str = ""
 
     @property
     def fields(self) -> tuple[tuple[str, str], ...]:
@@ -159,7 +169,7 @@ def translate(
     problems = _problems(facts)
     if problems:
         raise TimelineNotExecutable(problems)
-    tracks, index_of = _tracks(facts)
+    tracks, index_of = _tracks(facts, config)
     gaps: list[Gap] = []
     items: list[ExpectedItem] = []
     markers: list[ExpectedMarker] = []
@@ -200,8 +210,11 @@ def _problems(facts: TimelineFacts) -> list[str]:
     return problems
 
 
-def _tracks(facts: TimelineFacts) -> tuple[tuple[ExpectedTrack, ...], dict[str, int]]:
+def _tracks(
+    facts: TimelineFacts, config: ResolveAdapterConfig
+) -> tuple[tuple[ExpectedTrack, ...], dict[str, int]]:
     """Resolve's tracks, bottom to top: the builder's stacking order, then its lane."""
+    locked = {r.strip().lower() for r in config.lock_roles} if config.handoff else set()
     found: list[ExpectedTrack] = []
     index_of: dict[str, int] = {}
     for kind in ("video", "audio"):
@@ -210,7 +223,17 @@ def _tracks(facts: TimelineFacts) -> tuple[tuple[ExpectedTrack, ...], dict[str, 
         )
         for position, track in enumerate(ordered, start=1):
             index_of[track.track_id] = position
-            found.append(ExpectedTrack(track.track_id, kind, position, track.name, track.enabled))
+            found.append(
+                ExpectedTrack(
+                    track.track_id,
+                    kind,
+                    position,
+                    track.name,
+                    track.enabled,
+                    role=track.role,
+                    lock=track.role in locked,
+                )
+            )
     return tuple(found), index_of
 
 
@@ -264,6 +287,7 @@ def _item(
     motion: tuple[ZoomKey, ...] = ()
     blur: tuple[BlurKey, ...] = ()
     card: tuple[float, float, float, float] | None = None
+    page = False
 
     if clip.retime is not None and clip.retime.applied_by_application:
         placed = config.retime_placement is RetimePlacement.PLACE_WITH_MARKER
@@ -298,6 +322,14 @@ def _item(
                     motion = clip.crop.motion  # a camera move inside the held window
             elif clip.crop.moves and clip.crop.motion and matrix.usable("clip.crop_fusion"):
                 motion, card = clip.crop.motion, clip.crop.card
+                page = clip.crop.page
+                if page and any(k.x is not None for k in motion) and media.width and media.height:
+                    # a page that fills the frame: the Fusion window is as high as the clip's own
+                    # picture and the clip is enlarged until that height is the frame's
+                    s = facts.settings
+                    contain = min(s.width / media.width, s.height / media.height)
+                    zoom = (s.height / media.height) / contain
+                    props.update({"ZoomX": zoom, "ZoomY": zoom})
             elif clip.crop.moves:
                 gap = _gap(
                     clip,
@@ -372,7 +404,12 @@ def _item(
         motion=motion,
         blur=blur,
         card=card,
+        page=page,
         gradable=clip.kind == "video" and clip.clip_kind in {"primary", "cover"} and card is None,
+        label=readable_name(clip.name) if config.handoff else "",
+        color=color_for(next((t.role for t in facts.tracks if t.track_id == clip.track_id), ""))
+        if config.handoff
+        else "",
     )
 
 

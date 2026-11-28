@@ -2,10 +2,13 @@
 
 The measured picture average says how far the recording leans towards a colour. Half of that
 cast is taken out (gray world at 50 %: a warm room stays a little warm), the contrast is lifted a
-touch around a mid grey and the saturation by 5 %. Nothing is guessed when nothing was measured:
-no grade at all.
+touch around a mid grey and the saturation by 5 %. An underexposed recording (a speaker against a
+bright window) gets its mid-tones lifted through the CDL power (highlights move little, nothing
+clips); a well-exposed one is left as it is. Nothing is guessed when nothing was measured: no
+grade at all.
 """
 
+import math
 from dataclasses import dataclass
 
 #: Share of the measured cast that is neutralised, the contrast lift and its pivot.
@@ -15,6 +18,9 @@ _PIVOT = 0.45
 _SATURATION = 1.05
 #: A white balance step never goes further than this (a strongly coloured scene is not a cast).
 _MAX_STEP = 0.12
+#: Picture average (luma, 0-1) a dark recording is lifted towards, and the strongest lift.
+_MID_TARGET = 0.45
+_MIN_POWER = 0.8
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,9 +58,17 @@ def auto_grade(mean_rgb: tuple[float, float, float]) -> Cdl | None:
         for c in mean_rgb
     )
     offset = round(_PIVOT * (1.0 - _CONTRAST), 4)
+    p = round(_lift(0.2126 * mean_rgb[0] + 0.7152 * mean_rgb[1] + 0.0722 * mean_rgb[2]), 4)
     return Cdl(
         slope=(r, g, b),
         offset=(offset, offset, offset),
-        power=(1.0, 1.0, 1.0),
+        power=(p, p, p),
         saturation=_SATURATION,
     )
+
+
+def _lift(luma: float) -> float:
+    """CDL power that moves an average of ``luma`` towards the target (1.0 = none)."""
+    if luma >= _MID_TARGET or luma <= 0.02:
+        return 1.0
+    return max(_MIN_POWER, math.log(_MID_TARGET) / math.log(luma))

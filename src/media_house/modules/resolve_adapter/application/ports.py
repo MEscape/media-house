@@ -20,6 +20,7 @@ from media_house.modules.resolve_adapter.domain.environment import (
 from media_house.modules.resolve_adapter.domain.facts import BlurKey, ZoomKey
 from media_house.modules.resolve_adapter.domain.grade import Cdl
 from media_house.modules.resolve_adapter.domain.live import (
+    ItemStyle,
     Placed,
     PlaceRequest,
     PoolItem,
@@ -99,6 +100,18 @@ class ResolveBackend(Protocol):
 
     def name_track(self, kind: str, index: int, name: str) -> bool: ...
 
+    def open_page(self, page: str) -> bool:
+        """Show a page of Resolve (``edit``). Some calls only take effect on the Edit page."""
+        ...
+
+    def lock_track(self, kind: str, index: int, locked: bool) -> bool:
+        """Lock or unlock a track; ``True`` only when the lock reads back as asked."""
+        ...
+
+    def style_items(self, styles: Sequence[ItemStyle]) -> dict[str, bool]:
+        """Name and colour clips; item id -> whether every asked field was accepted."""
+        ...
+
     def place(self, requests: Sequence[PlaceRequest]) -> tuple[Placed, ...]: ...
 
     def set_item(
@@ -119,10 +132,16 @@ class ResolveBackend(Protocol):
         keys: Sequence[ZoomKey],
         blur: Sequence[BlurKey] = (),
         card: tuple[float, float, float, float] | None = None,
+        page: bool = False,
     ) -> bool:
         """Build the clip's Fusion composition: the framing (zoom ``keys``, or the page ``card``
-        floated over a dark ground and scaled by ``keys``), then the ``blur``; ``True`` when
+        floated over a dark ground (a ``page``: cropped whole, full width, no ground) and scaled by
+        ``keys``), then the ``blur``; ``True`` when
         every keyframed input reads back."""
+        ...
+
+    def clear_animation(self, item_id: str) -> bool:
+        """Remove the Fusion compositions of the clip (before a changed framing is built again)."""
         ...
 
     def add_marker(

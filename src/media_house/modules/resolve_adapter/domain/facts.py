@@ -68,6 +68,9 @@ class ZoomKey:
     pivot_x: float
     pivot_y: float
     curve: str
+    #: A page FILLING the frame: the left edge of the cropped window (source picture, normalised)
+    #: at this key, the window panning across the page; ``None`` for every other move.
+    x: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,6 +99,9 @@ class CropFact:
     #: A screen recording floated as a card: the page window (x, y, w, h) shown whole on a dark
     #: ground; ``motion`` then scales the fitted card (1 = fitted).
     card: tuple[float, float, float, float] | None = None
+    #: The card is a PAGE: cropped to its window, full width, nothing around it (the picture
+    #: behind it shows), instead of a floating card on a dark ground.
+    page: bool = False
 
 
 @dataclass(frozen=True, slots=True)

@@ -17,6 +17,10 @@ from media_house.modules.resolve_adapter.domain.values import (
 #: The oldest Resolve the adapter drives (the documented scripting API this was written from).
 MIN_RESOLVE_VERSION = (18, 0)
 
+#: Track roles locked on delivery: layers that run under the whole piece. Resolve ripples every
+#: unlocked track, so a locked music track is never cut by a ripple delete on the dialogue.
+DEFAULT_LOCKED_ROLES: tuple[str, ...] = ("music", "ambience")
+
 
 @dataclass(frozen=True, slots=True)
 class Quirks:
@@ -74,6 +78,13 @@ class ResolveAdapterConfig:
     #: A gentle auto grade (CDL on the first node) per recording of the main picture and the
     #: cover footage, from its measured average colour.
     auto_grade: bool = field(default=False, metadata={"label": "Auto grade", "group": "look"})
+    #: Hand the timeline over ready to edit: readable clip names and colours by role, the Edit
+    #: page open, the continuous layers locked (``lock_roles``). Written once, when the timeline
+    #: is made; whatever a person changes afterwards stays.
+    handoff: bool = field(
+        default=True, metadata={"label": "Prepare for editing", "group": "handoff"}
+    )
+    lock_roles: tuple[str, ...] = DEFAULT_LOCKED_ROLES
     #: Block when a source file is missing or changed since the timeline was built.
     require_media: bool = True
     minimum_version: tuple[int, ...] = MIN_RESOLVE_VERSION

@@ -33,7 +33,9 @@ from media_house.modules.resolve_adapter.domain.errors import (
 )
 from media_house.modules.resolve_adapter.domain.facts import MediaFact, TimelineFacts
 from media_house.modules.resolve_adapter.domain.grade import Cdl, auto_grade
+from media_house.modules.resolve_adapter.domain.handoff import check_handoff, handle_frames
 from media_house.modules.resolve_adapter.domain.live import (
+    ItemStyle,
     LiveItem,
     PlaceRequest,
     PoolItem,
@@ -128,6 +130,9 @@ class Execution:
     conflicts: list[ConflictRecord] = field(default_factory=list)
     marker_state: list[MarkerBinding] = field(default_factory=list)
     human_created: list[str] = field(default_factory=list)
+    #: Managed clips whose camera moves or blur changed since the last write: their Fusion
+    #: composition is built again (the clip's properties are compared, the keyframes are not).
+    reanimate: set[str] = field(default_factory=set)
     snapshot: TimelineSnapshot | None = None
     sequence: int = 0
     execution_id: str = ""
@@ -139,6 +144,11 @@ class Execution:
     #: Measures a recording's average colour for the auto grade (``None``: no grading).
     meter: PictureMeter | None = None
     grades: dict[str, Cdl | None] = field(default_factory=dict)
+    #: Tracks this run created, and tracks it had to unlock to place clips on them (locked on
+    #: delivery by an earlier run): the handoff locks exactly these again, never a track a person
+    #: unlocked on purpose.
+    new_tracks: set[tuple[str, int]] = field(default_factory=set)
+    relock: set[tuple[str, int]] = field(default_factory=set)
 
     # --- helpers --------------------------------------------------------------------------------
     @property
@@ -516,12 +526,25 @@ class Execution:
         have = next((t for t in info if t.name == self.timeline_name), None)
         before_v = have.video_tracks if have else 1
         before_a = have.audio_tracks if have else 1
+        if self.config.handoff:
+            shown = self.backend.open_page("edit")
+            self.ledger.op(
+                "timeline",
+                Area.PROJECT,
+                "open the Edit page",
+                OperationStatus.EXECUTED if shown else OperationStatus.PARTIAL,
+                detail="track locks only take effect on the Edit page",
+            )
+            if not shown:
+                self.ledger.warn("the Edit page could not be opened; track locks may not apply")
         want_v, want_a = expected.track_count("video"), expected.track_count("audio")
         layout = _audio_layout(self.facts.settings.audio_channels)
         self.backend.ensure_tracks(want_v, want_a, layout)
         now = self.backend.read_timeline()
         for track in expected.tracks:
             created = track.index > (before_v if track.kind == "video" else before_a)
+            if created or self.fresh:
+                self.new_tracks.add((track.kind, track.index))
             live = now.track(track.kind, track.index)
             # A track a person renamed keeps their name; Resolve's own names ("Video 1") are ours.
             unnamed = live is None or not live.name or _DEFAULT_TRACK_NAME.fullmatch(live.name)
@@ -572,6 +595,15 @@ class Execution:
             decisions[element_id] = decide(element_id, item, binding, live, asset_of_media, policy)
             if live is not None:
                 self.element_item[element_id] = live.item_id
+                if (
+                    item is not None
+                    and (item.motion or item.blur)
+                    and base.get(element_id) is not None
+                    and base[element_id].digest != item.digest
+                    and decisions[element_id].action in {Action.KEEP, Action.UPDATE}
+                    and policy is ExecutionPolicy.UPDATE_MANAGED_ELEMENTS
+                ):
+                    self.reanimate.add(element_id)
         self.decisions = decisions
         self.human_created = [
             i.item_id
@@ -591,7 +623,69 @@ class Execution:
                         d.note,
                     )
                 )
+        self._unlock_layers(expected, snapshot)
         self._apply(expected, wanted, snapshot)
+        self._lock_layers(expected)
+
+    def _unlock_layers(self, expected: Expected, snapshot: TimelineSnapshot) -> None:
+        """A layer an earlier run locked refuses new clips: open it for this run, lock it again."""
+        if not self.config.handoff:
+            return
+        for track in expected.tracks:
+            live = snapshot.track(track.kind, track.index)
+            if track.lock and live is not None and live.locked:
+                if self.backend.lock_track(track.kind, track.index, False):
+                    self.relock.add((track.kind, track.index))
+                else:
+                    self.ledger.warn(f"{track.name} is locked and could not be opened for editing")
+
+    def _lock_layers(self, expected: Expected) -> None:
+        """Lock the continuous layers (music, ambience) so a ripple delete cannot cut them."""
+        if not self.config.handoff:
+            return
+        own = self.new_tracks | self.relock
+        locked: list[str] = []
+        failed: list[str] = []
+        for track in expected.tracks:
+            if not track.lock or (track.kind, track.index) not in own:
+                continue
+            ok = self.backend.lock_track(track.kind, track.index, True)
+            (locked if ok else failed).append(track.name)
+        if locked or failed:
+            self.ledger.op(
+                "timeline",
+                Area.TRACK,
+                "lock the continuous layers",
+                OperationStatus.PARTIAL if failed else OperationStatus.EXECUTED,
+                verification=Verification.VERIFIED if not failed else Verification.FAILED,
+                detail="locked: "
+                + (", ".join(locked) or "-")
+                + ("; not locked: " + ", ".join(failed) if failed else ""),
+            )
+        for name in failed:
+            self.ledger.warn(f"{name} could not be locked: a ripple delete can cut it")
+
+    def _style(self, wanted: Mapping[str, ExpectedItem], placed: list[str]) -> None:
+        """Readable names and role colours on the clips this run placed."""
+        if not self.config.handoff:
+            return
+        styles = [
+            ItemStyle(self.element_item[e], wanted[e].label, wanted[e].color)
+            for e in placed
+            if e in self.element_item and (wanted[e].label or wanted[e].color)
+        ]
+        if not styles:
+            return
+        done = self.backend.style_items(styles)
+        refused = sum(1 for ok in done.values() if not ok) + (len(styles) - len(done))
+        self.ledger.op(
+            "timeline",
+            Area.CLIP,
+            "name and colour the clips",
+            OperationStatus.PARTIAL if refused else OperationStatus.EXECUTED,
+            detail=f"{len(styles) - refused} of {len(styles)} clips"
+            + (f"; {refused} not accepted" if refused else ""),
+        )
 
     @staticmethod
     def _adopted(
@@ -719,11 +813,17 @@ class Execution:
                 self._animate(wanted[e], item_id)
                 self._grade(wanted[e], item_id)
                 self._tag(wanted[e], item_id)
+        for e in sorted(self.reanimate - set(place)):
+            item_id = self.element_item.get(e)
+            if item_id is not None and e in wanted:
+                self.backend.clear_animation(item_id)
+                self._animate(wanted[e], item_id)
         for e in sorted(self.untagged):
             item_id = self.element_item.get(e)
             if item_id and e in wanted and self.decisions[e].action is not Action.DELETE:
                 self._tag(wanted[e], item_id)
         self._link(wanted, set(place))
+        self._style(wanted, place)
         self.checkpoint()
 
         for e in by_action.get(Action.KEEP, []):
@@ -818,7 +918,7 @@ class Execution:
         composition."""
         if not item.motion and not item.blur:
             return
-        ok = self.backend.animate_item(item_id, item.motion, item.blur, item.card)
+        ok = self.backend.animate_item(item_id, item.motion, item.blur, item.card, item.page)
         what = [f"{len(item.motion)} {'card' if item.card else 'zoom'} keys"] if item.motion else []
         what += [f"{len(item.blur)} blur keys"] if item.blur else []
         self.ledger.op(
@@ -1045,9 +1145,30 @@ class Execution:
         checks.append(verify_duration(end, snapshot))
         checks.append(self._media_check())
         checks.extend(self._identity_checks())
+        if self.config.handoff:
+            checks.extend(
+                check_handoff(
+                    expected, snapshot, self.element_item, self._handles(expected, snapshot)
+                )
+            )
         if any(c.state is Verification.VERIFIED for c in checks if c.area is Area.CLIP):
             self.ledger.confirm("clip.place")
         return snapshot
+
+    def _handles(
+        self, expected: Expected, snapshot: TimelineSnapshot
+    ) -> dict[str, tuple[int, int]]:
+        """Unused source before and after every picture clip (where the file's length is known)."""
+        found: dict[str, tuple[int, int]] = {}
+        for item in expected.items:
+            pool = self.pool.get(item.asset_id)
+            live = snapshot.item(self.element_item.get(item.element_id, ""))
+            if item.kind != "video" or pool is None or live is None:
+                continue
+            handles = handle_frames(live.left_offset, item.src_frames, pool.frames)
+            if handles is not None:
+                found[item.element_id] = handles
+        return found
 
     def _final_end(self, element_id: str) -> int:
         d = self.decisions[element_id]

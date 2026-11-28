@@ -70,6 +70,9 @@ class LiveItem:
     enabled: bool
     #: Resolve property name -> value, only the ones Resolve answered.
     properties: tuple[tuple[str, float], ...] = ()
+    #: The clip colour ("" = none) and the ids of the items it is linked to (picture and sound).
+    color: str = ""
+    linked: tuple[str, ...] = ()
 
     def prop(self, name: str) -> float | None:
         return next((v for k, v in self.properties if k == name), None)
@@ -77,6 +80,15 @@ class LiveItem:
     @property
     def end(self) -> int:
         return self.start + self.duration
+
+
+@dataclass(frozen=True, slots=True)
+class ItemStyle:
+    """The name and colour a clip is handed over with (an empty field is left as it is)."""
+
+    item_id: str
+    name: str = ""
+    color: str = ""
 
 
 @dataclass(frozen=True, slots=True)

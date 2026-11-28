@@ -22,3 +22,13 @@ def test_a_conformed_clip_one_frame_off_is_not_a_persons_change() -> None:
     assert not _close("src_start", "303", "300")
     assert _close("prop:ZoomX", "1.1250", "1.125")
     assert not _close("asset", "b", "a")
+
+
+def test_a_dark_recording_gets_its_mid_tones_lifted_a_bright_one_does_not() -> None:
+    from media_house.modules.resolve_adapter.domain.grade import auto_grade
+
+    dark = auto_grade((0.38, 0.38, 0.38))
+    bright = auto_grade((0.55, 0.55, 0.55))
+    assert dark is not None and bright is not None
+    assert 0.8 <= dark.power[0] < 0.95
+    assert bright.power == (1.0, 1.0, 1.0)

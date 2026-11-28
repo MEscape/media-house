@@ -32,6 +32,31 @@ frames off are fixed **in Resolve**, and nothing upstream runs again.
 What a later run does when **both** sides changed the same field is the execution policy
 (below); it is always on record in the report, never silent.
 
+## The handoff: a timeline the next editor can touch safely
+
+The project is a handoff from one editor to another, so it is prepared for editing, not only
+correct (`domain/handoff.py`, `domain/appearance.py`; config `handoff`, `lock_roles`). Measured on
+DaVinci Resolve Studio 21.1, see `docs/resolve-handoff/README.md`:
+
+* **Ripple edits touch every unlocked track.** A ripple delete of one dialogue clip moved the
+  music, effects, graphics and captions too. `Timeline.SetTrackLock` is the only guard the
+  scripting API has (no Auto Select, no sync lock, no track colour), so the continuous layers
+  (`lock_roles`, default music and ambience) are **locked** on delivery. The editor unlocks one
+  with a click to change the music. Dialogue, picture, effects and graphics stay unlocked, so
+  they ripple together.
+* **A lock only takes effect on the Edit page.** The call answers `True` on any page and does
+  nothing off it; the adapter opens the Edit page first and trusts only the read-back.
+* **Names and colours.** Clips carry the builder's readable name (`Dialogue · file @ 00:01.2`)
+  instead of the library's file hash, and a colour per track role.
+* **Written once.** Names, colours and locks are set when a track or clip is created. A later
+  run opens its own locked layers to place new clips and locks them again; a layer a person
+  unlocked stays unlocked; a rename or recolour is never overwritten.
+* **Checked after the build** (`check_handoff`, `handoff: ...` checks in the report): the locks
+  read back, names and colours, picture and sound linked and in step (`GetLinkedItems`), music
+  and effects linked to nothing, the main picture flush, source handles per clip, empty lanes.
+* Empty tracks (production sound, ambience, transition overlays) are kept on purpose: the track
+  layout is channel-wide so a project template carries from video to video.
+
 ## Contract (`application/contracts.py`)
 
 ```python
