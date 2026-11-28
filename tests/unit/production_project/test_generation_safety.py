@@ -56,10 +56,10 @@ def test_model_script_with_missing_products_is_repaired_then_falls_back_safely()
     assert isinstance(world.workflow.choose_concept(pid, concepts.value.concepts[0].concept_id), Ok)
     generated = world.workflow.generate_script(pid, cancellation=CancellationToken())
     assert isinstance(generated, Ok)
-    # the plan names the wrong products (three attempts, then the script goes on without a plan),
-    # then three script attempts
-    assert len(model.prompts) == 6
-    assert "Artikel fehlen" in model.prompts[-1][1]
+    # one plan (articles it forgot are filed under a product scene), three script attempts, then
+    # the scene-by-scene fallback, which also fails with this answer and is dropped
+    assert len(model.prompts) >= 4
+    assert "Artikel fehlen" in model.prompts[3][1]
     assert generated.value.generated[-1].generator == "deterministic"
 
 

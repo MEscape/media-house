@@ -17,11 +17,13 @@ from media_house.modules.production_project.application.context_step import pipe
 from media_house.modules.production_project.application.final_step import ExportReport, GateReport
 from media_house.modules.production_project.application.material_step import IngestReport
 from media_house.modules.production_project.application.ports import AuditEntry, ProjectSummary
+from media_house.modules.production_project.application.profile_step import ProfileProposal
 from media_house.modules.production_project.application.story_step import RewriteProposal
 from media_house.modules.production_project.application.views import (
     ScriptReport,
     spoken_script,
 )
+from media_house.modules.production_project.domain.acceptance import Acceptance
 from media_house.modules.production_project.domain.assets import AssetFlag
 from media_house.modules.production_project.domain.brief import (
     BriefModel,
@@ -124,6 +126,10 @@ class ProductionWorkflow(Protocol):
         self, project_id: str, target: Path, formats: tuple[str, ...] = ("docx", "pdf")
     ) -> Result[tuple[Path, ...], NotFoundError | ValidationError]: ...
 
+    def suggest_profile(self, project_id: str) -> Result[ProfileProposal, NotFoundError]: ...
+    def set_profile(
+        self, project_id: str, type_: str, voice: str, form: str
+    ) -> Result[ProfileProposal, NotFoundError | ValidationError]: ...
     def brainstorm(
         self,
         project_id: str,
@@ -148,6 +154,10 @@ class ProductionWorkflow(Protocol):
         use_model: bool = True,
         cancellation: CancellationToken | None = None,
     ) -> Result[Project, Failure]: ...
+    def check_facts(
+        self, project_id: str, cancellation: CancellationToken
+    ) -> Result[Project, Failure]: ...
+    def acceptance(self, project_id: str) -> Result[Acceptance | None, NotFoundError]: ...
     def edit_script(self, project_id: str, text: str) -> Result[Project, Failure]: ...
     def restore_script(self, project_id: str, version: int) -> Result[Project, Failure]: ...
     def rewrite_scene(
@@ -219,6 +229,7 @@ class ProductionWorkflow(Protocol):
 
 
 __all__ = [
+    "Acceptance",
     "Artifact",
     "AssetFlag",
     "AssetRequirement",
@@ -251,6 +262,7 @@ __all__ = [
     "OpenQuestion",
     "Priority",
     "ProductionWorkflow",
+    "ProfileProposal",
     "Project",
     "ProjectSettings",
     "ProjectSummary",

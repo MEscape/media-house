@@ -1,5 +1,6 @@
 """Timeline QC, metadata, context scoring and the schedule: the last mile of a project."""
 
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -152,6 +153,35 @@ def test_a_risky_title_never_becomes_an_option(brief: BriefModel) -> None:
 
     assert "Das gibt es bei keinem anderen Discounter" not in meta.titles
     assert "Fünf Artikel im Überblick" in meta.titles
+
+
+def test_the_price_list_says_whether_the_prices_include_vat(brief: BriefModel) -> None:
+    rows = products(brief.facts)
+    assert rows
+    for label, header in (
+        ("Preis inkl. MwSt.", "Die Produkte (Preise inkl. MwSt.):"),
+        ("Preis netto", "Die Produkte (Preise netto, ohne Umsatzsteuer):"),
+    ):
+        priced = tuple(
+            replace(f, label=f"{label} ({f.value})") if f.kind == "price" else f
+            for f in brief.facts
+        )
+        facts = derive(priced, standard_formulas(priced))
+        meta = build_metadata(
+            MetadataInputs(
+                brief,
+                facts,
+                scaffold_script(
+                    ScaffoldInputs("T", products(facts), facts, brief, None, "x", True)
+                ),
+                (),
+                {},
+                ScanContext("Lidl"),
+            )
+        )
+        prices = [f for f in facts if f.kind == "price"]
+        assert prices
+        assert header in meta.description
 
 
 def test_a_concept_needs_evidence_and_two_or_three_mechanics_and_three_titles() -> None:

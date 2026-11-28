@@ -26,12 +26,14 @@ from media_house.modules.production_project.application.views import (
     ScriptReport,
     StyleFacts,
     parsed_script,
+    profile_of,
     rows_of,
     script_report,
     style_facts_of,
     style_with_brief_target,
 )
 from media_house.modules.production_project.domain.blueprint import (
+    LlmBeat,
     LlmBlueprint,
     blueprint_problems,
     blueprint_to_json,
@@ -39,6 +41,7 @@ from media_house.modules.production_project.domain.blueprint import (
     render_blueprint,
 )
 from media_house.modules.production_project.domain.brief import Source
+from media_house.modules.production_project.domain.comparisons import offers_for, render_offers
 from media_house.modules.production_project.domain.compliance import Override
 from media_house.modules.production_project.domain.concepts import (
     StoryConcept,
@@ -55,6 +58,7 @@ from media_house.modules.production_project.domain.dramaturgy import (
     render_dramaturgy,
 )
 from media_house.modules.production_project.domain.facts import (
+    ProductRow,
     derive,
     referenced_keys,
     spec_ratio_formulas,
@@ -62,6 +66,7 @@ from media_house.modules.production_project.domain.facts import (
     verify,
     with_value,
 )
+from media_house.modules.production_project.domain.profiles import StoryProfile, render_profile
 from media_house.modules.production_project.domain.project import (
     Generated,
     Project,
@@ -83,6 +88,8 @@ from media_house.modules.production_project.domain.prompts import (
     deterministic_concepts,
     revision_user,
     rewrite_prompt,
+    scene_facts_block,
+    scene_prompt,
     script_prompt,
     specs_of,
 )
@@ -208,6 +215,7 @@ class Brainstorm:
                     return Err(allowed.error)
                 note = allowed.error.reason
             else:
+                gen = allowed.value
                 system, user = concepts_prompt(
                     guidance=guidance.render(),
                     brief=project.brief,
@@ -218,7 +226,7 @@ class Brainstorm:
                     dramaturgy=render_dramaturgy(plan_dramaturgy(project.facts)),
                 )
                 answer = generate_structured(
-                    self._generator,
+                    gen,
                     system,
                     user,
                     LlmConcepts,
@@ -378,6 +386,9 @@ class GenerateScript:
         script: Script | None = None
         generator = _INFO
         style = style_with_brief_target(project, style_facts_of(guidance))
+        profile = profile_of(project)
+        profile_block = render_profile(profile)
+        offers = render_offers(project.facts)
         refined = ""
         fallback = ""
         blueprint_json = ""
@@ -388,6 +399,7 @@ class GenerateScript:
                 if isinstance(allowed.error, ConflictError):
                     return Err(allowed.error)
             else:
+                gen = allowed.value
                 fmt = guidance.profile.format(project.settings.format)
                 dramaturgy = render_dramaturgy(plan_dramaturgy(project.facts))
                 plan_system, plan_user = blueprint_prompt(
@@ -397,22 +409,25 @@ class GenerateScript:
                     concept=concept,
                     ideas=project.ideas,
                     dramaturgy=dramaturgy,
+                    profile=profile_block,
+                    offers=offers,
                 )
                 names = [r.name for r in rows]
                 planned = generate_structured(
-                    self._generator,
+                    gen,
                     plan_system,
                     plan_user,
                     LlmBlueprint,
                     cancellation,
                     validate=lambda b: "; ".join(
-                        blueprint_problems(normalize_blueprint(b), names)[:6]
+                        blueprint_problems(normalize_blueprint(b, names), names)[:6]
                     ),
                     profile=TaskProfile.CREATIVE_LONGFORM,
                 )
                 blueprint_text = ""
+                plan: LlmBlueprint | None = None
                 if isinstance(planned, Ok):
-                    plan = normalize_blueprint(planned.value)
+                    plan = normalize_blueprint(planned.value, names)
                     blueprint_text = render_blueprint(plan)
                     blueprint_json = blueprint_to_json(plan)
                     planned_scenes = len(plan.beats)
@@ -432,6 +447,8 @@ class GenerateScript:
                     wpm=style.wpm or DEFAULT_WPM,
                     dramaturgy=dramaturgy,
                     blueprint=blueprint_text,
+                    profile=profile_block,
+                    offers=offers,
                 )
 
                 def valid(candidate: LlmScript) -> str:
@@ -442,34 +459,61 @@ class GenerateScript:
                         )
                     return _script_problem(candidate, project, guidance)
 
-                answer = generate_structured(
-                    self._generator,
-                    system,
-                    user,
-                    LlmScript,
-                    cancellation,
-                    validate=valid,
-                    profile=TaskProfile.CREATIVE_LONGFORM,
-                    used=used,
+                # A long article list is written scene by scene (small answers, each checked on
+                # its own); a short one in one piece, with the scene route as the fallback.
+                one_shot = plan is None or len(rows) <= SCENE_MODE_ABOVE
+                answer = (
+                    generate_structured(
+                        gen,
+                        system,
+                        user,
+                        LlmScript,
+                        cancellation,
+                        validate=valid,
+                        profile=TaskProfile.CREATIVE_LONGFORM,
+                        used=used,
+                    )
+                    if one_shot
+                    else None
                 )
                 if isinstance(answer, Ok) and answer.value.scenes:
-                    candidate = script_from_specs(specs_of(answer.value))
+                    specs = _cover_missing(specs_of(answer.value), rows)
+                    candidate = script_from_specs(specs)
                     if _fact_refs_exist(candidate, project):
                         script = candidate
                         generator = used[-1] if used else self._generator.identity()
                         script, refined = _refine(
-                            self._generator,
+                            gen,
                             (system, user),
                             answer.value,
                             script,
                             style,
                             valid,
                             cancellation,
+                            profile,
                         )
                     else:
                         fallback = " fallback: the model's script uses fact keys that do not exist"
                 elif isinstance(answer, Err):
                     fallback = f" fallback: {answer.error.reason[:300]}"
+                if script is None and plan is not None:
+                    written = _write_by_scene(
+                        gen,
+                        project,
+                        guidance,
+                        plan,
+                        rows,
+                        profile_block,
+                        style,
+                        cancellation,
+                        used,
+                    )
+                    if written is not None:
+                        scene_specs, substitutes = written
+                        script = script_from_specs(_cover_missing(scene_specs, rows))
+                        generator = used[-1] if used else self._generator.identity()
+                        refined = f" scene-by-scene({len(scene_specs)}, substitutes={substitutes})"
+                        fallback = ""
         script_from_model = script is not None
         if script is None:
             catch = guidance.profile.catchphrases[0] if guidance.profile.catchphrases else ""
@@ -494,7 +538,10 @@ class GenerateScript:
             wpm=style.wpm,
         )
         craft = evaluate_script(
-            script, wpm=style.wpm or DEFAULT_WPM, target_minutes=style.target_minutes
+            script,
+            wpm=style.wpm or DEFAULT_WPM,
+            target_minutes=style.target_minutes,
+            profile=profile,
         )
         now = self._clock.now()
         record = Generated(
@@ -516,7 +563,11 @@ class GenerateScript:
             return stamp(changed, record)
 
         note = f"{generator} craft={craft.score}/{craft.verdict}{refined}{fallback}"
-        plan_note = f" plan={'yes' if blueprint_json else 'no'}"
+        confirmed = "bestätigt" if project.profile_confirmed else "vorgeschlagen"
+        plan_note = (
+            f" plan={'yes' if blueprint_json else 'no'}"
+            f" profile={profile.type}/{profile.voice}/{profile.form} ({confirmed})"
+        )
         note += plan_note
         return self._projects.update(project_id, apply, audit=("generate_script", note))
 
@@ -529,10 +580,11 @@ def _refine(
     style: StyleFacts,
     valid: Callable[[LlmScript], str],
     cancellation: CancellationToken,
+    profile: StoryProfile,
 ) -> tuple[Script, str]:
     """One revision pass with the rule findings, kept only if the craft score rises."""
     wpm = style.wpm or DEFAULT_WPM
-    before = evaluate_script(script, wpm=wpm, target_minutes=style.target_minutes)
+    before = evaluate_script(script, wpm=wpm, target_minutes=style.target_minutes, profile=profile)
     feedback = feedback_for_model(before)
     if before.verdict == "ship" or not feedback:
         return script, ""
@@ -550,7 +602,7 @@ def _refine(
     if isinstance(answer, Err) or not answer.value.scenes:
         return script, f" revision=unusable({before.score})"
     revised = script_from_specs(specs_of(answer.value))
-    after = evaluate_script(revised, wpm=wpm, target_minutes=style.target_minutes)
+    after = evaluate_script(revised, wpm=wpm, target_minutes=style.target_minutes, profile=profile)
     if after.score > before.score:
         return revised, f" revision={before.score}->{after.score}"
     return script, f" revision=kept({before.score}>={after.score})"
@@ -565,6 +617,135 @@ def _unknown_fact_keys(script: Script, project: Project) -> list[str]:
     }
     wanted = {k for sc in script.scenes for s in sc.sentences for k in referenced_keys(s.text)}
     return sorted(wanted - keys)
+
+
+#: More articles than this: the script is written scene by scene from the plan.
+SCENE_MODE_ABOVE = 10
+
+
+def _write_by_scene(
+    generator: TextGenerator,
+    project: Project,
+    guidance: Guidance,
+    plan: LlmBlueprint,
+    rows: Sequence[ProductRow],
+    profile_block: str,
+    style: StyleFacts,
+    cancellation: CancellationToken,
+    used: list[str],
+) -> tuple[tuple[SceneSpec, ...], int] | None:
+    """Write the script one scene at a time, each with only its own facts, and check it alone.
+
+    A scene that cannot be written (after the retries with the exact problem) is replaced by a
+    plain line naming its articles; if more than a quarter fail, the whole attempt is dropped."""
+    if project.brief is None:
+        return None
+    offers = {o.product.casefold(): o for o in offers_for(project.facts)}
+    specs: list[SceneSpec] = []
+    previous: list[str] = []
+    substitutes = 0
+    for index, beat in enumerate(plan.beats):
+        cancellation.raise_if_cancelled()
+        here = [r for r in rows if any(r.name.casefold() == c.casefold() for c in beat.covers)]
+        mine = [offers[r.name.casefold()] for r in here if r.name.casefold() in offers]
+        offer_text = (
+            "VERGLEICHSANGEBOT (vom Code nachgerechnet; höchstens eines nutzen):\n"
+            + "\n".join(f"- {o.product}: {o.text}" for o in mine)
+            + "\n"
+            if mine
+            else ""
+        )
+        system, user = scene_prompt(
+            guidance=guidance.render(),
+            plan=plan,
+            index=index,
+            facts_text=scene_facts_block(project.facts, here),
+            previous=previous,
+            slot_names=[s.key for s in project.slots],
+            profile=profile_block,
+            offers=offer_text,
+        )
+
+        def check(scene: LlmScene, index: int = index, beat: LlmBeat = beat) -> str:
+            return _scene_problem(scene, index, beat, project, guidance)
+
+        answer = generate_structured(
+            generator,
+            system,
+            user,
+            LlmScene,
+            cancellation,
+            validate=check,
+            profile=TaskProfile.CREATIVE_LONGFORM,
+            used=used,
+        )
+        sid = f"S{index + 1:02d}"
+        if isinstance(answer, Ok):
+            scene = answer.value
+            spec = SceneSpec(
+                sid,
+                scene.title or beat.question,
+                scene.intent or beat.question,
+                beat.function,
+                scene.graphics,
+                scene.spoken,
+            )
+        else:
+            substitutes += 1
+            names = ", ".join(beat.covers) or beat.reveal
+            spec = SceneSpec(sid, beat.question, beat.question, beat.function, "", (f"{names}.",))
+        specs.append(spec)
+        previous = [line for line in spec.spoken if not line.startswith("[")][-2:]
+        if substitutes * 4 > len(plan.beats):
+            return None
+    return tuple(specs), substitutes
+
+
+def _scene_problem(
+    scene: LlmScene, index: int, beat: LlmBeat, project: Project, guidance: Guidance
+) -> str:
+    """What is wrong with one scene (empty = fine): the same checks as the whole script, scoped."""
+    sid = f"S{index + 1:02d}"
+    if scene.scene_id != sid:
+        return f"scene_id muss genau {sid} heißen."
+    if not [line for line in scene.spoken if not line.startswith("[")]:
+        return "Die Szene hat keinen gesprochenen Text."
+    blob = f"{scene.title} {' '.join(scene.spoken)}".casefold()
+    missing = [c for c in beat.covers if c.casefold() not in blob]
+    if missing:
+        return "Diese Artikel müssen mit Namen im gesprochenen Text stehen: " + ", ".join(missing)
+    spec = SceneSpec(sid, scene.title, scene.intent, beat.function, scene.graphics, scene.spoken)
+    script = script_from_specs([spec])
+    if unknown := _unknown_fact_keys(script, project):
+        shown = ", ".join(f"{{{{fact:{k}}}}}" for k in unknown[:6])
+        return (
+            f"Diese Fakten-Schlüssel gibt es nicht: {shown}. Nur Schlüssel aus der Liste dieser "
+            "Szene; Namen, Platznummern und Zählerstände als Text."
+        )
+    if leaked := [s for s in script.sentences if _LEAK.search(s.text)]:
+        return f"Nie „Briefing“ oder „Platzhalter“ sprechen („{leaked[0].text[:60]}“)."
+    text = render_script(script, title=project.settings.title)
+    report = script_report(replace(project, script=text), style_facts_of(guidance))
+    unsafe = [f.message for f in report.findings if f.severity is Severity.BLOCKER]
+    return "; ".join(unsafe[:4])
+
+
+def _cover_missing(
+    specs: tuple[SceneSpec, ...], rows: Sequence[ProductRow]
+) -> tuple[SceneSpec, ...]:
+    """The article list is fixed: an article the writer forgot to name gets a flagged fast-forward
+    line in the last product scene, so nothing from the brief silently drops out."""
+    blob = " ".join(f"{s.title} {' '.join(s.spoken)}" for s in specs).casefold()
+    missing = [r.name for r in rows if r.name.casefold() not in blob]
+    if not missing:
+        return specs
+    at = next(
+        (i for i in range(len(specs) - 1, -1, -1) if specs[i].function == "product"),
+        max(0, len(specs) - 2),
+    )
+    line = f"Und noch im Warenkorb: {', '.join(missing)}. [VERIFY]"
+    patched = replace(specs[at], spoken=(*specs[at].spoken, "[schneller, Schnelldurchlauf]", line))
+    return (*specs[:at], patched, *specs[at + 1 :])
 
 
 def _fact_refs_exist(script: Script, project: Project) -> bool:
@@ -585,9 +766,11 @@ def _script_problem(raw: LlmScript, project: Project, guidance: Guidance) -> str
         )
     blob = " ".join(f"{s.title} {' '.join(s.spoken)}" for s in scenes).casefold()
     missing = [row.name for row in rows_of(project) if row.name.casefold() not in blob]
-    if missing:
+    if len(missing) > max(3, round(0.3 * len(rows_of(project)))):
         return "Diese Artikel fehlen: " + ", ".join(missing)
     for row in rows_of(project):
+        if row.name in missing:
+            continue  # a few forgotten articles are filed under a fast-forward line afterwards
         # A product needs its own scene, or a spoken mention inside a product scene: minor
         # articles may run in fast-forward (one to two sentences) instead of a scene each.
         name = row.name.casefold()
@@ -741,7 +924,7 @@ class EditScript:
             constraints="\n".join(f"- {c.text}" for c in project.brief.constraints),
         )
         answer = generate_structured(
-            self._generator,
+            allowed.value,
             system,
             user,
             LlmScene,

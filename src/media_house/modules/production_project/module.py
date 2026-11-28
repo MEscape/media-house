@@ -27,6 +27,7 @@ from media_house.modules.production_project.application.context_step import (
     RunVariant,
 )
 from media_house.modules.production_project.application.contracts import ProductionWorkflow
+from media_house.modules.production_project.application.fact_step import CheckScriptFacts
 from media_house.modules.production_project.application.final_step import (
     AttachTimeline,
     BuildMetadata,
@@ -143,4 +144,5 @@ def _workflow(c: Container) -> ProductionWorkflowService:
         ExportPackage(projects, gate, briefs, guide, folder, exporter),
         AttachTimeline(projects, timelines),
         RunVariant(projects, style, c.resolve(VariantRunner), timelines, evaluate),
+        fact_gate=CheckScriptFacts(projects, generator, clock),
     )

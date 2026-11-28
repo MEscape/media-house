@@ -158,7 +158,9 @@ def standard_formulas(facts: Sequence[Fact]) -> tuple[Formula, ...]:
     cheapest = min(rows, key=lambda r: r.price or Fraction(0))
     dearest = max(rows, key=lambda r: r.price or Fraction(0))
     return (
-        Formula("price_total", "Summe aller Preise", "sum", keys, "€", 2),
+        Formula(
+            "price_total", "Summe der Einzelpreise (jeder Artikel einmal)", "sum", keys, "€", 2
+        ),
         Formula("price_min", "Günstigster Preis", "min", keys, "€", 2),
         Formula("price_max", "Höchster Preis", "max", keys, "€", 2),
         Formula(
@@ -282,8 +284,24 @@ def _date_de(iso: str) -> str:
     return f"{int(d)}.{int(m)}.{y}"
 
 
+#: Words that repeat a fact's unit behind its token ("{{fact:shots_x}} Schuss").
+_UNIT_WORDS: dict[str, frozenset[str]] = {
+    "Schuss": frozenset({"Schuss", "Schüsse"}),
+    "s": frozenset({"s", "Sek", "Sekunde", "Sekunden"}),
+    "mm": frozenset({"mm", "Millimeter", "Millimetern"}),
+    "Packungen": frozenset({"Packung", "Packungen"}),
+    "g": frozenset({"g", "Gramm"}),
+    "m": frozenset({"m", "Meter", "Metern"}),
+}
+_FACT_WITH_TAIL = re.compile(r"\{\{fact:([a-z0-9_\-]+)\}\}(?:( )([A-Za-zÄÖÜäöüß]+)\b)?")
+
+
 def substitute_facts(text: str, facts: Sequence[Fact]) -> tuple[str, tuple[str, ...]]:
-    """``{{fact:price_nova}}`` replaced by the fact's display value; the unknown keys returned."""
+    """``{{fact:price_nova}}`` replaced by the fact's display value; the unknown keys returned.
+
+    ``display`` already says the unit ("12 Schuss"), so a unit word the writer repeats right
+    behind the token ("{{fact:shots_nova}} Schuss") is dropped instead of said twice.
+    """
     by_key = {f.key: f for f in facts}
     missing: list[str] = []
 
@@ -293,9 +311,13 @@ def substitute_facts(text: str, facts: Sequence[Fact]) -> tuple[str, tuple[str, 
         if fact is None:
             missing.append(key)
             return match.group(0)
-        return display(fact)
+        shown = display(fact)
+        tail = match.group(3)
+        if tail and tail in _UNIT_WORDS.get(fact.unit, frozenset()):
+            return shown
+        return shown + (f"{match.group(2)}{tail}" if tail else "")
 
-    return _FACT_REF.sub(put, text), tuple(missing)
+    return _FACT_WITH_TAIL.sub(put, text), tuple(missing)
 
 
 def referenced_keys(text: str) -> tuple[str, ...]:

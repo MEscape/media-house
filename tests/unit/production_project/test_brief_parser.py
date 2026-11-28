@@ -272,3 +272,15 @@ def test_historical_product_descriptions_do_not_become_current_effects() -> None
     assert not any(f.kind == "description" for f in brief.facts)
     assert not any(f.kind == "price" for f in brief.facts)
     assert brief.fact("historical_price_dragons-breath") is not None
+
+
+def test_a_discount_code_and_the_shop_domain_become_mandatory_lines() -> None:
+    brief = parse_brief(
+        "Briefing: Shop Bestell-Video\n\n"
+        "Zweck: Werbevideo für pyroteam-store.de.\n"
+        "Der Zuschauer-Code ist 5MESCYT: im Video nennen und in der Beschreibung wiederholen.\n"
+        "Der alte Code WELCOME darf nirgends sichtbar sein.\n",
+        reference_year=2026,
+    )
+    lines = {e.text for e in brief.mandatory if e.kind is ElementKind.LINE}
+    assert lines == {"Rabattcode 5MESCYT", "Shop: pyroteam-store.de"}

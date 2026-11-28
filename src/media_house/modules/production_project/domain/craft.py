@@ -16,6 +16,7 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import Final
 
+from media_house.modules.production_project.domain.profiles import MEME_TAGS, VOICES, StoryProfile
 from media_house.modules.production_project.domain.script import (
     Direction,
     Exclusion,
@@ -40,6 +41,7 @@ REVISE_FROM: Final = 55
 GATE_BELOW: Final = 40
 #: Longest wanted stretch without something new (seconds).
 STRETCH_SECONDS: Final = 45.0
+SHORT_STRETCH_SECONDS: Final = 20.0
 GATE_KEYS: Final = ("hook", "spoken", "variety", "length")
 
 _PLACEHOLDER = re.compile(r"\{\{fact:[^}]*\}\}|\{[A-Z][A-Z0-9_]*\}")
@@ -278,6 +280,8 @@ _DELIVERY_KINDS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
 def delivery_kind(direction: str) -> str:
     """What a bracketed direction asks of the speaker: pause, tempo, ton, mimik, geste,
     betonung, or "" when it is a picture/editing hint or something else."""
+    if direction.lstrip().casefold().startswith("meme"):
+        return ""
     for kind, pattern in _DELIVERY_KINDS:
         if pattern.search(direction):
             return kind
@@ -351,6 +355,7 @@ def evaluate_script(
     *,
     wpm: float = DEFAULT_WPM,
     target_minutes: tuple[float, float] = (0.0, 0.0),
+    profile: StoryProfile | None = None,
 ) -> CraftReport:
     """Score a script on the craft criteria. Works on the script as written: placeholders count
     as one word, approval-gated lines are ignored."""
@@ -380,11 +385,18 @@ def evaluate_script(
         _variety(script, items),
         _rhythm(items),
         _curiosity(script, items, minutes),
-        _momentum(script, items, wpm),
-        _concreteness(items),
+        _momentum(
+            script,
+            items,
+            wpm,
+            SHORT_STRETCH_SECONDS if profile and profile.short else STRETCH_SECONDS,
+        ),
+        _concreteness(script, items, VOICES[profile.voice].comparison_share if profile else 0.35),
         _filler(items),
         _delivery(script, items, delivery),
     ]
+    if profile is not None and profile.memes:
+        criteria.append(_memes(script, items, minutes, wpm))
     if target_minutes[1] > 0:
         criteria.append(_length(minutes, target_minutes, lengths, script, wpm))
     total_weight = sum(c.weight for c in criteria)
@@ -745,7 +757,7 @@ def _curiosity(script: Script, items: list[_S], minutes: float) -> Criterion:
     )
 
 
-def _momentum(script: Script, items: list[_S], wpm: float) -> Criterion:
+def _momentum(script: Script, items: list[_S], wpm: float, stretch: float) -> Criterion:
     stale: list[Passage] = []
     for scene in script.scenes:
         first = next((i for i in items if i.scene is scene), None)
@@ -781,7 +793,7 @@ def _momentum(script: Script, items: list[_S], wpm: float) -> Criterion:
             )
     longest, gap_at = _longest_stretch(items, wpm)
     slow: list[Passage] = []
-    if longest > STRETCH_SECONDS:
+    if longest > stretch:
         slow.append(
             _passage(
                 gap_at,
@@ -791,14 +803,14 @@ def _momentum(script: Script, items: list[_S], wpm: float) -> Criterion:
             )
         )
     score = 100 - min(54, 18 * len(stale)) - min(36, 12 * len(dead))
-    score -= min(30, 10 * max(0, round((longest - STRETCH_SECONDS) / 15)))
+    score -= min(30, 10 * max(0, round((longest - stretch) / 15)))
     return Criterion(
         "momentum",
         "Übergänge und Tempo",
         2,
         _clamp(score),
         f"{len(stale)} Ankündigungs-Übergänge, {len(dead)} Szenen ohne Ereignis, längste Strecke "
-        f"ohne etwas Neues {longest:.0f} s (Richtwert {STRETCH_SECONDS:.0f} s).",
+        f"ohne etwas Neues {longest:.0f} s (Richtwert {stretch:.0f} s).",
         tuple([*stale, *dead, *slow][:6]),
     )
 
@@ -824,7 +836,7 @@ def _longest_stretch(items: list[_S], wpm: float) -> tuple[float, _S]:
     return longest, start
 
 
-def _concreteness(items: list[_S]) -> Criterion:
+def _concreteness(script: Script, items: list[_S], comparison_share: float) -> Criterion:
     total_words = sum(i.n_words for i in items)
     concrete = sum(1 for i in items if _NUMBER.search(i.clean) or _ANALOGY.search(i.clean))
     analogies = sum(len(_ANALOGY.findall(i.clean)) for i in items)
@@ -835,23 +847,50 @@ def _concreteness(items: list[_S]) -> Criterion:
     # Comparisons are the creator's own habit (v4: 0.7 per 100 words); SELTIX and PyroPhoenix use
     # almost none (0.0-0.1), so they carry only a small part of this score.
     score = 50 * min(1.0, share / 0.4) + 20 * min(1.0, per_100 / 0.8) + 30 - 12 * abstract_100
-    passages = tuple(
+    passages = [
         _passage(
             item,
             "Abstraktes Wort statt einer Sache, die man sich vorstellen kann.",
-            "Ersetze es durch ein Bild oder einen Vergleich aus dem Alltag "
-            "(Münze, Haus, Herzschlag, Zuckerwürfel).",
+            "Ersetze es durch das konkrete Ding oder die Zahl; ein Vergleich nur, wenn er im "
+            "VERGLEICHSANGEBOT steht.",
         )
         for item in abstract[:4]
-    )
+    ]
+    # Comparisons are controlled: at most one per scene, and not in every scene.
+    per_scene = {
+        scene.scene_id: [i for i in items if i.scene is scene and _ANALOGY.search(i.clean)]
+        for scene in script.scenes
+    }
+    crowded = [(sid, hits) for sid, hits in per_scene.items() if len(hits) > 1]
+    scenes_with = sum(1 for hits in per_scene.values() if hits)
+    over = scenes_with / max(1, len(script.scenes)) > comparison_share + 0.15
+    score -= min(20, 6 * len(crowded)) + (8 if over else 0)
+    for _sid, hits in crowded[:3]:
+        passages.append(
+            _passage(
+                hits[1],
+                "Zweiter Vergleich in derselben Szene: Vergleiche sind eine Würze, keine Soße.",
+                "Behalte den treffendsten, streiche den anderen.",
+            )
+        )
+    if over:
+        passages.append(
+            _passage(
+                items[0],
+                f"{scenes_with} von {len(script.scenes)} Szenen tragen einen Vergleich "
+                f"(Ziel höchstens {round(comparison_share * 100)} %).",
+                "Nur dort vergleichen, wo die Zahl sonst nichts sagt.",
+            )
+        )
     return Criterion(
         "concreteness",
         "Anschaulichkeit",
         2,
         _clamp(score),
         f"{share:.0%} der Sätze mit Zahl oder Vergleich; {per_100:.1f} Vergleiche je 100 Wörter; "
-        f"{len(abstract)} abstrakte Füllwörter.",
-        passages,
+        f"{len(abstract)} abstrakte Füllwörter; Vergleiche in {scenes_with} von "
+        f"{len(script.scenes)} Szenen.",
+        tuple(passages),
     )
 
 
@@ -941,6 +980,77 @@ def _delivery(
         f"{len(delivery)} Hinweise ({', '.join(f'{k} {n}' for k, n in sorted(kinds.items()))}) in "
         f"{scenes_with:.0%} der Szenen.",
         tuple(passages),
+    )
+
+
+_SERIOUS_SCENE = re.compile(r"sicherheit|recht|werbung|hinweis|vorbehalt|jugend", re.IGNORECASE)
+
+
+def _meme_cue(direction: str) -> tuple[str, str] | None:
+    """``MEME: panik | Kontostand nach dem Checkout`` -> (``panik``, ``Kontostand ...``)."""
+    head, _, rest = direction.lstrip().partition(":")
+    if head.strip().casefold() != "meme":
+        return None
+    tag, _, note = rest.partition("|")
+    return tag.strip().casefold(), note.strip()
+
+
+def _memes(script: Script, items: list[_S], minutes: float, wpm: float) -> Criterion:
+    """Meme cues for the future meme module: rare, after a short punchline, never when serious."""
+    position: dict[tuple[str, int], float] = {}
+    clock = 0.0
+    for scene in script.scenes:
+        for index, sentence in enumerate(scene.sentences):
+            clock += words(sentence.text) / wpm * 60.0 + 0.25
+            position[(scene.scene_id, index)] = clock
+    cues = [(s, d, c) for s in script.scenes for d in s.directions if (c := _meme_cue(d.text))]
+    expected = max(2, round(minutes * 60 / 40))
+    passages: list[Passage] = []
+    good = 0
+    last = -1000.0
+    for scene, direction, (tag, note) in cues:
+        before = (
+            scene.sentences[direction.index - 1]
+            if 0 < direction.index <= len(scene.sentences)
+            else None
+        )
+        at = position.get((scene.scene_id, max(0, direction.index - 1)), 0.0)
+        problem = ""
+        if tag not in MEME_TAGS:
+            problem = f"Gefühl „{tag}“ ist keins von {', '.join(MEME_TAGS)}."
+        elif not note or len(note.split()) > 8:
+            problem = "Die Situation fehlt oder ist länger als acht Wörter."
+        elif before is None or words(before.text) > 9:
+            problem = "Davor steht keine kurze Pointe (höchstens neun Wörter)."
+        elif _SERIOUS_SCENE.search(f"{scene.heading} {scene.intent}"):
+            problem = "Meme in einer ernsten Szene (Sicherheit, Recht, Werbung)."
+        elif at - last < 15:
+            problem = "Zu dicht nach dem vorigen Meme-Hinweis (unter 15 Sekunden)."
+        if problem:
+            passages.append(
+                Passage(scene.scene_id, direction.text, problem, "Verschieben oder streichen.")
+            )
+        else:
+            good += 1
+        last = at
+    coverage = min(1.0, len(cues) / expected)
+    quality = good / len(cues) if cues else 0.0
+    if not cues:
+        passages.append(
+            Passage(
+                script.scenes[0].scene_id,
+                "",
+                "Die Stimme erlaubt Meme-Hinweise, es gibt keinen.",
+                "Nach starken Pointen [MEME: Gefühl | Situation] auf eigener Zeile setzen.",
+            )
+        )
+    return Criterion(
+        "memes",
+        "Meme-Hinweise",
+        2,
+        _clamp(50 * coverage + 50 * quality),
+        f"{len(cues)} Hinweise (erwartet etwa {expected}), {good} davon einwandfrei.",
+        tuple(passages[:6]),
     )
 
 

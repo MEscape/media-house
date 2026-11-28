@@ -74,13 +74,37 @@ class LlmBlueprint:
     beats: tuple[LlmBeat, ...]
 
 
+#: Feelings a model names that are plainly one of ours.
+_EMOTION_ALIASES: Final = {
+    "staunen": "überraschung",
+    "erstaunen": "überraschung",
+    "schock": "überraschung",
+    "triumph": "stolz",
+    "freude": "stolz",
+    "begeisterung": "stolz",
+    "spaß": "humor",
+    "witz": "humor",
+    "ironie": "humor",
+    "komik": "humor",
+    "angst": "spannung",
+    "nervosität": "spannung",
+    "anspannung": "spannung",
+    "zweifel": "skepsis",
+    "ernüchterung": "skepsis",
+    "erleichtert": "erleichterung",
+    "ruhe": "ernst",
+    "sachlich": "ernst",
+    "interesse": "neugier",
+    "gier": "neugier",
+}
 _LOOP_PREFIX = re.compile(r"^\s*(L\d+)\s*[:.)-]\s*(.*)$", re.IGNORECASE | re.DOTALL)
 
 
-def normalize_blueprint(plan: LlmBlueprint) -> LlmBlueprint:
+def normalize_blueprint(plan: LlmBlueprint, product_names: Sequence[str] = ()) -> LlmBlueprint:
     """Repair what is only format: scene ids by order, the hook as first scene, loop ids, the
-    intensity range. A models' creative content is never touched; what stays wrong is reported by
-    ``blueprint_problems``."""
+    intensity range, a feeling named differently, and articles the plan forgot (they join the
+    last product scene, whose script line they must get anyway). A model's creative content is
+    never touched; what stays wrong is reported by ``blueprint_problems``."""
     loops: dict[str, str] = {}
     texts: dict[str, str] = {}
     beats: list[LlmBeat] = []
@@ -112,10 +136,21 @@ def normalize_blueprint(plan: LlmBlueprint) -> LlmBlueprint:
                 scene_id=f"S{index:02d}",
                 function="hook" if index == 1 else beat.function,
                 intensity=max(1, min(5, beat.intensity)),
+                emotion=_EMOTION_ALIASES.get(
+                    beat.emotion.strip().casefold(), beat.emotion.strip().casefold()
+                ),
                 opens=tuple(opens),
                 closes=tuple(closes),
             )
         )
+    named = " ".join(f"{', '.join(b.covers)} {b.reveal}" for b in beats).casefold()
+    missing = tuple(n for n in product_names if n.casefold() not in named)
+    if missing:
+        target = next(
+            (i for i in range(len(beats) - 1, -1, -1) if beats[i].function == "product"),
+            max(0, len(beats) - 2),
+        )
+        beats[target] = replace(beats[target], covers=(*beats[target].covers, *missing))
     return replace(plan, beats=tuple(beats))
 
 

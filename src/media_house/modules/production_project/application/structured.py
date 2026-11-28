@@ -8,11 +8,14 @@ deterministic path. A confidential project never sends text to a remote model wi
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from media_house.core.domain import json_codec
 from media_house.modules.content_intelligence.application.contracts import (
+    RemotePolicy,
     TaskProfile,
     TaskTextGenerator,
+    TextGenerationOutcome,
     TextGenerator,
 )
 from media_house.modules.production_project.domain.project import ProjectSettings
@@ -38,11 +41,66 @@ def is_remote(identity: str) -> bool:
     return bool(host) and host not in _LOOPBACK
 
 
+def remote_policy_for(settings: ProjectSettings) -> RemotePolicy:
+    """The project's limit on hosted models, applied to every route of the failover."""
+    if settings.confidential and not settings.remote_ai_allowed:
+        return RemotePolicy.LOCAL_ONLY
+    if settings.zero_data_retention:
+        return RemotePolicy.ZERO_RETENTION
+    return RemotePolicy.ALLOWED
+
+
+class PolicyBoundGenerator:
+    """A generator that sends the project's :class:`RemotePolicy` with every routed request.
+
+    Before this (open item in docs/script-craft/research.md section 10) only the identity of the
+    first route was judged: a confidential project whose first route was local could still reach
+    a hosted model through failover."""
+
+    def __init__(self, inner: TextGenerator, policy: RemotePolicy) -> None:
+        self._inner = inner
+        self._policy = policy
+
+    def identity(self) -> str:
+        return self._inner.identity()
+
+    def unavailable(self) -> str | None:
+        return self._inner.unavailable()
+
+    def generate(self, system: str, user: str, cancellation: CancellationToken) -> str:
+        if self._policy is not RemotePolicy.ALLOWED and _task(self._inner) is not None:
+            return self.generate_for_task(
+                TaskProfile.FAST_STRUCTURED, system, user, cancellation
+            ).text
+        return self._inner.generate(system, user, cancellation)
+
+    def generate_for_task(
+        self,
+        profile: TaskProfile,
+        system: str,
+        user: str,
+        cancellation: CancellationToken,
+        **kw: Any,
+    ) -> TextGenerationOutcome:
+        task = _task(self._inner)
+        if task is None:
+            raise TypeError("the wrapped generator has no task routing")
+        if self._policy is not RemotePolicy.ALLOWED:
+            kw["remote_policy"] = self._policy
+        return task.generate_for_task(profile, system, user, cancellation, **kw)
+
+
+def _task(generator: TextGenerator) -> TaskTextGenerator | None:
+    found = getattr(generator, "generate_for_task", None)
+    return generator if callable(found) else None  # type: ignore[return-value]
+
+
 def check_allowed(
     settings: ProjectSettings, generator: TextGenerator
-) -> Result[None, ConflictError | ModelUnusable]:
-    """Why this generator may not be used for this project, or ``Ok``. Local models are always
-    fine; a remote one needs the consent a confidential project does not give by default."""
+) -> Result[TextGenerator, ConflictError | ModelUnusable]:
+    """The generator to use for this project (bound to its remote policy), or why it may not be
+    used. Local models are always fine; a remote one needs the consent a confidential project
+    does not give by default."""
     why = generator.unavailable()
     if why:
         return Err(ModelUnusable(why))
@@ -56,7 +114,10 @@ def check_allowed(
                 ),
             )
         )
-    return Ok(None)
+    policy = remote_policy_for(settings)
+    if policy is RemotePolicy.ALLOWED or _task(generator) is None:
+        return Ok(generator)
+    return Ok(PolicyBoundGenerator(generator, policy))
 
 
 def should_use_model(use_model: bool | None, generator: TextGenerator | None) -> bool:
@@ -96,11 +157,7 @@ def generate_structured[T](
             refused.append(str(exc))
             return str(exc)
 
-    task_gen: TaskTextGenerator | None = (
-        generator  # type: ignore[assignment]
-        if callable(getattr(generator, "generate_for_task", None))
-        else None
-    )
+    task_gen = _task(generator)
 
     prompt = user
     last = "keine Antwort"

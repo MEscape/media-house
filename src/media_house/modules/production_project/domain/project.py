@@ -18,6 +18,7 @@ from media_house.modules.production_project.domain.claims import ClaimRisk, Risk
 from media_house.modules.production_project.domain.compliance import Override, TimelineFacts
 from media_house.modules.production_project.domain.concepts import StoryConcept
 from media_house.modules.production_project.domain.context import ContextVariant, EvalRun
+from media_house.modules.production_project.domain.fact_gate import FactCheck
 from media_house.modules.production_project.domain.facts import Formula
 from media_house.modules.production_project.domain.manifest import Manifest
 from media_house.modules.production_project.domain.material import AssetRequirement
@@ -41,6 +42,9 @@ class ProjectSettings:
     #: (owner decision 2026-11-15: briefings may go to hosted models, NDA material included).
     confidential: bool = False
     remote_ai_allowed: bool = False
+    #: Hosted models only through providers with zero data retention that do not train on the
+    #: text (OpenRouter's ``zdr`` routing); other hosted routes are skipped, failover included.
+    zero_data_retention: bool = False
     sponsored: bool = True
     competitors: tuple[str, ...] = ()
     #: Brands the brief allows in the picture, beyond the client's own.
@@ -89,8 +93,14 @@ class Project:
     chosen_concept: str = ""
     #: The story plan the script was written to (JSON of ``domain.blueprint``), "" = none.
     blueprint: str = ""
+    #: The story profile (JSON of ``domain.profiles.StoryProfile``); confirmed by a person?
+    story_profile: str = ""
+    profile_confirmed: bool = False
     script: str = ""
     script_versions: tuple[ScriptVersion, ...] = ()
+    #: The fact gate's verdict per spoken sentence (``domain.fact_gate``); stale ones drop out
+    #: when the sentence changes.
+    fact_checks: tuple[FactCheck, ...] = ()
     facts: tuple[Fact, ...] = ()
     formulas: tuple[Formula, ...] = ()
     slots: tuple[Slot, ...] = ()

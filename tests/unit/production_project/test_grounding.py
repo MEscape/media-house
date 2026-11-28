@@ -185,3 +185,21 @@ def test_format_slips_are_repaired_but_missing_content_is_not() -> None:
     # a loop that was never opened stays a problem
     broken = replace(fixed, beats=(*fixed.beats[:-1], replace(fixed.beats[-1], closes=("L7",))))
     assert any("L7" in p for p in blueprint_problems(broken))
+
+
+def test_plan_repair_names_feelings_and_files_forgotten_articles() -> None:
+    from dataclasses import replace
+
+    from media_house.modules.production_project.domain.blueprint import (
+        blueprint_problems,
+        normalize_blueprint,
+    )
+
+    plan = _plan()
+    beats = list(plan.beats)
+    beats[1] = replace(beats[1], emotion="Staunen")
+    names = ["Alpha", "Beta", "Gamma", "Vergessen"]
+    fixed = normalize_blueprint(replace(plan, beats=tuple(beats)), names)
+    assert fixed.beats[1].emotion == "überraschung"
+    assert any("Vergessen" in b.covers for b in fixed.beats if b.function == "product")
+    assert blueprint_problems(fixed, names) == []

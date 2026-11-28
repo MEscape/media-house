@@ -37,6 +37,8 @@ class ClaimKind(StrEnum):
     STYLE_CONFLICT = "style_conflict"
     OUTDATED_FACT = "outdated_fact"
     QUALITY = "quality"
+    #: A sentence an independent model found not covered by the brief (``fact_gate``).
+    UNSUPPORTED_FACT = "unsupported_fact"
 
 
 class RiskAction(StrEnum):

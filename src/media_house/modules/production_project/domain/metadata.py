@@ -127,7 +127,19 @@ def _description(
     product_rows = products(i.facts)
     if product_rows:
         by_key = {f.key: f for f in i.facts}
-        lines += ["", "Die Produkte:"]
+        prices = [
+            by_key[f"price_{r.subject}"] for r in product_rows if f"price_{r.subject}" in by_key
+        ]
+        net = bool(prices) and all("netto" in p.label.casefold() for p in prices)
+        gross = bool(prices) and all("inkl. mwst" in p.label.casefold() for p in prices)
+        header = (
+            "Die Produkte (Preise netto, ohne Umsatzsteuer):"
+            if net
+            else "Die Produkte (Preise inkl. MwSt.):"
+            if gross
+            else "Die Produkte:"
+        )
+        lines += ["", header]
         lines += [
             f"- {r.name}: "
             + (

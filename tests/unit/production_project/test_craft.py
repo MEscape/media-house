@@ -256,3 +256,39 @@ def test_short_script_gets_word_targets_for_its_thinnest_scenes() -> None:
     goals = {p.scene_id: int(p.fix.split("etwa ")[1].split()[0]) for p in scene_passages}
     assert goals.get("S03", 0) > goals.get("S05", 10**6)
     assert "S03" in feedback_for_model(report)
+
+
+def test_a_long_article_list_is_written_scene_by_scene_from_the_plan(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    import json
+
+    from media_house.modules.production_project.application import story_step
+
+    monkeypatch.setattr(story_step, "SCENE_MODE_ABOVE", 0)
+    names = _names()
+    plan = json.loads(blueprint_json(names))
+    answers = [json.dumps(plan)]
+    for beat in plan["beats"]:
+        named = ", ".join(beat["covers"]) or "Der Einstieg"
+        answers.append(
+            json.dumps(
+                {
+                    "scene_id": beat["scene_id"],
+                    "title": named,
+                    "intent": beat["question"],
+                    "function": beat["function"],
+                    "graphics": "",
+                    "spoken": [f"{named} kommt jetzt dran.", "Das ist die Pointe."],
+                },
+                ensure_ascii=False,
+            )
+        )
+    model = ScriptedGenerator(answers)
+    world, pid = _project(model)
+    result = world.workflow.generate_script(pid, cancellation=CancellationToken())  # type: ignore[attr-defined]
+    assert isinstance(result, Ok)
+    assert len(model.prompts) == 1 + len(plan["beats"]), "one plan call, one call per scene"
+    assert "DEINE SZENE S02" in model.prompts[2][1]
+    assert all(name in result.value.script for name in names)
+    assert result.value.generated[-1].generator == "local-test"
+    audit = world.workflow.audit(pid)  # type: ignore[attr-defined]
+    assert "scene-by-scene" in audit[-1].detail

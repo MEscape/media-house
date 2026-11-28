@@ -23,6 +23,7 @@ from media_house.modules.production_project.application.context_step import (
     RecordEvaluation,
     RunVariant,
 )
+from media_house.modules.production_project.application.fact_step import CheckScriptFacts
 from media_house.modules.production_project.application.final_step import (
     AttachTimeline,
     BuildMetadata,
@@ -39,6 +40,10 @@ from media_house.modules.production_project.application.material_step import (
     SettleFlag,
 )
 from media_house.modules.production_project.application.ports import AuditEntry, ProjectSummary
+from media_house.modules.production_project.application.profile_step import (
+    ProfileProposal,
+    StoryProfiles,
+)
 from media_house.modules.production_project.application.projects import ProjectCatalog
 from media_house.modules.production_project.application.story_step import (
     Brainstorm,
@@ -50,6 +55,7 @@ from media_house.modules.production_project.application.story_step import (
     RewriteProposal,
 )
 from media_house.modules.production_project.application.views import ScriptReport
+from media_house.modules.production_project.domain.acceptance import Acceptance, acceptance_of
 from media_house.modules.production_project.domain.claims import RiskAction
 from media_house.modules.production_project.domain.context import RunMeasurements, Score
 from media_house.modules.production_project.domain.documents import Document
@@ -60,6 +66,7 @@ from media_house.shared.errors import (
     ConflictError,
     Err,
     NotFoundError,
+    Ok,
     Result,
     ValidationError,
 )
@@ -97,6 +104,7 @@ class ProductionWorkflowService:
         export: ExportPackage,
         timeline: AttachTimeline | None = None,
         run_variant: RunVariant | None = None,
+        fact_gate: CheckScriptFacts | None = None,
     ) -> None:
         self._projects = projects
         self._read = read
@@ -123,6 +131,7 @@ class ProductionWorkflowService:
         self._export = export
         self._timeline = timeline
         self._run_variant = run_variant
+        self._fact_gate = fact_gate
 
     # --- projects -------------------------------------------------------------------------------
     def create_project(self, settings: ProjectSettings) -> Result[Project, ValidationError]:
@@ -193,6 +202,16 @@ class ProductionWorkflowService:
         return self._briefs.export(project_id, target, formats)
 
     # --- 3: story and script --------------------------------------------------------------------
+    def suggest_profile(self, project_id: str) -> Result[ProfileProposal, NotFoundError]:
+        """The story profile the app proposes (or the one confirmed), with the reasons."""
+        return StoryProfiles(self._projects).suggest(project_id)
+
+    def set_profile(
+        self, project_id: str, type_: str, voice: str, form: str
+    ) -> Result[ProfileProposal, NotFoundError | ValidationError]:
+        """Confirm or switch the profile before the story plan is written."""
+        return StoryProfiles(self._projects).set(project_id, type_, voice, form)
+
     def brainstorm(
         self,
         project_id: str,
@@ -223,9 +242,32 @@ class ProductionWorkflowService:
         use_model: bool = True,
         cancellation: CancellationToken | None = None,
     ) -> Result[Project, Failure]:
-        return self._script.execute(
+        written = self._script.execute(
             project_id, use_learned=use_learned, use_model=use_model, cancellation=cancellation
         )
+        if isinstance(written, Err) or not use_model or cancellation is None:
+            return written
+        # A model-written script is fact-checked before anyone sees it as ready.
+        checked = self.check_facts(project_id, cancellation)
+        return written if isinstance(checked, Err) else checked
+
+    def acceptance(self, project_id: str) -> Result[Acceptance | None, NotFoundError]:
+        """How much of the latest model-written script survived the owner's edits."""
+        found = self._projects.get(project_id)
+        if isinstance(found, Err):
+            return found
+        return Ok(acceptance_of(found.value))
+
+    def check_facts(
+        self, project_id: str, cancellation: CancellationToken
+    ) -> Result[Project, Failure]:
+        """The fact gate over the current script; unsupported sentences land in the risk panel."""
+        if self._fact_gate is None:
+            return self._projects.get(project_id)
+        gated = self._fact_gate.execute(project_id, cancellation)
+        if isinstance(gated, Err):
+            return gated
+        return self._risks.execute(project_id)
 
     def edit_script(self, project_id: str, text: str) -> Result[Project, Failure]:
         return self._edit.set_text(project_id, text)

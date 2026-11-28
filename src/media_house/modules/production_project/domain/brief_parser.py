@@ -46,6 +46,11 @@ _COUNT_ITEM = re.compile(
     r"(?:max\.|maximal|höchstens|bis zu)\s*(\d{1,3})",
     re.IGNORECASE,
 )
+_DISCOUNT_CODE = re.compile(
+    r"(?:Rabatt|Zuschauer)[- ]?code\s+(?:ist\s+|lautet\s+)?:?\s*([A-Z0-9]{5,})", re.IGNORECASE
+)
+_SHOP_DOMAIN = re.compile(r"\b((?:[a-z0-9]+-)*[a-z0-9]+\.(?:de|com|net|org))\b", re.IGNORECASE)
+_SHOP_CONTEXT = re.compile(r"\b(?:shop|url|werbevideo|webseite|website)\b", re.IGNORECASE)
 _QUOTED = re.compile(r"[„\"“«]([^“\"»]{8,})[“\"»]")
 
 _HARD = re.compile(
@@ -636,6 +641,10 @@ class _Reader:
                 re.search(r"folgt|nachgereicht|nach (?:der )?freigabe|später|noch", text, re.I)
             )
             self._add_element(unit, ElementKind.LINK, "Tracking-Link", later)
+        if (m := _DISCOUNT_CODE.search(text)) and m.group(1).upper() == m.group(1):
+            self._add_element(unit, ElementKind.LINE, f"Rabattcode {m.group(1)}", False)
+        if (m := _SHOP_DOMAIN.search(text)) and _SHOP_CONTEXT.search(text):
+            self._add_element(unit, ElementKind.LINE, f"Shop: {m.group(1).lower()}", False)
         if (m := _QUOTED.search(text)) and re.search(r"hinweis|pflichttext|sicherheit", text, re.I):
             self._add_element(unit, ElementKind.LINE, m.group(1).strip(), False)
 

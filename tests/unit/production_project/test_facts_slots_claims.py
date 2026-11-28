@@ -336,3 +336,19 @@ def test_slots_do_not_exist_twice_and_fill_values_only_the_filled(brief: BriefMo
     filled = fill(slots, slots[0].key, " 30 ")
     assert fill_values(filled) == {slots[0].key: "30"}
     assert slots[0].key == "KALIBER_FEUERWERKSBATTERIE_NOVA"
+
+
+def test_a_unit_word_repeated_behind_a_fact_token_is_said_once() -> None:
+    facts = (
+        Fact("shots_a", "Schuss", "100", "Schuss", None, kind="spec"),
+        Fact("duration_a", "Dauer", "35", "s", None, kind="spec"),
+        Fact("kaliber_a", "Kaliber", "25", "mm", None, kind="spec"),
+        Fact("price_a", "Preis", "84,00", "€", None, kind="price"),
+    )
+    text, missing = substitute_facts(
+        "{{fact:shots_a}} Schuss in {{fact:duration_a}} Sekunden, {{fact:kaliber_a}} Millimeter. "
+        "Es kostet {{fact:price_a}} netto, {{fact:shots_a}}.",
+        facts,
+    )
+    assert text == "100 Schuss in 35 s, 25 mm. Es kostet 84,00 € netto, 100 Schuss."
+    assert missing == ()

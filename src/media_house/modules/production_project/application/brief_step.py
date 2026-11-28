@@ -27,6 +27,13 @@ from media_house.modules.production_project.application.views import (
 )
 from media_house.modules.production_project.domain.brief import BriefModel, Constraint, Source
 from media_house.modules.production_project.domain.brief_parser import parse_brief, quote_in_brief
+from media_house.modules.production_project.domain.catalogue import (
+    LlmCatalogue,
+    accepted,
+    catalogue_facts,
+    catalogue_problems,
+    drop_sentence_products,
+)
 from media_house.modules.production_project.domain.claims import (
     ClaimRisk,
     RiskAction,
@@ -42,6 +49,7 @@ from media_house.modules.production_project.domain.documents import (
     kurzkonzept,
     rueckfragen,
 )
+from media_house.modules.production_project.domain.fact_gate import fact_risks
 from media_house.modules.production_project.domain.facts import (
     derive,
     products,
@@ -60,6 +68,7 @@ from media_house.modules.production_project.domain.prompts import (
     PROMPT_VERSION,
     LlmBriefItems,
     brief_items_prompt,
+    catalogue_prompt,
 )
 from media_house.modules.production_project.domain.script_tools import estimate_lengths
 from media_house.modules.production_project.domain.slots import standard_slots
@@ -155,6 +164,7 @@ class ExtractBrief:
                     else allowed.error.reason
                 )
             else:
+                gen = allowed.value
                 system, user = brief_items_prompt(text)
                 answer = generate_structured(
                     gen,
@@ -169,6 +179,11 @@ class ExtractBrief:
                 else:
                     brief, added = _merge_model_items(brief, answer.value, text)
                     generator = gen.identity()
+                brief, listed = _read_catalogue(gen, brief, text, cancellation)
+                if listed:
+                    note = (
+                        f"{note} Artikelliste: {listed} Artikel aus dem Briefing gelesen.".strip()
+                    )
         guidance = self._style.guidance(GuidanceQuery(Task.CONTEXT, settings.format))
         facts = derive(
             brief.facts, (*standard_formulas(brief.facts), *spec_ratio_formulas(brief.facts))
@@ -202,6 +217,29 @@ class ExtractBrief:
         if isinstance(saved, Err):
             return saved
         return Ok(ExtractReport(saved.value, added, note))
+
+
+def _read_catalogue(
+    gen: TextGenerator, brief: BriefModel, text: str, cancellation: CancellationToken
+) -> tuple[BriefModel, int]:
+    """Replace the reader's guesses with the article list a model read AND the brief proves."""
+    system, user = catalogue_prompt(text)
+    answer = generate_structured(
+        gen,
+        system,
+        user,
+        LlmCatalogue,
+        cancellation,
+        validate=lambda c: "; ".join(catalogue_problems(c, text)),
+        profile=TaskProfile.REASONING_EDITORIAL,
+    )
+    if isinstance(answer, Err):
+        return replace(brief, facts=drop_sentence_products(brief.facts)), 0
+    proven = accepted(answer.value, text)
+    if len(proven.articles) < 2:
+        return replace(brief, facts=drop_sentence_products(brief.facts)), 0
+    kept = tuple(f for f in brief.facts if f.kind not in {"product", "price"})
+    return replace(brief, facts=(*kept, *catalogue_facts(proven, text))), len(proven.articles)
 
 
 def _merge_model_items(
@@ -263,6 +301,7 @@ class RunRiskPanel:
             script = parsed_script(project)
             risks += scan_script(script, ctx)
             risks += quality_risks(script, ())
+            risks += fact_risks(project.fact_checks, script)
         risks += outdated_facts(brief, project.settings.year)
         unique = list({r.risk_id: r for r in risks}.values())
         now = self._clock.now()
