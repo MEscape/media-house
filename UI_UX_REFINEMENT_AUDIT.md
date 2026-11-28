@@ -1,5 +1,93 @@
 # UI/UX refinement audit
 
+## Stress and navigation audit — 2026-11-21
+
+This pass started with 96 fresh native captures in `docs/ui-refinement/edge-before`.
+It then exercised persisted project titles exceeding 300 characters, unbroken names, a real
+101-image catalogue, delayed project overviews, cancellation, and keyboard route changes.
+The stress harness respects the Media Library's 255-character display-name limit; it uses
+247-character asset names. Temporary SQLite/vault homes preserve production data.
+
+| ID | Severity | Component | Problem / user impact | Root cause | Implemented solution | Relevant files | Type |
+|---|---|---|---|---|---|---|---|
+| E01 | P1 | Home / Projects | Refresh leaves an old production step actionable | Cached overview remains valid during catalogue loading | Invalidate overview and obsolete requests immediately | `control_center/presentation/viewmodels/project_workspace_viewmodel.py` | Behavioral |
+| E02 | P1 | Project activation | Enter/double-click during loading does nothing; activated item can differ from current selection | Activation ignores the item and requires an already loaded overview | Queue the actual activated identity; open once its matching fresh overview arrives | same; `views/project_workspace_view.py` | Behavioral |
+| E03 | P1 | Project activation | A delayed activation can steal navigation back from another page | Deferred intent survives hiding its page | Clear pending activation on hide, selection change, error and cancellation | project workspace view | Behavioral |
+| E04 | P1 | Project identities | Long title/client creates 3156px horizontal overflow and clips list text | Unbounded labels; fixed row height with wrapping | Width-aware overview/sidebar elision; independently elide both list lines; full tooltips and accessible identity | project workspace view; `presentation/application_window/navigation.py` | Structural / visual |
+| E05 | P2 | New project | Optional fields remain editable while captured creation values are processing | Only title and buttons freeze | Freeze every submitted field; preserve values and existing dismissal guard | project workspace view | Behavioral |
+| E06 | P1 | Project recovery | Cancelled catalogue/overview/create work gives no local recovery guidance | Missing cancellation callbacks | Report cancellation with the appropriate retry instruction; reject obsolete cancellation responses | project workspace viewmodel | Behavioral |
+| E07 | P1 | Background Jobs | A rejected `Result` is labelled succeeded | Scheduler completion is mistaken for application success | Project `Err` as failed in the job model; retain original scheduler/callback contracts | `presentation/models/job_list_model.py` | Behavioral |
+| E08 | P1 | Background Jobs | Failure reason disappears after leaving the feature page | Job row stores state without safe error information | Retain safe user message; bounded row copy and full tooltip; generic fallback for unknown objects | same | Behavioral |
+| E09 | P1 | Background Jobs | Panel keeps showing the first old task while new work fails | Selection only initializes once | Follow newly appended work when already following the latest; preserve deliberate older selection | `presentation/components/jobs_panel.py` | Behavioral |
+| E10 | P2 | Page search | Enter moves focus to an unnamed stacked widget | Focus targets the container rather than usable content | Restore destination's last usable focus or first native tab stop; fall back to named navigation | navigation | Behavioral / accessibility |
+| E11 | P2 | Media Library | Refresh loses selected asset even when it still exists | Model reset invalidates indices | Restore by asset identity after reset; clear details if the asset leaves results | `media_library/presentation/views/media_library_view.py` | Behavioral |
+| E12 | P1 | Media Library | Long asset names require horizontal scrolling and clip in metadata | List allocates natural text width; QLabel cannot break unbroken identifiers | Native list elision with full tooltip; selectable, plain, wrapping text documents sized inside one outer details scroll region | media library view; `models/media_asset_list_model.py` | Structural / accessibility |
+
+E01–E12 are implemented. Stress captures cover both themes at 1000×680, 1280×720,
+1440×900, 1920×1080 and 2560×1440. Regression coverage includes reordered media, filtered-out
+selection, delayed actual-item activation, leaving the page during activation, cancellation,
+safe job reasons and keyboard focus restoration. Validation results are recorded in the final summary.
+
+## Deeper interaction audit — 2026-11-20
+
+This pass investigated real state transitions, asynchronous failures, imports and unsaved work.
+The starting native capture is `docs/ui-refinement/deep-before`; current evidence is in
+`deep-after`. Delayed callbacks and expected, unexpected and cancelled jobs exercise recovery
+paths that clean screenshots alone cannot establish. Every issue below was reproduced before
+its responsible layer was changed. Existing unrelated backend work is preserved.
+
+| ID | Severity | Component | Reproduced problem / impact | Root cause | Implemented solution | Main files | Type |
+|---|---|---|---|---|---|---|---|
+| D01 | P1 | Story / Script | A saved brief cannot lead into manual script writing | Empty Script tab hidden | Keep manual editor available after brief save, with a concrete input example | `brief_to_cut_view.py` | Behavioral |
+| D02 | P1 | Brief import | Import replaces an unsaved idea and clears undo | Direct `setPlainText` replacement | One undoable document edit; preserve creative direction and explain Ctrl+Z | same | Behavioral |
+| D03 | P1 | Facts / Technology | Typing during processing silently loses field edits | Busy operation rejects save but table remains editable | Disable inline editing during jobs | same | Behavioral |
+| D04 | P1 | Material import | Dropping a folder bypasses disabled import prerequisites | Picker and drop use different handlers | Shared draft/readiness guard and disabled invalid drop target | same | Behavioral |
+| D05 | P1 | Script feedback | Older lint can replace the report for the saved script | Saved updates do not invalidate delayed responses | Invalidate by serial/project; queue report for the current preserved editor text | `brief_to_cut_viewmodel.py`; view | Behavioral |
+| D06 | P1 | Thumbnail recovery | Failed render/undo destroys redo history; failed new idea changes output provenance | History and title/video committed before success | Commit history and source context only after success; serialize design jobs; clear obsolete rounds on successful new generation | `studio_viewmodel.py` | Behavioral |
+| D07 | P1 | Canvas | Debounced gestures submit after another job starts; selection changes geometry during dragging | Timer survives disabling; action rows appear during gestures | Stop stale timers; guard disabled gestures; keep adjustment tools in an explicit disclosure | `layer_canvas.py`; `studio_view.py` | Behavioral / structural |
+| D08 | P1 | Reaction approval | Approved face remains unavailable to thumbnail creation | Row changes are not propagated to Create catalogue | Refresh shared catalogue after reaction updates | `contributor.py` | Behavioral |
+| D09 | P1 | Reaction details | Busy/approval/refresh overwrite an unsaved name | Widgets repopulated on busy and row refresh | Retain per-reaction in-memory drafts; save only meaningful changes; guard close | `studio_view.py`; contributor | Behavioral |
+| D10 | P1 | Reference styles | Selected B can apply cached A; new imported reference is not selected | Reading not tied to selection; import precedes catalogue refresh | Invalidate mismatched reading; select/read imported ID after refresh; enable Apply only for a valid reading | studio view / viewmodel | Behavioral |
+| D11 | P1 | Presets | Failed save clears carefully entered preset name | Input cleared on submission | Clear only on matching successful acknowledgement | same | Behavioral |
+| D12 | P1 | Asset Library | Partial import errors disappear; stale searches overwrite current results | Refresh clears mutation errors; callbacks lack request guards | Preserve failure details; guard generations, immutable submissions and duplicate writes; retain unconsumed ticks; report cancellation | `asset_vault_viewmodel.py` | Behavioral |
+| D13 | P1 | Review feedback | Draft from session A appears in B and can be sent to the wrong review | Shared editor has no draft ownership | Scope text/section by session; acknowledge original submission even after navigation; preserve other drafts and guard close | review view / viewmodel; contributor | Behavioral |
+| D14 | P1 | Thumbnail feedback | Error/progress and comparison are below the fold; completed gate failure sounds unfinished | Feedback lives inside scrolling content; ambiguous gate copy | Pin feedback and output actions; add Compare action; distinguish completed quality checks from needed changes | `studio_view.py` | Structural / visual |
+| D15 | P1 | Fine-tune | New text entered during rendering is overwritten on completion | Detailed controls stay editable while inputs claim preservation | Freeze Fine-tune and review options during work | same | Behavioral |
+| D16 | P2 | Compact processing feedback | Operation text clips its second line during the first busy frame | Competing spacer and label stretches allocate half the row | Give busy text the available row width and activate its layout after updates | `brief_to_cut_view.py` | Structural |
+
+All D01–D16 fixes are implemented. Regression tests cover their failure mechanisms and native
+geometry; the final summary records completed gates and practical limits. No claim is made that
+an untested future backend, operating-system integration or arbitrary external failure is defect-free.
+
+Final proof: 385 architecture and 515 regression tests passed. The full native matrix contains
+420 captures; the 150% scaling matrix contains 96. Both final reports contain zero geometry
+findings. New manual-writing captures assert their actual route before saving the image.
+Earlier iterations caught an incorrect cached-project setup and an operation-label stretch
+defect; both were corrected and the complete matrix was regenerated.
+
+## Follow-up audit — 2026-11-19
+
+Fresh running native UI: `docs/ui-refinement/round2-before`, 63 captures using isolated
+SQLite homes. The previous clean report predates the new Thumbnail Studio and Asset Library.
+
+| ID | Severity | Screen | Problem / impact | Root cause | Solution | Files | Type |
+|---|---|---|---|---|---|---|---|
+| U20 | P0 | Thumbnail Studio | Canvas, layer controls and inspector clip at 1000×680; labels compress even at 1440×900 | Two fixed 340px sidebars, 480px canvas minimum, eight actions in one row | Two-pane workspace, tabbed inspector, grouped actions | `control_center/presentation/views/studio_view.py` | Structural |
+| U21 | P1 | Thumbnail empty state | Disabled refinement/review tools obscure where to start | Result controls visible before results exist | Explain creation sequence; reveal result tools when a design exists | same | Behavioral / visual |
+| U22 | P1 | Thumbnail feedback | Operation starts without local name; long progress text clips | Progress initialized only by worker events and drawn inside bar | Immediate indeterminate bar and separate wrapped operation/error/cancel feedback | same; `viewmodels/studio_viewmodel.py` | Behavioral |
+| U23 | P0 | Asset Library | Import and save-selected labels compress at minimum size | Crowded filter/action row and competing split panels | Separate rows; collection/recommendation tabs | `media_library/presentation/views/asset_vault_view.py` | Structural |
+| U24 | P1 | Project workflow | Guidance disappears on idle projects; unexpected errors lack local recovery | Visibility excludes normal idle state; no local error/cancel callback | Visible concise stage guidance and contextual failure/cancel messages | `control_center/presentation/views/brief_to_cut_view.py`; `viewmodels/brief_to_cut_viewmodel.py` | Behavioral |
+| U25 | P1 | Review & delivery | Fast navigation may show stale session; repeated writes remain possible | No async selection guards; busy disables only refresh | Reject stale responses and prevent duplicate mutations | `control_center/presentation/viewmodels/review_viewmodel.py`; `views/review_view.py` | Behavioral |
+| U26 | P1 | Brief review | Editing optional direction requires going back through earlier steps; export crowds footer | No section-level edit controls | Direct section edits, clear busy/saved/draft feedback, separate export | `control_center/presentation/views/brief_planning.py` | Behavioral / structural |
+| U27 | P2 | Reactions | Empty detail controls imply content exists; generation available without photos | Incomplete empty/busy state | Helpful import/filter states, selection-aware details and mutation controls | `control_center/presentation/views/studio_view.py` | Behavioral |
+| U28 | P1 | Compact Brief review / Context | Review preview and context editor extend below their parent at 1000×680 | New review actions and persistent guidance increase vertical minimums | Combine secondary review actions, remove duplicate review copy, adapt context editor minimum | `brief_planning.py`; `brief_to_cut_view.py` | Structural |
+| U29 | P2 | Live job control | Active-job count changes label faster than the status bar reallocates its width | Dynamic label retains previous allocation during first busy frame | Size activity control to current label immediately | `presentation/application_window/main_window.py` | Structural |
+| U30 | P1 | Isolated desktop startup | Explicit application home cannot start without an OS profile | New vault adapter resolves `Path.home()` at module import | Defer default-home expansion until an unconfigured vault is requested; preserve normal location | `media_library/infrastructure/vault_store.py` | Architectural |
+| U31 | P2 | Processing reference | Opportunity Engine dependency list differs from actual backend imports | Recent backend integrations were not reflected in the static reference | Declare the existing Content Intelligence and Motion Graphics contract dependencies | `control_center/application/catalogue.py` | Structural |
+
+Retain existing project workflow, native shell and shared tokens. Workspaces is already
+hidden; preserve its database and CLI compatibility. External engine quality is outside UI proof.
+
 Date: 2026-11-13. Scope: the existing native Qt desktop and its real production workflow.
 
 ## Evidence and method

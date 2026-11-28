@@ -1,5 +1,54 @@
 # Brief Planning redesign
 
+## Correct entry from project state — 2026-11-21
+
+Home and Projects invalidate their cached next step when refreshing. If a brief was saved
+elsewhere, continuing now waits for the fresh projection instead of reopening the old empty
+brief step. Enter/double-click while an overview loads retains the actual chosen project;
+leaving the catalogue cancels that navigation intent. Cancelled loading gives a retry instruction.
+The saved brief and downstream production contracts remain unchanged.
+
+## Deeper workflow corrections — 2026-11-20
+
+A saved brief now opens a manual Script editor even before generated content exists. Its
+placeholder demonstrates the existing scene/ANMOD format. Writing or pasting a script and
+saving it uses the same production workflow and downstream planning as generated scripts;
+AI generation is not a prerequisite.
+
+Importing another brief replaces the document in one native undo block. Ctrl+Z restores the
+previous idea, while the optional creative direction remains intact. Import feedback explains
+this recovery. Facts/Technology fields freeze during background operations so rejected busy
+saves cannot silently erase edits. Material picker and folder drop share one readiness/draft
+guard; the drop target explains why import is unavailable.
+
+Saved changes and live script edits invalidate older lint results. If the project operation is
+still running, the latest report request is queued and applied afterward. The report follows
+the actual preserved editor text, including unsaved text, rather than a delayed older snapshot.
+Regression tests exercise manual writing, import undo/redo, disabled inline fields, blocked
+folder drops and out-of-order report completion.
+
+## Follow-up implementation — 2026-11-19
+
+The existing three-step native workflow remains: required source idea, optional creative
+direction, then review and save. Project settings and source evidence already flow through
+the canonical production-project contracts; another questionnaire or storage model would
+duplicate them.
+
+Review now provides direct **Videoidee bearbeiten** and **Kreative Richtung bearbeiten**
+actions. Either opens its section without clearing the other draft. Export lives in the
+saved review region, leaving primary navigation uncluttered. While saving, editing/import
+controls are unavailable and the review explicitly says the brief is being saved and
+evaluated. Completion opens actual extracted evidence; the next action remains risk review.
+
+Unexpected failure and cancellation now produce local recovery feedback. Drafts remain
+visible, and stage guidance no longer disappears on an idle project. No new workflow state
+is invented: saved/draft/busy are presentation projections of the existing backend operation.
+Existing downstream invalidation, deterministic extraction and optional AI policy still apply.
+
+Implementation: `brief_planning.py`, `brief_to_cut_view.py`, and
+`brief_to_cut_viewmodel.py` under `control_center/presentation`. Regression coverage includes
+section editing, save feedback, local failure/cancellation, draft retention and downstream gates.
+
 ## Actual data and integration
 
 Brief Planning belongs to `control_center`'s production workspace. The authoritative production

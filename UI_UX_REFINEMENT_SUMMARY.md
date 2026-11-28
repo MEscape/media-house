@@ -1,5 +1,163 @@
 # UI/UX refinement summary
 
+## Stress and navigation refinement — 2026-11-21
+
+Twelve further issues were reproduced and fixed. This pass focuses on real state, unusual
+content, keyboard operation and recovery rather than another styling change.
+
+- Home/Projects discards stale next-step actions as soon as refresh starts. Activating an item
+  waits for its fresh overview, opens the actual chosen project once, and expires when the
+  user leaves the page. Cancellation offers a local retry instruction.
+- Long project titles and clients fit the list, overview and sidebar. List title/subtitle elide
+  independently, while tooltips and accessible names retain complete identities. New-project
+  processing freezes all submitted inputs, including optional fields.
+- Search Enter restores the destination's remembered usable focus, or its first native tab stop.
+  Pages without focusable content return focus to named navigation.
+- Jobs distinguishes a rejected application result from a successfully executed callable.
+  Safe failure reasons persist after leaving the feature page. The panel follows new work
+  while already following the latest task, preserves deliberate older selection, and reveals
+  the selected task when reopened after hidden work.
+- Media Library restores selection by stable asset ID after refresh/reordering and clears it
+  when filtering removes the asset. Lists elide long names; metadata wraps complete unbroken
+  identifiers in selectable plain-text documents inside one outer details scroll area.
+
+The component refinements remain native Qt: a style-aware project-context button, a two-line
+project delegate, bounded identity labels, and content-sized read-only metadata documents.
+Existing tokens, layouts, Media Library storage, feature contracts and backend operations remain.
+No module, production data, schema or original media was removed.
+
+### Evidence for this pass
+
+- Broader regression suite: **529 passed**. The focused final project, job, navigation and media
+  checks passed **52 tests**, including the new late-navigation and cancellation cases.
+- **385 architecture tests passed** in the complete final run.
+- Native capture matrix: **420 general captures + 43 stress captures + 19 stress captures at 150%**.
+  Final reports contain zero geometry candidates or unexpected window expansion. Both themes
+  cover the five specified dimensions; scaled stress uses the minimum and 1440×900.
+- Stress data: real persisted project names over 300 characters, a 101-image real imported
+  catalogue and valid 247-character Media Library display names. Temporary application/vault
+  homes and synthetic images protect existing data.
+- The existing architecture guard misclassified `collections` and `pathlib` as third-party
+  dependencies after unrelated backend additions. It now uses Python's standard-library list;
+  the complete affected boundary suite passed **8 tests**. No backend change was made for this.
+- Scoped Ruff, formatting and strict mypy checks cover the modified presentation sources.
+  All 115 local documentation links resolve.
+
+Updated [audit](UI_UX_REFINEMENT_AUDIT.md), [research](UI_UX_RESEARCH_AND_DESIGN_PRINCIPLES.md),
+[module decisions](PRODUCT_MODULE_SIMPLIFICATION.md), [Brief Planning](BRIEF_PLANNING_REDESIGN.md)
+and [screenshots](docs/ui-refinement/README.md) document the implementation and evidence.
+
+Limits remain explicit: offscreen captures exercise real native widgets, not physical-monitor
+rendering, OS file pickers, assistive-technology certification or external AI/Resolve engines.
+Automated geometry and sampled visual inspection do not prove every possible data or platform state.
+
+## Deeper refinement — 2026-11-20
+
+This pass fixes sixteen reproduced interaction/state problems beyond the previous visual work.
+
+- Manual script entry works immediately after saving a brief. Brief import is undoable, busy
+  inline fields cannot lose edits, folder drops obey the same prerequisites as the picker, and
+  delayed lint cannot replace the report for current text.
+- Failed thumbnail operations preserve undo/redo and source provenance. New generations clear
+  obsolete rounds only after success. Stale canvas timers cannot start another render. Explicit
+  adjustment disclosure prevents selection from resizing the canvas during a drag.
+- Thumbnail feedback and output actions stay visible above scrolling content. Compare opens
+  the actual concepts. Completed quality checks clearly distinguish a passed gate from needed
+  changes. Fine-tune controls freeze during processing.
+- Approved faces become usable immediately. Reaction drafts survive busy states, approval,
+  filtering and catalogue refresh; close warns before discarding unsaved details. Preset names
+  survive failed saves. Reference readings follow the selected/imported asset and Apply requires
+  a matching successful read.
+- Asset Library retains partial failure details, ignores stale reads, snapshots submitted inputs,
+  prevents duplicate writes, reports cancellation and retains recommendations not actually saved.
+- Review feedback belongs to its session, including selected section. Late acknowledgements clear
+  only the originally submitted draft; other drafts survive. Failed sends remain recoverable,
+  and close guards include drafts in cached sessions.
+
+The [audit](UI_UX_REFINEMENT_AUDIT.md) records causes, files and classifications. The
+[screenshot gallery](docs/ui-refinement/README.md) contains current native captures. Existing
+media, databases, module contracts, themes and job infrastructure remain in place. Temporary
+project/vault homes and synthetic media isolate visual validation from production data.
+
+### Completed validation for the deeper pass
+
+- **385 architecture tests passed.**
+- **515 presentation, application, production-project, thumbnail and lifecycle regression tests
+  passed** (900 tests across these two non-overlapping suites).
+- Final focused thumbnail/review checks passed 47 tests; brief checks passed 28 tests, followed
+  by 20 brief-refinement checks after preserving import cursor position.
+- Ruff lint, formatting, scoped strict mypy (nine affected source files) and scoped
+  `git diff --check` passed.
+- **420 full-matrix captures and 96 captures at 150% software scaling** report zero window-size
+  mismatches, horizontal page overflow, compressed controls, clipped-label candidates,
+  compressed editors or controls extending outside their parent. Representative repaired
+  screens were also inspected visually; this does not claim manual review of every pixel.
+
+```powershell
+uv run pytest tests/architecture -q
+uv run pytest tests/presentation tests/unit/control_center tests/unit/production_project tests/unit/thumbnail_design tests/unit/media_library/test_vault_paths.py tests/integration/test_application_lifecycle.py tests/integration/thumbnail_design -q
+uv run python scripts/audit_studio.py --output docs/ui-refinement/deep-after
+uv run python scripts/audit_studio.py --quick --scale-factor 1.5 --output docs/ui-refinement/deep-dpi150
+```
+
+The full visual matrix covers 1000x680, 1280x720, 1440x900, 1920x1080 and 2560x1440 in both
+themes. Reports are linked from the gallery. Physical monitor scaling, assistive technology,
+OS file pickers, external AI/ASR/Resolve execution and final real-footage quality remain outside
+this validation. Draft retention is within the cached application session, with close warnings
+for the editors covered here; no restart autosave system was introduced.
+
+## Follow-up implementation — 2026-11-19
+
+The follow-up prioritizes the actual Thumbnail Studio, feedback and compact-layout regressions
+that appeared after the earlier redesign. Python/PySide6, existing production contracts,
+processing integrations, cached assets and original media remain in place.
+
+- Thumbnail Studio uses a canvas and one tabbed inspector instead of three competing fixed
+  columns. Generation stays beside the inputs; export stays with the result. Empty states explain
+  the sequence. Improvement and review tools appear after a design exists; advanced adjustments
+  remain in named disclosures. Layer actions appear with selection, and keyboard concept selection
+  updates the canvas. Project title and recording context are reused without overwriting drafts.
+- Creation checks the required title and available source before starting. Configured automatic
+  backgrounds and existing cached plates preserve title-only creation. Background tasks initialize
+  honest indeterminate progress and show separate wrapped messages. Errors and cancellation remain
+  local; cancellation explains that previously completed assets may already exist.
+- Brief review supports direct section editing and a compact secondary toolbar. Saving identifies
+  the operation, preserves drafts and prevents editing/import races. Idle projects retain stage
+  guidance; unexpected failures and cancellation provide local recovery feedback.
+- Asset Library separates the collection and project-folder recommendations into native tabs.
+  Search/import actions have space, secondary filters use another row, and selection/loading/empty
+  states explain available actions. The existing index and Media Library integration are retained.
+- Review and delivery reject stale asynchronous selection results, serialize mutations, preserve
+  drafts when browsing during work and invalidate stale export confirmations. Write actions become
+  unavailable while processing; recording/session navigation remains available.
+- Compact context editors, review previews and the live job control now fit their actual parents.
+  Default vault location expansion is deferred until requested, so an explicitly isolated desktop
+  can start without an OS user profile. The normal existing vault location is unchanged.
+- Workspaces was already hidden; its database, contracts and CLI remain. No schema or production
+  data was removed. The processing reference now includes Opportunity Engine's existing additional
+  contract dependencies.
+
+The [audit](UI_UX_REFINEMENT_AUDIT.md), [research](UI_UX_RESEARCH_AND_DESIGN_PRINCIPLES.md),
+[module decisions](PRODUCT_MODULE_SIMPLIFICATION.md), and
+[Brief architecture](BRIEF_PLANNING_REDESIGN.md) contain the rationale and implementation files.
+The [current screenshot gallery](docs/ui-refinement/README.md) links the native captures and
+machine-readable geometry reports. All new behavior uses the existing component roles, spacing
+scale, slate/teal themes, native focus states and job runner; no web stack or dependency was added.
+
+### Validation boundaries
+
+The native audit exercises real temporary project storage, brief extraction, deterministic script
+and material planning, missing-requirement gates, expected failures, navigation during import,
+local thumbnail rendering and measured thumbnail review. Regression tests also cover delayed
+review responses, duplicate submission, preserved drafts and the existing downstream backend
+contracts. The synthetic thumbnail fixture proves UI integration, not visual model quality.
+
+External AI/ASR/Resolve execution, final real-footage output quality, physical multi-monitor DPI,
+native file pickers, screen-reader behavior and real-user comprehension are not certified here.
+Shorts and specialist modules retain the existing desktop-flow limitations recorded below.
+
+## Earlier refinement record — 2026-11-13–14
+
 Implementation: 2026-11-13–14. Native Python/PySide6 Widgets; existing backend and production data preserved.
 
 ## Delivered behavior
