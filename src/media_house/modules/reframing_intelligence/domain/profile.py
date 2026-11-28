@@ -172,6 +172,22 @@ PROFILES: Final[dict[str, ReframingProfile]] = {
             emphasis=Emphasis(push_in=True),
         ),
         _p(
+            "shorts_talking_head",
+            "A speaker filmed wide, cut into a vertical Short: the face holds the middle of the "
+            "frame (a small dead zone, a window per few seconds), no push-in of its own (the "
+            "edit punches in).",
+            composition=Composition(headroom=0.1, margin=0.02),
+            motion=Motion(
+                dead_zone=0.03,
+                max_speed=0.5,
+                min_dwell=1.0,
+                smoothing=0.6,
+                key_tolerance=0.004,
+                min_change=0.01,
+            ),
+            quality=Quality(upscale_ok=1.5, upscale_max=2.4),
+        ),
+        _p(
             "interview_podcast",
             "Several speakers stay in the picture; room is left in the direction they look.",
             composition=Composition(lead_room=True),

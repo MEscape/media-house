@@ -10,8 +10,10 @@ it cannot protect them (``not_tracked``), it does not guess a box.
 
 import re
 from bisect import bisect_left
+from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
+from itertools import pairwise
 
 from media_house.modules.reframing_intelligence.domain.facts import (
     ElementTrack,
@@ -156,7 +158,10 @@ def select(
     motion = profile.motion
     start, end = float(shot.start), float(shot.end)
     series = [Series.of(t, shot, motion.min_confidence) for t in shot.tracks if t.kind != "face"]
-    faces = [Series.of(t, shot, motion.min_confidence) for t in shot.tracks if t.kind == "face"]
+    faces = [
+        Series.of(t, shot, motion.min_confidence)
+        for t in merged_faces([t for t in shot.tracks if t.kind == "face"])
+    ]
     series = [s for s in series if s.times]
     faces = [s for s in faces if s.times]
 
@@ -252,6 +257,28 @@ def select(
     if primary is not None and primary.series.track.kind == "person":
         face = _face_inside(primary.series, faces)
     return Selection(tuple(chosen), primary, face, tuple(unprotected))
+
+
+def merged_faces(tracks: Sequence[ElementTrack]) -> list[ElementTrack]:
+    """Face tracks that never overlap in time are one face that was lost and found again (a
+    detector misses a head turned down), so they are one track; faces that coexist stay apart.
+    Following only the longest piece would leave the window holding where the rest was."""
+    ordered = sorted((t for t in tracks if t.samples), key=lambda t: t.samples[0].t)
+    for a, b in pairwise(ordered):
+        if b.samples[0].t <= a.samples[-1].t:
+            return list(tracks)  # two faces at once: not one speaker lost and found again
+    if len(ordered) < 2:
+        return list(tracks)
+    first = ordered[0]
+    return [
+        ElementTrack(
+            track_id=first.track_id,
+            kind=first.kind,
+            label=first.label,
+            samples=tuple(s for t in ordered for s in t.samples),
+            cluster=first.cluster,
+        )
+    ]
 
 
 def _face_inside(person: Series, faces: list[Series]) -> Series | None:

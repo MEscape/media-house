@@ -355,3 +355,22 @@ def test_the_same_facts_give_the_same_plan() -> None:
     track = walk("p", (0.10, 0.2, 0.25, 0.9), (0.55, 0.2, 0.70, 0.9), end=6)
 
     assert plan(shot(end=6, tracks=(track,))) == plan(shot(end=6, tracks=(track,)))
+
+
+def test_face_tracks_that_never_overlap_are_one_speaker_found_again() -> None:
+    from fractions import Fraction
+
+    from media_house.modules.reframing_intelligence.domain.elements import merged_faces
+    from media_house.modules.reframing_intelligence.domain.facts import ElementTrack, Sample
+    from media_house.modules.reframing_intelligence.domain.geometry import Box
+
+    def track(name: str, times: list[int]) -> ElementTrack:
+        box = Box(0.4, 0.2, 0.5, 0.4)
+        return ElementTrack(
+            name, "face", "face", tuple(Sample(Fraction(t), box, 0.9) for t in times)
+        )
+
+    one = merged_faces([track("a", [1, 2, 3]), track("b", [10, 11]), track("c", [20])])
+    assert len(one) == 1 and [float(s.t) for s in one[0].samples] == [1, 2, 3, 10, 11, 20]
+    two = merged_faces([track("a", [1, 2, 3]), track("b", [2, 4])])
+    assert len(two) == 2  # they coexist: two people
