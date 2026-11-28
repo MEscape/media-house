@@ -177,6 +177,10 @@ _KEY_HEADERS = ("schlüssel", "key", "schluessel")
 _VALUE_CELL = re.compile(r"^\s*(ca\.\s*|≈\s*|~\s*)?[\d.,]+\s*[^\W\d]{0,8}\.?\s*€?\s*$")
 
 
+#: A product table cell that holds a value starts with it ("ca. 80 s (Etikett ...)", "498 g").
+_LEADING_VALUE = re.compile(r"^\s*(?:ca\.?|≈|~|rund|bis|je)?\s*[\d]", re.IGNORECASE)
+
+
 def _key_value_facts(rows: list[list[str]]) -> list[Fact]:
     """A key/value table (``| shots_plasma-pulse | 100 Schuss | S. 2 | nein |``): the product of a
     slug is the value of its ``product_<slug>`` row; only the value column holds facts."""
@@ -236,6 +240,8 @@ def parse_facts(text: str) -> tuple[Fact, ...]:
         row_label = cells[0]
         two_d = len(header) > 2
         for col, cell in zip(header[1:], cells[1:], strict=False):
+            if two_d and not _LEADING_VALUE.match(cell):
+                continue  # prose ("kein Vorbild gefunden ... Seite 2026") is no value of the column
             for m in extract_mentions(cell.split()):
                 if m.unit in ("date", "time"):
                     continue
@@ -249,6 +255,8 @@ def parse_facts(text: str) -> tuple[Fact, ...]:
                         attribute=col if two_d else row_label,
                     )
                 )
+                if two_d:
+                    break  # a cell holds ONE value; later figures are its notes ("80 s (... 80m)")
     facts += _key_value_facts(kv_rows)
     return tuple(facts)
 

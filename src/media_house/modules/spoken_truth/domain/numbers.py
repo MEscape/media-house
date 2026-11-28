@@ -204,9 +204,20 @@ def extract_mentions(tokens: Sequence[str]) -> list[Mention]:
         m_date = _DATE.match(raw)
         if m_date and 1 <= int(m_date[2]) <= 12 and 1 <= int(m_date[1]) <= 31:
             val = Decimal(int(m_date[1])) + Decimal(int(m_date[2])) / 100
-            out.append(Mention(i, i + 1, val, "date", raw))
-            i += 1
-            continue
+            after = fold(tokens[i + 1]) if i + 1 < n else ""
+            before = fold(tokens[i - 1]) if i else ""
+            if after == "uhr" or (before == "um" and not raw.endswith(".")):
+                # a recogniser writes "1:11 Uhr" as "1.11 Uhr": a time of day, not the 1st of November
+                used = 2 if after == "uhr" else 1
+                out.append(Mention(i, i + used, val, "time", " ".join(tokens[i : i + used])))
+                i += used
+                continue
+            if after in _UNIT_WORDS:
+                pass  # "20.09 Euro": a price written with a point, handled as a plain number below
+            else:
+                out.append(Mention(i, i + 1, val, "date", raw))
+                i += 1
+                continue
         d = parse_digits(raw)
         if d is not None:
             # "22. November"
