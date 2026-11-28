@@ -1,0 +1,68 @@
+[
+  {
+    "concept_id": "llm-1",
+    "logline": "Ein 500-Euro-Warenkorb wird live zum Silvester-Feuerwerk-Plan: Budget-Counter runter, Rabattcode rein, Restbetrag 5,73 Euro – meine Freunde, so baut man die Show.",
+    "hook": "Fünfhundert Euro, siebenunddreißig Packungen, ein Klick – reicht das für die komplette Silvester-Show?",
+    "red_thread": "Budget-Counter als roter Faden: Start bei {{fact:figure_gesamtbetrag-inkl-steuern}} Euro brutto. Große Posten zuerst: Albert Candy Mountain ({{fact:price_albert-candy-mountain}} Euro netto) und Funke Superböller Tiger Bomb ({{fact:price_funke-superboeller-2-tiger-bomb-schinken}} Euro netto) fressen fast ein Drittel. Dann Kategorie für Kategorie runterrechnen: Mittlere Batterien, Minis, Raketen, Effekte, Zubehör. Rabattcode 5MESCYT ({{fact:figure_rabattcode-5mescyt}} Euro) als Rettung. Am Ende stehen {{fact:figure_offener-betrag}} Euro offen – fast geschenkt.",
+    "retention": [
+      "Sichtbarer Budget-Balken oben im Bild, der bei jedem Artikel runtertickt",
+      "Entscheidungs-Frage bei jedem Block: \"Passt das noch rein?\" – Zuschauer mitraten lassen",
+      "Rabattcode-Moment als eigener Beat: Code nennen, einblenden, Netto-Zwischensumme {{fact:figure_zwischensumme-netto}} Euro zeigen"
+    ],
+    "callback": "Der offene Betrag von {{fact:figure_offener-betrag}} Euro entspricht fast genau dem Preis für zwölf Schuss aus den Albert-Mini-Batterien ({{fact:figure_preis-pro-schuss-albert-mini-batterien}} Euro pro Schuss) – quasi eine Mini-Batterie gratis durch den Code.",
+    "why_you": "Deine Zuschauer kommen wegen Preisvergleich und klarem Urteil. Der Budget-Counter liefert genau das: transparente Rechnung, harte Zahlen, kein Gelaber. Passt zu \"Was geht ab Pyros\" – direkt in die Vollen.",
+    "evidence": [
+      "video:9etWVDZnyOs",
+      "rule:seed.hook.first_five_seconds"
+    ],
+    "titles": [
+      "500 € Feuerwerk-Warenkorb: 37 Packungen, 365+ Schuss – reicht das?",
+      "Ich kaufe die komplette Silvester-Show für 500 € (Budget-Counter)",
+      "Feuerwerk-Haul: 29 Artikel, 1 Code, 5,73 € Rest – der Rechen-Check"
+    ]
+  },
+  {
+    "concept_id": "llm-2",
+    "logline": "Der Warenkorb ist die Setlist für Silvester: Opener Böller, Buildup Minis, Main Act Mittlere Batterien, Finale Candy Mountain – meine Freunde, so plant man die Show.",
+    "hook": "Ein Verbund mit hundert Schuss als Finale, achtzig Böller als Opener – meine Freunde, das ist der Fahrplan für Silvester.",
+    "red_thread": "Show-Dramaturgie als roter Faden: Fünf Akte. Akt 1 Opener: Funke Superböller Tiger Bomb ({{fact:shots_funke-superboeller-2-tiger-bomb-schinken}} Böller) plus Funke Blauer Berber, Honey Badger, Argento Titanball. Akt 2 Buildup: Albert Mini-Batterien ({{fact:figure_preis-pro-mini-batterie}} Euro je Packung, {{fact:figure_preis-pro-schuss-albert-mini-batterien}} Euro pro Schuss) – Masse für wenig Geld. Akt 3 Main Act: Zehn Mittlere Batterien von Argento Nobile bis Blackboxx Nexus ({{fact:shots_blackboxx-nexus}} Schuss), hier Preis-pro-Schuss-Check: Candy Mountain {{fact:figure_preis-pro-schuss-candy-mountain}} Euro vs. Hysteria {{fact:figure_preis-pro-schuss-hysteria}} Euro. Akt 4 Spezialeffekte: Pyrodrohne, Schrreckschrauben, Rauchbombe Pink. Akt 5 Finale: Albert Candy Mountain ({{fact:shots_albert-candy-mountain}} Schuss, {{fact:price_albert-candy-mountain}} Euro). Lücken bei Harlekin, Orchid, Hysteria, Medusa, Rauchbombe, Tape Match: Daten fehlen, sag ich einmal vorne.",
+    "retention": [
+      "Akt-Zähler 1 bis 5 – Zuschauer weiß immer: Wo sind wir in der Show?",
+      "\"Geheimtipp oder Falle\"-Verdikt bei jeder Mittleren Batterie: {MEIN_URTEIL}",
+      "Einmalig früh: \"Bei sechs Artikeln fehlen Schusszahlen und Preise im Shop – ich rate nicht, ich sag's euch\""
+    ],
+    "callback": "Am Ende der Bestellung: \"Der Warenkorb steht, der Plan steht – jetzt fehlt nur noch das Streichholz an Silvester. Teil 2: Abholung in Grevenbroich.\"",
+    "why_you": "Du verkaufst keine Liste, du verkaufst die Vorfreude auf die Show. Deine Sprache (\"Opener\", \"Finale\") trifft genau den Nerv der Silvester-Planer. Kein Schreibdeutsch, pure Pyro-Logik.",
+    "evidence": [
+      "video:t_BTkcPy5sw",
+      "rule:seed.never.unsupported_superlatives"
+    ],
+    "titles": [
+      "Der perfekte Silvester-Fahrplan: 5 Akte, 29 Artikel, 1 Finale",
+      "Ich plane eure Silvester-Show: Vom Böller-Opener zum Candy-Mountain-Finale",
+      "Feuerwerk-Setlist für 500 €: Welche Batterie spielt welche Rolle?"
+    ]
+  },
+  {
+    "concept_id": "llm-3",
+    "logline": "Value-Detektiv im Pyro-Store: Mini-Batterien für 47 Cent pro Schuss gegen Premium-Hysteria für 1,29 Euro – meine Freunde, hier seht ihr, wo der Euro knallt.",
+    "hook": "Null Komma siebenundvierzig Euro pro Schuss bei den Minis, aber eins Komma neunundzwanzig bei Hysteria – lohnt sich der Aufpreis oder zahlt ihr nur den Namen?",
+    "red_thread": "Preis-pro-Schuss-Ermittlung als roter Faden. Drei Wert-Klassen: Value-Kings (Albert Minis {{fact:figure_preis-pro-schuss-albert-mini-batterien}} Euro, Candy Mountain {{fact:figure_preis-pro-schuss-candy-mountain}} Euro), Show-Kings (Mittlere Batterien 10-15 Schuss, Preise prüfen), Risiko-Zone (Hysteria {{fact:figure_preis-pro-schuss-hysteria}} Euro, Medusa, Veronica). Vergleich: Zwei Artikel (Candy Mountain + Superböller) kosten {{fact:figure_kosten-fuer-candy-mountain-und-superboeller}} Euro – ein Drittel des Budgets für Finale und Opener. Rabattcode 5MESCYT ({{fact:figure_rabattprozentsatz}} Prozent) zieht {{fact:figure_rabattcode-5mescyt}} Euro ab. Netto-Zwischensumme {{fact:figure_zwischensumme-netto}} Euro, plus {{fact:figure_ust-prozentsatz}} Prozent Steuer = {{fact:figure_gesamtbetrag-inkl-steuern}} Euro. Guthaben {{fact:figure_guthaben}} Euro verrechnet, Rest {{fact:figure_offener_betrag}} Euro. Werbekennzeichnung: {WERBEKENNZEICHNUNG}.",
+    "retention": [
+      "Value-Ampel (Grün/Gelb/Rot) bei jeder Kategorie: Mini-Batterien Grün, Hysteria Rot",
+      "\"Geheimtipp oder Falle\"-Box pro Artikel: {GEHEIMTIPP_ODER_FALLE}",
+      "Netto-Brutto-Falle aufdecken: \"Shop zeigt Netto, ihr zahlt Brutto – rechnet {{fact:figure_ust-prozentsatz}} Prozent drauf\""
+    ],
+    "callback": "Der Restbetrag {{fact:figure_offener_betrag}} Euro kauft euch rechnerisch noch {{fact:figure_preis-pro-mini-batterie}} Euro eine Mini-Batterie – der Code 5MESCYT hat sich also gelohnt. Code in Beschreibung und gepinntem Kommentar.",
+    "why_you": "Deine Zielgruppe vergleicht vor dem Kauf. Du lieferst den harten Vergleich: Cent-genau, ohne Superlative. \"Unter diesen Artikeln\" – nicht \"das Beste ever\". Das ist dein Markenzeichen.",
+    "evidence": [
+      "rule:seed.never.unsupported_superlatives",
+      "rule:seed.voice.spoken_short"
+    ],
+    "titles": [
+      "Preis-pro-Schuss-Check: 500 € Feuerwerk – wo lohnt sich der Euro?",
+      "Mini vs. Premium: 37 Packungen, 365 Schuss – Value-Detektiv deckt auf",
+      "Feuerwerk-Kaufberatung: 29 Artikel, harte Cent-Rechnung, 1 Code"
+    ]
+  }
+]

@@ -1,0 +1,143 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "beantwortet Was geht ab Pyros, reichen 500 Euro für siebenunddreißig Packungen Feuerwerk?",
+   "function": "hook",
+   "graphics": "Warenkorb-Ansicht auf dem Bildschirm, Budget-Balken oben",
+   "spoken": [
+    "Fünfhundert Euro, siebenunddreißig Packungen, ein Klick.",
+    "Reicht das für die komplette Silvester-Show?",
+    "Was geht ab Pyros.",
+    "Wir starten den Budget-Counter bei {{fact:figure_gesamtbetrag-inkl-steuern}} Euro brutto."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Kontext",
+   "intent": "beantwortet Wie viel Budget steht nach Abzug aller Posten wirklich bereit?",
+   "function": "context",
+   "graphics": "Rechnungsübersicht mit Guthaben und Steuern",
+   "spoken": [
+    "Wir starten mit einem Guthaben von {{fact:figure_guthaben}} Euro.",
+    "Der Verkauf an Privatpersonen läuft vom {{fact:campaign_window}}.",
+    "Wir steuern auf die Gesamtrechnung zu."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Albert Candy Mountain",
+   "intent": "beantwortet Was liefert der Albert Candy Mountain Verbund für 84,00 Euro netto?",
+   "function": "product",
+   "graphics": "Produktseite Albert Candy Mountain mit Schusszahl und Preis",
+   "spoken": [
+    "Der Albert Candy Mountain bringt {{fact:shots_albert-candy-mountain}}.",
+    "Dieser Verbund verschlingt direkt {{fact:price_albert-candy-mountain}} netto.",
+    "Passt das noch rein?"
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Funke Superböller 2 Tiger Bomb",
+   "intent": "beantwortet Wie viele Böller stecken im Funke Superböller 2 Tiger Bomb Schinken für 62,98 Euro netto?",
+   "function": "product",
+   "graphics": "Produktseite Funke Superböller 2 Tiger Bomb Schinken",
+   "spoken": [
+    "Der Funke Superböller 2 Tiger Bomb Schinken liefert {{fact:shots_funke-superboeller-2-tiger-bomb-schinken}}.",
+    "Das kostet {{fact:price_funke-superboeller-2-tiger-bomb-schinken}} netto.",
+    "Zwei dicke Brocken sind weg."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Mittlere Batterien und Böller",
+   "intent": "beantwortet Hält die Batterie-Mitte im Schnelldurchlauf dem Budget stand?",
+   "function": "comparison",
+   "graphics": "Warenkorb scrollt über Funke Honey Badger, Blauer Berber, Titanball und mittlere Batterien",
+    "spoken": [
+    "Der Funke Honey Badger bringt {{fact:shots_funke-honey-badger-5er}}.",
+    "Der Funke Blauer Berber liefert {{fact:shots_funke-blauer-berber-20er}}.",
+    "Dazu kommen {{fact:quantity_argento-titanball-gross-3er}} Argento Titanball groß.",
+    "Die Argento Nobile hat {{fact:shots_argento-nobile}}.",
+    "Smaragd, Agathia und Mephisto stehen jeweils doppelt im Korb."
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Weitere Batterien und Zubehör",
+   "intent": "beantwortet Welche Artikel laufen heute ohne Zusatzdaten im Schnelldurchlauf?",
+   "function": "product",
+   "graphics": "Schneller Schwenk über Argento Harlekin, Orchid, Hysteria, Medusa, Rauchbombe und Tape Match",
+   "spoken": [
+    "Argento Harlekin, Orchid und Hysteria wandern in den Korb.",
+    "Medusa und die Argento Rauchbombe Pink sorgen für Farbe.",
+    "Zwei Packungen Blackboxx Tape Match sichern die Verbindung."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Raketen und Effekte",
+   "intent": "beantwortet Was bringen die restlichen Raketen und Effekte in den Korb?",
+   "function": "comparison",
+   "graphics": "Übersicht von Veronica, Cosmic Chicken, Nexus, Shellrockets, Pyrodrohne, Schrreckschrauben, Crackling Beam und Tweet Tweet Boom!",
+   "spoken": [
+    "Veronica bringt {{fact:shots_veronica}}.",
+    "Albert Cosmic Chicken liefert {{fact:shots_albert-cosmic-chicken}}.",
+    "Blackboxx Nexus schießt {{fact:shots_blackboxx-nexus}}.",
+    "Argento Shellrockets bieten {{fact:shots_argento-shellrockets-38-mm}}.",
+    "Blackboxx Pyrodrohne liefert {{fact:shots_blackboxx-pyrodrohne-4er}}.",
+    "Pyroland Schrreckschrauben bringen {{fact:shots_pyroland-schrreckschrauben-5er}}.",
+    "Pyroland Crackling Beam hat {{fact:shots_pyroland-crackling-beam-3er}}.",
+    "Lesli Tweet Tweet Boom! bringt {{fact:shots_lesli-tweet-tweet-boom-2er}}."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Rabattcode",
+   "intent": "beantwortet Was rettet die Netto-Artikelsumme vor dem finalen Absturz?",
+   "function": "pick",
+   "graphics": "Checkout-Fenster mit Eingabe des Rabattcodes 5MESCYT",
+   "spoken": [
+    "Jetzt greift der Rabattcode 5MESCYT.",
+    "Er zieht {{fact:figure_rabattcode-5mescyt}} ab.",
+    "Die Zwischensumme netto liegt bei {{fact:figure_zwischensumme-netto}}."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Rechnung",
+   "intent": "beantwortet Wie hoch fällt der offene Betrag nach allen Steuern aus?",
+   "function": "callback",
+   "graphics": "Rechnungsdetails mit USt und offenem Betrag",
+   "spoken": [
+    "Plus {{fact:figure_ust}} Umsatzsteuer.",
+    "Nach dem Guthaben bleiben genau {{fact:figure_offener-betrag}} offen."
+   ]
+  },
+  {
+   "scene_id": "S10",
+   "title": "Vergleich",
+   "intent": "beantwortet Was lernen wir aus zwölf Schuss und dem perfekten Warenkorb?",
+   "function": "cta",
+   "graphics": "Warenkorb-Summe im Vergleich zu Mini-Batterien",
+   "spoken": [
+    "Der offene Betrag entspricht fast genau zwölf Schuss aus den Albert-Mini-Batterien.",
+    "Fast geschenkt.",
+    "Checkt pyroteam-store.de und nutzt den Code 5MESCYT."
+   ]
+  },
+  {
+   "scene_id": "S11",
+   "title": "Outro",
+   "intent": "beantwortet Wie lautet die finale Parole für alle Pyros?",
+   "function": "outro",
+   "graphics": "Endscreen mit Shop-Hinweis",
+   "spoken": [
+    "Verkauf nur vom 29. bis 31.12.",
+    "Abgebrannt wird nur an Silvester und Neujahr.",
+    "abonnieren, liken und Schwarzpulver inhalieren"
+   ]
+  }
+ ]
+}

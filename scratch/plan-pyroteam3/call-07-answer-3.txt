@@ -1,0 +1,136 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "500 Euro, 37 Packungen – reicht das für die Silvester-Show?",
+   "intent": "Frage, ob das Budget reicht",
+   "function": "hook",
+   "graphics": "Budget-Counter oben, Gesamtbetrag 505,75 €, roter Balken tickt runter",
+   "spoken": [
+    "500 Euro, 37 Packungen, ein Klick – reicht das für die Silvester-Show?",
+    "Ich prüfe, ob das Budget bis zum letzten Euro bleibt.",
+    "Los geht's!"
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Wie viel Budget steht wirklich bereit?",
+   "intent": "Erkläre das verfügbare Budget",
+   "function": "context",
+   "graphics": "Guthaben 500,00 €, Gesamtrechnung 505,75 €, roter Balken sinkt",
+   "spoken": [
+    "Meine Freunde, wir starten mit 500,00 Euro Guthaben.",
+    "Die Rechnung kommt auf 505,75 Euro inklusive Steuern.",
+    "So läuft's."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Albert Candy Mountain – 100 Schuss für 84 € netto",
+   "intent": "Beschreibe das Produkt",
+   "function": "product",
+   "graphics": "Produktbild Albert Candy Mountain, Counter zeigt 100 Schuss, 84,00 € netto",
+   "spoken": [
+    "Albert Candy Mountain liefert 100 Schuss für 84,00 Euro netto.",
+    "Das sind reine Verbund-Böller, keine Schnickschnack‑Überraschungen und mehr.",
+    "Erster Brocken."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Funke Superböller 2 Tiger Bomb Schinken – 80 Böller",
+   "intent": "Beschreibe das Produkt",
+   "function": "product",
+   "graphics": "Produktbild Funke Superböller 2 Tiger Bomb Schinken, Counter zeigt 80 Böller, 62,98 € netto",
+   "spoken": [
+    "Funke Superböller 2 Tiger Bomb Schinken bringt 80 Böller für 62,98 Euro netto.",
+    "Passt das noch rein, wenn wir weiter zählen?",
+    "Vorsicht, weiter."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Mittlere Batterien – Schnelldurchlauf",
+   "intent": "Vergleiche Batterien",
+   "function": "comparison",
+   "graphics": "Liste mittlere Batterien, Counter sinkt, roter Balken",
+   "spoken": [
+    "Von Honey Badger bis Mephisto sinkt der Zwischenstand rasch.",
+    "Ein paar fehlen Daten, wir lassen keinen aus.",
+    "Spannung bleibt."
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Artikel ohne Zusatzdaten",
+   "intent": "Nenne Artikel ohne Einzelwerte",
+   "function": "product",
+   "graphics": "Produktbilder Harlekin, Orchid, Hysteria, Medusa, Pink-Rauchbombe, Blackboxx Tape Match, Counter läuft",
+   "spoken": [
+    "Harlekin Orchid Hysteria Medusa und die Pink-Rauchbombe fliegen mit.",
+    "Keine Einzelwerte, aber wir zählen jede Charge im Korb.",
+    "Keine Daten."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Restliche Raketen und Effekte",
+   "intent": "Beschreibe weitere Artikel",
+   "function": "comparison",
+   "graphics": "Produktbilder Veronica, Albert Cosmic Chicken, Blackboxx Nexus, Argento Shellrockets, Blackboxx Pyrodrohne, Pyroland, Lesli Tweet Tweet Boom, Counter",
+   "spoken": [
+    "Veronica Albert Cosmic Chicken Blackboxx Nexus und mehr bringen Schuss.",
+    "Kleine Effekte schlagen stark, überraschen das Publikum im Show.",
+    "Starke Effekte."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Rabattcode rettet die Summe",
+   "intent": "Zeige Rabattcode-Effekt",
+   "function": "pick",
+   "graphics": "Einblendung Rabattcode 5MESCYT, Netto-Zwischensumme 424,98 €, roter Balken",
+   "spoken": [
+    "Rabattcode 5MESCYT zieht 22,37 Euro vom Gesamtbetrag ab.",
+    "Zwischensumme netto liegt dann bei 424,98 Euro genau.",
+    "Gut gespart."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Offener Betrag – 5,73 Euro",
+   "intent": "Stelle den verbleibenden Betrag dar",
+   "function": "callback",
+   "graphics": "Gesamtbetrag 505,75 €, Guthaben 500,00 €, offener Betrag 5,73 €, roter Balken",
+   "spoken": [
+    "Nach Steuern und Guthaben bleiben 5,73 Euro noch offen.",
+    "Fast geschenkt, exakt zwölf Schuss Albert-Mini-Batterien wert und.",
+    "Stolz, fast geschenkt."
+   ]
+  },
+  {
+   "scene_id": "S10",
+   "title": "Was lernen wir aus zwölf Schuss?",
+   "intent": "Zusammenfassung der Lehre",
+   "function": "cta",
+   "graphics": "12 Schuss Albert-Mini-Batterien, roter Balken bei 5,73 €",
+   "spoken": [
+    "Die 5,73 Euro entsprechen exakt zwölf Schuss Albert-Mini-Batterien genau.",
+    "Fast gratis dank Rabattcode 5MESCYT immer für dich.",
+    "Gratis‑Schuss."
+   ]
+  },
+  {
+   "scene_id": "S11",
+   "title": "Parole für alle Pyros",
+   "intent": "Finale Parole",
+   "function": "outro",
+   "graphics": "Verkaufszeitraum 29.–31.12., Abbrand nur Silvester, roter Balken bei 5,73 €",
+   "spoken": [
+    "Verkauf nur vom 29. bis 31. Dezember, Abbrand nur Silvester.",
+    "Abonnieren, liken, Schwarzpulver inhalieren, jetzt für uns mit Pyro‑Power!",
+    "Pyro‑Power!"
+   ]
+  }
+ ]
+}

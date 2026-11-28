@@ -1,0 +1,180 @@
+{
+ "promise": "Fünfhundert Euro, siebenunddreißig Packungen, ein Klick – wir bauen aus diesem Warenkorb eine komplette Silvester-Show und prüfen jeden Posten.",
+ "stakes": "Wer jetzt wegklickt, verpasst, wie aus einem 500-Euro-Warenkorb durch den Rabattcode eine Punktlandung mit nur noch 5,73 Euro Restbetrag wird.",
+ "central_question": "Reicht der 500-Euro-Warenkorb für die perfekte Silvester-Show?",
+ "mechanic": "Ein sichtbarer Budget-Balken oben im Bild tickt bei jedem Artikel runter, gefolgt von der Entscheidungs-Frage: Passt das noch rein?",
+ "payoff": "Am Ende bleiben genau 5,73 Euro offen – fast geschenkt und exakt zwölf Schuss aus den Albert-Mini-Batterien wert.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Albert Candy Mountain",
+    "Funke Superböller 2 Tiger Bomb \"Schinken\""
+   ],
+   "question": "Was geht ab Pyros, reichen 500 Euro für siebenunddreißig Packungen Feuerwerk?",
+   "reveal": "Fünfhundert Euro, siebenunddreißig Packungen, ein Klick – wir starten den Budget-Counter bei 505,75 Euro brutto.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [
+    "L1: Hält der Warenkorb bis zum letzten Euro?"
+   ],
+   "closes": [],
+   "bridge": "Weil wir wissen wollen, wohin das Geld fließt, schauen wir auf die harten Regeln und das Startbudget."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [],
+   "question": "Wie viel Budget steht nach Abzug aller Posten wirklich bereit?",
+   "reveal": "Wir starten mit einem Guthaben von 500,00 Euro und steuern auf 505,75 Euro Gesamtrechnung zu.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [
+    "L2: Wann knallt es im neuen Jahr legal?"
+   ],
+   "closes": [],
+   "bridge": "Bevor wir zünden, kommen die zwei schwersten Brocken, die fast ein Drittel des Budgets fressen."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Albert Candy Mountain"
+   ],
+   "question": "Was liefert der Albert Candy Mountain Verbund für 84,00 Euro netto?",
+    "reveal": "Hundert Schuss reiner Verbund, der direkt 84,00 Euro netto verschlingt.",
+   "emotion": "staunen",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Der erste dicke Fisch schwimmt im Netz, aber direkt daneben wartet der nächste Preishammer."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Funke Superböller 2 Tiger Bomb \"Schinken\""
+   ],
+   "question": "Wie viele Böller stecken im Funke Superböller 2 Tiger Bomb Schinken für 62,98 Euro netto?",
+   "reveal": "Achtzig Böller in zwanzig Päckchen für 62,98 Euro netto – passt das noch rein?",
+   "emotion": "skepsis",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Die Giganten sind bezahlt, jetzt rollt die Welle der mittleren Batterien an."
+  },
+  {
+   "scene_id": "S05",
+   "function": "comparison",
+   "covers": [
+    "Funke Honey Badger 5er",
+    "Funke Blauer Berber 20er",
+    "Argento Titanball groß 3er",
+    "Argento Nobile",
+    "Smaragd",
+    "Agathia",
+    "Mephisto"
+   ],
+   "question": "Hält die Batterie-Mitte im Schnelldurchlauf dem Budget stand?",
+   "reveal": "Von Funke Honey Badger bis Mephisto schrumpft der Zwischenstand rasant.",
+   "emotion": "spannung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Ein paar Artikel bleiben ohne tiefere Daten, aber wir lassen keinen aus."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Argento Harlekin",
+    "Orchid",
+    "Hysteria",
+    "Medusa",
+    "Argento Rauchbombe Pink 38 mm",
+    "Blackboxx Tape Match 15 m"
+   ],
+   "question": "Welche Artikel laufen heute ohne Zusatzdaten im Schnelldurchlauf?",
+   "reveal": "Argento Harlekin, Orchid, Hysteria, Medusa, Argento Rauchbombe Pink und Blackboxx Tape Match haben keine separaten Einzeldaten im System, fliegen aber mit rein.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Der Korb füllt sich, jetzt kommen die dreizehn Schuss und der Nachschub."
+  },
+  {
+   "scene_id": "S07",
+   "function": "comparison",
+   "covers": [
+    "Veronica",
+    "Albert Cosmic Chicken",
+    "Blackboxx Nexus",
+    "Argento Shellrockets 38 mm",
+    "Blackboxx Pyrodrohne 4er",
+    "Pyroland Schrreckschrauben 5er",
+    "Pyroland Crackling Beam 3er",
+    "Lesli Tweet Tweet Boom! 2er"
+   ],
+   "question": "Was bringen die restlichen Raketen und Effekte in den Korb?",
+   "reveal": "Von Veronica bis Lesli Tweet Tweet Boom schlagen zahlreiche kleine Effekte zu Buche.",
+   "emotion": "überraschung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt greift der Retter in der Not: Der Rabattcode."
+  },
+  {
+   "scene_id": "S08",
+   "function": "pick",
+   "covers": [],
+   "question": "Was rettet die Netto-Artikelsumme vor dem finalen Absturz?",
+   "reveal": "Der Rabattcode 5MESCYT zieht 22,37 Euro ab und setzt die Zwischensumme netto auf 424,98 Euro.",
+   "emotion": "erleichterung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Der Rabatt sitzt, jetzt kommt die Abrechnung an der Kasse."
+  },
+  {
+   "scene_id": "S09",
+   "function": "callback",
+   "covers": [],
+   "question": "Wie hoch fällt der offene Betrag nach allen Steuern aus?",
+   "reveal": "Nach 80,77 Euro USt und 500,00 Euro Guthaben bleiben genau 5,73 Euro offen.",
+   "emotion": "stolz",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": "Fast geschenkt, und wir schauen auf die exakte Schusszahl."
+  },
+  {
+   "scene_id": "S10",
+   "function": "cta",
+   "covers": [],
+   "question": "Was lernen wir aus zwölf Schuss und dem perfekten Warenkorb?",
+   "reveal": "Die 5,73 Euro offener Betrag entsprechen genau zwölf Schuss aus den Albert-Mini-Batterien – quasi eine gratis.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [],
+   "closes": [
+    "L2"
+   ],
+   "bridge": "Im nächsten Teil holen wir den Kram in Grevenbroich ab."
+  },
+  {
+   "scene_id": "S11",
+   "function": "outro",
+   "covers": [],
+   "question": "Wie lautet die finale Parole für alle Pyros?",
+   "reveal": "Verkauf nur vom 29. bis 31.12., Abbrand nur an Silvester und Neujahr.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "abonnieren, liken und Schwarzpulver inhalieren"
+  }
+ ]
+}

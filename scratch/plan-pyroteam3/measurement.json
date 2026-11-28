@@ -1,0 +1,91 @@
+{
+  "project_id": "01948afb284b4a478d0e47f38826874e",
+  "title": "Pyroteam-Store Bestell-Video",
+  "profile": {
+    "type": "order",
+    "voice": "story_funny",
+    "form": "long",
+    "confirmed": false
+  },
+  "profile_reasons": [
+    "Typ „Bestellung / Haul“: Bestell, Warenkorb, Haul, Rabattcode, Checkout, Store, Abholung",
+    "Stimme „Erzählt und witzig“ (dein Wunsch: SELTIX-Art mit Humor und Meme-Platz) und das Briefing nennt Humor",
+    "Form: long"
+  ],
+  "facts": 112,
+  "articles": 23,
+  "script_by": "deterministic",
+  "script_audit": "deterministic craft=68/revise fallback: Validation failed: Der Preis „1,29 €“ steht nicht in der Faktentabelle. Nächster Wert der Tabelle: 0,84 €.; Der Preis „0,47 €“ steht nicht in der Faktentabelle. Nächster Wert der Tabelle: 0,79 €.; Der Preis „1,29 €“ steht nicht in der Faktentabelle. Nächster Wert der Tabelle: 0,84 €.; Die Zahl „drei plan=yes profile=order/story_funny/long (vorgeschlagen)",
+  "craft": {
+    "score": 68,
+    "verdict": "revise",
+    "criteria": {
+      "hook": 80,
+      "spoken": 100,
+      "variety": 4,
+      "rhythm": 100,
+      "curiosity": 65,
+      "momentum": 88,
+      "concreteness": 80,
+      "filler": 100,
+      "delivery": 67,
+      "memes": 0
+    },
+    "measures": {
+      "scenes": 29,
+      "sentences": 114,
+      "words": 616,
+      "minutes": 3.02,
+      "questions": 2,
+      "directions": 4,
+      "delivery_directions": 4,
+      "median_sentence_words": 3.0
+    }
+  },
+  "findings": {
+    "facts.unverified [warning]": 2,
+    "grounding.foreign_term [warning]": 1,
+    "grounding.not_in_brief [warning]": 30,
+    "numbers.price_not_in_fact_table [blocker]": 1,
+    "numbers.value_not_in_fact_table [warning]": 2,
+    "slots.unfilled [warning]": 53
+  },
+  "grounding_blockers": 0,
+  "grounding_warnings": 31,
+  "scenes": 29,
+  "ai_calls": [
+    {
+      "call": 1,
+      "profile": "reasoning_editorial",
+      "model": "openai/gpt-oss-120b",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 2,
+      "profile": "reasoning_editorial",
+      "model": "openai/gpt-oss-120b",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 3,
+      "profile": "creative_longform",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 4,
+      "profile": "creative_longform",
+      "model": "gemini-3.5-flash-lite",
+      "answers": [
+        "document: unknown fields ['']",
+        "ok"
+      ]
+    }
+  ]
+}

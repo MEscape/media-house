@@ -1,0 +1,150 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Fünfhundert Euro, siebenunddreißig Packungen, ein Klick – wir starten den Budget-Counter bei 505,75 Euro brutto.",
+   "function": "hook",
+   "graphics": "Warenkorb-Checkout bei pyroteam-store.de mit Budget-Balken oben im Bild",
+   "spoken": [
+    "Fünfhundert Euro, siebenunddreißig Packungen, ein Klick – reicht das für die komplette Silvester-Show?",
+    "[2 s Pause] Was geht ab Pyros.",
+    "Der Korb ist voll bis oben hin.",
+    "Hält der Warenkorb bis zum letzten Euro?"
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Zahlen",
+   "intent": "Wir starten mit einem Guthaben von 500,00 Euro und steuern auf 505,75 Euro Gesamtrechnung zu.",
+   "function": "context",
+   "graphics": "Übersicht der Gesamtsumme und Steuern",
+   "spoken": [
+    "Wir starten mit einem Guthaben von 500,00 Euro.",
+    "Die Gesamtrechnung landet bei {{fact:figure_gesamtbetrag-inkl-steuern}} Euro brutto.",
+    "[ruhiger, sachlicher Ton] Der Verkauf an Privatpersonen läuft nur vom 29. bis 31.12., abgebrannt wird nur am Silvesterabend und Neujahr.",
+    "Bevor wir zünden, kommen die zwei schwersten Brocken."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Albert Candy Mountain",
+   "intent": "Hundert Schuss reiner Verbund, der direkt 84,00 Euro netto verschlingt.",
+   "function": "product",
+   "graphics": "Produktseite Albert Candy Mountain mit Schusszahl und Preis",
+   "spoken": [
+    "Den Anfang macht der Albert Candy Mountain.",
+    "Hundert Schuss schlagen mit {{fact:price_albert-candy-mountain}} Euro netto zu Buche.",
+    "Das ist der dickste Posten im ganzen Korb.",
+    "[MEME: staunen | Blick auf den großen Karton im Shop]",
+    "Passt das noch rein?"
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Funke Superböller 2 Tiger Bomb Schinken",
+   "intent": "Achtzig Böller in zwanzig Päckchen für 62,98 Euro netto – passt das noch rein?",
+   "function": "product",
+   "graphics": "Produktseite Funke Superböller 2 Tiger Bomb Schinken",
+   "spoken": [
+    "Direkt daneben liegt der Funke Superböller 2 Tiger Bomb Schinken.",
+    "Achtzig Böller in zwanzig Päckchen kosten {{fact:price_funke-superboeller-2-tiger-bomb-schinken}} Euro netto.",
+    "Zusammen fressen diese zwei Artikel fast ein Drittel des Budgets.",
+    "Jetzt rollt die Welle der mittleren Batterien an."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Vergleich der Böllermitglieder",
+   "intent": "Von Funke Honey Badger bis Mephisto schrumpft der Zwischenstand rasant.",
+   "function": "comparison",
+   "graphics": "Schnelldurchlauf der Artikel Funke Honey Badger 5er, Funke Blauer Berber 20er, Argento Titanball groß 3er, Argento Nobile, Smaragd, Agathia, Mephisto",
+   "spoken": [
+    "Wir jagen den Funke Honey Badger 5er und den Funke Blauer Berber 20er durch den Korb.",
+    "Dazu packen wir den Argento Titanball groß 3er in doppelter Ausführung.",
+    "Die mittlere Klasse wächst mit Argento Nobile, Smaragd, Agathia und Mephisto.",
+    "Der Budget-Balken tickt weiter nach unten.",
+    "[schneller] Ein paar Artikel bleiben ohne tiefere Daten, aber wir lassen keinen aus."
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Weitere Batterien und Effekte",
+   "intent": "Argento Harlekin, Orchid, Hysteria, Medusa, Argento Rauchbombe Pink und Blackboxx Tape Match fliegen mit rein.",
+   "function": "product",
+   "graphics": "Liste der Artikel ohne Einzeldaten",
+   "spoken": [
+    "Argento Harlekin und Orchid sind direkt am Start.",
+    "Hysteria und Medusa dürfen im Mittelfeld nicht fehlen.",
+    "Auch die Argento Rauchbombe Pink und das Blackboxx Tape Match nehmen wir doppelt mit.",
+    "Der Korb füllt sich rasant.",
+    "Jetzt kommen die dreizehn Schuss und der Nachschub."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Raketen und Spaßartikel",
+   "intent": "Von Veronica bis Lesli Tweet Tweet Boom schlagen zahlreiche kleine Effekte zu Buche.",
+   "function": "comparison",
+   "graphics": "Einblendung von Veronica, Albert Cosmic Chicken, Blackboxx Nexus, Argento Shellrockets, Blackboxx Pyrodrohne, Pyroland Schrreckschrauben, Pyroland Crackling Beam, Lesli Tweet Tweet Boom!",
+   "spoken": [
+    "Veronica und Albert Cosmic Chicken bringen frischen Wind in die Show.",
+    "Blackboxx Nexus setzt auf fünfzehn Schuss.",
+    "Die Argento Shellrockets im Sechser-Sortiment liefern die Höhe.",
+    "Dazu kommen Blackboxx Pyrodrohne, Pyroland Schrreckschrauben und Pyroland Crackling Beam.",
+    "Lesli Tweet Tweet Boom! rundet den Spaß ab.",
+    "Jetzt greift der Retter in der Not."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Rabattcode",
+   "intent": "Der Rabattcode 5MESCYT zieht 22,37 Euro ab und setzt die Zwischensumme netto auf 424,98 Euro.",
+   "function": "pick",
+   "graphics": "Warenkorb mit Eingabe des Rabattcodes 5MESCYT",
+    "spoken": [
+    "Wir tippen den Code 5MESCYT ein.",
+    "Genau fünf Prozent Rabatt auf die Netto-Artikelsumme.",
+    "Damit sinkt die Zwischensumme netto auf {{fact:figure_zwischensumme-netto}} Euro.",
+    "[MEME: erleichterung | Blick auf den sinkenden Betrag im Warenkorb]",
+    "Der Rabatt sitzt, jetzt kommt die Abrechnung an der Kasse."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Abrechnung",
+   "intent": "Nach 80,77 Euro USt und 500,00 Euro Guthaben bleiben genau 5,73 Euro offen.",
+   "function": "callback",
+   "graphics": "Rechnungsdetails mit Steuern, Guthaben und offenem Restbetrag",
+   "spoken": [
+    "Wir rechnen die {{fact:figure_ust}} Euro Umsatzsteuer dazu.",
+    "Das Guthaben von 500,00 Euro wird verrechnet.",
+    "[2 s Pause] Es bleiben exakt {{fact:figure_offener-betrag}} Euro offen.",
+    "[MEME: stolz | Daumen hoch vor dem Bildschirm]"
+   ]
+  },
+  {
+   "scene_id": "S10",
+   "title": "Fazit",
+   "intent": "Die 5,73 Euro offener Betrag entsprechen genau zwölf Schuss aus den Albert-Mini-Batterien – quasi eine gratis.",
+   "function": "cta",
+   "graphics": "Vergleich der offenen Summe mit den Albert Mini-Batterien",
+   "spoken": [
+    "Die fünf Euro dreiundsiebzig Restbetrag entsprechen fast genau zwölf Schuss aus den Albert-Mini-Batterien.",
+    "Quasi eine Mini-Batterie gratis durch den Code.",
+    "Im nächsten Teil holen wir den Kram in Grevenbroich ab."
+   ]
+  },
+  {
+   "scene_id": "S11",
+   "title": "Outro",
+   "intent": "Verkauf nur vom 29. bis 31.12., Abbrand nur an Silvester und Neujahr.",
+   "function": "outro",
+   "graphics": "Shop-URL pyroteam-store.de und Hinweis auf den angepinnten Kommentar",
+    "spoken": [
+    "[ruhiger, sachlicher Ton] Den Code 5MESCYT findet ihr unten in der Beschreibung und im angepinnten Kommentar.",
+    "abonnieren, liken und Schwarzpulver inhalieren"
+   ]
+  }
+ ]
+}
