@@ -6,9 +6,11 @@ meaning: what is said or meant is out of scope for this module.
 """
 
 import threading
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+from PIL import Image as PILImage
 
 from media_house.modules.video_intelligence.application.ports import DecodedVideo, MeasureRequest
 from media_house.modules.video_intelligence.domain.geometry import BBox
@@ -101,3 +103,34 @@ def _rows(frame: int, picture: Any, output: Any, minimum: float) -> list[TextRow
         if box is not None and float(score) >= minimum and str(text).strip():
             rows.append(TextRow(frame, str(text).strip(), round(float(score), 4), box))
     return sorted(rows, key=lambda r: (r.box.y0, r.box.x0, r.text))
+
+
+# --- stills (a shelf photo, a brochure page): text lines with pixel boxes ----------------
+class RapidOcrStillEngine:
+    def __init__(self) -> None:
+        self._engine: Any = None
+        self._lock = threading.Lock()
+
+    def identity(self) -> str:
+        return "rapidocr"
+
+    def read(
+        self, path: Path
+    ) -> tuple[tuple[int, int], list[tuple[str, float, tuple[float, float, float, float]]]]:
+        with PILImage.open(path) as im:
+            size = im.size
+        with self._lock:
+            if self._engine is None:
+                from rapidocr import RapidOCR
+
+                self._engine = RapidOCR()
+            result = self._engine(str(path))
+        out: list[tuple[str, float, tuple[float, float, float, float]]] = []
+        boxes = getattr(result, "boxes", None)
+        if boxes is None:
+            return size, out
+        for box, text, score in zip(boxes, result.txts, result.scores, strict=False):
+            xs = [float(p[0]) for p in box]
+            ys = [float(p[1]) for p in box]
+            out.append((str(text), float(score), (min(xs), min(ys), max(xs), max(ys))))
+        return size, out

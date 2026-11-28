@@ -17,6 +17,8 @@ Tiered execution: when person detections exist, only frames where a person was f
 import math
 import threading
 from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -55,7 +57,7 @@ from media_house.modules.video_intelligence.infrastructure.torch_support import 
 )
 from media_house.shared.concurrency import CancellationToken
 
-REVISION = "1"
+REVISION = "2"  # 2: a small face in a wide shot is found window by window
 _BASE = "https://storage.googleapis.com/mediapipe-models"
 FACE_LANDMARKER = ModelSpec(
     "face_landmarker.task",
@@ -217,6 +219,7 @@ class MediaPipeFaceAnalyzer:
         def work() -> FaceSignals:
             landmarker, detector = self._load(request.allow_downloads)
             rows: list[FaceRow] = []
+            last: tuple[float, float] | None = None
             for frame in chosen:
                 cancellation.raise_if_cancelled()
                 picture = rgb_frame(frames, frame)
@@ -225,10 +228,18 @@ class MediaPipeFaceAnalyzer:
                     found = landmarker.detect(image)
                     detections = detector.detect(image).detections
                 boxes = _detector_boxes(detections, picture.shape[1], picture.shape[0])
+                before = len(rows)
                 for index, marks in enumerate(found.face_landmarks):
                     row = _face_row(frame, picture, marks, found, index, boxes, minimum)
                     if row is not None:
                         rows.append(row)
+                if len(rows) == before:
+                    # A face small in a wide shot (a speaker in a room) is a few pixels for a
+                    # model that looks at the whole frame: look closer, window by window.
+                    with self._lock:
+                        rows += self._tiled(landmarker, frame, picture, last, minimum)
+                if len(rows) > before:
+                    last = rows[-1].box.center
             return FaceSignals(
                 model=f"{FACE_LANDMARKER.identity}+{FACE_DETECTOR.identity}",
                 frames=tuple(chosen),
@@ -236,6 +247,34 @@ class MediaPipeFaceAnalyzer:
             )
 
         return guarded("Reading faces", work)
+
+    @staticmethod
+    def _tiled(
+        landmarker: Any,
+        frame: int,
+        picture: Any,
+        last: tuple[float, float] | None,
+        minimum: float,
+    ) -> list[FaceRow]:
+        """Faces found in square windows of the frame (windows nearest to where the face was
+        last seen first); the first window with a face ends the search."""
+        height, width = picture.shape[:2]
+        for x0, y0, side in _tiles(width, height, last):
+            tile = np.ascontiguousarray(picture[y0 : y0 + side, x0 : x0 + side])
+            found = landmarker.detect(_mp_image(tile))
+            if not found.face_landmarks:
+                continue
+            rows: list[FaceRow] = []
+            for index, marks in enumerate(found.face_landmarks):
+                mapped = [
+                    _Mark((x0 + m.x * side) / width, (y0 + m.y * side) / height) for m in marks
+                ]
+                row = _face_row(frame, picture, mapped, found, index, [], minimum)
+                if row is not None:
+                    rows.append(row)
+            if rows:
+                return rows
+        return []
 
     def _load(self, allow_downloads: bool) -> tuple[Any, Any]:
         def load() -> tuple[Any, Any]:
@@ -263,6 +302,36 @@ class MediaPipeFaceAnalyzer:
             return landmarker, detector
 
         return self._tasks.get("faces", load)
+
+
+@dataclass(frozen=True, slots=True)
+class _Mark:
+    """A landmark moved from a window into the frame (the cues only read ``x`` and ``y``)."""
+
+    x: float
+    y: float
+
+
+#: A window is this share of the frame height, windows overlap by half.
+_TILE_SHARE = 0.5
+
+
+def _tiles(width: int, height: int, last: tuple[float, float] | None) -> list[tuple[int, int, int]]:
+    """(x, y, side) of overlapping square windows over the frame, nearest to ``last`` first."""
+    side = max(int(height * _TILE_SHARE), 64)
+    step = max(side // 2, 1)
+    xs = [*range(0, max(width - side, 0) + 1, step)]
+    ys = [*range(0, max(height - side, 0) + 1, step)]
+    if xs[-1] + side < width:
+        xs.append(width - side)
+    if ys[-1] + side < height:
+        ys.append(height - side)
+    wanted = (last[0] * width, last[1] * height) if last else (width / 2, height * 0.4)
+    windows = [(x, y, side) for y in ys for x in xs]
+    return sorted(
+        windows,
+        key=lambda w: (w[0] + side / 2 - wanted[0]) ** 2 + (w[1] + side / 2 - wanted[1]) ** 2,
+    )
 
 
 def _detector_boxes(detections: Sequence[Any], width: int, height: int) -> list[tuple[BBox, float]]:
@@ -440,3 +509,55 @@ def _hand_row(frame: int, marks: Sequence[Any], side: str) -> HandRow | None:
         max(m.y for m in marks),
     )
     return None if box is None else HandRow(frame, side, box, _flat(marks))
+
+
+class MediaPipeFaceFinder:
+    """Structurally implements ``contracts.FaceFinder``: the largest face of each still picture.
+
+    Pictures are read at the analysis width (a face that is small in a wide shot is then found
+    window by window, as in the analysis)."""
+
+    def __init__(self, models: ModelStore, allow_downloads: bool = False) -> None:
+        self._analyzer = MediaPipeFaceAnalyzer(models)
+        self._allow = allow_downloads
+
+    def largest_faces(self, pictures: Sequence[Path]) -> tuple[BBox | None, ...]:
+        if self._analyzer.unavailable(self._allow) is not None:
+            return tuple(None for _ in pictures)
+        from PIL import Image
+
+        landmarker, _ = self._analyzer._load(self._allow)
+        found: list[BBox | None] = []
+        for path in pictures:
+            with Image.open(path) as opened:
+                picture = np.asarray(opened.convert("RGB").resize(_finder_size(opened.size)))
+            with self._analyzer._lock:
+                marks = landmarker.detect(_mp_image(picture)).face_landmarks
+                rows = (
+                    [_row_box(m) for m in marks]
+                    if marks
+                    else [r.box for r in self._analyzer._tiled(landmarker, 0, picture, None, 0.3)]
+                )
+            found.append(max((b for b in rows if b is not None), key=_area, default=None))
+        return tuple(found)
+
+
+_FINDER_WIDTH = 640
+
+
+def _finder_size(size: tuple[int, int]) -> tuple[int, int]:
+    width, height = size
+    return _FINDER_WIDTH, max(round(height * _FINDER_WIDTH / max(width, 1)), 1)
+
+
+def _row_box(marks: Sequence[Any]) -> BBox | None:
+    return BBox.clamped(
+        min(m.x for m in marks),
+        min(m.y for m in marks),
+        max(m.x for m in marks),
+        max(m.y for m in marks),
+    )
+
+
+def _area(box: BBox) -> float:
+    return (box.x1 - box.x0) * (box.y1 - box.y0)

@@ -151,7 +151,8 @@ class TestTheFinishedResult:
     def test_entities_become_tracks_per_shot_with_a_main_subject(self, venv: VideoEnv) -> None:
         analysis: VideoAnalysis = self.result(venv).analysis
 
-        assert len(analysis.tracks) == len(analysis.shots) == 2
+        # a track per entity AND per face found (the face's own track anchors a head-and-shoulders)
+        assert len(analysis.shots) == 2 and len(analysis.tracks) >= len(analysis.shots)
         for shot in analysis.shots:
             assert shot.entities.ok and shot.entities.main_subject_track_id is not None
             assert shot.framing.ok and shot.composition.ok
@@ -163,7 +164,8 @@ class TestTheFinishedResult:
         assert [i.cluster_id for i in analysis.identities] == [
             "person_A"
         ]  # the same look in both shots
-        assert {t.identity_cluster for t in analysis.tracks} == {"person_A"}
+        # (a face's own track has no appearance cluster)
+        assert {t.identity_cluster for t in analysis.tracks} - {None} == {"person_A"}
 
     def test_different_pictures_are_different_scenes_and_shots_carry_embeddings(
         self, venv: VideoEnv

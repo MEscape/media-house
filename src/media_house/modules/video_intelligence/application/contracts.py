@@ -25,6 +25,8 @@ presented frame, pts in ticks of an exact rational time base); pictures are in d
 orientation. See the module README for the full contract.
 """
 
+from collections.abc import Sequence
+from pathlib import Path
 from typing import Protocol
 
 from media_house.core.domain import FrameTime, Rational, TimeRange
@@ -169,6 +171,15 @@ class VideoAnalyzer(Protocol):
     ) -> Result[VideoAnalysisResult, AnalyzeVideoError]: ...
 
 
+class FaceFinder(Protocol):
+    """Where the faces are in still pictures (frames of a delivered video, for example).
+
+    One box per picture: the largest face found, as fractions of the picture (``None``: no face,
+    or the face model is not available). Blocking (it runs a model): run it as a job."""
+
+    def largest_faces(self, pictures: Sequence[Path]) -> tuple[BBox | None, ...]: ...
+
+
 class VideoCatalog(Protocol):
     """Read stored analyses. Nothing is computed."""
 
@@ -227,6 +238,11 @@ class RemoteVisionRegistry(Protocol):
     def attach(self, backend: VisionLanguageBackend) -> None: ...
 
 
+from media_house.modules.video_intelligence.application.read_still import (  # noqa: E402
+    ReadStillText,
+    StillText,
+)
+
 __all__ = [
     "ANALYZERS",
     "CONTENT_PROFILES",
@@ -268,6 +284,7 @@ __all__ = [
     "Event",
     "EventKind",
     "Evidence",
+    "FaceFinder",
     "FaceObservation",
     "FaceSettings",
     "FrameTime",
@@ -306,6 +323,7 @@ __all__ = [
     "QualitySettings",
     "RankBy",
     "Rational",
+    "ReadStillText",
     "RelationKind",
     "RemoteVisionRegistry",
     "RetakeGroup",
@@ -320,6 +338,7 @@ __all__ = [
     "ShotSettings",
     "SourceInfo",
     "Stabilization",
+    "StillText",
     "SubjectState",
     "TextItem",
     "TextObservation",

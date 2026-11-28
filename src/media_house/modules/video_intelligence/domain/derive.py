@@ -77,6 +77,7 @@ from media_house.modules.video_intelligence.domain.observations import (
     VisualMeaningObservation,
 )
 from media_house.modules.video_intelligence.domain.profiles import (
+    FaceSettings,
     ProcessingProfile,
     content_profile,
 )
@@ -94,8 +95,10 @@ from media_house.modules.video_intelligence.domain.signals import (
     AppearanceSignals,
     BodySignals,
     DescriptionSignals,
+    DetectionRow,
     DetectionSignals,
     EmbeddingSignals,
+    FaceRow,
     FaceSignals,
     GeometrySignals,
     MotionSignals,
@@ -125,9 +128,9 @@ DERIVATION_VERSIONS: dict[str, int] = {
     "keyframes": 1,
     "camera": 1,
     "quality": 1,
-    "tracking": 1,
+    "tracking": 2,  # 2: the faces found are tracked too (a head-and-shoulders anchor)
     "identity": 1,
-    "faces": 1,
+    "faces": 2,  # 2: an eye-contact curve over every analysed face frame (looking away = 0)
     "body": 1,
     "text": 1,
     "overlays": 2,  # 2: word-like, misread-merged caption lines; a busy screen is no caption
@@ -416,6 +419,11 @@ def derive(
         warnings.append(f"{timeline.estimated_timestamps} frame timestamps were interpolated")
     curves = section.curves(timeline, s.motion, s.quality, history)
     curves = (*curves, *_face_curves(timeline, faces_all, speaking, history))
+    if s.faces:
+        curves = (
+            *curves,
+            *_attention_curve(timeline, s.faces.frames, faces_all, profile.faces, history),
+        )
     return Derived(
         tuple(shots),
         tuple(curves),
@@ -441,7 +449,8 @@ def _tracks(
 ) -> tuple[list[Track], list[IdentityCluster]]:
     if s.entities is None:
         return [], []
-    raw = build_tracks(s.entities, starts, fps, profile.tracking)
+    detections = _with_faces(s.entities, s.faces)
+    raw = build_tracks(detections, starts, fps, profile.tracking)
     ids: list[str] = []
     ordinal: dict[int, int] = {}
     for track in raw:
@@ -471,7 +480,7 @@ def _tracks(
         cluster_of = {t: c.cluster_id for c in clusters for t in c.track_ids}
 
     tracks = [
-        _track(track_id, track, timeline, shot_ids, s.entities, cluster_of.get(track_id))
+        _track(track_id, track, timeline, shot_ids, detections, cluster_of.get(track_id))
         for track_id, track in zip(ids, raw, strict=True)
     ]
     identities = []
@@ -492,6 +501,31 @@ def _tracks(
 
 
 _APPEARANCE_MATCH_IOU = 0.9
+
+
+def _with_faces(entities: DetectionSignals, faces: FaceSignals | None) -> DetectionSignals:
+    """The detections plus the faces found, as ``face`` detections: a face is followed like any
+    entity, so a crop can hold a head and shoulders when the whole person is wider than it."""
+    if faces is None or not faces.rows:
+        return entities
+    rows = [
+        *entities.rows,
+        *(
+            DetectionRow(
+                frame=r.frame,
+                kind=EntityKind.FACE,
+                label="face",
+                confidence=r.confidence,
+                box=r.box,
+            )
+            for r in faces.rows
+        ),
+    ]
+    return DetectionSignals(
+        model=entities.model,
+        frames=tuple(sorted({*entities.frames, *faces.frames})),
+        rows=tuple(sorted(rows, key=lambda r: r.frame)),
+    )
 
 
 def _track(
@@ -878,6 +912,44 @@ def _continuity(
         same_subject=same,
         jump_cut_likelihood=likelihood,
     )
+
+
+def _attention_curve(
+    timeline: ShotSignals,
+    analysed: Sequence[int],
+    faces: Mapping[int, FaceRow],
+    settings: FaceSettings,
+    history: ProcessingHistory,
+) -> list[Curve]:
+    """1 where the person faces the camera in an analysed frame, 0 where they look away (head
+    turned or down, eyes off the lens) or no face is found. A presenter reading a script off a
+    laptop is 0 for as long as they read; an editor uses it to cut the silence in that time."""
+    frames = tuple(sorted(analysed))
+    if not frames:
+        return []
+
+    def faces_camera(row: FaceRow | None) -> float:
+        if row is None:
+            return 0.0
+        return float(
+            abs(row.yaw) <= settings.eye_contact_yaw
+            and abs(row.pitch) <= settings.eye_contact_pitch
+            and abs(row.gaze_x) <= settings.gaze_offset
+            and abs(row.gaze_y) <= settings.gaze_offset
+        )
+
+    return [
+        Curve(
+            name="eye_contact",
+            unit="fraction",
+            source=AnalyzerId.FACES,
+            measured_on=history.measured_on,
+            timebase=timeline.timebase,
+            frames=frames,
+            pts=tuple(timeline.pts[f] for f in frames),
+            values=tuple(faces_camera(faces.get(f)) for f in frames),
+        )
+    ]
 
 
 def _face_curves(
