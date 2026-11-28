@@ -1,0 +1,403 @@
+{
+  "schema": 1,
+  "note": "Overlay VFX elements the vfx_engine may choose (domain/fx_select.py). Add an element by adding an entry: a procedural one names its scene part (motion_graphics_engine fx family), a footage one names a vault file (kind 'overlay', with licence). 'intents' are weights 0..1 for the context intents listed in fx_select.INTENTS; 'description' is what the semantic query compares the spoken sentence with; 'weight' 1 subtle .. 3 loud; 'style' clean | cinematic | comic; 'sfx' is the sound event its arrival makes (music_and_sound_design vocabulary, empty = silent).",
+  "elements": [
+    {
+      "id": "delivery",
+      "part": "fx_delivery",
+      "category": "delivery",
+      "name": "Lieferung",
+      "description": "Ein Lieferwagen fährt durchs Bild, ein Paket landet vor der Tür, die Klingel läutet: die Bestellung wird nach Hause geliefert, das Paket kommt an. A delivery van drops a parcel at the door and the doorbell rings.",
+      "intents": {
+        "delivery": 1.0
+      },
+      "weight": 2,
+      "style": "comic",
+      "duration": [
+        3.0,
+        3.6
+      ],
+      "spec": {
+        "y": 0.92
+      },
+      "sfx": "fx_delivery",
+      "quality": 0.8,
+      "unsuitable": "the screen already shows the delivery (tracking page, unboxing footage)"
+    },
+    {
+      "id": "money_rain",
+      "part": "fx_money_rain",
+      "category": "money",
+      "name": "Geldregen",
+      "description": "Viele Geldscheine regnen von oben ins Bild: hohe Kosten, viel Geld ausgegeben, teuer, ein großer Betrag. Banknotes raining down, lots of money spent.",
+      "intents": {
+        "money_high": 1.0,
+        "celebration": 0.25
+      },
+      "weight": 3,
+      "style": "comic",
+      "duration": [
+        2.4,
+        3.4
+      ],
+      "spec": {
+        "amount": 0.6
+      },
+      "sfx": "fx_cash",
+      "quality": 0.85
+    },
+    {
+      "id": "coin_burst",
+      "part": "fx_coin_burst",
+      "category": "money",
+      "name": "Münzregen",
+      "description": "Goldmünzen springen aus einem Punkt und fallen: Schnäppchen, gespart, Rabatt, günstig, Jackpot. Gold coins burst: a bargain, savings.",
+      "intents": {
+        "bargain": 1.0,
+        "money_high": 0.35
+      },
+      "weight": 2,
+      "style": "comic",
+      "duration": [
+        1.8,
+        2.6
+      ],
+      "spec": {
+        "amount": 0.5,
+        "x": 0.82,
+        "y": 0.92
+      },
+      "sfx": "fx_coins",
+      "quality": 0.6,
+      "quality_note": "2026-11-18 owner review: generic coins popping up look cheap next to the channel graphics; kept for other channels with a lower bar"
+    },
+    {
+      "id": "confetti",
+      "part": "fx_confetti",
+      "category": "celebration",
+      "name": "Konfetti-Kanonen",
+      "description": "Konfetti schießt aus zwei Kanonen: Feier, Finale, geschafft, Gewinner, Höhepunkt. Confetti cannons for a celebration or a finale.",
+      "intents": {
+        "celebration": 1.0,
+        "surprise": 0.2
+      },
+      "weight": 3,
+      "style": "comic",
+      "duration": [
+        2.4,
+        3.2
+      ],
+      "spec": {
+        "amount": 0.6
+      },
+      "sfx": "fx_party",
+      "quality": 0.85
+    },
+    {
+      "id": "sparks_burst",
+      "part": "fx_sparks",
+      "category": "pyro",
+      "name": "Funkenexplosion",
+      "description": "Heiße Funken sprühen aus einem Punkt: Knall, Funken, Feuer, energiegeladen, Crackling. Hot sparks burst out.",
+      "intents": {
+        "explosion_bang": 0.6,
+        "fireworks_show": 0.55,
+        "surprise": 0.3
+      },
+      "weight": 2,
+      "style": "cinematic",
+      "duration": [
+        1.4,
+        2.2
+      ],
+      "spec": {
+        "amount": 0.5,
+        "x": 0.2,
+        "y": 0.55
+      },
+      "sfx": "fx_sparkle",
+      "quality": 0.8
+    },
+    {
+      "id": "firework_shells",
+      "part": "fx_firework",
+      "category": "pyro",
+      "name": "Feuerwerksbombe",
+      "description": "Feuerwerkskugeln steigen auf und zerplatzen bunt am Himmel: Finale, Bouquet, Sterne am Himmel, die Show. Aerial firework shells burst in the sky.",
+      "intents": {
+        "fireworks_show": 1.0,
+        "celebration": 0.7
+      },
+      "weight": 3,
+      "style": "cinematic",
+      "duration": [
+        2.6,
+        3.6
+      ],
+      "spec": {
+        "amount": 0.6,
+        "shells": 3
+      },
+      "sfx": "fx_firework",
+      "quality": 0.85
+    },
+    {
+      "id": "firework_willow",
+      "part": "fx_firework",
+      "category": "pyro",
+      "name": "Goldweide",
+      "description": "Eine goldene Weide hängt lange am Himmel: Goldweide, Goldschweif, hängende goldene Sterne. A golden willow firework hanging in the sky.",
+      "intents": {
+        "fireworks_show": 0.75
+      },
+      "weight": 2,
+      "style": "cinematic",
+      "duration": [
+        2.8,
+        3.6
+      ],
+      "spec": {
+        "amount": 0.5,
+        "shells": 1,
+        "style": "willow"
+      },
+      "sfx": "fx_firework",
+      "quality": 0.8
+    },
+    {
+      "id": "shockwave",
+      "part": "fx_shockwave",
+      "category": "impact",
+      "name": "Druckwelle",
+      "description": "Ein Einschlag mit Lichtblitz und Druckwelle: lauter Knall, Böller, wuchtig, Bombe, Explosion. An impact flash and shockwave.",
+      "intents": {
+        "explosion_bang": 1.0,
+        "surprise": 0.3
+      },
+      "weight": 3,
+      "style": "cinematic",
+      "duration": [
+        1.2,
+        1.8
+      ],
+      "spec": {
+        "amount": 0.5,
+        "x": 0.5,
+        "y": 0.9
+      },
+      "sfx": "fx_impact",
+      "quality": 0.8
+    },
+    {
+      "id": "lightning",
+      "part": "fx_lightning",
+      "category": "energy",
+      "name": "Blitzschlag",
+      "description": "Elektrische Blitze schlagen ein: Blitz, Greenblitz, Strobe, Energie, Schock. Lightning bolts strike.",
+      "intents": {
+        "energy_lightning": 1.0,
+        "surprise": 0.25
+      },
+      "weight": 3,
+      "style": "cinematic",
+      "duration": [
+        1.2,
+        1.8
+      ],
+      "spec": {
+        "amount": 0.5,
+        "x": 0.8,
+        "y": 0.62,
+        "palette": [
+          "#9CFF9C"
+        ]
+      },
+      "sfx": "fx_zap",
+      "quality": 0.75
+    },
+    {
+      "id": "smoke_colour",
+      "part": "fx_smoke",
+      "category": "atmosphere",
+      "name": "Farbrauch",
+      "description": "Bunter Rauch rollt von unten ins Bild: Rauchbombe, Rauch, Nebel, geheimnisvoll. Coloured smoke rolls in.",
+      "intents": {
+        "smoke": 1.0
+      },
+      "weight": 2,
+      "style": "cinematic",
+      "duration": [
+        2.6,
+        3.6
+      ],
+      "spec": {
+        "amount": 0.5,
+        "palette": [
+          "#FF5FA2",
+          "#FF8CC6"
+        ]
+      },
+      "sfx": "",
+      "quality": 0.75
+    },
+    {
+      "id": "lens_flare",
+      "part": "fx_lens_flare",
+      "category": "light",
+      "name": "Lens Flare",
+      "description": "Ein Lichtreflex zieht über das Bild: neu, glänzend, hochwertig, Premium, Enthüllung. An anamorphic lens flare sweeps across.",
+      "intents": {
+        "new_shiny": 0.8,
+        "celebration": 0.2
+      },
+      "weight": 1,
+      "style": "clean",
+      "duration": [
+        2.0,
+        3.0
+      ],
+      "spec": {
+        "y": 0.12
+      },
+      "sfx": "",
+      "quality": 0.8
+    },
+    {
+      "id": "glint",
+      "part": "fx_glint",
+      "category": "light",
+      "name": "Glanzsterne",
+      "description": "Kleine Glanzsterne funkeln auf einem Produkt: neu, glänzend, sauber, hübsch. Sparkling star glints.",
+      "intents": {
+        "new_shiny": 1.0
+      },
+      "weight": 1,
+      "style": "clean",
+      "duration": [
+        1.4,
+        2.2
+      ],
+      "spec": {
+        "x": 0.5,
+        "y": 0.45,
+        "w": 0.35,
+        "h": 0.4
+      },
+      "sfx": "fx_shine",
+      "quality": 0.75
+    },
+    {
+      "id": "spotlight",
+      "part": "fx_spotlight",
+      "category": "attention",
+      "name": "Spotlight",
+      "description": "Das Bild wird dunkel bis auf einen Kreis: schaut hier, genau dieser Preis, dieses Detail. A spotlight on one detail.",
+      "intents": {
+        "attention_detail": 1.0
+      },
+      "weight": 1,
+      "style": "clean",
+      "duration": [
+        1.8,
+        3.0
+      ],
+      "spec": {},
+      "sfx": "",
+      "needs_target": true,
+      "quality": 0.8
+    },
+    {
+      "id": "arrow",
+      "part": "fx_arrow",
+      "category": "attention",
+      "name": "Markierungspfeil",
+      "description": "Ein Pfeil zeichnet sich auf ein Detail: hier, genau das, dieser Preis. A marker arrow points at a detail.",
+      "intents": {
+        "attention_detail": 0.9
+      },
+      "weight": 1,
+      "style": "clean",
+      "duration": [
+        1.6,
+        2.6
+      ],
+      "spec": {},
+      "sfx": "fly_in",
+      "needs_target": true,
+      "quality": 0.75
+    },
+    {
+      "id": "glyphs_doubt",
+      "part": "fx_glyphs",
+      "category": "reaction",
+      "name": "Fragezeichen",
+      "description": "Fragezeichen schweben um den Sprecher: Zweifel, skeptisch, lohnt sich das, wirklich? Question marks float around the speaker: doubt.",
+      "intents": {
+        "doubt": 1.0,
+        "humor_absurd": 0.4
+      },
+      "weight": 2,
+      "style": "comic",
+      "duration": [
+        1.8,
+        2.6
+      ],
+      "spec": {
+        "glyph": "?",
+        "amount": 0.5,
+        "x": 0.5,
+        "y": 0.3
+      },
+      "sfx": "pop_in",
+      "quality": 0.75
+    },
+    {
+      "id": "glyphs_surprise",
+      "part": "fx_glyphs",
+      "category": "reaction",
+      "name": "Ausrufezeichen",
+      "description": "Ausrufezeichen poppen auf: Überraschung, krass, unerwartet, wow. Exclamation marks pop up: surprise.",
+      "intents": {
+        "surprise": 1.0
+      },
+      "weight": 2,
+      "style": "comic",
+      "duration": [
+        1.6,
+        2.4
+      ],
+      "spec": {
+        "glyph": "!",
+        "amount": 0.45,
+        "x": 0.5,
+        "y": 0.3
+      },
+      "sfx": "pop_in",
+      "quality": 0.75
+    },
+    {
+      "id": "speed_lines",
+      "part": "fx_speed_lines",
+      "category": "comic",
+      "name": "Speed Lines",
+      "description": "Comic-Speedlines rasen zur Mitte: absurd, witzig, plötzliche Überraschung. Comic speed lines for an absurd surprise.",
+      "intents": {
+        "humor_absurd": 0.8,
+        "surprise": 0.5
+      },
+      "weight": 2,
+      "style": "comic",
+      "duration": [
+        0.8,
+        1.2
+      ],
+      "spec": {
+        "amount": 0.5,
+        "x": 0.5,
+        "y": 0.4
+      },
+      "sfx": "fly_in",
+      "quality": 0.7
+    }
+  ]
+}
