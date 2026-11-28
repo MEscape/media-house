@@ -10,6 +10,12 @@ from media_house.modules.screen_recording_intelligence.application.plan_recordin
     PlanRecordingCommand,
     PlanScreenRecording,
 )
+from media_house.modules.screen_recording_intelligence.application.read_shop import (
+    ReadShopCapture,
+    ReadShopCommand,
+    ShopCapture,
+    ShopProductPage,
+)
 from media_house.modules.screen_recording_intelligence.domain.model import (
     BlurMask,
     CameraKey,
@@ -24,6 +30,7 @@ from media_house.modules.screen_recording_intelligence.domain.model import (
     SyncPoint,
     UiEvent,
 )
+from media_house.modules.screen_recording_intelligence.domain.shop import CartLine, PageVisit
 
 
 class ScreenRecordingPlanner(Protocol):
@@ -33,19 +40,25 @@ class ScreenRecordingPlanner(Protocol):
 __all__ = [
     "BlurMask",
     "CameraKey",
+    "CartLine",
     "CropPlan",
     "CursorKey",
     "EventKind",
     "HardFail",
     "NarrationStep",
+    "PageVisit",
     "PlanRecordingCommand",
     "PlanScreenRecording",
     "PlaySegment",
+    "ReadShopCapture",
+    "ReadShopCommand",
     "RecordingPlan",
     "Rect",
     "ScreenFrameSemanticPort",
     "ScreenRecordingPlanner",
     "ScreenSemanticSlot",
+    "ShopCapture",
+    "ShopProductPage",
     "SyncPoint",
     "UiEvent",
 ]

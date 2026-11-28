@@ -34,3 +34,16 @@ domain: events (click, scroll, navigate, load, type, dead) -> crop segments + st
   place a ripple, not a precise track. No click is observed, only inferred (dwell then change).
 * Typing detection needs OCR growth of one text line; not exercised on real data.
 * Blur masks are planned, not rendered; the renderer must re-measure them and treat doubt as blur.
+
+## Shop sessions (2026-11-17)
+
+`ReadShopCapture` (`application/read_shop.py`, domain `domain/shop.py`) reads a recorded online
+shop back into facts: the address bar every few seconds (which page when; account and checkout
+pages are marked private and reported as unusable spans), every second of the cart pages (rows:
+name, unit price, quantity, line total, each kept only if unit x quantity = total; rows of all
+frames merged, OCR slips and cut-off names joined) and the cart summary (subtotal, VAT ...). The
+lines must add up to the cart's subtotal (`lines_match_subtotal`). The OCR port reads a region
+(`TextReader.read(..., region=)`) and decodes many whole-second frames in one FFmpeg pass.
+Orchestration: `scripts/extract_shop_capture.py`, `scripts/extract_shop_pictures.py`,
+`scripts/shop_facts_table.py`. Tested on synthetic boxes (`tests/unit/screen_recording_intelligence/test_shop.py`);
+on the Pyroteam capture: 28 products, 35 packs, lines = subtotal 512,65 €.

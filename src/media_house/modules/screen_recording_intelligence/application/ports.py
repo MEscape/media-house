@@ -3,7 +3,11 @@
 from pathlib import Path
 from typing import Protocol
 
-from media_house.modules.screen_recording_intelligence.domain.model import Measurements, TextBox
+from media_house.modules.screen_recording_intelligence.domain.model import (
+    Measurements,
+    Rect,
+    TextBox,
+)
 
 
 class RecordingProbe(Protocol):
@@ -15,4 +19,8 @@ class RecordingProbe(Protocol):
 class TextReader(Protocol):
     """Read the text of a recording (OCR) at the given times (blocking)."""
 
-    def read(self, path: Path, times: list[float]) -> tuple[TextBox, ...]: ...
+    def read(
+        self, path: Path, times: list[float], *, region: Rect | None = None
+    ) -> tuple[TextBox, ...]:
+        """``region``: read only this part of the frame (boxes stay in frame coordinates)."""
+        ...

@@ -9,6 +9,7 @@ from media_house.modules.screen_recording_intelligence.application.advisor impor
 )
 from media_house.modules.screen_recording_intelligence.application.contracts import (
     PlanRecordingCommand,
+    ReadShopCapture,
     RecordingPlan,
     ScreenRecordingPlanner,
 )
@@ -56,6 +57,14 @@ class ScreenRecordingIntelligenceModule:
             )
 
         container.register_factory(PlanScreenRecording, make)
+        container.register_factory(
+            ReadShopCapture,
+            lambda c: ReadShopCapture(
+                RapidOcrTextReader(
+                    c.resolve(ProcessRunner), c.resolve(AppPaths).cache_dir / "screen_recordings"
+                )
+            ),
+        )
         container.register_factory(
             ScreenRecordingPlanner,
             lambda c: _AdvisedScreenPlanner(

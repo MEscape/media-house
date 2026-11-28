@@ -12,6 +12,8 @@ from media_house.core.application.ports import ProcessRunner, ProcessSpec
 from media_house.modules.screen_recording_intelligence.domain.model import Rect, TextBox
 
 _MERGE_IOU = 0.6
+#: From this many whole-second times on, frames are decoded in one pass.
+_BATCH_FROM = 12
 
 
 def _norm(text: str) -> str:
@@ -58,20 +60,55 @@ class RapidOcrTextReader:
             )
         return out
 
-    def read(self, path: Path, times: list[float]) -> tuple[TextBox, ...]:
+    def _batch(self, path: Path, times: list[float]) -> None:
+        """Many whole-second times: decode the recording ONCE at 1 fps into the per-time frame
+        files (one seek per frame costs 10-20 s on a long recording under load)."""
+        todo = [
+            t
+            for t in times
+            if not (self._scratch / f"{path.stem}_ocr_{round(t * 1000):08d}.png").exists()
+        ]
+        if len(todo) < _BATCH_FROM or any(abs(t - round(t)) > 1e-6 for t in todo):
+            return
+        tmp = self._scratch / f"{path.stem}_fps1"
+        tmp.mkdir(parents=True, exist_ok=True)
+        if not any(tmp.iterdir()):
+            self._runner.run(
+                ProcessSpec(
+                    self._ffmpeg,
+                    ["-v", "error", "-y", "-i", str(path), "-vf", "fps=1:round=down",
+                     str(tmp / "%06d.png")],
+                    timeout_seconds=7200.0,
+                    check=True,
+                )
+            )  # fmt: skip
+        for t in todo:
+            src = tmp / f"{round(t) + 1:06d}.png"  # frame n holds second n-1
+            if src.exists():
+                src.replace(self._scratch / f"{path.stem}_ocr_{round(t * 1000):08d}.png")
+
+    def read(
+        self, path: Path, times: list[float], *, region: Rect | None = None
+    ) -> tuple[TextBox, ...]:
         self._scratch.mkdir(parents=True, exist_ok=True)
         engine = self._engine_once()
+        self._batch(path, times)
         rows: list[tuple[float, TextBox]] = []
         for t in sorted(times):
             png = self._frame(path, t)
-            img = np.ascontiguousarray(np.asarray(Image.open(png).convert("RGB")))
-            h, w = img.shape[:2]
+            full = Image.open(png).convert("RGB")
+            w, h = full.size
+            ox, oy = 0, 0
+            if region is not None:  # read a part only (an address bar is fast to read)
+                ox, oy = round(region.x0 * w), round(region.y0 * h)
+                full = full.crop((ox, oy, round(region.x1 * w), round(region.y1 * h)))
+            img = np.ascontiguousarray(np.asarray(full))
             out = engine(img)
             if out is None or out.boxes is None or out.txts is None:
                 continue
             for quad, text, score in zip(out.boxes, out.txts, out.scores, strict=True):
-                xs = [p[0] for p in quad]
-                ys = [p[1] for p in quad]
+                xs = [p[0] + ox for p in quad]
+                ys = [p[1] + oy for p in quad]
                 rect = Rect(min(xs) / w, min(ys) / h, max(xs) / w, max(ys) / h)
                 rows.append((t, TextBox(t, t, rect, str(text), float(score))))
         return _merge(rows)
