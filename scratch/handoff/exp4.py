@@ -1,0 +1,15 @@
+import sys; sys.path.insert(0, r"C:\Users\L14\Documents\Programming\media-house\scratch\handoff")
+from rlib import *
+r = resolve()
+print("page", r.GetCurrentPage())
+p, t = fresh("lockpage")
+print("open edit:", r.OpenPage("edit"), r.GetCurrentPage()); time.sleep(2)
+p.SetCurrentTimeline(t); time.sleep(1)
+for tr in (("audio",3),("audio",4)):
+    print(" lock", tr, t.SetTrackLock(*tr, True)); time.sleep(0.5); print("  readback", t.GetIsTrackLocked(*tr))
+print("tracks enabled:", [t.GetIsTrackEnabled("audio", i) for i in range(1, 7)])
+# does Enable toggle read back? (control for getters)
+print("disable a5:", t.SetTrackEnable("audio", 5, False), t.GetIsTrackEnabled("audio", 5)); t.SetTrackEnable("audio", 5, True)
+v = t.GetItemListInTrack("video", 1); before = snap(t)
+print("ripple:", t.DeleteClips([v[1]], True))
+for l in diff(before, snap(t)): print("  ", l)
