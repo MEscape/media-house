@@ -29,6 +29,7 @@ from media_house.modules.visual_asset_generation.application.ports import (
     ImageGenerator,
     ImageMeasurer,
     ImageRenderer,
+    PaidSpendSlot,
 )
 from media_house.modules.visual_asset_generation.application.prepare_visual_assets import (
     PrepareVisualAssets,
@@ -96,8 +97,9 @@ class VisualAssetGenerationModule:
             FrameExtractor, lambda c: FfmpegFrameExtractor(c.resolve(ProcessRunner))
         )
         container.register_factory(
-            ImageGenerator, lambda c: _build_image_generator(c.resolve(AppSettings))
+            ImageGenerator, lambda c: _build_image_generator(c.resolve(AppSettings), c)
         )
+        container.register_factory(PaidSpendSlot, lambda _c: PaidSpendSlot())
         container.register_factory(
             Deriver,
             lambda c: Deriver(
@@ -159,7 +161,7 @@ def _secret(settings: AppSettings, name: str) -> str | None:
     return None if found is None else found.get_secret_value()
 
 
-def _build_image_generator(settings: AppSettings) -> ImageGenerator:
+def _build_image_generator(settings: AppSettings, container: Container) -> ImageGenerator:
     ai = settings.ai
     allowed = (
         ai.image_generation_enabled
@@ -179,4 +181,19 @@ def _build_image_generator(settings: AppSettings) -> ImageGenerator:
         api_key_secret=f"{provider}_api_key",
         secret_lookup=lambda name: _secret(settings, name),
         reference_model=ai.image_reference_model,
+        # one budget for all paid AI: image spend is booked into the AI spend ledger and a
+        # picture is only made while the daily and per-run budgets have room for it
+        can_spend=lambda usd: _can_spend(container, usd),
+        record_spend=lambda provider, model, usd: _record(container, provider, model, usd),
     )
+
+
+def _can_spend(container: Container, usd: float) -> bool:
+    gate = container.resolve(PaidSpendSlot).can_spend
+    return gate is None or gate(usd)
+
+
+def _record(container: Container, provider: str, model: str, usd: float) -> None:
+    record = container.resolve(PaidSpendSlot).record
+    if record is not None:
+        record(provider, model, usd)

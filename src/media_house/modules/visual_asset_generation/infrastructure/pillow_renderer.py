@@ -99,7 +99,7 @@ class PillowImageRenderer:
         """Straight RGB and alpha of the subject at working resolution, plus raw mask stats."""
         data = np.asarray(rgba, dtype=np.float32) / 255.0
         rgb, source_alpha = data[..., :3], data[..., 3]
-        if not settings.background_removal.enabled:
+        if not settings.background_removal.enabled or _is_cutout(source_alpha):
             return rgb, source_alpha, _stats(source_alpha)
 
         flat = Image.alpha_composite(Image.new("RGBA", rgba.size, (255, 255, 255, 255)), rgba)
@@ -108,7 +108,11 @@ class PillowImageRenderer:
             raise SegmentationRejected("segmentation returned a mask of the wrong size")
         stats = _stats(matte)
         settings.mask_limits.check(stats)
-        return rgb, ops.clean_matte(matte) * source_alpha, stats
+        cleaned = ops.clean_matte(matte)
+        if settings.background_removal.solid:
+            flat_rgb = np.asarray(flat.convert("RGB"), dtype=np.float32) / 255.0
+            cleaned, _ = ops.solidify(cleaned, flat_rgb)
+        return rgb, cleaned * source_alpha, stats
 
 
 def load_rgba(path: Path) -> Image.Image:
@@ -123,6 +127,19 @@ def load_rgba(path: Path) -> Image.Image:
     if max(image.size) > MAX_WORKING_EDGE:
         image.thumbnail((MAX_WORKING_EDGE, MAX_WORKING_EDGE), Image.Resampling.LANCZOS)
     return image
+
+
+#: A picture whose alpha already holds a transparent background around a solid subject is a
+#: designer's cut-out: cutting it again by a model can only lose parts of the product (a busy
+#: box front was cut down to the figure printed on it).
+_CUTOUT_TRANSPARENT = 0.05
+_CUTOUT_OPAQUE = 0.20
+
+
+def _is_cutout(alpha: Array) -> bool:
+    transparent = float((alpha < 0.02).mean())
+    opaque = float((alpha > 0.98).mean())
+    return transparent >= _CUTOUT_TRANSPARENT and opaque >= _CUTOUT_OPAQUE
 
 
 def _stats(matte: Array) -> MaskStats:

@@ -1,5 +1,6 @@
 """Ports the use cases need from the outside world (pixels, files, FFmpeg, a generator)."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -144,3 +145,13 @@ class ImageGenerator(Protocol):
         destination: Path,
         cancellation: CancellationToken,
     ) -> GeneratedImage: ...
+
+
+@dataclass(slots=True)
+class PaidSpendSlot:
+    """Where the composition root plugs in the app-wide AI spend budget (one ledger for all
+    paid AI). Empty = no budget known: generation is then only gated by the settings."""
+
+    can_spend: Callable[[float], bool] | None = None
+    #: (provider, model, cost in USD) of one finished paid picture.
+    record: Callable[[str, str, float], None] | None = None

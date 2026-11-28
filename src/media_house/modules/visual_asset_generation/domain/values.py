@@ -68,6 +68,9 @@ class BackgroundRemoval:
         default=DEFAULT_MODEL,
         metadata={"label": "Background model", "help": "rembg model name.", "advanced": True},
     )
+    #: The subject is one solid object (a product box): holes are filled and a part the model
+    #: lost on a flat background is recovered. Never for logos (their letters have holes).
+    solid: bool = field(default=False, metadata=toggle("Solid object (packshot)"))
 
     def __post_init__(self) -> None:
         if not self.model.strip():

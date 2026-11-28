@@ -40,6 +40,7 @@ from media_house.modules.visual_asset_generation.application.grab_frame import (
 from media_house.modules.visual_asset_generation.application.ports import (
     GeneratedImage,
     ImageGenerator,
+    PaidSpendSlot,
 )
 from media_house.modules.visual_asset_generation.application.prepare_visual_assets import (
     PreparedVisualAssets,
@@ -259,6 +260,7 @@ __all__ = [
     "MaskLimits",
     "NoVideoStream",
     "Outline",
+    "PaidSpendSlot",
     "PrepareError",
     "PrepareVisualAssetsCommand",
     "PreparedAsset",

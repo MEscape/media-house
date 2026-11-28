@@ -8,6 +8,7 @@ import numpy as np
 from numpy.typing import NDArray
 from PIL import Image
 from scipy import ndimage
+from scipy.spatial import ConvexHull, QhullError
 
 type Array = NDArray[np.float32]
 
@@ -54,6 +55,68 @@ def clean_matte(matte: Array) -> Array:
     result = np.where(band, 0.5 * result + 0.5 * blurred, result)
     levelled = np.clip((result - _LEVEL_LOW) / (_LEVEL_HIGH - _LEVEL_LOW), 0.0, 1.0)
     return np.asarray(levelled, dtype=np.float32)
+
+
+#: A packshot mask whose area is less than this share of its convex hull lost parts of the
+#: product (a white lid on a white shop page); measured: good packshots 0.86-1.0, the
+#: Pyrodrohne box with its lid missing 0.42.
+_SOLIDITY_OK = 0.75
+#: The border counts as a flat background when this share of it is one colour.
+_FLAT_BORDER = 0.8
+#: Per-channel distance to the background colour that still is background.
+_BG_TOLERANCE = 0.04
+
+
+def solidity(mask: NDArray[np.bool_]) -> float:
+    """Mask area / area of its convex hull (1 = a convex box, low = parts missing)."""
+    if not mask.any():
+        return 0.0
+    ys, xs = np.nonzero(mask)
+    pts = np.c_[xs, ys][:: max(1, len(xs) // 20000)].astype(np.float64)
+    try:
+        hull = ConvexHull(pts).volume
+    except QhullError:
+        return 1.0
+    return float(min(1.0, mask.sum() / max(hull, 1.0)))
+
+
+def solidify(matte: Array, flat_rgb: Array) -> tuple[Array, str]:
+    """A product packshot is one solid object: every hole inside it is filled, and when the
+    model lost a large part of it (low solidity) on a flat shop background, everything that is
+    not that background colour (flooded in from the border) joins the mask. The outer rim of
+    the added part is cut back two pixels so no background fringe appears. Returns the matte
+    and what was done (for the cut-out's report)."""
+    hard = matte >= 0.5
+    if not hard.any():
+        return matte, "empty"
+    filled = ndimage.binary_fill_holes(hard)
+    notes = []
+    if (filled & ~hard).any():
+        notes.append(f"holes filled {(filled & ~hard).mean():.3f}")
+    before = solidity(filled)
+    if before < _SOLIDITY_OK:
+        border = np.concatenate([flat_rgb[0], flat_rgb[-1], flat_rgb[:, 0], flat_rgb[:, -1]])
+        ref = np.median(border, axis=0)
+        share = float((np.abs(border - ref).max(axis=1) <= _BG_TOLERANCE).mean())
+        if share >= _FLAT_BORDER:
+            near = np.abs(flat_rgb - ref).max(axis=2) <= _BG_TOLERANCE
+            labels, _ = ndimage.label(near)
+            edge = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
+            background = np.isin(labels, edge[edge > 0])
+            subject = ndimage.binary_opening(~background, iterations=2)
+            subject = ndimage.binary_erosion(subject, iterations=2)
+            union = ndimage.binary_fill_holes(filled | subject)
+            after = solidity(union)
+            if after > before:
+                filled = union
+                notes.append(f"flat background: solidity {before:.2f} -> {after:.2f}")
+            else:
+                notes.append(f"solidity {before:.2f}: flat background did not help")
+        else:
+            notes.append(f"solidity {before:.2f}, background not flat ({share:.2f})")
+    added = ndimage.gaussian_filter((filled & ~hard).astype(np.float32), 0.8)
+    out = np.maximum(matte, np.where(filled, np.maximum(added, (filled & ~hard)), 0.0))
+    return np.asarray(np.clip(out, 0.0, 1.0), dtype=np.float32), "; ".join(notes) or "solid"
 
 
 def mask_bbox(alpha: Array, threshold: float) -> tuple[int, int, int, int] | None:
