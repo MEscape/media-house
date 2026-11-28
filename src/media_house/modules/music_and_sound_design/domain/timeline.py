@@ -50,6 +50,8 @@ class TimelineClip:
     section_id: str | None = None
     #: 0 = main track; higher layers are cover shots over it.
     layer: int = 0
+    #: The channel's intro / outro played whole: its own (mastered) sound is the content.
+    bookend: bool = False
 
     @property
     def timeline_end(self) -> Rational:

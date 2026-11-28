@@ -457,6 +457,30 @@ DEFAULT_RULES: Final = (
     _rule(_G, "notify", "a chip or notice appears", ("ui_notification", "pop"),
           min_strength=0.6, soft=True, gain_db=-5.0, max_seconds=1.2, avoid=_NOT_UI,
           role="notify"),
+    # VFX overlays (vfx_engine effect decisions drawn as overlay parts): the sound of the thing
+    _rule(_G, "fx_vehicle", "a vehicle drives through the picture", ("vehicle_pass",),
+          min_strength=0.5, soft=True, gain_db=-9.0, max_seconds=3.0),
+    _rule(_G, "fx_doorbell", "a doorbell rings", ("doorbell",), min_strength=0.5, soft=True,
+          gain_db=-6.0, max_seconds=2.0),
+    _rule(_G, "ui_click", "a button is clicked on the recorded screen", ("click",),
+          min_strength=0.5, soft=True, gain_db=-8.0, max_seconds=0.4, prefer=("mouse", "click"),
+          role="click"),
+    _rule(_G, "fx_cash", "money rains down", ("cash_register",), min_strength=0.5, soft=True,
+          gain_db=-5.0, max_seconds=1.8),
+    _rule(_G, "fx_coins", "coins burst", ("cash_register", "retro_game"), min_strength=0.5,
+          soft=True, gain_db=-7.0, max_seconds=1.2, prefer=("coin", "cash")),
+    _rule(_G, "fx_party", "confetti cannons", ("crowd_cheer_applause", "festive_new_year"),
+          min_strength=0.5, soft=True, gain_db=-8.0, max_seconds=2.5),
+    _rule(_G, "fx_sparkle", "sparks burst", ("fireworks",), min_strength=0.5, soft=True,
+          gain_db=-10.0, max_seconds=1.6, prefer=("crackl", "spark", "fizz")),
+    _rule(_G, "fx_firework", "aerial shells burst", ("fireworks",), min_strength=0.5,
+          soft=True, gain_db=-8.0, max_seconds=3.0),
+    _rule(_G, "fx_impact", "a shockwave hits", ("impact", "cinematic_hit"), min_strength=0.5,
+          soft=True, gain_db=-7.0, prefer=_HIT, avoid=_NOT_HIT, role="impact"),
+    _rule(_G, "fx_zap", "lightning strikes", ("glitch", "impact"), min_strength=0.5,
+          soft=True, gain_db=-10.0, max_seconds=1.0),
+    _rule(_G, "fx_shine", "glints twinkle", ("correct_success", "ui_notification"),
+          min_strength=0.5, soft=True, gain_db=-12.0, max_seconds=1.0),
     _rule(_G, "logo_sting", "channel sting", ("jingle_stinger",), min_strength=0.5,
           align=SfxAlign.START, need=Need.RECOMMENDED, max_seconds=8.0),
     # transition kinds exactly as transition_engine publishes them (``TransitionKind`` values)
@@ -902,8 +926,10 @@ DEFAULT_PROFILE: Final = "generic"
 #: The sources whose every moment gets an effect in a Short (the edit's own cues keep restraint).
 _SHORTS_SOURCES: Final = frozenset({_G.value, _T.value, _C.value})
 _SHORTS_MIN_STRENGTH: Final = 0.5
-#: A Short is dense, but a sound on every moment is noise: about one per four seconds.
-_SHORTS_PER_MINUTE: Final = 14.0
+#: A Short is dense: a sound on most moments (a graphic, an emoji, a key word, a transition), about
+#: one every 2.5 seconds, never two within a second.
+_SHORTS_PER_MINUTE: Final = 24.0
+_SHORTS_SPACING: Final = 1.1
 
 
 def for_shorts(profile: SoundProfile) -> SoundProfile:
@@ -931,7 +957,7 @@ def for_shorts(profile: SoundProfile) -> SoundProfile:
         sfx=replace(
             profile.sfx,
             max_per_minute=_SHORTS_PER_MINUTE,
-            min_spacing_seconds=1.8,
+            min_spacing_seconds=_SHORTS_SPACING,
             under_speech="allow",
             one_sound_per_kind=True,
             rules=rules,

@@ -272,15 +272,39 @@ def plan_sound_design(
     used: list[str] = []
     music: list[MusicCue] = []
     missing: list[MissingAsset] = []
+    planned: list[_Cue] = []  # parallel to ``music`` (a continuation is a cue of its own)
     for cue in cues:
-        built, gap, need = _music_cue(cue, inputs, config, decisions, used, end, fps, cues)
-        music.append(built)
-        if gap is not None:
-            free.append(gap)
-        if need is not None:
-            missing.append(need)
-        if built.asset is not None and built.segments:
-            used.append(built.asset.asset_id)
+        current = cue
+        for attempt in range(_CONTINUATIONS + 1):
+            built, gap, need = _music_cue(current, inputs, config, decisions, used, end, fps, cues)
+            if built.asset is not None and built.segments:
+                used.append(built.asset.asset_id)
+            if need is not None:
+                missing.append(need)
+            # the track ran out before its cue ends: the cue ends there and the next best
+            # track (another one) continues under a crossfade instead of leaving a hole
+            if (
+                gap is not None
+                and built.segments
+                and attempt < _CONTINUATIONS
+                and gap.span[1] - gap.span[0] >= _MIN_CONTINUATION
+            ):
+                music.append(replace(built, timeline_end=rational(gap.span[0])))
+                planned.append(current)
+                current = replace(
+                    current,
+                    cue_id=f"{cue.cue_id}+{attempt + 1}",
+                    start=gap.span[0],
+                    follows_bridge=None,
+                    notes=[*current.notes, "continues where the previous track ran out"],
+                )
+                continue
+            music.append(built)
+            planned.append(current)
+            if gap is not None:
+                free.append(gap)
+            break
+    cues = planned
     music = _join(music, cues, inputs.index, end, fps)
     music, dropouts = _dropouts(music, timeline, profile_at, fps)
     free += dropouts
@@ -473,6 +497,9 @@ def _preserved(
         if clip.audio is not ClipAudio.SOURCE_SYNC:
             continue
         span = (fraction(clip.timeline_start), fraction(clip.timeline_end))
+        if clip.bookend:
+            dominant.append((span, "the channel's intro / outro plays its own sound", clip.clip_id))
+            continue
         middle = (span[0] + span[1]) / 2
         rules = profile_at(middle).original_audio
         if not rules.preserve_fireworks:
@@ -700,6 +727,11 @@ def _follow_bridges(cues: list[_Cue], timeline: SoundtrackTimeline) -> None:
                 break
 
 
+#: How many other tracks may continue a cue whose track runs out, and the shortest hole worth it.
+_CONTINUATIONS = 2
+_MIN_CONTINUATION = Fraction(1)
+
+
 # --- track choice and arrangement --------------------------------------------------------------
 def _music_cue(
     cue: _Cue,
@@ -760,7 +792,9 @@ def _music_cue(
         )
         return cue_out, empty, need
     best_sound, best_score, best_reasons = ranked[0]
-    is_last = cue is cues[-1] or cue.end != cues[cues.index(cue) + 1].start
+    # a continuation ("<cue>+1") sits where its cue sits in the plan's order
+    k = next(i for i, c in enumerate(cues) if c.cue_id == cue.cue_id.split("+", 1)[0])
+    is_last = k == len(cues) - 1 or cue.end != cues[k + 1].start
     opening = cue.start == 0 or role in (SectionRole.HOOK, SectionRole.INTRO)
     arrangement = _arrange(cue, best_sound, target, end, fps, is_last=is_last, opening=opening)
     gain, gain_note = _gain(best_sound, cue)

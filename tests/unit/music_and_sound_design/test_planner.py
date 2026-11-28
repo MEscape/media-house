@@ -580,3 +580,42 @@ def test_a_loud_moment_inside_the_speech_of_a_talking_clip_is_the_voice_not_a_ba
     p = plan(soundtrack)
 
     assert DuckKey.ORIGINAL_AUDIO not in [d.key for d in p.ducking]
+
+
+def test_the_channel_outro_is_its_own_sound_and_the_music_gives_way_to_it() -> None:
+    # E2E: the outro played under the full music bed (no speech in it, so nothing ducked).
+    soundtrack = timeline(
+        duration=75.0,
+        sections=(section("s1", 0, 60, "explanation"),),
+        clips=(clip("c1", 0.0, 60.0), replace(clip("outro", 60.0, 75.0), bookend=True)),
+        speech_spans=(speech(1, 59),),
+    )
+
+    p = plan(soundtrack, SoundDesignConfig(profile="ranking"))
+
+    modes = {o.clip_id: o.mode for o in p.original_audio}
+    assert modes == {"c1": OriginalAudioMode.SPEECH, "outro": OriginalAudioMode.DOMINANT}
+    over = [
+        s for c in p.music for s in c.segments
+        if seconds(s.timeline_end) > 60 and seconds(s.timeline_start) < 75
+    ]  # fmt: skip
+    ducked = [d for d in p.ducking if seconds(d.timeline_end) > 60]
+    assert not over or ducked
+
+
+def test_a_track_that_runs_out_is_continued_by_another_track() -> None:
+    index = SoundIndex(
+        [
+            music("first", ("upbeat_positive",), duration=60.0, loop=None),
+            music("second", ("upbeat_positive",), duration=70.0, loop=None),
+        ]
+    )
+    soundtrack = timeline(duration=150.0, sections=(section("a", 0, 150, "context"),))
+    p = plan(soundtrack, SoundDesignConfig(overrides={"music.natural_ending": False}), index)
+    playing = [m for m in p.music if m.segments]
+    assert len(playing) >= 2
+    assert playing[0].asset is not None and playing[1].asset is not None
+    assert playing[0].asset.asset_id != playing[1].asset.asset_id
+    # no hole: the next cue starts where the first ended, and nothing says the track ran out
+    assert playing[1].timeline_start == playing[0].timeline_end
+    assert not [f for f in p.music_free if "ran out" in f.reason]
