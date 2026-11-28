@@ -1,0 +1,116 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "beantwortet Reichen 505 Euro für unseren perfekten Silvester-Warenkorb?",
+   "function": "hook",
+   "graphics": "Warenkorb mit digitalem Budget-Counter, der bei 505,75 Euro startet",
+   "spoken": [
+    "Meine Freunde, {{fact:figure_gesamtbetrag-inkl-steuern}} Gesamtbetrag, {{fact:figure_schuss-batterien-und-verbund}} in Batterien, {{fact:figure_boeller-extra}} oben drauf.",
+    "Und am Ende bleiben fünf Euro dreiundsiebzig übrig.",
+    "[2 s Pause] Reicht das Budget wirklich für alle Artikel?"
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Zahlen",
+   "intent": "beantwortet Welche Regeln gelten für den Einkauf und den Rabatt?",
+   "function": "context",
+   "graphics": "Texteinblendung Werbung, pyroteam-store.de und Rabattcode 5MESCYT",
+   "spoken": [
+    "Werbung.",
+    "Wir nutzen den Pyroteam-Store für unsere Ausrüstung.",
+    "Der Rabattcode 5MESCYT zieht fünf Prozent von der Netto-Artikelsumme ab.",
+    "Dazu gilt der gesetzliche Rahmen vom neunundzwanzigsten bis einunddreißigsten Dezember."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Produkte",
+   "intent": "beantwortet Was kosten uns die harten Böller im Einkauf?",
+   "function": "product",
+   "graphics": "Produktbilder von Funke Superböller 2 Tiger Bomb Schinken und Honey Badger",
+   "spoken": [
+    "Der Schinken Funke Superböller 2 Tiger Bomb haut mit {{fact:price_funke-superboeller-2-tiger-bomb-schinken}} rein.",
+    "Er bringt achtzig Böller mit.",
+    "[trocken] Da zuckt die Hand.",
+    "[MEME: schock | Preisschild brennt im Warenkorb]",
+    "Funke Honey Badger fünf Stück und Blauer Berber zwanzig Stück wandern direkt dazu."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Vergleich",
+   "intent": "beantwortet Wer ist Value und wer die Falle bei den mittleren Batterien?",
+   "function": "comparison",
+   "graphics": "Preistabelle für Mini-Batterien und Hysteria",
+   "spoken": [
+    "Albert-Mini-Batterien liegen bei ca. {{fact:figure_preis-pro-schuss-albert-mini-batterien}} pro Schuss.",
+    "Hysteria ist mit ca. {{fact:figure_preis-pro-schuss-hysteria}} pro Schuss die teuerste mittlere Batterie.",
+    "Wer ist hier Value, wer die Falle?",
+    "Argento Nobile, Smaragd, Agathia, Mephisto und Harlekin liefern den Beweis."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Auswahl",
+   "intent": "beantwortet Wie stark schlägt der Albert Candy Mountain zu Buche?",
+   "function": "pick",
+   "graphics": "Albert Candy Mountain Produktdetail im Shop",
+   "spoken": [
+    "Albert Candy Mountain kostet {{fact:price_albert-candy-mountain}} bei hundert Schuss.",
+    "Das sind ca. {{fact:figure_preis-pro-schuss-candy-mountain}} pro Schuss.",
+    "[2 s Pause] Sprengt dieser Verbund unser Limit?",
+    "[MEME: triumph | Verbundfeuerwerk sprengt die Budget-Anzeige]"
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Schnelldurchlauf",
+   "intent": "beantwortet Welche Kleinteile und Raketen füllen den Rest des Warenkorbs?",
+   "function": "product",
+   "graphics": "Schnelle Collage von Shellrockets, Pyrodrohne und Tape Match",
+   "spoken": [
+    "[schneller] Argento Shellrockets sechs Stück, Blackboxx Pyrodrohne, Schreckschrauben.",
+    "Crackling Beam, Tweet Tweet Boom! und Rauchbombe Pink.",
+    "Zwei Mal Blackboxx Tape Match verbinden alles.",
+    "Der Warenkorb ist voll."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Rückblick",
+   "intent": "beantwortet Wie sieht die Abrechnung am Ende aus?",
+   "function": "callback",
+   "graphics": "Warenkorb-Zusammenfassung mit Abzug des Rabatts und Endsumme",
+   "spoken": [
+    "Nach Abzug des Rabattcodes von {{fact:figure_rabattcode-5mescyt}} und den Steuern landen wir bei {{fact:figure_gesamtbetrag-inkl-steuern}} Gesamtbetrag.",
+    "Verrechnet mit dem Guthaben bleiben genau {{fact:figure_offen-bleiben}} offen.",
+    "Das Budget hat gehalten."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Kommentar",
+   "intent": "beantwortet Was machen wir mit den letzten 5,73 Euro?",
+   "function": "cta",
+   "graphics": "Frage eingeblendet über dem Kassenbereich",
+   "spoken": [
+    "Was bestellen wir für den restlichen Betrag bei der Abholung in Grevenbroich?",
+    "Schreibt es in die Kommentare.",
+    "[Blick in die Kamera] Holt euch den Rabattcode 5MESCYT."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Outro",
+   "intent": "beantwortet Wie lautet die Pyros-Parole für heute?",
+   "function": "outro",
+   "graphics": "Kanal-Logo und Endscreen",
+   "spoken": [
+    "Was geht ab Pyros, abonnieren, liken und Schwarzpulver inhalieren!"
+   ]
+  }
+ ]
+}

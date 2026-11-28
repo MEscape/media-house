@@ -1,0 +1,92 @@
+{
+  "project_id": "01948afb284b4a478d0e47f38826874e",
+  "title": "Pyroteam-Store Bestell-Video",
+  "profile": {
+    "type": "order",
+    "voice": "story_funny",
+    "form": "long",
+    "confirmed": false
+  },
+  "profile_reasons": [
+    "Typ „Bestellung / Haul“: Bestell, Warenkorb, Haul, Rabattcode, Checkout, Store, Abholung",
+    "Stimme „Erzählt und witzig“ (dein Wunsch: SELTIX-Art mit Humor und Meme-Platz) und das Briefing nennt Humor",
+    "Form: long"
+  ],
+  "facts": 109,
+  "articles": 23,
+  "script_by": "deterministic",
+  "script_audit": "deterministic craft=62/revise fallback: No eligible AI providers could complete this request. plan=yes profile=order/story_funny/long (vorgeschlagen)",
+  "craft": {
+    "score": 62,
+    "verdict": "revise",
+    "criteria": {
+      "hook": 60,
+      "spoken": 100,
+      "variety": 0,
+      "rhythm": 75,
+      "curiosity": 65,
+      "momentum": 88,
+      "concreteness": 80,
+      "filler": 100,
+      "delivery": 66,
+      "memes": 0
+    },
+    "measures": {
+      "scenes": 31,
+      "sentences": 125,
+      "words": 644,
+      "minutes": 3.08,
+      "questions": 2,
+      "directions": 4,
+      "delivery_directions": 4,
+      "median_sentence_words": 3.0
+    }
+  },
+  "findings": {
+    "facts.unverified [warning]": 2,
+    "grounding.foreign_term [warning]": 1,
+    "grounding.not_in_brief [warning]": 33,
+    "grounding.number [blocker]": 1,
+    "numbers.price_not_in_fact_table [blocker]": 2,
+    "numbers.value_not_in_fact_table [warning]": 2,
+    "slots.unfilled [warning]": 59
+  },
+  "grounding_blockers": 1,
+  "grounding_warnings": 34,
+  "scenes": 31,
+  "ai_calls": [
+    {
+      "call": 1,
+      "profile": "reasoning_editorial",
+      "model": "openai/gpt-oss-120b",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 2,
+      "profile": "reasoning_editorial",
+      "model": "openai/gpt-oss-120b",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 3,
+      "profile": "creative_longform",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 5,
+      "profile": "creative_longform",
+      "model": "gemini-3.5-flash-lite",
+      "answers": [
+        "S07: löst „L6“ auf, die vorher nicht eröffnet wurde.; S10: löst „L7“ auf, die vorher nicht eröffnet wurde.",
+        "ok"
+      ]
+    }
+  ]
+}

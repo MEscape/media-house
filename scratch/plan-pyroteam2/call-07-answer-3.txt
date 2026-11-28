@@ -1,0 +1,130 @@
+{
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "title": "Einstieg",
+      "intent": "Der Hook zeigt das gesamte Budget und die Gesamtsumme der Schuss.",
+      "function": "hook",
+      "graphics": "Zahl 505,75 € als großer Text, Budget-Balken von 505,75 € bis 5,73 €",
+      "spoken": [
+        "Meine Freunde, 505 Euro Gesamtbetrag.",
+        "365 Schuss in Batterien.",
+        "80 Böller oben drauf.",
+        "Und am Ende bleiben 5 Euro 73 übrig.",
+        "Reicht das Budget wirklich für unser perfektes Silvester-Feuerwerk?",
+        "[2 s Pause]"
+      ]
+    },
+    {
+      "scene_id": "S02",
+      "title": "Rahmen und Regeln",
+      "intent": "Klärung der Werbung, des Rabattcodes und der rechtlichen Rahmenbedingungen.",
+      "function": "context",
+      "graphics": "Text: Werbung. Rabattcode 5MESCYT. Verkaufszeitraum 29.-31.12.",
+      "spoken": [
+        "Werbung.",
+        "Wir nutzen den Pyroteam-Store.",
+        "Der Rabattcode 5MESCYT bringt 5 Prozent Nachlass auf die Netto-Artikelsumme.",
+        "Die Verkaufsregeln gelten nur vom 29. bis 31. Dezember.",
+        "Wie viel spart der Code 5MESCYT genau?",
+        "[ruhiger, sachlicher Ton]"
+      ]
+    },
+    {
+      "scene_id": "S03",
+      "title": "Die ersten Böller",
+      "intent": "Einführung der Böller-Kategorie mit Fokus auf den größten Posten.",
+      "function": "product",
+      "graphics": "Funke Superböller 2 Tiger Bomb Schinken, 62,98 €, 80 Böller",
+      "spoken": [
+        "Der Funke Superböller 2 Tiger Bomb Schinken geht mit 62,98 Euro rein.",
+        "Er enthält 20 mal 4er-Päckchen, also 80 Böller.",
+        "Das ist der zweitgrößte Posten im Warenkorb.",
+        "Welcher Böller ist der lauteste im Test?",
+        "[schneller]"
+      ]
+    },
+    {
+      "scene_id": "S04",
+      "title": "Preis pro Schuss Analyse",
+      "intent": "Vergleich der mittleren Batterien anhand des Preises pro Schuss.",
+      "function": "comparison",
+      "graphics": "Preis-pro-Schuss-Leiter: Mini 0,47 €, Candy Mountain 0,84 €, Hysteria 1,29 €",
+      "spoken": [
+        "Die Albert-Mini-Batterien liegen bei {{fact:figure_preis-pro-schuss-albert-mini-batterien}} pro Schuss.",
+        "Candy Mountain kostet {{fact:figure_preis-pro-schuss-candy-mountain}} pro Schuss.",
+        "Hysteria ist mit {{fact:figure_preis-pro-schuss-hysteria}} pro Schuss die teuerste mittlere Batterie.",
+        "Welche Batterie lohnt sich wirklich fürs Geld?",
+        "[trocken]"
+      ]
+    },
+    {
+      "scene_id": "S05",
+      "title": "Das finale Verbundfeuerwerk",
+      "intent": "Präsentation des Albert Candy Mountain als Highlight und Finale-Kandidat.",
+      "function": "pick",
+      "graphics": "Albert Candy Mountain, 100 Schuss, 84,00 €, ca. 0,84 € pro Schuss",
+      "spoken": [
+        "Albert Candy Mountain kostet 84,00 Euro bei 100 Schuss.",
+        "Das sind {{fact:figure_preis-pro-schuss-candy-mountain}} pro Schuss.",
+        "Sprengt dieses Verbundfeuerwerk unser Limit?",
+        "[2 s Pause]"
+      ]
+    },
+    {
+      "scene_id": "S06",
+      "title": "Kleinteile und Effekte",
+      "intent": "Schnelldurchlauf der restlichen Artikel wie Raketen, Pyrodrohne und Zubehör.",
+      "function": "product",
+      "graphics": "Argento Shellrockets, Blackboxx Pyrodrohne, Pyroland Schrreckschrauben, Tape Match",
+      "spoken": [
+        "Argento Shellrockets 38 mm mit 6 Schuss.",
+        "Blackboxx Pyrodrohne 4er für 4 Schuss.",
+        "Pyroland Schrreckschrauben 5er und Crackling Beam 3er.",
+        "Lesli Tweet Tweet Boom! 2er und Argento Rauchbombe Pink.",
+        "Blackboxx Tape Match 15 m als Zündband.",
+        "[schneller]"
+      ]
+    },
+    {
+      "scene_id": "S07",
+      "title": "Der Kassensturz",
+      "intent": "Aufzählung der finalen Rechnung mit Rabatt, Steuern und Guthaben.",
+      "function": "callback",
+      "graphics": "Netto-Artikelsumme 447 €, Rabatt -22,37 €, USt. 80,77 €, Gesamtbetrag 505,75 €, Guthaben 500 €, Rest 5,73 €",
+      "spoken": [
+        "Netto-Artikelsumme vor Rabatt: ca. 447 Euro.",
+        "Mit dem Code 5MESCYT ziehen wir 22,37 Euro ab.",
+        "Zwischensumme netto: 424,98 Euro.",
+        "Plus 80,77 Euro Umsatzsteuer.",
+        "Gesamtbetrag: 505,75 Euro.",
+        "Verrechnet mit 500 Euro Guthaben bleiben genau 5,73 Euro offen.",
+        "[2 s Pause]"
+      ]
+    },
+    {
+      "scene_id": "S08",
+      "title": "Teil 2 Cliffhanger",
+      "intent": "Frage an die Zuschauer, was mit den restlichen 5,73 Euro bestellt werden soll.",
+      "function": "cta",
+      "graphics": "Text: Was mit 5,73 €? Schreibt's in die Kommentare!",
+      "spoken": [
+        "Was ordering wir für den restlichen Betrag bei der Abholung in Grevenbroich?",
+        "Schreibt es in die Kommentare.",
+        "[Blick in die Kamera]"
+      ]
+    },
+    {
+      "scene_id": "S09",
+      "title": "Outro",
+      "intent": "Abschluss mit der Kanal-Catchphrase.",
+      "function": "outro",
+      "graphics": "Text: Was geht ab Pyros! Abonnieren, liken und Schwarzpulver inhalieren!",
+      "spoken": [
+        "Was geht ab Pyros?",
+        "Abonnieren, liken und Schwarzpulver inhalieren!",
+        "[stolz]"
+      ]
+    }
+  ]
+}

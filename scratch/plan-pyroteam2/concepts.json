@@ -1,0 +1,71 @@
+[
+  {
+    "concept_id": "llm-1",
+    "logline": "Ein Budget-Countdown von 505,75 € bis auf 5,73 € Rest – live beim Befüllen des Warenkorbs beim Pyroteam-Store, mit Preis-pro-Schuss-Check bei jedem Klick.",
+    "hook": "Meine Freunde, 505 Euro Gesamtbetrag, 365 Schuss in Batterien, 80 Böller oben drauf – und am Ende bleiben 5 Euro 73 übrig.",
+    "red_thread": "Ein sichtbarer Budget-Balken läuft von 505,75 € runter. Bei jedem Artikel: Preis nennen, Rabattcode 5MESCYT abziehen, Preis pro Schuss gegen {{fact:figure_preis-pro-schuss-albert-mini-batterien}} und {{fact:figure_preis-pro-schuss-hysteria}} checken. Kategorien als Etappen: Böller, Mini-Batterien, Mittlere, Verbund, Spaß, Zubehör. Am Ende der offene Restbetrag als Cliffhanger für Teil 2.",
+    "retention": [
+      "Budget-Counter als Overlay, der bei jedem Artikel runtertickt",
+      "Preis-pro-Schuss-Leiter: Mini (0,47 €) → Candy Mountain (0,84 €) → Hysteria (1,29 €) – wer ist Value, wer Falle?",
+      "Neugier-Lücke: Welcher Artikel sprengt fast das Limit? (Candy Mountain + Superböller = {{fact:figure_budget-zwei-artikel}}? Nein, ca. 147 €) – Auflösung im Schnelldurchlauf"
+    ],
+    "callback": "Die 5,73 € Restguthaben: ‚Was bestellen wir dafür bei der Abholung in Grevenbroich? Schreibt’s in die Kommentare.‘",
+    "why_you": "Passt zu deinem Anspruch ‚klare Urteil, Preis, Wo kaufen‘. Der Counter liefert harten Mehrwert, der Rabattcode 5MESCYT sitzt organisch im Rechenweg, die Sicherheitshinweise ({{fact:campaign_window}}) kommen beim Checkout-Moment natürlich rüber.",
+    "evidence": [
+      "rule:seed.hook.first_five_seconds",
+      "rule:seed.structure.outro_catchphrase",
+      "video:t_BTkcPy5sw"
+    ],
+    "titles": [
+      "505 € Feuerwerk-Haul: 365 Schuss + 80 Böller – Budget-Countdown live",
+      "Was bekommst du für 500 €? 37 Packungen, 1 Code, 5 € Rest",
+      "Silvester-Warenkorb Check: Preis pro Schuss, Falle oder Value?"
+    ]
+  },
+  {
+    "concept_id": "llm-2",
+    "logline": "Die perfekte Silvester-Show als Setlist: 5 Rollen – Opener, Füller, Highlight, Finale, Aftershow – besetzt aus 29 Artikeln, bewertet nach Effekt und Euro.",
+    "hook": "Ich habe den Warenkorb nicht nach Preis sortiert, sondern nach Show-Rollen: Opener, Füller, Highlight, Finale, Aftershow – 29 Artikel, eine Story.",
+    "red_thread": "Ranking-Leiter (Platz 5 bis 1) nach Show-Dramaturgie, nicht Preis. Platz 5 Aftershow: Spaß & Zubehör (Pyrodrohne, Schrreckschrauben, Tape Match). Platz 4 Füller: Mini-Batterien & Böller (Honey Badger, Blauer Berber, Titanball, Superböller). Platz 3 Highlight: Mittlere Batterien (Nobile, Smaragd, Agathia, Mephisto, Harlekin, Orchid, Hysteria, Medusa, Veronica, Cosmic Chicken, Nexus). Platz 2 Raketen: Shellrockets. Platz 1 Finale: Candy Mountain. Jeder Platz: Name, Schuss, Preis, {{fact:figure_preis-pro-schuss-albert-mini-batterien}} bis {{fact:figure_preis-pro-schuss-hysteria}} Vergleich, mein {SEIN_URTEIL}.",
+    "retention": [
+      "Countdown-Leiter Platz 5 → 1 (Show-Rollen)",
+      "Mitglieder-Hinweis: ‚Für Mitglieder gibt’s die Excel-Liste mit allen Links‘",
+      "Geheimtipp/Falle-Label bei jedem Artikel (Neugier-Lücke)"
+    ],
+    "callback": "Candy Mountain als Finale: ‚Ob der 100-Schuss-Verbund für {{fact:price_albert-candy-mountain}} das hält, was der Name verspricht, testen wir an Silvester – Teil 3.‘",
+    "why_you": "Dein Format ‚Ranking / Top-N‘ wird hier auf Story-Logik gehoben. Die Zuschauer bekommen Struktur statt Liste, der Shop-Name pyroteam-store.de und Code 5MESCYT fallen im Intro und Outro, Sicherheitsfenster {{fact:campaign_window}} beim Finale-Artikel.",
+    "evidence": [
+      "rule:seed.voice.scene_names_plain",
+      "rule:seed.never.unsupported_superlatives",
+      "video:d2ChnPz3FRg"
+    ],
+    "titles": [
+      "Die perfekte Silvester-Show: 5 Rollen, 29 Artikel, 1 Finale",
+      "Silvester-Setlist gerankt: Opener bis Aftershow – was lohnt sich?",
+      "365 Schuss, 80 Böller, 1 Plan: Mein Warenkorb als Show-Skript"
+    ]
+  },
+  {
+    "concept_id": "llm-3",
+    "logline": "Kategorie-Duell: Mini-Batterien gegen Premium, Böller gegen Verbund, Spaß gegen Ernst – wer liefert den besten Counter-Effekt pro Euro?",
+    "hook": "Mini-Batterien 47 Cent pro Schuss, Hysteria 1,29 Euro – ich habe beide Welten in den Warenkorb gepackt und lass sie gegeneinander antreten.",
+    "red_thread": "Duelle-Runden (Best-of-5 Kategorien). Runde 1 Böller: Superböller 80 Stück {{fact:price_funke-superboeller-2-tiger-bomb-schinken}} vs. Honey Badger / Blauer Berber / Titanball. Runde 2 Mini vs. Mittel: Albert Mini (0,47 €/Schuss) vs. Nobile/Smaragd/Agathia/Mephisto (10 Schuss) vs. Hysteria/Medusa/Veronica (13 Schuss, 1,29 €/Schuss). Runde 3 Verbund: Candy Mountain 100 Schuss {{fact:price_albert-candy-mountain}}. Runde 4 Raketen: Shellrockets. Runde 5 Spaß/Zubehör. Jede Runde: Sieger-Kürzel ‚Value‘ oder ‚Show‘, Preis-Counter addiert sich auf {{fact:figure_gesamtbetrag-inkl-steuern}}. Rabattcode 5MESCYT als Joker zwischendurch.",
+    "retention": [
+      "Duell-Zähler: Value-Siege vs. Show-Siege (Laufstand)",
+      "Rabattcode-Joker: Code 5MESCYT einblenden, −22,37 € live abziehen",
+      "Offene Punkte als Teaser: ‚Für Harlekin, Orchid, Rauchbombe, Tape Match fehlen mir noch Daten – ihr wisst mehr?‘"
+    ],
+    "callback": "Gesamtsumme {{fact:figure_gesamtbetrag-inkl-steuern}}, Guthaben {{fact:figure_guthaben}} verrechnet, Rest {{fact:figure_offen-bleiben}}. ‚Abholung in Grevenbroich, Unboxing, Zünden – nächstes Video.‘",
+    "why_you": "Direkter Vergleich ‚Preis, Wirkung, Urteil‘ – dein Markenkern. Duelle erzwingen kurze Sätze, klare Kante, keine Superlative ohne Beleg ({{fact:figure_preis-pro-schuss-hysteria}} teuerste mittlere). Shop-URL & Code 5MESCYT als CTA am Ende, Catchphrase sitzt.",
+    "evidence": [
+      "rule:seed.voice.spoken_short",
+      "rule:seed.structure.outro_catchphrase",
+      "video:bw7fkdSK1Vk"
+    ],
+    "titles": [
+      "Mini vs. Premium: 47 Cent gegen 1,29 € pro Schuss – Duell im Warenkorb",
+      "Feuerwerk-Duell: 5 Runden, 29 Artikel, ein Gewinner pro Euro",
+      "Value oder Show? 365 Schuss, 80 Böller, harte Vergleiche"
+    ]
+  }
+]

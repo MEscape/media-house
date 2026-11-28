@@ -1,0 +1,116 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Reichen 505 Euro für unseren perfekten Silvester-Warenkorb?",
+   "function": "hook",
+   "graphics": "Warenkorb-Übersicht mit aktivem Budget-Counter im Display",
+   "spoken": [
+    "Meine Freunde, 505 Euro Gesamtbetrag, {{fact:figure_schuss-batterien-und-verbund}} in Batterien, {{fact:figure_boeller-extra}} oben drauf und am Ende bleiben fünf Euro dreiundsiebzig übrig.",
+    "Reicht das Budget wirklich für alle Artikel?",
+    "Seht selbst, wie wir die ersten Posten in den Korb legen."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Zahlen",
+   "intent": "Welche Regeln gelten für den Einkauf und den Rabatt?",
+   "function": "context",
+   "graphics": "Einblendung Werbung und pyroteam-store.de",
+    "spoken": [
+    "Werbung.",
+    "Wir nutzen den Pyroteam-Store.",
+    "Der Rabattcode 5MESCYT bringt fünf Prozent Nachlass auf die Netto-Artikelsumme von vierhundertsiebenundvierzig Euro.",
+    "Beachtet die Verkaufsregeln vom 29. bis zum 31. Dezember.",
+    "Wie viel spart der Code 5MESCYT genau?",
+    "Jetzt startet der Live-Warenkorb mit den ersten Böllern."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Vergleich",
+   "intent": "Was kosten uns die harten Böller im Einkauf?",
+   "function": "product",
+   "graphics": "Ansicht der Funke Superböller 2 Tiger Bomb Schinken",
+   "spoken": [
+    "Der Schinken Funke Superböller 2 Tiger Bomb haut mit achtundsechzig Cent rein und bringt achtzig Böller mit.",
+    "[MEME: schock | Schinken landet im Korb]",
+    "Welcher Böller ist der lauteste im Test?",
+    "Weiter geht es mit den kleinen Batterien auf der Preis-pro-Schuss-Leiter."
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Vergleich",
+   "intent": "Wer ist Value und wer die Falle bei den mittleren Batterien?",
+   "function": "comparison",
+   "graphics": "Vergleichstabelle der mittleren Batterien",
+   "spoken": [
+    "Albert-Mini-Batterien liegen bei ca. {{fact:figure_preis-pro-schuss-albert-mini-batterien}} pro Schuss.",
+    "Hysteria ist mit ca. {{fact:figure_preis-pro-schuss-hysteria}} pro Schuss die teuerste mittlere Batterie.",
+    "Welche Batterie lohnt sich wirklich fürs Geld?",
+    "Jetzt wird es riesig mit dem absoluten Highlight."
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Vergleich",
+   "intent": "Wie stark schlägt der Albert Candy Mountain zu Buche?",
+   "function": "pick",
+   "graphics": "Albert Candy Mountain Produktdetail",
+   "spoken": [
+    "Albert Candy Mountain kostet 84,00 € bei einhundert Schuss.",
+    "Er landet bei ca. {{fact:figure_preis-pro-schuss-candy-mountain}} pro Schuss.",
+    "[MEME: gier | Riesen-Batterie wird eingepackt]",
+    "Sprengt dieses Verbundfeuerwerk unser Limit?"
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Zahlen",
+   "intent": "Welche Kleinteile und Raketen füllen den Rest des Warenkorbs?",
+   "function": "product",
+   "graphics": "Schnelldurchlauf von Raketen und Zubehör",
+   "spoken": [
+    "Raketen, Pyrodrohne, Schreckschrauben und Tape Match wandern in den Korb.",
+    "Bestimmte Artikel bleiben ohne Daten im Shop.",
+    "Zeit für den Kassensturz und die finale Rechnung."
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Zahlen",
+   "intent": "Wie sieht die Abrechnung am Ende aus?",
+   "function": "callback",
+   "graphics": "Warenkorb Endsumme mit Steuern und Guthaben",
+   "spoken": [
+    "Nach Abzug des Rabattcodes 5MESCYT von 22,37 € und 80,77 € Steuern landen wir bei {{fact:figure_gesamtbetrag-inkl-steuern}} Gesamtbetrag.",
+    "Verrechnet mit 500,00 € Guthaben bleiben genau {{fact:figure_offen-bleiben}} offen.",
+    "Jetzt kommt eure Aufgabe für Teil 2."
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Einstieg",
+   "intent": "Was machen wir mit den letzten 5,73 Euro?",
+   "function": "cta",
+   "graphics": "Endbild mit URL pyroteam-store.de und Code 5MESCYT",
+   "spoken": [
+    "Was bestellen wir für den restlichen Betrag bei der Abholung in Grevenbroich?",
+    "Schreibt es in die Kommentare.",
+    "Vergesst nicht unseren finalen Aufruf."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Einstieg",
+   "intent": "Wie lautet die Pyros-Parole für heute?",
+   "function": "outro",
+   "graphics": "Kanal-Logo und Endscreen-Elemente",
+   "spoken": [
+    "Was geht ab Pyros, abonnieren, liken und Schwarzpulver inhalieren!"
+   ]
+  }
+ ]
+}

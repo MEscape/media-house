@@ -1,0 +1,163 @@
+{
+ "promise": "Wir befüllen den Warenkorb im Pyroteam-Store live von 505,75 Euro bis auf 5,73 Euro Rest und prüfen jeden Schuss.",
+ "stakes": "Wenn du gehst, verpasst du die exakte Preisanalyse von 365 Schuss und 80 Böllern sowie den Rabattcode 5MESCYT.",
+ "central_question": "Welcher Artikel sprengt beinahe das Limit und was machen wir mit den restlichen 5,73 Euro?",
+ "mechanic": "Ein digitaler Budget-Zähler tickt bei jedem Klick nach unten und vergleicht den Preis pro Schuss.",
+ "payoff": "Am Ende bleibt ein offener Restbetrag von 5,73 Euro als Cliffhanger für Teil 2.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [],
+   "question": "Reichen 505 Euro für unseren perfekten Silvester-Warenkorb?",
+   "reveal": "Meine Freunde, 505 Euro Gesamtbetrag, 365 Schuss in Batterien, 80 Böller oben drauf und am Ende bleiben 5 Euro 73 übrig.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [
+    "L1: Reicht das Budget wirklich für alle Artikel?"
+   ],
+   "closes": [],
+   "bridge": "Seht selbst, wie wir die ersten Posten in den Korb legen."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [],
+   "question": "Welche Regeln gelten für den Einkauf und den Rabatt?",
+   "reveal": "Werbung. Wir nutzen den Pyroteam-Store, den Rabattcode 5MESCYT für 5 Prozent Nachlass auf die Netto-Artikelsumme von 447 Euro und beachten die Verkaufsregeln vom 29. bis 31. Dezember.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [
+    "L2: Wie viel spart der Code 5MESCYT genau?"
+   ],
+   "closes": [],
+   "bridge": "Jetzt startet der Live-Warenkorb mit den ersten Böllern."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Funke Superböller 2 Tiger Bomb \"Schinken\"",
+    "Funke Honey Badger 5er",
+    "Funke Blauer Berber 20er",
+    "Argento Titanball groß 3er"
+   ],
+   "question": "Was kosten uns die harten Böller im Einkauf?",
+   "reveal": "Der Schinken Funke Superböller 2 Tiger Bomb haut mit 62,98 Euro rein und bringt 80 Böller mit.",
+   "emotion": "überraschung",
+   "intensity": 3,
+   "opens": [
+    "L3: Welcher Böller ist der lauteste im Test?"
+   ],
+   "closes": [],
+   "bridge": "Weiter geht es mit den kleinen Batterien auf der Preis-pro-Schuss-Leiter."
+  },
+  {
+   "scene_id": "S04",
+   "function": "comparison",
+   "covers": [
+    "Argento Nobile",
+    "Smaragd",
+    "Agathia",
+    "Mephisto",
+    "Argento Harlekin",
+    "Orchid",
+    "Hysteria",
+    "Medusa",
+    "Veronica",
+    "Albert Cosmic Chicken",
+    "Blackboxx Nexus"
+   ],
+   "question": "Wer ist Value und wer die Falle bei den mittleren Batterien?",
+   "reveal": "Albert-Mini-Batterien liegen bei ca. 0,47 Euro pro Schuss, während Hysteria mit ca. 1,29 Euro pro Schuss die teuerste mittlere Batterie ist.",
+   "emotion": "skepsis",
+   "intensity": 4,
+   "opens": [
+    "L4: Welche Batterie lohnt sich wirklich fürs Geld?"
+   ],
+   "closes": [
+    "L2"
+   ],
+   "bridge": "Jetzt wird es riesig mit dem absoluten Highlight."
+  },
+  {
+   "scene_id": "S05",
+   "function": "pick",
+   "covers": [
+    "Albert Candy Mountain"
+   ],
+   "question": "Wie stark schlägt der Albert Candy Mountain zu Buche?",
+   "reveal": "Albert Candy Mountain kostet 84,00 Euro bei 100 Schuss und landet bei ca. 0,84 Euro pro Schuss.",
+   "emotion": "staunen",
+   "intensity": 5,
+   "opens": [
+    "L5: Sprengt dieses Verbundfeuerwerk unser Limit?"
+   ],
+   "closes": [
+    "L3"
+   ],
+   "bridge": "Der Rest vom Schützenfest läuft jetzt im rasanten Schnelldurchlauf."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Argento Shellrockets 38 mm",
+    "Blackboxx Pyrodrohne 4er",
+    "Pyroland Schrreckschrauben 5er",
+    "Pyroland Crackling Beam 3er",
+    "Lesli Tweet Tweet Boom! 2er",
+    "Argento Rauchbombe Pink 38 mm",
+    "Blackboxx Tape Match 15 m"
+   ],
+   "question": "Welche Kleinteile und Raketen füllen den Rest des Warenkorbs?",
+   "reveal": "Raketen, Pyrodrohne, Schreckschrauben und Tape Match wandern in den Korb, während bestimmte Artikel ohne Daten im Shop bleiben.",
+   "emotion": "spannung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [
+    "L4",
+    "L5"
+   ],
+   "bridge": "Zeit für den Kassensturz und die finale Rechnung."
+  },
+  {
+   "scene_id": "S07",
+   "function": "callback",
+   "covers": [],
+   "question": "Wie sieht die Abrechnung am Ende aus?",
+   "reveal": "Nach Abzug des Rabattcodes 5MESCYT von 22,37 Euro und 80,77 Euro Steuern landen wir bei 505,75 Euro Gesamtbetrag, verrechnet mit 500 Euro Guthaben bleiben genau 5,73 Euro offen.",
+   "emotion": "erleichterung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": "Jetzt kommt eure Aufgabe für Teil 2."
+  },
+  {
+   "scene_id": "S08",
+   "function": "cta",
+   "covers": [],
+   "question": "Was machen wir mit den letzten 5,73 Euro?",
+   "reveal": "Was bestellen wir für den restlichen Betrag bei der Abholung in Grevenbroich? Schreibt es in die Kommentare.",
+   "emotion": "gier",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Vergesst nicht unseren finalen Aufruf."
+  },
+  {
+   "scene_id": "S09",
+   "function": "outro",
+   "covers": [],
+   "question": "Wie lautet die Pyros-Parole für heute?",
+   "reveal": "Was geht ab Pyros, abonnieren, liken und Schwarzpulver inhalieren!",
+   "emotion": "stolz",
+   "intensity": 5,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}

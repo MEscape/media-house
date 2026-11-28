@@ -1,0 +1,190 @@
+{
+ "promise": "Du erfährst, wie du für exakt 505,75 € ein komplettes Silvester-Sortiment mit 365 Schuss und 80 Böllern zusammenstellst und dabei mit dem Code 5MESCYT bares Geld sparst.",
+ "stakes": "Wer blind kauft, zahlt bei Batterien wie der Hysteria fast das Dreifache pro Schuss im Vergleich zu Budget-Optionen und verpasst die Chance auf 5 % Rabatt.",
+ "central_question": "Wie nah kommen wir an das 500,00 € Limit ran, ohne auf Premium-Qualität von Funke und Argento zu verzichten?",
+ "mechanic": "Ein Budget-Counter tickt von 505,75 € abwärts, während bei jedem Artikel der Preis-pro-Schuss-Check (Mini 0,47 € vs. Candy Mountain 0,84 € vs. Hysteria 1,29 €) die Kaufentscheidung rechtfertigt.",
+ "payoff": "Eine perfekte Einkaufsliste für den Pyroteam-Store, die zeigt, dass Qualität und Masse trotz 500,00 € Budget zusammenpassen, plus ein Restguthaben von 5,73 € für die Abholung.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Albert Candy Mountain",
+    "Funke Superböller 2 Tiger Bomb \"Schinken\""
+   ],
+   "question": "Können wir für 500 Euro wirklich über 360 Schuss und einen ganzen Schinken Böller ballern?",
+   "reveal": "Der Warenkorb steht bei 505,75 €, aber nach Abzug des Guthabens bleiben nur 5,73 € offen.",
+   "emotion": "überraschung",
+   "intensity": 5,
+   "opens": [
+    "L1: Reicht das Budget für alle Premium-Wünsche?",
+    "L2: Welcher Artikel ist der absolute Preis-Leistungs-Killer?"
+   ],
+   "closes": [],
+   "bridge": "Bevor wir den ersten Klick machen, müssen wir die Regeln für diesen 500-Euro-Haul festlegen."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Argento Harlekin",
+    "Orchid",
+    "Argento Rauchbombe Pink 38 mm",
+    "Blackboxx Tape Match 15 m"
+   ],
+   "question": "Wie nutzen wir den Pyroteam-Store und den Rabattcode optimal?",
+   "reveal": "Werbung: Mit dem Code 5MESCYT sparen wir 5 % auf die Netto-Artikelsumme; für vier Artikel fehlen uns heute leider die exakten Daten.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Regeln klar? Dann starten wir mit dem Fundament für jeden Pyro: Den Böllern."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Funke Superböller 2 Tiger Bomb \"Schinken\""
+   ],
+   "question": "Ist der Schinken für 62,98 € sein Geld wert?",
+   "reveal": "80 Böller für diesen Preis sind bei Funke-Qualität ein Pflichtkauf für das Budget.",
+   "emotion": "stolz",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Aber Böller allein machen noch kein Silvester, wir brauchen Kleinkram zum Warmwerden."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Funke Honey Badger 5er",
+    "Funke Blauer Berber 20er",
+    "Argento Titanball groß 3er"
+   ],
+   "question": "Was taugt das Kleinvieh im Warenkorb?",
+   "reveal": "Die Mischung aus Honey Badger und Titanbällen füllt die Lücken, ohne das Budget zu sprengen.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt wird es ernst: Der größte Posten im Warenkorb wartet."
+  },
+  {
+   "scene_id": "S05",
+   "function": "product",
+   "covers": [
+    "Albert Candy Mountain"
+   ],
+   "question": "Sprengt der Candy Mountain für 84,00 € unser Limit?",
+   "reveal": "Mit 100 Schuss und einem Preis von 0,84 € pro Schuss ist dieser Verbund der Chef im Ring.",
+   "emotion": "spannung",
+   "intensity": 5,
+   "opens": [
+    "L3: Ist teurer auch immer gleich schlechter im Preis-Leistungs-Verhältnis?"
+   ],
+   "closes": [],
+   "bridge": "Nach dem Riesen brauchen wir jetzt Masse für die mittlere Schiene."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Argento Nobile",
+    "Smaragd",
+    "Agathia",
+    "Mephisto",
+    "Argento Harlekin",
+    "Orchid"
+   ],
+   "question": "Wie viele 10-Schuss-Batterien passen noch rein?",
+   "reveal": "Durch Doppelkäufe bei Smaragd und Mephisto sichern wir uns eine solide Basis für die Show.",
+   "emotion": "skeptis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Aber Vorsicht: Nicht jede mittlere Batterie ist ein Schnäppchen."
+  },
+  {
+   "scene_id": "S07",
+   "function": "comparison",
+   "covers": [
+    "Hysteria",
+    "Medusa",
+    "Veronica"
+   ],
+   "question": "Warum ist die Hysteria der Endgegner für unser Budget?",
+   "reveal": "Mit 1,29 € pro Schuss ist sie die teuerste mittlere Batterie – hier zahlen wir für den Effekt.",
+   "emotion": "überraschung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [
+    "L2",
+    "L3"
+   ],
+   "bridge": "Wir haben noch Platz im Korb – Zeit für ein paar Klassiker."
+  },
+  {
+   "scene_id": "S08",
+   "function": "product",
+   "covers": [
+    "Albert Cosmic Chicken",
+    "Blackboxx Nexus"
+   ],
+   "question": "Können Hühner fliegen?",
+   "reveal": "Das Cosmic Chicken bringt für 12 Schuss den nötigen Humor in die Bestellung.",
+   "emotion": "humor",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Die Pflicht ist durch, jetzt kommt die Kür mit Effekten und Spaß."
+  },
+  {
+   "scene_id": "S09",
+   "function": "product",
+   "covers": [
+    "Argento Shellrockets 38 mm",
+    "Blackboxx Pyrodrohne 4er",
+    "Pyroland Schrreckschrauben 5er",
+    "Pyroland Crackling Beam 3er",
+    "Lesli Tweet Tweet Boom! 2er",
+    "Argento Rauchbombe Pink 38 mm"
+   ],
+   "question": "Was pfeift und raucht hier so?",
+   "reveal": "Von Pyrodrohnen bis Schrreckschrauben – das ist das Zeug, das die Nachbarn staunen lässt.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Ein letztes wichtiges Detail fehlt noch, damit an Silvester nichts schiefgeht."
+  },
+  {
+   "scene_id": "S10",
+   "function": "product",
+   "covers": [
+    "Blackboxx Tape Match 15 m"
+   ],
+   "question": "Warum brauchen wir 30 Meter Klebeband?",
+   "reveal": "Zwei Packungen Tape Match sichern die Verleitung, damit wir nicht jeden Schuss einzeln zünden müssen.",
+   "emotion": "erleichterung",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Der Warenkorb ist voll. Zeit für den Kassensturz."
+  },
+  {
+   "scene_id": "S11",
+   "function": "outro",
+   "covers": [],
+   "question": "Was bleibt am Ende von den 500 Euro übrig?",
+   "reveal": "Nach 447,00 € netto und 80,77 € USt. ziehen wir das Guthaben ab: 5,73 € bleiben für Grevenbroich offen.",
+   "emotion": "stolz",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": ""
+  }
+ ]
+}

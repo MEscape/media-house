@@ -1,0 +1,142 @@
+{
+ "promise": "Wir befüllen den Warenkorb im Pyroteam-Store mit 505,75 € Gesamtbetrag, 365 Schuss in Batterien, 80 Böller oben drauf und lassen am Ende genau 5,73 € Restguthaben übrig.",
+ "stakes": "Wer jetzt nicht genau hinschaut, zahlt zu viel für schlechte Schusszahlen und verpasst den Rabattcode 5MESCYT.",
+ "central_question": "Welcher Artikel im Warenkorb ist der absolute Preis-Leistungs-Kracher und welcher eine reine Geldverbrennung?",
+ "mechanic": "Ein sichtbarer Budget-Balken läuft bei jedem Klick von 505,75 € runter, während der Preis pro Schuss gegen die Vergleichswerte gecheckt wird.",
+ "payoff": "Am Ende bleiben exakt 5,73 € Restguthaben als Cliffhanger für Teil 2 in Grevenbroich.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   covers: [
+    "Albert Candy Mountain"
+   ],
+   "question": "Reicht das Budget für 505,75 Euro und hunderte Schuss?",
+   "reveal": "Meine Freunde, 505 Euro Gesamtbetrag, 365 Schuss in Batterien, 80 Böller oben drauf – und am Ende bleiben 5 Euro 73 übrig.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [
+    "L1: Reicht das Budget am Ende für mehr als nur heiße Luft?"
+   ],
+   "closes": [],
+   "bridge": "Bevor wir den Warenkorb füllen, klären wir die harten Regeln für den Pyroteam-Store."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   covers: [
+    "Funke Superböller 2 Tiger Bomb \"Schinken\""
+   ],
+   "question": "Wie setzen sich die Kosten aus Netto-Artikelsumme vor Rabatt, USt. und dem Guthaben zusammen?",
+   "reveal": "Die Netto-Artikelsumme vor Rabatt liegt bei 447 €. Der Rabattcode 5MESCYT zieht 22,37 € ab, wir landen bei 424,98 € Zwischensumme netto, plus 80,77 € USt. für den Gesamtbetrag von 505,75 €.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [
+    "L2: Lohnt sich der Rabattcode 5MESCYT wirklich für jeden Cent?"
+   ],
+   "closes": [],
+   "bridge": "Jetzt geht es los mit der Ware, angefangen bei den dicken Böllern."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   covers: [
+    "Funke Superböller 2 Tiger Bomb \"Schinken\""
+   ],
+   "question": "Was taugt der Funke Superböller 2 Tiger Bomb Schinken im Warenkorb?",
+   "reveal": "Der Schinken schlägt mit 62,98 € zu Buche und liefert genau 80 Böller in 20 mal 4er-Päckchen.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Nach den Böllern kommen die großen Verbund-Artikel als echter Brecher."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   covers: [
+    "Albert Candy Mountain"
+   ],
+   "question": "Wie schlägt sich der Albert Candy Mountain bei Preis und Schusszahl?",
+   "reveal": "Albert Candy Mountain kostet 84,00 € für 100 Schuss, was bei etwa 0,84 € pro Schuss landet.",
+   "emotion": "überraschung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Weiter geht es im Schnelldurchlauf mit dem Rest der Batterien und Effekte."
+  },
+  {
+   "scene_id": "S05",
+   "function": "comparison",
+   covers: [
+    "Funke Honey Badger 5er",
+    "Funke Blauer Berber 20er",
+    "Argento Titanball groß 3er",
+    "Argento Nobile",
+    "Smaragd",
+    "Agathia",
+    "Mephisto",
+    "Argento Harlekin",
+    "Orchid",
+    "Hysteria",
+    "Medusa",
+    "Veronica",
+    "Albert Cosmic Chicken",
+    "Blackboxx Nexus",
+    "Argento Shellrockets 38 mm",
+    "Blackboxx Pyrodrohne 4er",
+    "Pyroland Schrreckschrauben 5er",
+    "Pyroland Crackling Beam 3er",
+    "Lesli Tweet Tweet Boom! 2er",
+    "Argento Rauchbombe Pink 38 mm",
+    "Blackboxx Tape Match 15 m"
+   ],
+   "question": "Welche Artikel sind reine Blender und wer holt die beste Schusszahl raus?",
+   "reveal": "Hysteria ist mit ca. 1,29 € pro Schuss die teuerste mittlere Batterie, während Mini-Batterien bei ca. 0,47 € pro Schuss liegen und Argento Harlekin, Orchid, Argento Rauchbombe Pink sowie Blackboxx Tape Match ohne genaue Daten das Feld ergänzen.",
+   "emotion": "spannung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1: Reicht das Budget am Ende für mehr als nur heiße Luft?",
+    "L2: Lohnt sich der Rabattcode 5MESCYT wirklich für jeden Cent?"
+   ],
+   "bridge": "Am Ende steht die Rechnung und die Frage nach dem verbleibenden Restgeld."
+  },
+  {
+   "scene_id": "S06",
+   "function": "callback",
+   covers: [],
+   "question": "Was passiert mit dem restlichen Guthaben von 5,73 €?",
+   "reveal": "Es sind exakt 5,00 € Guthaben verrechnet, womit genau 5,73 € offen bleiben, während Versand 0 € kostet.",
+   "emotion": "erleichterung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Das war die Bestellung für Teil 1, jetzt kommt der Ausblick auf Grevenbroich."
+  },
+  {
+   "scene_id": "S07",
+   "function": "cta",
+   covers: [],
+   "question": "Was bestellen wir für die 5,73 € Restguthaben bei der Abholung in Grevenbroich?",
+   "reveal": "Schreibt es in die Kommentare, was wir für den Restbetrag bei der Abholung holen sollen.",
+   "emotion": "stolz",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Abonnieren, liken und Schwarzpulver inhalieren, meine Freunde."
+  },
+  {
+   "scene_id": "S08",
+   "function": "outro",
+   covers: [],
+   "question": "Wie lautet die Catchphrase vor dem Ende?",
+   "reveal": "Abonnieren, liken und Schwarzpulver inhalieren!",
+   "emotion": "stolz",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}
