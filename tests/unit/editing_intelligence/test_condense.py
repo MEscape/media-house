@@ -100,12 +100,16 @@ class Script:
         return [u.unit.unit_id for u in self.condense(low, high, facts)[0]]
 
     def condense(
-        self, low: float, high: float, facts: StoryFacts | None = None
+        self,
+        low: float,
+        high: float,
+        facts: StoryFacts | None = None,
+        entities: tuple[str, ...] = (),
     ) -> tuple[tuple[EditUnit, ...], tuple[ShortPart, ...]]:
         decisions = {
             u.decision_id: cast(Decision, SimpleNamespace(action=Action.KEEP)) for u in self.units
         }
-        return condensed_cut(self.units, decisions, facts or story(), low, high)
+        return condensed_cut(self.units, decisions, facts or story(), low, high, entities=entities)
 
 
 def ranking() -> tuple[Script, dict[str, str]]:
@@ -150,7 +154,19 @@ def test_a_tight_range_keeps_the_hook_and_each_items_strongest_phrase() -> None:
 
     chosen = s.cut(5, 13, story(("verdict", "ask")))
 
-    assert chosen == [ids[k] for k in ("hook", "price3", "price2", "price1")]
+    # "Das kostet 39,99 Euro" points back: it never stands without the line naming the tent
+    want = ["hook"] + [k for n in (3, 2, 1) for k in (f"lead{n}", f"price{n}")]
+    assert chosen == [ids[k] for k in want]
+
+
+def test_a_sentence_never_loses_what_it_points_back_to() -> None:
+    s, ids = ranking()
+
+    chosen = set(s.cut(45, 58, story(("verdict", "ask"))))
+
+    # "Es wiegt nur 3 Kilo" relies on the name line, not on the chat line before it
+    assert ids["spec3"] in chosen and ids["lead3"] in chosen
+    assert ids["chat3"] not in chosen
 
 
 def test_a_short_range_fills_with_more_facts_of_the_items() -> None:
@@ -262,3 +278,45 @@ def test_a_silent_head_or_no_audio_analysis_keeps_the_first_word_cut() -> None:
     assert hook_lead_in(piece, audio(events=(onset,), pauses=(silent,))) == piece
     assert hook_lead_in(piece, None) == piece
     assert hook_lead_in(piece, audio(pauses=(sounding,))).start == 0
+
+
+def haul() -> tuple[Script, dict[str, str]]:
+    s = Script()
+    ids = {"hook": s.say("open", 3, "Reichen 500 Euro für Silvester?")}
+    ids["name1"] = s.say("item1", 2, "Dann Leslie Tweet Tweet Boom.")
+    ids["chat1"] = s.say("item1", 3, "Am Ende kommt eine riesige Wolke.")
+    ids["price1"] = s.say("item1", 2, "Ja, die kosten 2,95 Euro.", facts=("price",))
+    ids["name2"] = s.say("item2", 2, "Eine Packung Honey Badger.")
+    ids["price2"] = s.say("item2", 1, "Für 5,95 Euro.", facts=("price",))
+    ids["sum"] = s.say("end", 3, "Insgesamt 36 Artikel im Warenkorb.")
+    ids["code"] = s.say("end", 5, "Mit dem Gutscheincode 5MESCYT spart ihr maximal.")
+    return s, ids
+
+
+def test_a_price_after_a_yes_or_as_a_fragment_keeps_the_product_named_before() -> None:
+    s, ids = haul()
+    chosen = set(s.cut(5, 30))
+    assert {ids["price1"], ids["name1"], ids["price2"], ids["name2"]} <= chosen
+    assert ids["chat1"] not in chosen  # the name line, not the chat in between
+
+
+def test_without_a_payoff_the_short_ends_on_the_sum_and_the_code() -> None:
+    s, ids = haul()
+    chosen = s.cut(5, 30)
+    assert chosen[-2:] == [ids["sum"], ids["code"]]
+
+
+def test_with_known_products_a_figure_keeps_the_sentence_naming_its_product() -> None:
+    s = Script()
+    hook = s.say("open", 3, "Reichen 500 Euro für Silvester?")
+    s.say("item1", 2, "Weiter geht's.")
+    name = s.say("item1", 3, "Wer braucht Böller, wenn es Schreckschrauben gibt?")
+    chat = s.say("item1", 2, "Richtig geile Teile.")
+    price = s.say("item1", 2, "Fünf Stück kosten 3,95 Euro.", facts=("price",))
+    s.say("item2", 2, "Dann Honey Badger.")
+    price2 = s.say("item2", 2, "Für 5,95 Euro.", facts=("price",))
+    chosen = [
+        u.unit.unit_id for u in s.condense(5, 20, entities=("Schrreckschrauben", "Honey Badger"))[0]
+    ]
+    assert hook in chosen and {name, price, price2} <= set(chosen)
+    assert chat not in chosen  # the naming line, not the chat in between

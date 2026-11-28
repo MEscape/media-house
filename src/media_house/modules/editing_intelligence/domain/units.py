@@ -7,9 +7,11 @@ content analysis still gets units: each story beat becomes one coarse unit (less
 decision about it is a suggestion, never executable).
 """
 
+import re
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 
 from media_house.modules.editing_intelligence.domain.facts import (
     AssetEvidence,
@@ -87,12 +89,16 @@ def collect_units(
     lookups: dict[str, _Lookup] = {}
     for section in story.ordered_sections():
         picked: list[tuple[int, int, EditUnit]] = []
+        coarse_done: set[str] = set()
         for ref in section.sources:
             content = evidence[ref.asset_id].content if ref.asset_id in evidence else None
             if content is None:
-                picked.extend(
-                    _coarse(story, section.section_id, section.priority, ref, asset_order)
-                )
+                # the section's beats of a recording, once (several refs name one recording)
+                if ref.asset_id not in coarse_done:
+                    coarse_done.add(ref.asset_id)
+                    picked.extend(
+                        _coarse(story, section.section_id, section.priority, ref, asset_order)
+                    )
                 continue
             positions = lookups.get(ref.asset_id)
             if positions is None:
@@ -158,11 +164,19 @@ def _coarse(
     ref: RefFact,
     asset_order: Mapping[str, int],
 ) -> list[tuple[int, int, EditUnit]]:
-    """No content analysis: the section's beats of this recording, one unit each."""
+    """No content analysis: the section's beats of this recording, one unit each. Beats that
+    point at the same stretch of the recording (a story without sentences gives several beats
+    one span) are one unit: the same speech is never placed twice."""
     out: list[tuple[int, int, EditUnit]] = []
+    spans: list[tuple[float, float]] = []
     for position, beat in enumerate(story.beats_of(section_id)):
         if beat.source.asset_id != ref.asset_id:
             continue
+        if beat.source.start is not None and beat.source.end is not None:
+            a, b = float(beat.source.start), float(beat.source.end)
+            if any(min(b, e) - max(a, s) > 0.5 * max(b - a, 1e-9) for s, e in spans):
+                continue
+            spans.append((a, b))
         unit = UnitFact(
             unit_id=beat.beat_id,
             segment_id=beat.source.segment_ids[0] if beat.source.segment_ids else beat.beat_id,
@@ -284,3 +298,87 @@ def protections(
                 beat.beat_id,
             )
     return dict(found)
+
+
+def _squash(text: str) -> str:
+    text = text.casefold().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
+    return "".join(c for c in text.replace("ß", "ss") if c.isalnum())
+
+
+def _says(text: str, phrase: str) -> bool:
+    """Whether ``text`` contains ``phrase``, allowing a recogniser's spelling ("Ballerino")."""
+    t, p = _squash(text), _squash(phrase)
+    if not p or not t:
+        return False
+    if p in t:
+        return True
+    m = SequenceMatcher(None, t, p).find_longest_match(0, len(t), 0, len(p))
+    if m.size < max(4, int(len(p) * 0.6)):
+        return False
+    window = t[max(m.a - m.b, 0) : max(m.a - m.b, 0) + len(p)]
+    return SequenceMatcher(None, window, p).ratio() >= 0.8
+
+
+#: "ähnlich wie die Flashbangs", "wie bei Neon Knight": a product named in comparison does not
+#: start its own passage.
+_COMPARISON = re.compile(
+    r"\b(?:aehnlich|ähnlich|genau|so|anders)\s+wie\b.*|\bwie\s+(?:bei|beim|die|der|das|den)\b.*"
+    r"|\b(?:statt|anstatt|like|than)\b.*",
+    re.IGNORECASE,
+)
+
+
+def _introduces(text: str, name: str) -> bool:
+    return _says(_COMPARISON.sub("", text), name)
+
+
+def replace_passages(
+    units: list[EditUnit], replaces: Sequence[tuple[str, str, str]]
+) -> list[EditUnit]:
+    """A passage that was re-recorded (or only has to go): the sentences from the first one that
+    says ``first`` to the next one that says ``last`` leave every other recording, and the
+    replacement recording (``""`` = none) plays in their place, the whole of it. A phrase never
+    said leaves everything as it was."""
+    out = list(units)
+    for asset_id, first, last in replaces:
+        moving = [u for u in out if asset_id and u.asset_id == asset_id]
+        rest = [u for u in out if not asset_id or u.asset_id != asset_id]
+        starts = [k for k, u in enumerate(rest) if _says(u.unit.text, first)]
+        if not starts or (asset_id and not moving):
+            continue
+        a = starts[0]
+        b = next((k for k in range(a, len(rest)) if _says(rest[k].unit.text, last)), None)
+        if b is None:
+            continue
+        out = [*rest[:a], *moving, *rest[b + 1 :]]
+    return out
+
+
+def place_inserts(
+    units: list[EditUnit], inserts: Sequence[tuple[str, str]], names: Sequence[str] = ()
+) -> list[EditUnit]:
+    """Move each insert recording's units to the end of the passage that says its anchor phrase:
+    right before the next sentence that names another product (``names``), at most a dozen
+    sentences on. An anchor never said leaves the recording where it was."""
+    out = list(units)
+    for asset_id, phrase in inserts:
+        moving = [u for u in out if u.asset_id == asset_id]
+        rest = [u for u in out if u.asset_id != asset_id]
+        hits = [k for k, u in enumerate(rest) if _says(u.unit.text, phrase)]
+        if not moving or not hits:
+            continue
+        last = hits[0]
+        for k in hits[1:]:
+            if k - last > 12:
+                break  # a later passage that mentions it again is not the spot
+            last = k
+        others = [n for n in names if not _says(n, phrase) and not _says(phrase, n)]
+        end = last + 1
+        while others and end < len(rest) and end - last <= 12:
+            if any(_introduces(rest[end].unit.text, n) for n in others):
+                break
+            end += 1
+        if end - last > 12:
+            end = last + 1  # no next product found: right after the anchor
+        out = [*rest[:end], *moving, *rest[end:]]
+    return out

@@ -27,6 +27,7 @@ from media_house.modules.editing_intelligence.application.results import EditRes
 from media_house.modules.editing_intelligence.infrastructure.llm_advisors import (
     LlmContinuityAdvisor,
     LlmCoverageAdvisor,
+    LlmNarrativeAdvisor,
 )
 from media_house.modules.media_inspection.application.contracts import InspectionCatalog
 from media_house.modules.media_library.application.contracts import MediaLibrary
@@ -81,4 +82,5 @@ def _build_advisors(container: Container) -> Advisors:
     return Advisors(
         coverage=LlmCoverageAdvisor(generator),
         continuity=LlmContinuityAdvisor(generator),
+        narrative=LlmNarrativeAdvisor(generator),
     )

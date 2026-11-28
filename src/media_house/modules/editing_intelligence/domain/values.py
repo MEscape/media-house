@@ -24,9 +24,9 @@ from media_house.shared.errors import InvariantViolation
 
 SCHEMA_VERSION = 1
 #: Bump when any rule, threshold or formula changes so stored plans are not reused.
-EDITOR_VERSION = 21
+EDITOR_VERSION = 56  # 56: the last cut of an edit keeps a closing tail (closing_hold); 55: a word the aligner stretched over the time the speaker turned away ends where they turned; 54: a re-recorded or dropped passage (replaces) leaves the edit; 53: a correction is read from the punctuated words (clause ends), not the bare ones; 52: a correction between touching words is cut through the gaps; 51: a spoken self-correction ("375 Märkte falsch 378 Märkte") is cut, the corrected wording stays; 50: an insert waits for the end of its anchor passage (a comparison does not end it); 49: beats on one span are one unit (no doubled passage); 48: a recording made later for one spot plays after the sentence that says its anchor; 47: a shop-recording insert shows the page of the article its section names; 46: a shop recording over speech shows the page of the article the speech names (else the speaker); 45: the article is looked for in the whole run of sentences a cover sits in; 44: a passage naming an article is covered by that article's page of the shop recording; 43: a Short is a rapid fire of articles (advisor asks for 10-16 short article ranges); 42: no unheard fragments at cut edges, the ordering sentence joins any thought that gives the shop address, inner tail cut reverted; 41: silences between the runs of unheard speech after a figure are cut; 40: a sentence the Short needs is played even if the long video cut it; trailing unheard speech only after a figure; 39: the shop-naming sentence is looked for among the sentences judged cut too; 38: the shop is named right after the hook, the code plays last as the call to action; 37: the sentence that names the shop is never trimmed, the code is always said, the ordering sentence comes before the shop address; 36: words stretched over a measured silence are clipped, speech the transcript missed after a sentence stays (the cents of a price), silence while the speaker looks away is cut to a stub; 35: a Short says the shop's name (the naming sentence joins the call to action), the advisor is told the subject and the six importances; 34: the timeline follows the narrative play order; 33: the payoff and the call to action play last, after the items; 32: a thought never ends on a promise ("spart ihr maximal"): the next sentence is heard with it; 31: narrative short (thoughts and junctions); 30: the code is the call to action; 29: only a sentence that points back pulls context; 28: items leave whole, answer and code outrank name lines, name lines must name; 27: name search stops at another figure, looks ahead, unnamed figures leave; sum and code in the last section; 26: a figure keeps the sentence naming its product (known names, across takes); 25: Short relations: fragments, "Ja, die ...", item name line, closing sum, code CTA; 24: a Short keeps what each sentence points back to; 23: silence between runs of missed speech is cut; 22: activity in a pause is speech only when voiced or at speech level
 #: Bump when a member is added to an enum below (readers refuse unknown members).
-VOCABULARY_VERSION = 3
+VOCABULARY_VERSION = 4
 DOCUMENT_TYPE = "edit_plan"
 RESULT_OPERATION = "edit_plan"
 
@@ -36,6 +36,8 @@ class ExcerptMode(StrEnum):
 
     CONDENSED = "condensed"
     CONTIGUOUS = "contiguous"
+    #: Whole thoughts that follow from one another (``narrative.py``); falls back to ``condensed``.
+    NARRATIVE = "narrative"
 
 
 class Origin(StrEnum):

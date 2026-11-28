@@ -44,6 +44,7 @@ from media_house.modules.editing_intelligence.domain.model import (
     Signal,
     SourceRange,
 )
+from media_house.modules.editing_intelligence.domain.product_pages import ProductPage, named_pages
 from media_house.modules.editing_intelligence.domain.profile import EditingProfile
 from media_house.modules.editing_intelligence.domain.ranges import make_range
 from media_house.modules.editing_intelligence.domain.speech import negates
@@ -106,6 +107,7 @@ def plan_coverage(
     issue_id: Callable[[], str],
     effect_id: Callable[[], str],
     broll: BrollFacts | None = None,
+    pages: Sequence[ProductPage] = (),
 ) -> CoverageResult:
     out = CoverageResult()
     section_order = {s.section_id: s.order for s in story.sections}
@@ -127,6 +129,7 @@ def plan_coverage(
             issue_id,
             effect_id,
             broll,
+            pages,
         )
     return out
 
@@ -145,6 +148,7 @@ def _one(
     issue_id: Callable[[], str],
     effect_id: Callable[[], str],
     broll: BrollFacts | None = None,
+    pages: Sequence[ProductPage] = (),
 ) -> None:
     ref = visual.source
     if ref.start is None or ref.end is None or ref.asset_id not in evidence:
@@ -207,7 +211,7 @@ def _one(
         )
         return
     accepted, rejected_notes = _candidates(
-        visual, evidence, span_start, span_end, piece, profile, hooks, request_id, broll
+        visual, evidence, span_start, span_end, piece, profile, hooks, request_id, broll, pages
     )
     chosen = accepted[0] if accepted else None
     placement_id: str | None = None
@@ -349,6 +353,7 @@ def _candidates(
     hooks: Hooks,
     request_id: str,
     broll: BrollFacts | None = None,
+    pages: Sequence[ProductPage] = (),
 ) -> tuple[list[CoverCandidate], tuple[str, ...]]:
     choices: Sequence[ShotChoice] = visual.shots
     place = broll.place(visual.visual_id) if broll is not None else None
@@ -380,6 +385,10 @@ def _candidates(
         if advised is not None:
             choices = advised
     passage = " ".join(u.unit.text for u in piece.units if u.unit.unit_id in visual.source.unit_ids)
+    # the article is named in the run of sentences the cover sits in ("Und die Mephisto. Die
+    # kosten auch 9,95"), not necessarily in the one sentence the picture matched
+    said = " ".join(u.unit.text for u in piece.units)
+    choices = _on_the_page(choices, f"{passage} {said}", evidence, pages)
     accepted: list[CoverCandidate] = []
     rejected: list[str] = []
     for choice in sorted(choices, key=lambda c: c.rank):
@@ -392,6 +401,49 @@ def _candidates(
             accepted.append(verdict)
     accepted.sort(key=lambda c: (c.executability is not Executability.EXECUTABLE, c.rank))
     return accepted, tuple(rejected)
+
+
+#: A page's first seconds are the page loading: the cover starts this long after it came up.
+_PAGE_SETTLE = 1.0
+_PAGE_MIN = 0.5
+
+
+def _on_the_page(
+    choices: Sequence[ShotChoice],
+    passage: str,
+    evidence: Mapping[str, AssetEvidence],
+    pages: Sequence[ProductPage],
+) -> Sequence[ShotChoice]:
+    """A passage that names an article of the shop recording is covered by that article's page
+    (from the recording's capture), never by another page the text match preferred; with no page
+    to show, no cover from that recording (a wrong page is worse than none)."""
+    named = named_pages(passage, pages) if pages else []
+    if not named:
+        return choices
+    asset = named[0].asset_id
+    target = evidence.get(asset)
+    own: list[ShotChoice] = []
+    for page in named:
+        video = target.video if target is not None else None
+        shot = video.shot_at((page.start + page.end) / 2) if video is not None else None
+        if shot is None:
+            continue
+        settle = _PAGE_SETTLE if page.end - page.start > 4 * _PAGE_SETTLE else 0.0
+        start, end = max(page.start + settle, shot.start), min(page.end, shot.end)
+        if end - start >= _PAGE_MIN:
+            own.append(
+                ShotChoice(
+                    asset_id=asset,
+                    shot_id=shot.shot_id,
+                    grade="entity_label",
+                    rank=len(own),
+                    hint_start=start,
+                    hint_end=end,
+                    warnings=(f"the page of {page.name}, named in the passage",),
+                )
+            )
+    others = [replace(c, rank=c.rank + len(own)) for c in choices if c.asset_id != asset]
+    return [*own, *others]
 
 
 def judge_shot(

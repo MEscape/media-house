@@ -221,9 +221,40 @@ record `continuity_analysis`, stage `continuity_analysis`):
 
 `EDITOR_VERSION` is 4.
 
+## A Short that tells one story (`domain/narrative.py`, `ExcerptMode.NARRATIVE`)
+
+A Short is only as good as the places where two pieces meet. `condensed` picks the strongest sentences of
+every item, which can leave price tags without their products. `narrative` (the default for a Short) works
+on whole thoughts and on the junctions between them:
+
+* **Thoughts and blocks** (rules): sentences that cannot be heard apart (a pointing sentence, a fragment, a
+  bridge such as "Weiter geht's", a name with what is said about it and its price) form one thought; neighbouring
+  thoughts about one thing form a block. A figure or a pointer without its noun *needs* the thought that names it.
+* **A skeleton**: hook, one context thought, the information, the payoff, the call to action (the thought that
+  says the code itself). Each part keeps to its share of the length.
+* **Junctions**: every pair of neighbours is judged as it is heard (a bridge, the same name or topic, source order;
+  a dangling pointer, a fragment opening, a bridge whose promise is not kept, a topic jump). A hard problem is
+  repaired (the missing thought is added or the dependent thought leaves); the rest is reported as plan notes
+  (`level=narrative`) with the reason, so a person sees why two pieces sit together.
+* **The advisor** (`Hooks.narrative`, wired to `LlmNarrativeAdvisor` on the `REASONING_EDITORIAL` tier): sees the
+  numbered sentences and returns a PRIORITY plan (hook, payoff, call to action, context, highlights, as ranges
+  `s012-s015`), never seconds. The editor takes ranges from the top while they fit, opens a range that starts on a
+  pointer or a fragment backwards, cuts a range that does not fit down to its essence (lines with a figure, a code
+  or a name), and plays the result in story order.
+* **The reviewer** (`Hooks.narrative_review`): reads the finished Short as a script, under each range the sentences
+  that came right before it in the long video. It answers per range `ok`, `extend_back N` or `drop` and scores the
+  Short 1-10 (hook, relevance, coherence, relationships, transitions, context, speech, progression, pacing). The
+  editor applies what the room allows, gives freed room to the advisor's next ranges and reviews once more.
+* Without an advisor (or when it answers nothing usable) the rules choose; without enough speech the cut falls
+  back to `condensed`, then to the contiguous stretch. Proxy scores of the chosen thoughts (`NarrativeScore`) are
+  facts-based and only meant to compare two cuts; the reviewer's scores are the model's opinion and are labelled so.
+
+Unverified: the advisor and the reviewer were run on one real project (the Pyroteam Store haul) and on a
+generated sentence list, with `claude-haiku-5.5` and `claude-sonnet-5.5`; no second kind of video.
+
 ## Future modules (not built)
 
-The editor still has optional, **unimplemented** `Advisors` (`CoverageAdvisor.rank`, `ContinuityAdvisor.assess`); an
+The editor still has optional `Advisors` (`CoverageAdvisor.rank`, `ContinuityAdvisor.assess`; the narrative advisor above is the one that is wired with the others in `module.py`); an
 answer is validated like any other candidate, an advisor's identity is part of the cache key, and `None` means no
 opinion. No advisor is wired, no package reserves a name, and a plan without them is complete. (The former
 `PacingAdvisor` was replaced by the pacing input above. `continuity_intelligence` is not wired as the `ContinuityAdvisor`:

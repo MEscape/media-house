@@ -15,7 +15,7 @@ over what the short keeps of that section (muted, the voice carries on underneat
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from media_house.core.domain import Rational
@@ -31,6 +31,7 @@ from media_house.modules.editing_intelligence.domain.model import (
     EvidenceRef,
     Placement,
 )
+from media_house.modules.editing_intelligence.domain.product_pages import ProductPage, named_pages
 from media_house.modules.editing_intelligence.domain.profile import CoverWish, EditingProfile
 from media_house.modules.editing_intelligence.domain.ranges import make_range
 from media_house.modules.editing_intelligence.domain.timing import (
@@ -88,6 +89,7 @@ def plan_inserts(
     taken: Sequence[Placement],
     profile: EditingProfile,
     rate: Rational,
+    pages: Sequence[ProductPage] = (),
 ) -> Inserts:
     """Inserts for the ``hook`` section and every section of ``items`` (story section ids)."""
     spans = _spans(pieces, timeline)
@@ -115,8 +117,10 @@ def plan_inserts(
         start = max([start, *(s + _SPACING for s, _ in busy if s <= start)])
         if not is_hook and any(0 < s - start < _SPACING for s, _ in busy):
             continue  # a cover follows too soon: one insert per 4 s
-        for footage in _footage(section, units, story, wishes, broll, evidence, profile):
-            if (footage.asset_id, footage.start) in used:
+        said = " ".join(u.unit.text for pc in pieces for u in pc.units if u.section_id == section)
+        for found in _footage(section, units, story, wishes, broll, evidence, profile):
+            footage = _on_the_named_page(found, said, pages)
+            if footage is None or (footage.asset_id, footage.start) in used:
                 continue
             length = min(footage.room, limit - (0 if is_hook else covered), hi - start)
             if not is_hook:
@@ -129,6 +133,25 @@ def plan_inserts(
             used.add((footage.asset_id, footage.start))
             break
     return Inserts(tuple(placements), tuple(decisions))
+
+
+def _on_the_named_page(
+    footage: _Footage, said: str, pages: Sequence[ProductPage]
+) -> _Footage | None:
+    """A shop recording as an insert shows the page of the article the section names; one that
+    would show another article's page (or an article the section never names) is left out."""
+    mine = [p for p in pages if p.asset_id == footage.asset_id]
+    if not mine:
+        return footage
+    here = float(footage.start)
+    named = named_pages(said, mine)
+    if named:
+        if any(p.start <= here < p.end for p in named):
+            return footage
+        page = named[0]
+        start = exact(page.start) + (Fraction(1) if page.end - page.start > 4 else Fraction(0))
+        return replace(footage, start=start, room=min(footage.room, exact(page.end) - start))
+    return None if any(p.start <= here < p.end for p in mine) else footage
 
 
 def _spans(pieces: Sequence[Piece], timeline: Timeline) -> dict[str, tuple[Fraction, Fraction]]:

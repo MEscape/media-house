@@ -14,7 +14,11 @@ from fractions import Fraction
 from itertools import pairwise
 
 from media_house.core.domain import Rational
+from media_house.modules.editing_intelligence.domain.corrections import find_repair
 from media_house.modules.editing_intelligence.domain.cutpoints import (
+    AWAY_GAP,
+    AWAY_KEEP,
+    AWAY_SHARE,
     CutContext,
     cut_in,
     cut_out,
@@ -133,8 +137,12 @@ def assemble(
     profile: EditingProfile,
 ) -> Assembly:
     out = Assembly()
-    for run in runs_of(kept):
-        out.pieces.extend(_run_pieces(run, contexts[run[0].asset_id], profile, out))
+    runs = runs_of(kept)
+    for k, run in enumerate(runs):
+        closing = k == len(runs) - 1
+        out.pieces.extend(
+            _run_pieces(run, contexts[run[0].asset_id], profile, out, closing=closing)
+        )
     return out
 
 
@@ -154,7 +162,12 @@ class _Cut:
 
 
 def _run_pieces(
-    run: list[EditUnit], ctx: CutContext, profile: EditingProfile, asm: Assembly
+    run: list[EditUnit],
+    ctx: CutContext,
+    profile: EditingProfile,
+    asm: Assembly,
+    *,
+    closing: bool = False,
 ) -> list[Piece]:
     first, last = run[0], run[-1]
     first_extent, last_extent = _extent(first), _extent(last)
@@ -163,6 +176,8 @@ def _run_pieces(
     if ctx.index is not None and profile.cut_fillers and not last.pure_filler:
         last_extent = _strip_edge(last_extent, ctx, last, asm, front=False)
     hold = profile.payoff_hold if last.function in _PAYOFF_FUNCTIONS else 0.0
+    if closing:
+        hold = max(hold, profile.closing_hold)
     if ctx.pacing is not None:
         hold = max(hold, ctx.pacing.reveal_hold(last.beat_id) or 0.0)
     in_cp = cut_in(ctx, first_extent)
@@ -302,7 +317,12 @@ def _cuts(
             words.append(word)
     found: list[_Cut] = []
     priority: list[_Cut] = []
+    spoken = [(w.raw or w.text, w.start, w.end) for w in words]
     for i, word in enumerate(words):
+        if profile.cut_fillers and i:
+            repair = _repair_cut(words, spoken, i, owner_of, ctx)
+            if repair is not None:
+                priority.append(repair)
         restated = (
             _restated_cuts(
                 words[i - 1] if i else None,
@@ -379,11 +399,14 @@ def _pause_cut(
     )
     threshold, keep = profile.pause_max, profile.pause_keep
     pause = ctx.audio.pause_between(left.end, right.start)
+    # Nothing said while the speaker looks at the script: dead time, cut to a stub whatever the
+    # profile's breathing room (and never held as a "beat": nobody is being dramatic).
+    away = gap >= AWAY_GAP and ctx.away(left.end, right.start) >= AWAY_SHARE
     # A pause before an emphasis or a payoff is kept as a beat, never in full: a presenter
     # reading the next line leaves seconds of silence that only look like a dramatic pause.
     # A fast profile (short pause_max) keeps a short beat too: never longer than its own limit.
     hold = max(profile.pause_keep, min(_DRAMATIC_HOLD, profile.pause_max))
-    dramatic = (
+    dramatic = not away and (
         (advised is not None and advised.verdict == "meaningful")
         or (right.emphasis or 0.0) >= profile.hold_before_emphasis
         or owner.function in _PAYOFF_FUNCTIONS
@@ -400,6 +423,12 @@ def _pause_cut(
         asm.pacing_notes.append(
             f"shortened the {gap:.2f} s silence at {left.end:.2f} s to a {hold:.2f} s beat "
             "before the emphasis"
+        )
+    elif away:
+        threshold, keep = AWAY_GAP, AWAY_KEEP
+        asm.pacing_notes.append(
+            f"cut the {gap:.2f} s silence at {left.end:.2f} s to {AWAY_KEEP:.2f} s: the speaker "
+            "looks away from the camera and says nothing"
         )
     elif advised is not None and advised.verdict in ("dead_air", "long") and advised.keep:
         # The pacing analysis calls this silence dead air or too long; the editor still decides,
@@ -544,6 +573,50 @@ def _stumble_cut(words: list[WordFact], i: int, owner: EditUnit, ctx: CutContext
     return _Cut(out_t, in_t, out_cp, in_cp, trim, owner)
 
 
+def _repair_cut(
+    words: list[WordFact],
+    spoken: list[tuple[str, float, float]],
+    i: int,
+    owner_of: dict[int, EditUnit],
+    ctx: CutContext,
+) -> _Cut | None:
+    """A spoken self-correction ("375 Märkte, falsch, 378 Märkte"): the slip, the marker and the
+    denied wording go, the corrected wording stays. Only a marker whose neighbourhood restates
+    what came before counts (``corrections.find_repair``): "falsch liegen" stays."""
+    repair = find_repair(spoken, i, pause_before=words[i].start - words[i - 1].end)
+    if repair is None or repair.first < 1 or repair.resume >= len(words):
+        return None
+    before, after = words[repair.first - 1], words[repair.resume]
+    gone = words[repair.first : repair.resume]
+    precision = Precision.WORD_ALIGNED if ctx.audio.audio.word_level else Precision.SEGMENT_ALIGNED
+    out_cp: CutPoint | None
+    in_cp: CutPoint | None
+    out_cp, in_cp = cut_pair(ctx, before, after, 0.08, precision)
+    out_t, in_t = to_fraction(out_cp.time), to_fraction(in_cp.time)
+    sure = all((c.confidence or 0) >= 0.6 for c in (out_cp, in_cp))
+    if not out_t <= exact(gone[0].start) or not in_t >= exact(gone[-1].end):
+        # a hurried speaker leaves 20-40 ms between the words: no cut point is searched there,
+        # the cut goes through the middle of the two tiny gaps
+        out_t = (exact(before.end) + exact(gone[0].start)) / 2
+        in_t = (exact(gone[-1].end) + exact(after.start)) / 2
+        out_cp = in_cp = None
+        sure = True
+        if out_t >= in_t:
+            return None
+    said = " ".join(w.text for w in gone)
+    trim = _trim(
+        ctx,
+        owner_of[gone[0].index],
+        TrimKind.FILLER,
+        float(out_t),
+        float(in_t),
+        gone,
+        _word_executable(ctx, gone) and sure,
+        f"spoken correction '{said}': the speaker says it again right after",
+    )
+    return _Cut(out_t, in_t, out_cp, in_cp, trim, owner_of[gone[0].index])
+
+
 def _silence_around_speech(
     left: WordFact, right: WordFact, owner: EditUnit, ctx: CutContext, profile: EditingProfile
 ) -> list[_Cut] | None:
@@ -552,14 +625,18 @@ def _silence_around_speech(
     pause = ctx.audio.pause_between(left.end, right.start)
     if pause is None or sum(b - a for a, b in pause.speech) < _UNHEARD:
         return None
-    half = exact(profile.pause_keep) / 2
     out: list[_Cut] = []
     edges = [
         (exact(left.end), exact(pause.speech[0][0])),
+        # the silence BETWEEN two runs of missed speech is a pause like any other
+        *((exact(a[1]), exact(b[0])) for a, b in pairwise(pause.speech)),
         (exact(pause.speech[-1][1]), exact(right.start)),
     ]
     for a, b in edges:
-        if b - a > exact(profile.pause_max) and b - a - 2 * half >= _MIN_REMOVED:
+        away = b - a >= exact(AWAY_GAP) and ctx.away(a, b) >= AWAY_SHARE
+        half = exact(AWAY_KEEP if away else profile.pause_keep) / 2
+        limit = exact(AWAY_GAP if away else profile.pause_max)
+        if b - a > limit and b - a - 2 * half >= _MIN_REMOVED:
             out.append(
                 _Cut(
                     a + half,

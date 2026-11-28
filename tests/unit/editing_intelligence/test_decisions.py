@@ -492,3 +492,102 @@ def test_a_loud_gap_is_kept_as_footage_only_where_the_profile_says_so(fmt: str) 
         (trim,) = decision(loud_plan, "dec:0:u001").trims
         assert trim.executability is Executability.NEEDS_REVIEW
     assert len(audio(silent_plan)) == 2  # a truly silent gap is still shortened
+
+
+def test_without_a_content_analysis_two_beats_on_one_span_are_placed_once() -> None:
+    rec = talk([S("the screen is bright and sharp"), S("the speaker is loud")], with_content=False)
+    full = talk([S("the screen is bright and sharp"), S("the speaker is loud")])
+    st = story(full, [Sec("a", (0, 0), "essential", "claim")], fmt="talking_head")
+
+    plan = edit(st, rec, TALKING_HEAD)
+
+    starts = [
+        (p.source.asset_id, p.source.start) for p in plan.placements if p.track.value == "video"
+    ]
+    assert starts and len(starts) == len(set(starts))
+
+
+def test_a_recording_made_later_plays_after_its_anchor_sentence() -> None:
+    from media_house.modules.editing_intelligence.domain.units import place_inserts
+
+    main = talk([S("first the Ballerino battery"), S("then the next one")])
+    later = talk([S("the Neon Knight bundle")])
+    st = story(
+        {"a1": main, "a2": later},
+        [Sec("a", (0, 1), "essential", "claim"), Sec("b", (0,), "essential", "claim", asset="a2")],
+    )
+    from media_house.modules.editing_intelligence.domain.units import collect_units
+
+    units = collect_units(st, {"a1": main.evidence, "a2": later.evidence}, {})
+    moved = place_inserts(units, (("a2", "Balerino"),))
+    assert [u.asset_id for u in moved] == ["a1", "a2", "a1"]
+
+
+def test_a_recording_made_later_waits_for_the_end_of_its_anchor_passage() -> None:
+    from media_house.modules.editing_intelligence.domain.units import collect_units, place_inserts
+
+    main = talk([S("now the Ballerino battery"), S("it has 18 shots"), S("next the Pink Pirate")])
+    later = talk([S("the Neon Knight bundle")])
+    st = story(
+        {"a1": main, "a2": later},
+        [
+            Sec("a", (0, 1, 2), "essential", "claim"),
+            Sec("b", (0,), "essential", "claim", asset="a2"),
+        ],
+    )
+    units = collect_units(st, {"a1": main.evidence, "a2": later.evidence}, {})
+    moved = place_inserts(units, (("a2", "Balerino"),), ("Ballerino", "Pink Pirate"))
+    assert [u.asset_id for u in moved] == ["a1", "a1", "a2", "a1"]
+
+
+def test_a_comparison_does_not_end_the_anchor_passage() -> None:
+    from media_house.modules.editing_intelligence.domain.units import collect_units, place_inserts
+
+    main = talk(
+        [
+            S("then Double Crusher tubes"),
+            S("ten inside, ähnlich wie die Flashbangs"),
+            S("Big Surprise"),
+        ]
+    )
+    later = talk([S("regional items follow")])
+    st = story(
+        {"a1": main, "a2": later},
+        [
+            Sec("a", (0, 1, 2), "essential", "claim"),
+            Sec("b", (0,), "essential", "claim", asset="a2"),
+        ],
+    )
+    units = collect_units(st, {"a1": main.evidence, "a2": later.evidence}, {})
+    moved = place_inserts(
+        units, (("a2", "double crusher"),), ("Double Crusher", "Flash Bang", "Big Surprise")
+    )
+    assert [u.asset_id for u in moved] == ["a1", "a1", "a2", "a1"]
+
+
+def test_a_rerecorded_passage_is_replaced_and_a_dropped_one_is_gone() -> None:
+    from media_house.modules.editing_intelligence.domain.units import (
+        collect_units,
+        replace_passages,
+    )
+
+    main = talk(
+        [S("ALBERT gibt es nicht in ganz Deutschland"), S("so weit"), S("then the next one")]
+    )
+    fix = talk([S("ALBERT gibt es in ganz Deutschland")])
+    st = story(
+        {"a1": main, "a2": fix},
+        [
+            Sec("a", (0, 1, 2), "essential", "claim"),
+            Sec("b", (0,), "essential", "claim", asset="a2"),
+        ],
+    )
+    units = collect_units(st, {"a1": main.evidence, "a2": fix.evidence}, {})
+    replaced = replace_passages(units, (("a2", "nicht in ganz Deutschland", "so weit"),))
+    assert [u.asset_id for u in replaced] == ["a2", "a1"]
+    dropped = replace_passages(units, (("", "so weit", "so weit"),))
+    assert [(u.asset_id, u.unit.text) for u in dropped][:2] == [
+        ("a1", "ALBERT gibt es nicht in ganz Deutschland"),
+        ("a1", "then the next one"),
+    ]
+    assert replace_passages(units, (("a2", "never said", "so weit"),)) == units

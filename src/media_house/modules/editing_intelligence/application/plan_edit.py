@@ -84,6 +84,12 @@ from media_house.modules.editing_intelligence.domain.model import (
     ManualOverride,
     StoryRef,
 )
+from media_house.modules.editing_intelligence.domain.narrative import (
+    NarrativeAnswer,
+    NarrativeQuery,
+    ReviewAnswer,
+    ReviewQuery,
+)
 from media_house.modules.editing_intelligence.domain.profile import EditConfig
 from media_house.modules.editing_intelligence.domain.serialization import (
     plan_from_json,
@@ -168,15 +174,28 @@ class ContinuityAdvisor(Protocol):
     def assess(self, query: CutQuery) -> ContinuityVerdict | None: ...
 
 
+class NarrativeAdvisor(Protocol):
+    """Chooses the thoughts of a narrative short (a proposal; the editor validates it)."""
+
+    def identity(self) -> str: ...
+
+    def compose(self, query: NarrativeQuery) -> NarrativeAnswer | None: ...
+
+    def review(self, query: ReviewQuery) -> ReviewAnswer | None: ...
+
+
 @dataclass(frozen=True, slots=True)
 class Advisors:
     coverage: CoverageAdvisor | None = None
     continuity: ContinuityAdvisor | None = None
+    narrative: NarrativeAdvisor | None = None
 
     def hooks(self) -> Hooks:
         return Hooks(
             coverage=self.coverage.rank if self.coverage else None,
             continuity=self.continuity.assess if self.continuity else None,
+            narrative=self.narrative.compose if self.narrative else None,
+            narrative_review=self.narrative.review if self.narrative else None,
         )
 
     def identities(self) -> tuple[tuple[str, str], ...]:
@@ -185,6 +204,7 @@ class Advisors:
             for name, advisor in (
                 ("coverage", self.coverage),
                 ("continuity", self.continuity),
+                ("narrative", self.narrative),
             )
             if advisor is not None
         )
@@ -854,6 +874,7 @@ __all__ = [
     "ContinuityAdvisor",
     "CoverageAdvisor",
     "EditResult",
+    "NarrativeAdvisor",
     "PlanEdit",
     "PlanEditCommand",
     "PlanEditError",

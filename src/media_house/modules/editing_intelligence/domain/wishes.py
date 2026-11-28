@@ -20,6 +20,7 @@ from media_house.modules.editing_intelligence.domain.model import (
     Issue,
     Placement,
 )
+from media_house.modules.editing_intelligence.domain.product_pages import ProductPage, named_pages
 from media_house.modules.editing_intelligence.domain.profile import CoverWish
 from media_house.modules.editing_intelligence.domain.ranges import make_range
 from media_house.modules.editing_intelligence.domain.timing import (
@@ -64,6 +65,7 @@ def place_wishes(
     taken: Sequence[Placement],
     rate: Rational,
     issue_id: Callable[[], str],
+    pages: Sequence[ProductPage] = (),
 ) -> WishResult:
     out = WishResult()
     busy = [
@@ -101,6 +103,13 @@ def place_wishes(
             if b - a <= shortest:
                 continue
             length = min(b - a, budget)
+            if pages and wish.footage_asset_id in {pg.asset_id for pg in pages}:
+                # a shop recording over speech: the page shown is the article the speech names
+                shown = _page_for(piece, a, b, cursor, pages, wish.footage_asset_id)
+                if shown is None:
+                    continue  # it shows another article than the one said: the speaker stays
+                cursor, limit = shown
+                length = min(length, limit - cursor)
             if end_of_footage is not None:
                 length = min(length, end_of_footage - cursor)
             if length <= shortest or any(s < start + length and start < e for s, e in busy):
@@ -160,6 +169,41 @@ def place_wishes(
             )
         )
     return out
+
+
+#: A page's first second is the page loading.
+_PAGE_SETTLE = Fraction(1)
+
+
+def _page_for(
+    piece: Piece,
+    a: Fraction,
+    b: Fraction,
+    cursor: Fraction,
+    pages: Sequence[ProductPage],
+    asset_id: str,
+) -> tuple[Fraction, Fraction] | None:
+    """Where a shop recording must be over the speech ``[a, b]`` of ``piece``: the page of the
+    article that speech names (``cursor`` kept when it is already on that page), else where it is
+    when it shows no article's page (``None``: it shows an article the speech does not name)."""
+    said = " ".join(
+        u.unit.text
+        for u in piece.units
+        if u.extent is not None and u.extent.start < b and a < u.extent.end
+    )
+    mine = [pg for pg in pages if pg.asset_id == asset_id]
+    named = named_pages(said, mine)
+    here = float(cursor)
+    if named:
+        if any(pg.start <= here < pg.end for pg in named):
+            page = next(pg for pg in named if pg.start <= here < pg.end)
+            return cursor, exact(page.end)
+        page = named[0]
+        settle = _PAGE_SETTLE if page.end - page.start > 4 else Fraction(0)
+        return exact(page.start) + settle, exact(page.end)
+    if any(pg.start <= here < pg.end for pg in mine):
+        return None
+    return cursor, Fraction(10**9)
 
 
 def seal_covers(

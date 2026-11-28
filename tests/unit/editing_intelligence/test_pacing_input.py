@@ -5,7 +5,14 @@ from media_house.modules.editing_intelligence.domain.facts import (
     PacingFacts,
     PausePacing,
 )
-from media_house.modules.editing_intelligence.domain.profile import EditConfig, TargetDuration
+from dataclasses import replace
+
+from media_house.modules.editing_intelligence.domain.profile import (
+    DEFAULT_PROFILE,
+    PROFILES,
+    EditConfig,
+    TargetDuration,
+)
 from media_house.modules.editing_intelligence.domain.values import (
     Action,
     DurationMode,
@@ -128,13 +135,26 @@ def test_a_reveal_the_pacing_analysis_wants_held_is_held_where_the_recording_has
     beat = st.beats[0].beat_id
     asked = facts(advice=(advice("hold_reveal", beat_id=beat, duration=1.0, section_id="sec0"),))
 
-    plain = edit(st, rec)
-    held = edit(st, rec, pacing=asked)
+    # the closing tail of the last cut would hold both: this test is about the pacing hold
+    no_tail = EditConfig(profile=replace(PROFILES[DEFAULT_PROFILE], closing_hold=0.0))
+    plain = edit(st, rec, no_tail)
+    held = edit(st, rec, no_tail, pacing=asked)
 
     first_plain, first_held = plain.track(TrackKind.AUDIO)[0], held.track(TrackKind.AUDIO)[0]
     assert first_held.source.end.value > first_plain.source.end.value + 0.5
     assert [d for d in held.decisions if d.action is Action.EXTEND]
     assert not [d for d in plain.decisions if d.action is Action.EXTEND]
+
+
+def test_the_last_cut_of_an_edit_keeps_a_closing_tail_where_the_recording_has_room() -> None:
+    rec = talk([S("so here is the surprising result"), S("so yeah okay", gap=3.0)])
+    st = story(rec, [Sec("a", (0,), "essential", "payoff"), Sec("b", (1,), "optional")])
+    none = EditConfig(profile=replace(PROFILES[DEFAULT_PROFILE], closing_hold=0.0))
+
+    bare = edit(st, rec, none).track(TrackKind.AUDIO)[0]
+    closed = edit(st, rec).track(TrackKind.AUDIO)[0]
+
+    assert closed.source.end.value > bare.source.end.value + 0.4
 
 
 # --- what to shorten first --------------------------------------------------------------------

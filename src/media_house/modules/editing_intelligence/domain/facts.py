@@ -266,6 +266,8 @@ class WordFact:
     confidence: float | None = None
     emphasis: float | None = None
     expressiveness: float | None = None
+    #: The word as the transcript wrote it (with its punctuation): clause ends tell a correction.
+    raw: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -341,6 +343,17 @@ class VideoFacts:
     asset_id: str
     shots: tuple[ShotFact, ...]
     identity: str
+    #: Stretches (start, end) of the recording where the person does not face the camera (looks at
+    #: a laptop, turns away) or is not in the picture; measured from the face landmarks. Empty
+    #: when the faces were not analysed.
+    away: tuple[tuple[float, float], ...] = ()
+
+    def away_share(self, start: float, end: float) -> float:
+        """The part of ``[start, end]`` the person looks away or is out of the picture."""
+        if end <= start or not self.away:
+            return 0.0
+        covered = sum(max(0.0, min(end, b) - max(start, a)) for a, b in self.away)
+        return min(1.0, covered / (end - start))
 
     def shot(self, shot_id: str) -> ShotFact | None:
         return next((s for s in self.shots if s.shot_id == shot_id), None)

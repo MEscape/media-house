@@ -56,6 +56,9 @@ class EditingProfile:
     min_auto_confidence: float = 0.6
     #: Hold past the last word of a payoff / turning point, when the recording has the room.
     payoff_hold: float = 0.0
+    #: The very last cut of an edit ends this long after the last word (the recording's own room
+    #: tone, when it has the room): a video never stops on the word itself.
+    closing_hold: float = 0.6
     # --- visual coverage ---
     cover_appetite: float = 0.5
     cover_threshold: float = 0.45
@@ -101,6 +104,7 @@ class EditingProfile:
             ("lead_in", self.lead_in),
             ("tail_out", self.tail_out),
             ("payoff_hold", self.payoff_hold),
+            ("closing_hold", self.closing_hold),
             ("audio_fade", self.audio_fade),
             ("static_seconds", self.static_seconds),
             ("min_cover_seconds", self.min_cover_seconds),
@@ -353,6 +357,25 @@ class EditConfig:
     #: right before the greeting (else after the hook), the outro as the last clip.
     intro_asset_id: str | None = None
     outro_asset_id: str | None = None
+    #: Names the video is about (products of the brief): a short keeps each figure with the
+    #: sentence that names its product ("Die kosten 2,95" never without "Tweet Tweet Boom").
+    entities: tuple[str, ...] = ()
+    #: The codes the brief names (a discount code): a Short never plays a sentence that says
+    #: another one (a slip of the tongue stays out of a sponsored video).
+    codes: tuple[str, ...] = ()
+    #: The shop or channel the video is about ("Pyroteam Store"): a Short must say its name.
+    brand: str = ""
+    #: The pages of a shop recording: (recording asset id, article name, first, last second the
+    #: page is on screen). A passage naming an article is covered by that article's page.
+    product_pages: tuple[tuple[str, str, float, float], ...] = ()
+    #: Recordings made later for one spot: (recording asset id, anchor phrase). The whole
+    #: recording plays right after the last sentence that says the phrase.
+    inserts: tuple[tuple[str, str], ...] = ()
+    #: Passages that are re-recorded or dropped: (replacement recording asset id or "" for a plain
+    #: cut, first phrase, last phrase). The sentences from the first one that says the first
+    #: phrase to the first one after it that says the last phrase leave; the replacement plays in
+    #: their place.
+    replaces: tuple[tuple[str, str, str], ...] = ()
 
     def resolve(self, story_format: str) -> EditingProfile:
         if isinstance(self.profile, EditingProfile):
@@ -395,4 +418,10 @@ class EditConfig:
             "excerpt": None if self.excerpt is None else list(self.excerpt),
             "excerpt_mode": self.excerpt_mode.value,
             "bookends": [self.intro_asset_id, self.outro_asset_id],
+            "entities": sorted(self.entities),
+            "codes": sorted(self.codes),
+            "brand": self.brand,
+            "product_pages": [list(p) for p in self.product_pages],
+            "inserts": [list(i) for i in self.inserts],
+            "replaces": [list(r) for r in self.replaces],
         }

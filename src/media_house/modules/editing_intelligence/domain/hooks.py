@@ -12,6 +12,10 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from media_house.modules.editing_intelligence.domain.facts import ShotChoice
+from media_house.modules.editing_intelligence.domain.narrative import (
+    NarrativeAdvisorFn,
+    NarrativeReviewFn,
+)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -47,3 +51,8 @@ class Hooks:
     #: Replaces the candidate list for a place that needs cover (best first); ``None`` = no opinion.
     coverage: Callable[[CoverageQuery], Sequence[ShotChoice] | None] | None = None
     continuity: Callable[[CutQuery], ContinuityVerdict | None] | None = None
+    #: Chooses the thoughts of a narrative short and names their roles (a proposal: the editor
+    #: validates it, repairs the junctions and falls back to its rules).
+    narrative: NarrativeAdvisorFn | None = None
+    #: Reads the finished short as a viewer: what to open backwards, what to drop, how it scores.
+    narrative_review: NarrativeReviewFn | None = None

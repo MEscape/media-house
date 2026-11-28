@@ -12,7 +12,10 @@ from dataclasses import asdict, replace
 from fractions import Fraction
 from functools import partial
 
-from media_house.modules.audio_intelligence.application.contracts import AudioIntelligenceTimeline
+from media_house.modules.audio_intelligence.application.contracts import (
+    AcousticSample,
+    AudioIntelligenceTimeline,
+)
 from media_house.modules.audio_visual_alignment.application.contracts import (
     AlignmentDocument,
     Visibility,
@@ -101,6 +104,8 @@ _DEPENDENCY_KINDS = frozenset(
     }
 )
 _REPEAT_KINDS = frozenset({RelationKind.REPEATS, RelationKind.OVERLAPS})
+#: A gap this silent has no speech in it at all (measured activity says nothing but silence).
+_PURE_SILENCE = 0.995
 
 
 def _digest(*parts: object) -> str:
@@ -550,6 +555,7 @@ def audio_facts(timeline: AudioIntelligenceTimeline, asset_id: str) -> AudioFact
                 confidence=w.confidence,
                 emphasis=w.emphasis_score,
                 expressiveness=w.expressiveness_score,
+                raw=w.raw_word,
             )
             for w in timeline.words
         ),
@@ -559,7 +565,9 @@ def audio_facts(timeline: AudioIntelligenceTimeline, asset_id: str) -> AudioFact
                 end=p.end,
                 silence_ratio=p.silence_ratio,
                 speech=_speech_runs(timeline, p.start, p.end)
-                if p.silence_ratio is not None and p.silence_ratio < 0.8 and p.end - p.start >= 0.6
+                if p.silence_ratio is not None
+                and p.silence_ratio < _PURE_SILENCE
+                and p.end - p.start >= 0.6
                 else (),
             )
             for p in timeline.pauses
@@ -575,21 +583,42 @@ def audio_facts(timeline: AudioIntelligenceTimeline, asset_id: str) -> AudioFact
 def _speech_runs(
     timeline: AudioIntelligenceTimeline, start: float, end: float
 ) -> tuple[tuple[float, float], ...]:
-    """Measured speech inside a gap between words, as runs of at least 0.2 s."""
+    """Measured speech inside a gap between words, as runs of at least 0.2 s.
+
+    Activity alone is not speech: mouse clicks, typing and handling noise raise the energy
+    too. A run counts only when part of it is voiced or it reaches speech level (measured on
+    the real takes: speech 56-65 % voiced at +4 dB, laptop noise 0 % voiced at -27 dB)."""
     runs: list[tuple[float, float]] = []
-    run_start: float | None = None
+    frames: list[AcousticSample] = []
     last = start
+
+    def close(until: float) -> None:
+        if frames and until - frames[0].start >= 0.2 and _speech_like(frames):
+            runs.append((round(frames[0].start, 3), round(until, 3)))
+        frames.clear()
+
     for frame in timeline.frames_between(start, end):
-        if frame.speech_activity and run_start is None:
-            run_start = frame.start
-        elif not frame.speech_activity and run_start is not None:
-            if frame.start - run_start >= 0.2:
-                runs.append((round(run_start, 3), round(frame.start, 3)))
-            run_start = None
+        if frame.speech_activity:
+            frames.append(frame)
+        elif frames:
+            close(frame.start)
         last = frame.start + frame.duration
-    if run_start is not None and last - run_start >= 0.2:
-        runs.append((round(run_start, 3), round(last, 3)))
+    close(last)
     return tuple(runs)
+
+
+#: A run of activity is speech when this share of it is voiced, or its median level is at most
+#: this far below the speaker's median speech level.
+_VOICED_SHARE = 0.2
+_SPEECH_LEVEL_DB = -12.0
+
+
+def _speech_like(frames: Sequence[AcousticSample]) -> bool:
+    if sum(f.voiced for f in frames) >= _VOICED_SHARE * len(frames):
+        return True
+    levels = sorted(f.relative_energy_db for f in frames if f.relative_energy_db is not None)
+    # no baseline: nothing to compare with, keep the old reading (activity = speech)
+    return not levels or levels[len(levels) // 2] >= _SPEECH_LEVEL_DB
 
 
 # --- video -------------------------------------------------------------------------------------
@@ -603,6 +632,7 @@ def video_identity(analysis: VideoAnalysis) -> str:
         p.profile_version,
         sorted(p.analyzer_versions.items()),
         [(s.shot_id, s.range.start.frame, s.range.end.frame) for s in analysis.shots],
+        sorted(c.name for c in analysis.curves),
     )
 
 
@@ -644,7 +674,32 @@ def video_facts(
         asset_id=asset_id,
         shots=tuple(shots),
         identity=video_identity(analysis),
+        away=_away_runs(analysis, correction),
     )
+
+
+def _away_runs(analysis: VideoAnalysis, correction: float) -> tuple[tuple[float, float], ...]:
+    """The stretches where the eye-contact curve is 0, each sample standing for the time around
+    it (half the spacing to its neighbours on either side)."""
+    curve = next((c for c in analysis.curves if c.name == "eye_contact"), None)
+    if curve is None or len(curve.values) < 2:
+        return ()
+    times = [p * float(curve.timebase.value) + correction for p in curve.pts]
+    runs: list[tuple[float, float]] = []
+    start: float | None = None
+    for i, (t, v) in enumerate(zip(times, curve.values, strict=True)):
+        before = (t - times[i - 1]) / 2 if i else (times[1] - t) / 2
+        after = (times[i + 1] - t) / 2 if i + 1 < len(times) else before
+        if v < 0.5:
+            if start is None:
+                start = t - before
+            last = t + after
+        elif start is not None:
+            runs.append((start, last))
+            start = None
+    if start is not None:
+        runs.append((start, last))
+    return tuple(runs)
 
 
 # --- alignment ---------------------------------------------------------------------------

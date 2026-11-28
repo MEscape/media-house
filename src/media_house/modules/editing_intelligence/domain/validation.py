@@ -67,8 +67,11 @@ def validate(
     issue_id: Callable[[], str],
     *,
     excerpt: bool = False,
+    narrative: bool = False,
+    placed: frozenset[str] = frozenset(),
 ) -> Validation:
-    v = _Validator(plan, story, evidence, target, issue_id, excerpt=excerpt)
+    v = _Validator(plan, story, evidence, target, issue_id, excerpt=excerpt, narrative=narrative)
+    v.placed = placed
     return v.run()
 
 
@@ -82,8 +85,14 @@ class _Validator:
         issue_id: Callable[[], str],
         *,
         excerpt: bool = False,
+        narrative: bool = False,
     ) -> None:
         self.excerpt = excerpt
+        #: A narrative short plays its own order (hook, items, answer, call to action): the long
+        #: video's section order is not its order.
+        self.narrative = narrative
+        #: Sections of recordings placed at a named spot (inserts): outside the story order.
+        self.placed: frozenset[str] = frozenset()
         self.plan = plan
         self.story = story
         self.evidence = evidence
@@ -297,10 +306,19 @@ class _Validator:
         )
 
     def _order(self) -> None:
+        if self.narrative:
+            self._check(
+                "section_order", 0, "a narrative short plays its own order, not the video's"
+            )
+            return
         mark = len(self.issues)
         order = {s.section_id: s.order for s in self.story.sections}
         sequence = [
-            p for p in self.main if p.role is PlacementRole.MAIN and p.section_id is not None
+            p
+            for p in self.main
+            if p.role is PlacementRole.MAIN
+            and p.section_id is not None
+            and p.section_id not in self.placed
         ]
         previous = -1
         for p in sequence:

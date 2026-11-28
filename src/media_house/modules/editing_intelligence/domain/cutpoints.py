@@ -11,6 +11,7 @@ is confirmed silence, how much room there is. It is not frame accuracy; ``precis
 the time comes from. Where only a sentence time exists, the confidence is low and says so.
 """
 
+import re
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
@@ -46,6 +47,23 @@ _ZERO = Fraction(0)
 _SHOT_SEARCH = Fraction(1, 2)
 #: A cut stays within this distance of the speech it belongs to, however long the silence is.
 _REACH = Fraction(1)
+#: Speech the transcript missed right after a sentence that ends on a figure ("... 512 Euro" and,
+#: after a breath, "65 Cent": aligners squeeze the words after a long silence into a fraction of
+#: a second) belongs to it: the cut waits until that speech is over. The next run may start
+#: ``_UNHEARD_FIGURE`` later; runs chain while the gap between them is within the same reach; at
+#: most ``_UNHEARD_MAX`` in all. After any other sentence such speech starts the next sentence.
+_UNHEARD_FIGURE = Fraction(2)
+_UNHEARD_MAX = Fraction(8)
+#: Looking away (at the script on a laptop) with nothing said is dead time on the picture: the
+#: silence is cut to a stub, however short the usual breathing room (``lead_in`` / ``tail_out`` /
+#: ``pause_keep``) is. Away when at least this share of the silence has the face turned away;
+#: a silence this long (s) is worth cutting; this much (s) of it stays so the cut is not abrupt.
+AWAY_SHARE = 0.6
+AWAY_GAP = 0.35
+AWAY_KEEP = 0.08
+_AWAY_STUB = Fraction(3, 100)
+_AWAY_LOOK = Fraction(6, 10)
+_FIGURE_END = re.compile(r"\d|^(euro|eur|cent|prozent|mm|millimeter|schuss|sekunden?)\W*$", re.I)
 
 
 class CutContext:
@@ -74,6 +92,12 @@ class CutContext:
             raise InvariantViolation("This boundary needs audio analysis")
         return self.index
 
+    def away(self, start: float | Fraction, end: float | Fraction) -> float:
+        """The share of ``[start, end]`` in which the person looks away from the camera."""
+        if self.video is None:
+            return 0.0
+        return self.video.away_share(float(start), float(end))
+
     def shot_starts(self, low: Fraction, high: Fraction) -> list[Fraction]:
         if self.video is None:
             return []
@@ -94,10 +118,20 @@ def cut_in(ctx: CutContext, extent: Extent) -> CutPoint:
     guard = _guard(ctx)
     low = max(previous_end + min(Fraction(3, 100), gap / 4), extent.start - _REACH)
     high = extent.start - min(guard, gap / 2)
+    # speech the transcript missed just before the sentence is the end of another one ("... wie"):
+    # the sentence starts after it
+    pause = ctx.audio.pause_between(float(previous_end), float(extent.start))
+    if pause is not None:
+        before = [exact(b) for _, b in pause.speech if exact(b) <= extent.start]
+        if before and max(before) + Fraction(5, 100) < high:
+            low = max(low, max(before) + Fraction(5, 100))
     wanted = _clamp(extent.start - exact(ctx.profile.lead_in), low, high)
+    looking_away = ctx.away(max(low, extent.start - _AWAY_LOOK), extent.start) >= AWAY_SHARE
+    if looking_away:  # the silence before the first word is spent looking at the script
+        wanted = _clamp(extent.start - _AWAY_STUB, low, high)
     breath = ctx.audio.events_between(float(low) - 0.3, float(extent.start), _BREATH)
     kept_breath = ""
-    if breath:
+    if breath and not looking_away:
         wanted = _clamp(exact(breath[-1].start) - Fraction(1, 50), low, high)
         kept_breath = "; keeps the breath before the sentence"
     return _place(
@@ -120,12 +154,47 @@ def cut_out(ctx: CutContext, extent: Extent, hold: float = 0.0) -> CutPoint:
         return _fallback(extent.end, extent.precision, "end")
     last = extent.words[-1]
     next_start = exact(ctx.audio.next_start(last.end))
-    gap = max(_ZERO, next_start - extent.end)
+    end = heard_end(ctx, extent)
+    gap = max(_ZERO, next_start - end)
     guard = _guard(ctx)
-    low = extent.end + min(guard, gap / 2)
-    high = min(next_start - min(Fraction(3, 100), gap / 4), extent.end + _REACH)
-    wanted = _clamp(extent.end + exact(ctx.profile.tail_out + hold), low, high)
-    return _place(ctx, extent.precision, "end", low, high, wanted, extent.end, next_start, last, "")
+    low = end + min(guard, gap / 2)
+    high = min(next_start - min(Fraction(3, 100), gap / 4), end + _REACH)
+    pause = ctx.audio.pause_between(float(end), float(next_start))
+    if pause is not None:  # missed speech that starts right after the sentence is not ours
+        after = [exact(a) for a, _ in pause.speech if exact(a) >= end]
+        if after and min(after) - Fraction(3, 100) > low:
+            high = min(high, min(after) - Fraction(3, 100))
+    wanted = _clamp(end + exact(ctx.profile.tail_out + hold), low, high)
+    if ctx.away(end, min(next_start, end + _AWAY_LOOK)) >= AWAY_SHARE:
+        wanted = _clamp(end + _AWAY_STUB, low, high)  # the speaker turns to the script: cut now
+    return _place(ctx, extent.precision, "end", low, high, wanted, end, next_start, last, "")
+
+
+def heard_end(ctx: CutContext, extent: Extent) -> Fraction:
+    """Where the speech that belongs to a sentence really stops: its last word's end, or the end
+    of measured speech right after it that the transcript has no words for."""
+    if not extent.words or ctx.index is None:
+        return extent.end
+    last = extent.words[-1]
+    end = extent.end
+    next_start = exact(ctx.audio.next_start(last.end))
+    if not _FIGURE_END.search(last.text):
+        return end  # speech right after an ordinary sentence is the start of the next one
+    pause = ctx.audio.pause_between(float(end), float(next_start))
+    if pause is None or not pause.speech:
+        return end
+    reach = _UNHEARD_FIGURE
+    heard = end
+    for a, b in sorted(pause.speech):
+        start, stop = exact(a), exact(b)
+        if stop <= heard:
+            continue
+        if start - heard > reach:
+            break
+        heard = min(stop, next_start)
+        if heard - end > _UNHEARD_MAX:
+            break
+    return heard
 
 
 def cut_pair(

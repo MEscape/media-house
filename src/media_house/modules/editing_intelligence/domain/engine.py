@@ -73,7 +73,12 @@ from media_house.modules.editing_intelligence.domain.model import (
     TargetRecord,
     Timebase,
 )
+from media_house.modules.editing_intelligence.domain.narrative import (
+    NarrativeReport,
+    narrative_cut,
+)
 from media_house.modules.editing_intelligence.domain.pacing import plan_pacing
+from media_house.modules.editing_intelligence.domain.product_pages import ProductPage
 from media_house.modules.editing_intelligence.domain.profile import EditConfig, EditingProfile
 from media_house.modules.editing_intelligence.domain.ranges import make_range
 from media_house.modules.editing_intelligence.domain.speech import AudioIndex, is_greeting
@@ -82,7 +87,9 @@ from media_house.modules.editing_intelligence.domain.timing import exact, to_rat
 from media_house.modules.editing_intelligence.domain.units import (
     EditUnit,
     collect_units,
+    place_inserts,
     protections,
+    replace_passages,
 )
 from media_house.modules.editing_intelligence.domain.validation import validate
 from media_house.modules.editing_intelligence.domain.values import (
@@ -185,12 +192,20 @@ def plan_edit(
         ids.make("fx"),
         ids.make("sp"),
     )
-    indexes = {a: AudioIndex(e.audio) for a, e in evidence.items() if e.audio is not None}
+    indexes = {
+        a: AudioIndex(e.audio, e.video.away if e.video is not None else ())
+        for a, e in evidence.items()
+        if e.audio is not None
+    }
     contexts = {
         a: CutContext(e.source, indexes.get(a), e.video, profile, pacing)
         for a, e in evidence.items()
     }
     units = collect_units(story, evidence, indexes)
+    if config.replaces:
+        units = replace_passages(units, config.replaces)
+    if config.inserts:
+        units = place_inserts(units, config.inserts, config.entities)
     if not units:
         raise NothingToEdit("the story plan names no sentences of the recordings")
     jc = JudgeContext(
@@ -215,10 +230,31 @@ def plan_edit(
     rate = timebase.frame_rate
     target = resolve_target(config, story, profile)
     short_parts: tuple[ShortPart, ...] = ()
+    narrative_report: NarrativeReport | None = None
+    #: A narrative short plays its parts in story order (the answer and the code last), which is
+    #: not the order of the long video: the timeline follows this rank, not the recording.
+    play_rank: dict[str, int] = {}
     if config.excerpt is not None:
         condensed: tuple[EditUnit, ...] = ()
-        if config.excerpt_mode is ExcerptMode.CONDENSED:
-            condensed, short_parts = condensed_cut(units, decisions, story, *config.excerpt)
+        if config.excerpt_mode is ExcerptMode.NARRATIVE:
+            told = narrative_cut(
+                units,
+                decisions,
+                story,
+                *config.excerpt,
+                entities=config.entities,
+                codes=config.codes,
+                brand=config.brand,
+                advisor=hooks.narrative,
+                reviewer=hooks.narrative_review,
+            )
+            if told is not None:
+                condensed, short_parts, narrative_report = told.units, told.parts, told.report
+                play_rank = {u.decision_id: i for i, u in enumerate(told.units)}
+        if not condensed and config.excerpt_mode in (ExcerptMode.CONDENSED, ExcerptMode.NARRATIVE):
+            condensed, short_parts = condensed_cut(
+                units, decisions, story, *config.excerpt, entities=config.entities
+            )
         chosen = condensed or highlight_window(units, decisions, *config.excerpt)
         _keep_only(units, decisions, chosen)
     opening = None if config.excerpt is not None else _cold_open(story, units, contexts, config)
@@ -229,10 +265,15 @@ def plan_edit(
             for u in units
             if decisions[u.decision_id].action is not Action.CUT and u.extent is not None
         ]
+        if play_rank:
+            kept.sort(key=lambda u: play_rank.get(u.decision_id, len(play_rank)))
         asm = assemble(kept, contexts, profile)
         if config.excerpt is not None and asm.pieces:
             head = asm.pieces[0]
-            asm.pieces[0] = hook_lead_in(head, evidence[head.asset_id].audio)
+            # the sound before the first word may not push the short over its longest length
+            played = sum((p.duration for p in asm.pieces), Fraction(0))
+            room = max(Fraction(str(config.excerpt[1])) - played, Fraction(0))
+            asm.pieces[0] = hook_lead_in(head, evidence[head.asset_id].audio, room)
         pieces = ([opening] if opening is not None else []) + asm.pieces
         pieces = _bookends(pieces, config, {**(cover_evidence or {}), **evidence})
         return _Built(
@@ -315,6 +356,7 @@ def plan_edit(
         issue_id,
         effect_id,
         broll,
+        tuple(ProductPage(*t) for t in config.product_pages),
     )
     wishes = place_wishes(
         config.cover_wishes,
@@ -324,6 +366,7 @@ def plan_edit(
         coverage.placements,
         rate,
         issue_id,
+        tuple(ProductPage(*t) for t in config.product_pages),
     )
     inserts = Inserts((), ())
     if config.excerpt is not None:
@@ -344,6 +387,7 @@ def plan_edit(
             [*coverage.placements, *wishes.placements],
             profile,
             rate,
+            tuple(ProductPage(*t) for t in config.product_pages),
         )
     for d in [*coverage.decisions, *wishes.decisions, *inserts.decisions]:
         final[d.decision_id] = d
@@ -378,6 +422,7 @@ def plan_edit(
     notes += _broll_notes(broll, note_id)
     notes += _continuity_notes(continuity, note_id)
     notes += _framing_notes(framing, note_id)
+    notes += _narrative_notes(narrative_report, note_id)
 
     issues = [
         *coverage.issues,
@@ -466,7 +511,18 @@ def plan_edit(
         short_parts=short_parts,
     )
     validation = validate(
-        draft, story, everything, target, issue_id, excerpt=config.excerpt is not None
+        draft,
+        story,
+        everything,
+        target,
+        issue_id,
+        excerpt=config.excerpt is not None,
+        narrative=bool(play_rank),
+        placed=frozenset(
+            u.section_id
+            for u in units
+            if u.asset_id in {a for a, _ in config.inserts} | {a for a, _, _ in config.replaces}
+        ),
     )
     all_issues = (*issues, *validation.issues)
     unknown_overrides = tuple(
@@ -574,6 +630,17 @@ def _keep_only(
     keep = {u.decision_id for u in chosen}
     for u in units:
         d = decisions[u.decision_id]
+        if u.decision_id in keep and d.action is Action.CUT:
+            # a sentence the story needs although the long video cut it (the line that names the
+            # shop): the short plays it
+            decisions[u.decision_id] = replace(
+                d,
+                action=Action.KEEP,
+                executability=Executability.EXECUTABLE,
+                rationale=(*d.rationale, "the short needs this sentence"),
+                warnings=(),
+            )
+            continue
         if u.decision_id in keep or d.action is Action.CUT:
             continue
         decisions[u.decision_id] = replace(
@@ -955,6 +1022,53 @@ def _continuity_notes(
         PacingNote(note_id=note_id(), level="continuity", subject=n.subject, detail=n.detail)
         for n in continuity.notes[:_MAX_CONTINUITY_NOTES]
     ]
+
+
+def _narrative_notes(
+    report: NarrativeReport | None, note_id: Callable[[], str]
+) -> list[PacingNote]:
+    """Why the short's thoughts sit together: the structure, every junction, the proxy scores."""
+    if report is None:
+        return []
+    score = report.score
+    notes = [
+        PacingNote(
+            note_id=note_id(),
+            level="narrative",
+            subject="structure",
+            detail=f"{report.structure} (chosen by {report.source}, {report.rounds} round(s)); "
+            f"proxy score {score.overall}/10: coherence {score.coherence}, relationships "
+            f"{score.relationships}, transitions {score.transitions}, context {score.context}, "
+            f"speech {score.speech}",
+        )
+    ]
+    if report.review:
+        notes.append(
+            PacingNote(
+                note_id=note_id(),
+                level="narrative",
+                subject="review",
+                detail="the reviewer's scores: "
+                + ", ".join(f"{k} {v:g}" for k, v in report.review)
+                + (f" | {report.review_comment}" if report.review_comment else ""),
+            )
+        )
+    notes += [
+        PacingNote(
+            note_id=note_id(),
+            level="narrative",
+            subject=f"{j.before} -> {j.after}",
+            detail=f"junction {j.score:.2f}"
+            + (f"; problems: {', '.join(j.problems)}" if j.problems else "")
+            + (f"; because: {', '.join(j.reasons)}" if j.reasons else ""),
+        )
+        for j in report.junctions
+    ]
+    notes += [
+        PacingNote(note_id=note_id(), level="narrative", subject="advisor", detail=n)
+        for n in report.notes
+    ]
+    return notes
 
 
 def _framing_notes(framing: FramingFacts | None, note_id: Callable[[], str]) -> list[PacingNote]:

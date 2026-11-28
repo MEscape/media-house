@@ -100,3 +100,26 @@ def test_continuity_advisor_validates_risk_bounds_and_falls_back() -> None:
 
     bad = LlmContinuityAdvisor(_FakeTaskGen(reply="not-json"))
     assert bad.assess(query) is None
+
+
+def test_the_narrative_plan_becomes_a_priority_list() -> None:
+    from media_house.modules.editing_intelligence.infrastructure.llm_advisors import _plan_steps
+
+    steps = _plan_steps(
+        {
+            "hook": "t000",
+            "payoff": "t105",
+            "cta": None,
+            "context": ["t001"],
+            "highlights": ["s050-s052", "s020", "s050-s052"],
+        }
+    )
+    assert [s.thought_id for s in steps] == [
+        "t000",
+        "t105",
+        "t001",
+        "s050-s052",
+        "s020",
+        "s050-s052",
+    ]
+    assert [s.role for s in steps][:3] == ["hook", "payoff", "context"]
