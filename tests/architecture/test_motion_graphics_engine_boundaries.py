@@ -144,6 +144,8 @@ def test_only_executing_layer4_modules_the_pipeline_and_the_root_depend_on_motio
         "media_house.modules.music_and_sound_design",  # events only
         "media_house.modules.edit_plan_compiler",  # Layer 5: reads the stored plan
         "media_house.modules.media_pipeline",
+        # the planners read the scene-part catalog (names, fields, when to use) to propose parts
+        "media_house.modules.opportunity_engine",
         "media_house.bootstrap",
     )
     offenders = [

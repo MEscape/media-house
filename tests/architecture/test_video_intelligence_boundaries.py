@@ -5,6 +5,7 @@
 * Its domain stays pure; array maths and FFmpeg stay in infrastructure.
 """
 
+import sys
 from pathlib import Path
 
 from tests.architecture.analysis import ModuleInfo, scan
@@ -128,7 +129,8 @@ def test_third_party_libraries_do_not_appear_in_the_public_contract() -> None:
     third_party = {
         i.target.split(".")[0]
         for i in contract.imports
-        if not i.target.startswith("media_house") and i.target.split(".")[0] != "typing"
+        if not i.target.startswith("media_house")
+        and i.target.split(".")[0] not in sys.stdlib_module_names
     }
 
     assert third_party == set()

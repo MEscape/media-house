@@ -1,4 +1,5 @@
-"""The Opportunity Engine reads other modules only through ``spoken_truth``'s contracts."""
+"""The Opportunity Engine reads other modules only through their public contracts: spoken truth,
+the text models (semantic beats) and the graphics engine's scene-part catalog."""
 
 from pathlib import Path
 
@@ -7,7 +8,11 @@ from tests.architecture.analysis import scan
 SRC = Path(__file__).resolve().parents[2] / "src"
 MOD = "media_house.modules.opportunity_engine"
 DOMAIN = f"{MOD}.domain"
-ALLOWED = ("media_house.modules.spoken_truth.application.contracts",)
+ALLOWED = (
+    "media_house.modules.spoken_truth.application.contracts",
+    "media_house.modules.content_intelligence.application.contracts",
+    "media_house.modules.motion_graphics_engine.application.contracts",
+)
 
 
 def test_it_imports_other_modules_only_through_contracts() -> None:
