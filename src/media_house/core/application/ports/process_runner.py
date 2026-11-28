@@ -72,3 +72,26 @@ class ProcessRunner(Protocol):
         cancellation: CancellationToken | None = None,
         on_output: Callable[[OutputLine], None] | None = None,
     ) -> ProcessResult: ...
+
+
+class ByteStream(Protocol):
+    """A running program whose stdin and/or stdout are raw byte pipes (video frames in and
+    out of FFmpeg). ``close`` ends the input, waits for the program and returns its exit code;
+    ``kill`` stops it at once."""
+
+    def write(self, data: bytes) -> None: ...
+
+    def read(self, size: int) -> bytes:
+        """Up to ``size`` bytes; fewer only at the end of the output."""
+        ...
+
+    def close(self) -> int: ...
+
+    def kill(self) -> None: ...
+
+
+class ProcessStreams(Protocol):
+    def open(self, spec: ProcessSpec, *, stdin: bool = False, stdout: bool = False) -> ByteStream:
+        """Start ``spec`` with the requested byte pipes (stderr is collected, never a pipe the
+        caller must drain). Raises ``ToolNotFoundError`` for a missing executable."""
+        ...

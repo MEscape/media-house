@@ -40,6 +40,10 @@ from media_house.shared.logging import get_logger
 _log = get_logger(__name__)
 _POLL_SECONDS = 0.05
 _STDERR_TAIL_LINES = 20
+#: Windows STATUS_DLL_INIT_FAILED (0xC0000142): the program never started (memory or desktop
+#: heap ran out); seconds to wait before each new start attempt.
+_DLL_INIT_FAILED = 0xC0000142
+_START_RETRY_WAIT = (3.0, 10.0)
 
 
 class SubprocessRunner:
@@ -58,6 +62,7 @@ class SubprocessRunner:
         *,
         cancellation: CancellationToken | None = None,
         on_output: Callable[[OutputLine], None] | None = None,
+        _attempt: int = 0,
     ) -> ProcessResult:
         env = {**self._base_env, **spec.env}
         resolved = shutil.which(spec.executable, path=env.get("PATH"))
@@ -109,6 +114,19 @@ class SubprocessRunner:
             stderr="\n".join(stderr_lines),
             duration_seconds=time.monotonic() - started,
         )
+        if (
+            result.exit_code == _DLL_INIT_FAILED
+            and not stdout_lines
+            and not stderr_lines
+            and _attempt < len(_START_RETRY_WAIT)
+            and not (cancellation is not None and cancellation.is_cancelled)
+        ):
+            # the program never ran, so starting it again after a short wait is safe
+            _log.warning("Process could not start; retrying", executable=spec.executable)
+            time.sleep(_START_RETRY_WAIT[_attempt])
+            return self.run(
+                spec, cancellation=cancellation, on_output=on_output, _attempt=_attempt + 1
+            )
         if spec.check and not result.succeeded:
             tail = "\n".join(list(stderr_lines)[-_STDERR_TAIL_LINES:])
             raise ProcessFailedError(spec.executable, result.exit_code, tail)
@@ -173,3 +191,62 @@ class SubprocessRunner:
         thread = threading.Thread(target=pump, name=f"proc-{stream_name.value}", daemon=True)
         thread.start()
         return thread
+
+
+class _SubprocessByteStream:
+    def __init__(self, process: "subprocess.Popen[bytes]") -> None:
+        self._p = process
+
+    def write(self, data: bytes) -> None:
+        if self._p.stdin is None:
+            raise ExternalSystemError("the program was started without an input pipe")
+        self._p.stdin.write(data)
+
+    def read(self, size: int) -> bytes:
+        if self._p.stdout is None:
+            raise ExternalSystemError("the program was started without an output pipe")
+        chunks: list[bytes] = []
+        left = size
+        while left > 0:
+            chunk = self._p.stdout.read(left)
+            if not chunk:
+                break
+            chunks.append(chunk)
+            left -= len(chunk)
+        return b"".join(chunks)
+
+    def close(self) -> int:
+        if self._p.stdin is not None:
+            self._p.stdin.close()
+        if self._p.stdout is not None:
+            self._p.stdout.close()
+        return self._p.wait()
+
+    def kill(self) -> None:
+        self._p.kill()
+        self._p.wait()
+
+
+class SubprocessStreams:
+    """Byte-pipe adapter for the ProcessStreams port (same safety rules as the runner: no
+    shell, resolved executable, argument list)."""
+
+    def __init__(self, base_env: Mapping[str, str] | None = None) -> None:
+        self._base_env = dict(os.environ if base_env is None else base_env)
+
+    def open(
+        self, spec: ProcessSpec, *, stdin: bool = False, stdout: bool = False
+    ) -> _SubprocessByteStream:
+        executable = shutil.which(spec.executable)
+        if executable is None:
+            raise ToolNotFoundError(spec.executable)
+        process = subprocess.Popen(  # noqa: S603 - argument list, no shell
+            [executable, *spec.args],
+            cwd=spec.cwd,
+            env={**self._base_env, **spec.env},
+            stdin=subprocess.PIPE if stdin else subprocess.DEVNULL,
+            stdout=subprocess.PIPE if stdout else subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            bufsize=1 << 20,
+        )
+        return _SubprocessByteStream(process)
