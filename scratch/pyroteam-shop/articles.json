@@ -1,0 +1,168 @@
+[
+ {
+  "name": "Albert Candy Mountain",
+  "query": "Candy Mountain",
+  "qty": 1
+ },
+ {
+  "name": "Funke Superböller 2 Tiger Bomb \"Schinken\"",
+  "query": "Tiger Bomb",
+  "match": "tiger bomb",
+  "qty": 1,
+  "url": "https://pyroteam-store.de/de/funke/superboeller-2-tiger-bomb-schinken"
+ },
+ {
+  "name": "Funke Honey Badger 5er",
+  "query": "Honey Badger",
+  "qty": 1
+ },
+ {
+  "name": "Funke Blauer Berber 20er",
+  "query": "Blauer Berber",
+  "qty": 1
+ },
+ {
+  "name": "Argento Titanball groß 3er",
+  "query": "Titanball",
+  "match": "titanball gross",
+  "qty": 2
+ },
+ {
+  "name": "Argento Marina",
+  "query": "Marina",
+  "qty": 1
+ },
+ {
+  "name": "Argento Nebula",
+  "query": "Nebula",
+  "qty": 1
+ },
+ {
+  "name": "Argento Nobile",
+  "query": "Nobile",
+  "qty": 1
+ },
+ {
+  "name": "Argento Smaragd",
+  "query": "Smaragd",
+  "qty": 2
+ },
+ {
+  "name": "Argento Agathia",
+  "query": "Agathia",
+  "qty": 2
+ },
+ {
+  "name": "Argento Mephisto",
+  "query": "Mephisto",
+  "qty": 2
+ },
+ {
+  "name": "Argento Harlekin",
+  "query": "Harlekin",
+  "qty": 1
+ },
+ {
+  "name": "Argento Orchid",
+  "query": "Orchid",
+  "qty": 2
+ },
+ {
+  "name": "Argento Hysteria",
+  "query": "Hysteria",
+  "qty": 1
+ },
+ {
+  "name": "Argento Medusa",
+  "query": "Medusa",
+  "qty": 1,
+  "url": "https://pyroteam-store.de/de/argento/medusa-13-schuss-feuerwerk-batterie"
+ },
+ {
+  "name": "Argento Veronica",
+  "query": "Veronica",
+  "qty": 1
+ },
+ {
+  "name": "Albert Cosmic Chicken",
+  "query": "Cosmic Chicken",
+  "qty": 2
+ },
+ {
+  "name": "Blackboxx Nexus",
+  "query": "Nexus",
+  "match": "nexus",
+  "qty": 1
+ },
+ {
+  "name": "Albert Alpha",
+  "query": "Albert Alpha",
+  "match": "alpha",
+  "qty": 1,
+  "brief_price": "3,32",
+  "brief_quote": "Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)",
+  "brief_ref": "Briefing S. 2"
+ },
+ {
+  "name": "Albert Aeon",
+  "query": "Aeon",
+  "qty": 1,
+  "brief_price": "3,32",
+  "brief_quote": "Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)",
+  "brief_ref": "Briefing S. 2"
+ },
+ {
+  "name": "Albert Aidos",
+  "query": "Aidos",
+  "qty": 1,
+  "brief_price": "3,32",
+  "brief_quote": "Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)",
+  "brief_ref": "Briefing S. 2"
+ },
+ {
+  "name": "Albert Asoka",
+  "query": "Asoka",
+  "qty": 1,
+  "brief_price": "3,32",
+  "brief_quote": "Albert Alpha, Aeon, Aidos und Asoka (je 7 Schuss, je ca. 3,32 €)",
+  "brief_ref": "Briefing S. 2"
+ },
+ {
+  "name": "Argento Shellrockets 38 mm",
+  "query": "Shellrockets",
+  "qty": 1,
+  "url": "https://pyroteam-store.de/de/argento/shellrockets-cal-38mm-6-teiliges-raketensortiment"
+ },
+ {
+  "name": "Blackboxx Pyrodrohne 4er",
+  "query": "Pyrodrohne",
+  "qty": 1
+ },
+ {
+  "name": "Pyroland Schrreckschrauben 5er",
+  "query": "Schrreckschrauben",
+  "qty": 1
+ },
+ {
+  "name": "Pyroland Crackling Beam 3er",
+  "query": "Crackling Beam",
+  "qty": 1
+ },
+ {
+  "name": "Lesli Tweet Tweet Boom! 2er",
+  "query": "Tweet Tweet Boom",
+  "qty": 2
+ },
+ {
+  "name": "Argento Rauchbombe Pink 38 mm",
+  "query": "Rauchbombe Pink",
+  "match": "rauchbombe pink",
+  "qty": 1,
+  "url": "https://pyroteam-store.de/de/argento/rauchbombe-pink-38mm"
+ },
+ {
+  "name": "Blackboxx Tape Match 15 m",
+  "query": "Tape Match",
+  "qty": 2
+ }
+]
