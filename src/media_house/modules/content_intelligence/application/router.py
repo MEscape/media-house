@@ -25,6 +25,7 @@ from media_house.modules.content_intelligence.domain.ledger import (
     CircuitBreakerState,
     CircuitFailureKind,
     ExecutionProvenance,
+    RequestWindow,
     SpendLedger,
     SpendRecord,
     classify_http_failure,
@@ -32,10 +33,13 @@ from media_house.modules.content_intelligence.domain.ledger import (
 )
 from media_house.modules.content_intelligence.domain.routing import (
     LoopbackModelInfo,
+    RemotePolicy,
     RouteCandidate,
     RouteTier,
     TaskProfile,
+    apply_remote_policy,
     build_task_routes,
+    model_family,
     select_local_candidates,
 )
 from media_house.shared.concurrency import CancellationToken
@@ -82,6 +86,9 @@ class AiRouterConfig:
     per_run_budget_usd: float = 0.5
     soft_warn_ratio: float = 0.8
     allow_remote_media_upload: bool = False
+    #: OpenRouter requests per model per sliding minute; a burst above it waits (0 = no limit).
+    #: 20 is what a new account gets (HTTP 429 ``new-account-rpm``, measured 2026-11-17).
+    openrouter_requests_per_minute: int = 20
 
 
 class AiRouter:
@@ -116,6 +123,7 @@ class AiRouter:
 
         self._lock = threading.Lock()
         self._breaker = CircuitBreakerState()
+        self._window = RequestWindow(config.openrouter_requests_per_minute)
         initial_day = self._today()
         initial_daily = spend_repo.load_daily_spend(initial_day) if spend_repo is not None else 0.0
         self._ledger = SpendLedger(
@@ -141,7 +149,11 @@ class AiRouter:
             return ()
         return self._loopback.discover(self._config.local_server_urls)
 
-    def routes_for(self, profile: TaskProfile) -> tuple[RouteCandidate, ...]:
+    def routes_for(
+        self, profile: TaskProfile, *, media_consent: bool = False
+    ) -> tuple[RouteCandidate, ...]:
+        """``media_consent``: the caller's feature has the owner's own permission to upload its
+        pictures (e.g. ``ai.allow_thumbnail_upload``), on top of the global setting."""
         return build_task_routes(
             profile=profile,
             preset=self._config.preset,
@@ -156,7 +168,7 @@ class AiRouter:
             fallback_to_local=self._config.fallback_to_local,
             prefer_local_server=self._config.prefer_local_server,
             auto_select_local_model=self._config.auto_select_local_model,
-            allow_remote_media_upload=self._config.allow_remote_media_upload,
+            allow_remote_media_upload=self._config.allow_remote_media_upload or media_consent,
         )
 
     def is_enabled(self, profile: TaskProfile = TaskProfile.FAST_STRUCTURED) -> bool:
@@ -199,6 +211,35 @@ class AiRouter:
         head = routes[0]
         ident = self._engine_for(head.settings).identity(head.settings)
         return f"{ident.name}/{ident.version}/{ident.model}"
+
+    # --- paid work outside the text router (image generation) ----------------------------------
+
+    def can_spend(self, estimated_usd: float) -> bool:
+        """True while the daily and per-run budgets still have room for ``estimated_usd``."""
+        with self._lock:
+            self._ledger.roll_day_if_needed(self._today())
+            return self._ledger.can_use_paid(estimated_usd)
+
+    def record_spend(self, provider: str, model: str, purpose: str, cost_usd: float) -> None:
+        """Book paid work done elsewhere into the same ledger (and the persistent store)."""
+        record = SpendRecord(
+            day_utc=self._today(),
+            run_id=self._run_id,
+            provider=provider,
+            model=model,
+            route_tier=RouteTier.PAID,
+            task_profile=purpose,
+            prompt_tokens=0,
+            completion_tokens=0,
+            cost_usd=max(0.0, cost_usd),
+        )
+        with self._lock:
+            self._ledger.record_spend(record)
+        if self._spend_repo is not None:
+            self._spend_repo.record(record)
+        _log.info(
+            "Paid work recorded", provider=provider, model=model, purpose=purpose, cost_usd=cost_usd
+        )
 
     def status(self) -> AiRouterStatus:
         caps = self._device_caps()
@@ -246,8 +287,17 @@ class AiRouter:
         prompt_version: str = "1",
         schema_version: str = "1",
         images: Sequence[ImageFramePart] = (),
+        media_consent: bool = False,
+        remote_policy: RemotePolicy = RemotePolicy.ALLOWED,
+        avoid_families: Collection[str] = (),
     ) -> TextGenerationOutcome:
-        """Execute task-profiled generation with cache reuse, failover, and budget enforcement."""
+        """Execute task-profiled generation with cache reuse, failover, and budget enforcement.
+
+        ``media_consent``: the caller's feature has the owner's own permission to send these
+        images to a remote model (the global ``allow_remote_media_upload`` stays as it is).
+        ``remote_policy``: the project's limit on hosted routes; it applies to every route of
+        the failover, not only the first. ``avoid_families``: model makers to skip (a checker
+        must not be of the writer's family); used only while another route is left."""
         cancellation.raise_if_cancelled()
         resolved_key = self._resolve_cache_key(
             profile=profile,
@@ -257,6 +307,8 @@ class AiRouter:
             schema_version=schema_version,
             cache_key=cache_key,
             has_images=bool(images),
+            remote_policy=remote_policy,
+            avoid_families=avoid_families,
         )
         if resolved_key is not None and self._cache is not None:
             cached = self._cache.get(resolved_key, source_asset_id=source_asset_id)
@@ -265,7 +317,13 @@ class AiRouter:
                     self._ledger.record_cache_hit()
                 return TextGenerationOutcome(text=cached.text, provenance=cached.provenance)
 
-        routes = self.routes_for(profile)
+        routes = apply_remote_policy(
+            self.routes_for(profile, media_consent=media_consent), remote_policy
+        )
+        if avoid_families:
+            avoided = {f.casefold() for f in avoid_families}
+            others = tuple(r for r in routes if model_family(r.model) not in avoided)
+            routes = others or routes
         if not routes:
             raise ExternalSystemError(
                 "No AI routes available under current policy",
@@ -282,7 +340,7 @@ class AiRouter:
                 (
                     cand.settings.endpoint is not None
                     and cand.tier != RouteTier.LOCAL
-                    and not self._config.allow_remote_media_upload
+                    and not (self._config.allow_remote_media_upload or media_consent)
                 )
                 or not cand.cost_spec.supports_vision
             ):
@@ -297,6 +355,7 @@ class AiRouter:
                 if self._breaker.is_open(cand.settings.endpoint, cand.model, now):
                     continue
 
+            self._wait_for_window(cand, cancellation)
             attempts += 1
             try:
                 reply = self._invoke_candidate(cand, system, user, images, cancellation)
@@ -306,11 +365,13 @@ class AiRouter:
                 continue
 
             if not reply.text.strip():
+                self._book_spend(cand, profile, reply)
                 self._record_invalid_output(cand, "empty reply")
                 failures.append((cand, "Model returned empty output"))
                 continue
 
             if validator is not None and (validation_error := validator(reply.text)) is not None:
+                self._book_spend(cand, profile, reply)
                 self._record_invalid_output(cand, validation_error)
                 _log.warning(
                     "Model reply failed schema/domain validation, failing over",
@@ -356,6 +417,18 @@ class AiRouter:
                 ],
             },
         )
+
+    def _wait_for_window(self, cand: RouteCandidate, cancellation: CancellationToken) -> None:
+        if cand.provider != "openrouter":
+            return
+        while True:
+            with self._lock:
+                wait = self._window.reserve(cand.settings.endpoint, cand.model, self._now())
+            if wait <= 0:
+                return
+            _log.info("Waiting for the per-model request window", model=cand.model, seconds=wait)
+            if cancellation.wait(min(wait, 5.0)):
+                cancellation.raise_if_cancelled()
 
     def _engine_for(self, settings: LlmSettings) -> LanguageModel:
         return self._local if settings.endpoint is None else self._served
@@ -415,21 +488,20 @@ class AiRouter:
                 message=reason,
             )
 
-    def _record_success(
-        self,
-        *,
-        cand: RouteCandidate,
-        profile: TaskProfile,
-        reply: LlmReply,
-        attempts: int,
-        downgraded: bool,
-    ) -> ExecutionProvenance:
+    def _book_spend(
+        self, cand: RouteCandidate, profile: TaskProfile, reply: LlmReply
+    ) -> tuple[int, int, float, bool]:
+        """Book a reply's cost, refused ones too: the provider bills every answer it sends."""
         p_toks = reply.prompt_tokens if reply.prompt_tokens is not None else 0
         c_toks = reply.completion_tokens if reply.completion_tokens is not None else 0
-        cost = estimate_cost_usd(p_toks, c_toks, cand.cost_spec)
-        day = self._today()
+        billed = reply.cost_usd is not None
+        cost = (
+            reply.cost_usd
+            if reply.cost_usd is not None
+            else estimate_cost_usd(p_toks, c_toks, cand.cost_spec)
+        )
         record = SpendRecord(
-            day_utc=day,
+            day_utc=self._today(),
             run_id=self._run_id,
             provider=cand.provider,
             model=cand.model,
@@ -440,7 +512,6 @@ class AiRouter:
             cost_usd=cost,
         )
         with self._lock:
-            self._breaker.record_success(cand.provider, cand.settings.endpoint, cand.model)
             soft_hit, hard_hit = self._ledger.record_spend(record)
             run_spend = self._ledger.run_spend_usd
             daily_spend = self._ledger.daily_spend_usd
@@ -459,6 +530,20 @@ class AiRouter:
                 run_spend_usd=round(run_spend, 4),
                 daily_spend_usd=round(daily_spend, 4),
             )
+        return p_toks, c_toks, cost, billed
+
+    def _record_success(
+        self,
+        *,
+        cand: RouteCandidate,
+        profile: TaskProfile,
+        reply: LlmReply,
+        attempts: int,
+        downgraded: bool,
+    ) -> ExecutionProvenance:
+        p_toks, c_toks, cost, billed = self._book_spend(cand, profile, reply)
+        with self._lock:
+            self._breaker.record_success(cand.provider, cand.settings.endpoint, cand.model)
         return ExecutionProvenance(
             provider=cand.provider,
             model=cand.model,
@@ -471,6 +556,9 @@ class AiRouter:
             cache_hit=False,
             attempts=attempts,
             downgraded_due_to_budget=downgraded,
+            cost_source="billed" if billed else "estimate",
+            served_model=reply.served_model,
+            served_provider=reply.served_provider,
         )
 
     def _resolve_cache_key(
@@ -483,6 +571,8 @@ class AiRouter:
         schema_version: str,
         cache_key: str | None,
         has_images: bool,
+        remote_policy: RemotePolicy = RemotePolicy.ALLOWED,
+        avoid_families: Collection[str] = (),
     ) -> str | None:
         if has_images or self._cache is None:
             return None
@@ -490,6 +580,8 @@ class AiRouter:
             {
                 "profile": profile.value,
                 "preset": self._config.preset.value,
+                "remote_policy": remote_policy.value,
+                "avoid": sorted(avoid_families),
                 "prompt_version": prompt_version,
                 "schema_version": schema_version,
                 "override": (self._config.task_overrides or {}).get(profile.value),

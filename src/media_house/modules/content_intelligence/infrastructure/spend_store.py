@@ -134,6 +134,9 @@ class SqliteSpendRepository:
                 cache_hit=True,
                 attempts=int(raw.get("attempts", 1)),
                 downgraded_due_to_budget=bool(raw.get("downgraded_due_to_budget", False)),
+                cost_source=str(raw.get("cost_source", "estimate")),
+                served_model=_opt_str(raw.get("served_model")),
+                served_provider=_opt_str(raw.get("served_provider")),
             )
             return CachedAiReply(text=str(row[0]), provenance=provenance)
         except (sqlite3.Error, ValueError, KeyError, TypeError):
@@ -153,6 +156,9 @@ class SqliteSpendRepository:
                     "cost_usd": entry.provenance.cost_usd,
                     "attempts": entry.provenance.attempts,
                     "downgraded_due_to_budget": entry.provenance.downgraded_due_to_budget,
+                    "cost_source": entry.provenance.cost_source,
+                    "served_model": entry.provenance.served_model,
+                    "served_provider": entry.provenance.served_provider,
                 }
             )
             with self._connect() as conn:
@@ -167,3 +173,7 @@ class SqliteSpendRepository:
                 conn.commit()
         except sqlite3.Error:
             return
+
+
+def _opt_str(value: object) -> str | None:
+    return value if isinstance(value, str) and value else None

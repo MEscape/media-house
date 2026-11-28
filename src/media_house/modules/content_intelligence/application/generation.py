@@ -6,7 +6,7 @@ model. It computes nothing on its own, never downloads, and a missing model is `
 says what to fetch. Decoding is greedy, so the same prompt gives the same reply.
 """
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 
 from media_house.modules.content_intelligence.application.ports import (
     ImageFramePart,
@@ -19,7 +19,7 @@ from media_house.modules.content_intelligence.application.router import (
 )
 from media_house.modules.content_intelligence.domain.config import LlmSettings
 from media_house.modules.content_intelligence.domain.ledger import AiRouterStatus
-from media_house.modules.content_intelligence.domain.routing import TaskProfile
+from media_house.modules.content_intelligence.domain.routing import RemotePolicy, TaskProfile
 from media_house.shared.concurrency import CancellationToken
 
 #: Same default as ``scripts/fetch_models.py``: Apache-2.0, ~3 GB.
@@ -83,6 +83,9 @@ class RouterTextGenerator:
         prompt_version: str = "1",
         schema_version: str = "1",
         images: Sequence[ImageFramePart] = (),
+        media_consent: bool = False,
+        remote_policy: RemotePolicy = RemotePolicy.ALLOWED,
+        avoid_families: Collection[str] = (),
     ) -> TextGenerationOutcome:
         return self._router.generate_for_task(
             profile,
@@ -95,6 +98,9 @@ class RouterTextGenerator:
             prompt_version=prompt_version,
             schema_version=schema_version,
             images=images,
+            media_consent=media_consent,
+            remote_policy=remote_policy,
+            avoid_families=avoid_families,
         )
 
     def status(self) -> AiRouterStatus:

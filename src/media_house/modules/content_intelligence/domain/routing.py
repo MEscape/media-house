@@ -30,6 +30,18 @@ class TaskProfile(StrEnum):
     VISION_MULTIMODAL = "vision_multimodal"
 
 
+class RemotePolicy(StrEnum):
+    """Where one request may go, decided by the project (not by the route table).
+
+    ``local_only``: no hosted route at all, failover included. ``zero_retention``: hosted only
+    through OpenRouter providers with zero data retention that do not train on prompts.
+    """
+
+    ALLOWED = "allowed"
+    ZERO_RETENTION = "zero_retention"
+    LOCAL_ONLY = "local_only"
+
+
 class RouteTier(StrEnum):
     """Cost and deployment class of a route candidate."""
 
@@ -113,7 +125,20 @@ MODEL_CATALOG: Final[dict[tuple[str, str], ProviderCostSpec]] = {
     # Cerebras (fast free inference)
     ("cerebras", "gpt-oss-120b"): ProviderCostSpec(0.0, 0.0, 128_000, 16_000, True, False, True),
     ("cerebras", "llama3.1-8b"): ProviderCostSpec(0.0, 0.0, 64_000, 8_192, True, False, True),
-    # OpenRouter paid value & zero-cost routes
+    # OpenRouter paid routes measured 2026-11-17 (docs/model-selection, list prices that day).
+    ("openrouter", "anthropic/claude-haiku-5.5"): ProviderCostSpec(
+        0.10, 0.50, 1_000_000, 16_000, True, True, False
+    ),
+    ("openrouter", "anthropic/claude-sonnet-5.5"): ProviderCostSpec(
+        2.00, 10.00, 1_000_000, 16_000, True, True, False
+    ),
+    ("openrouter", "openai/gpt-6-luna"): ProviderCostSpec(
+        0.10, 0.50, 1_050_000, 16_000, True, True, False
+    ),
+    ("openrouter", "~deepseek/deepseek-flash-latest"): ProviderCostSpec(
+        0.036, 0.50, 1_048_576, 16_000, True, True, False
+    ),
+    # Older OpenRouter entries, kept so recorded runs and explicit overrides still price.
     ("openrouter", "google/gemini-2.5-flash"): ProviderCostSpec(
         0.15, 0.60, 1_000_000, 16_000, True, True, False
     ),
@@ -169,99 +194,136 @@ MODEL_CATALOG: Final[dict[tuple[str, str], ProviderCostSpec]] = {
     ),
 }
 
+_HAIKU: Final = ("openrouter", "anthropic/claude-haiku-5.5")
+_SONNET: Final = ("openrouter", "anthropic/claude-sonnet-5.5")
+_LUNA: Final = ("openrouter", "openai/gpt-6-luna")
+_DEEPSEEK: Final = ("openrouter", "~deepseek/deepseek-flash-latest")
+_NEMOTRON: Final = ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free")
+_FLASH_LITE: Final = ("gemini", "gemini-3.5-flash-lite")
+_VISION_FREE: Final = (
+    # Vision-capable free flash models seen on the key (2026-11-15/17; gemini-2.5-flash and the
+    # qwen free route answer 404 now). 20 requests per model per day: spread over several.
+    ("gemini", "gemini-3.8-flash"),
+    ("gemini", "gemini-3.7-flash"),
+    ("gemini", "gemini-3.6-flash"),
+    ("gemini", "gemini-3.5-flash"),
+    ("gemini", "gemini-3-flash-preview"),
+    ("openrouter", "google/gemma-4-31b-it:free"),
+    ("gemini", "gemini-3.5-flash-lite"),
+)
+
 #: Ordered paid/free routes per (preset, task_profile). Local fallback is appended dynamically.
+#: Measured 2026-11-17 on ALDI data (docs/model-selection/MODEL_BENCHMARK_RESULTS.md):
+#: checks/structured (40 hard fact-check sentences): Haiku 5.5 0.975, DeepSeek Flash 0.95-0.975,
+#: Nemotron free 0.975, Groq gpt-oss 0.90, Gemini 3.5 Flash-Lite 0.85.
+#: Scripts (unsupported sentences per 100, n=1): GPT-6 Luna 11, Sonnet 5.5 14, Haiku 5.5 15-19,
+#: Gemini 3.8 Flash 34, Nemotron free 38; DeepSeek Flash leaks its reasoning into long answers,
+#: so it never writes scripts.
 _REMOTE_MATRICES: Final[dict[tuple[AiPreset, TaskProfile], tuple[tuple[str, str], ...]]] = {
-    # --- BALANCED ($10 budget optimization) ---
+    # --- BALANCED (cents per run) ---
     (AiPreset.BALANCED, TaskProfile.FAST_STRUCTURED): (
-        ("gemini", "gemini-3.5-flash-lite"),
+        _HAIKU,
+        _DEEPSEEK,
+        _NEMOTRON,
+        _FLASH_LITE,
+        ("groq", "openai/gpt-oss-120b"),
         ("groq", "llama-3.1-8b-instant"),
         ("cerebras", "llama3.1-8b"),
-        ("groq", "openai/gpt-oss-120b"),
-        ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
         ("openrouter", "openrouter/free"),
     ),
     (AiPreset.BALANCED, TaskProfile.REASONING_EDITORIAL): (
-        ("gemini", "gemini-2.5-flash"),
-        ("openrouter", "qwen/qwen-2.5-72b-instruct"),
+        _HAIKU,
+        _DEEPSEEK,
+        _NEMOTRON,
+        _FLASH_LITE,
         ("groq", "openai/gpt-oss-120b"),
-        ("gemini", "gemini-3.5-flash-lite"),
-        ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
         ("cerebras", "gpt-oss-120b"),
     ),
     (AiPreset.BALANCED, TaskProfile.CREATIVE_LONGFORM): (
+        _LUNA,
+        _HAIKU,
+        _NEMOTRON,
         ("gemini", "gemini-3.8-flash"),
-        ("gemini", "gemini-2.5-flash"),
-        ("openrouter", "anthropic/claude-3.5-haiku"),
         ("gemini", "gemini-3.7-flash"),
-        ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
-        ("gemini", "gemini-3.5-flash-lite"),
+        _FLASH_LITE,
         ("openrouter", "openrouter/free"),
     ),
-    (AiPreset.BALANCED, TaskProfile.VISION_MULTIMODAL): (
-        ("gemini", "gemini-2.5-flash"),
-        ("openrouter", "qwen/qwen2.5-vl-32b-instruct:free"),
-        ("gemini", "gemini-3.5-flash-lite"),
-    ),
+    (AiPreset.BALANCED, TaskProfile.VISION_MULTIMODAL): _VISION_FREE,
     # --- QUALITY ---
     (AiPreset.QUALITY, TaskProfile.FAST_STRUCTURED): (
-        ("gemini", "gemini-2.5-flash-lite"),
-        ("gemini", "gemini-2.5-flash"),
+        _HAIKU,
+        _DEEPSEEK,
+        ("gemini", "gemini-3.8-flash"),
+        _NEMOTRON,
         ("groq", "openai/gpt-oss-120b"),
-        ("openrouter", "google/gemini-2.5-flash"),
-        ("cerebras", "gpt-oss-120b"),
     ),
     (AiPreset.QUALITY, TaskProfile.REASONING_EDITORIAL): (
-        ("gemini", "gemini-2.5-pro"),
-        ("openrouter", "anthropic/claude-3.5-haiku"),
-        ("gemini", "gemini-2.5-flash"),
+        _HAIKU,
+        _DEEPSEEK,
+        ("gemini", "gemini-3.8-flash"),
+        _NEMOTRON,
         ("groq", "openai/gpt-oss-120b"),
-        ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
     ),
     (AiPreset.QUALITY, TaskProfile.CREATIVE_LONGFORM): (
-        ("openrouter", "anthropic/claude-3.5-haiku"),
-        ("gemini", "gemini-2.5-pro"),
-        ("openrouter", "google/gemini-2.5-flash"),
-        ("gemini", "gemini-2.5-flash"),
-        ("groq", "llama-3.3-70b-versatile"),
-        ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
+        _SONNET,
+        _HAIKU,
+        _LUNA,
+        ("gemini", "gemini-3.8-flash"),
+        _NEMOTRON,
     ),
     (AiPreset.QUALITY, TaskProfile.VISION_MULTIMODAL): (
         ("gemini", "gemini-2.5-pro"),
-        ("gemini", "gemini-2.5-flash"),
-        ("openrouter", "google/gemini-2.5-flash"),
-        ("openrouter", "qwen/qwen2.5-vl-32b-instruct:free"),
+        *_VISION_FREE,
     ),
     # --- FREE ONLY ($0 guaranteed) ---
     (AiPreset.FREE_ONLY, TaskProfile.FAST_STRUCTURED): (
-        ("gemini", "gemini-3.5-flash-lite"),
+        _NEMOTRON,
+        _FLASH_LITE,
+        ("groq", "openai/gpt-oss-120b"),
         ("groq", "llama-3.1-8b-instant"),
         ("cerebras", "llama3.1-8b"),
         ("openrouter", "openrouter/free"),
     ),
     (AiPreset.FREE_ONLY, TaskProfile.REASONING_EDITORIAL): (
+        _NEMOTRON,
         ("groq", "openai/gpt-oss-120b"),
-        ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
-        ("gemini", "gemini-3.5-flash-lite"),
+        _FLASH_LITE,
         ("cerebras", "gpt-oss-120b"),
         ("openrouter", "openrouter/free"),
     ),
     (AiPreset.FREE_ONLY, TaskProfile.CREATIVE_LONGFORM): (
-        # Measured 2026-11-15 on the ALDI script prompt (docs/script-craft/research.md section 10):
-        # the first route returned a script that passed every check; the Gemini models are good
-        # but limited to 20 requests a day each.
-        ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
+        # The only free writer measured; it moves and invents details most often (38 unsupported
+        # sentences per 100 on the ALDI brief), so its scripts need the fact gate.
+        _NEMOTRON,
         ("gemini", "gemini-3.8-flash"),
         ("gemini", "gemini-3.7-flash"),
         ("gemini", "gemini-3-flash-preview"),
         ("openrouter", "google/gemma-4-31b-it:free"),
-        ("gemini", "gemini-3.5-flash-lite"),
+        _FLASH_LITE,
         ("openrouter", "openrouter/free"),
     ),
-    (AiPreset.FREE_ONLY, TaskProfile.VISION_MULTIMODAL): (
-        ("gemini", "gemini-3.5-flash-lite"),
-        ("openrouter", "qwen/qwen2.5-vl-32b-instruct:free"),
-    ),
+    (AiPreset.FREE_ONLY, TaskProfile.VISION_MULTIMODAL): _VISION_FREE,
 }
+
+#: OpenRouter ``reasoning`` per model: (structured/vision tasks, editorial and creative tasks).
+#: Claude 5.x thinks by default and, with nothing sent, spends the whole output budget on it
+#: (empty answer); switched off it answers the blueprint prompt in 14 s (MS-05).
+_REASONING_BY_MODEL: Final[dict[str, tuple[str | None, str | None]]] = {
+    "anthropic/claude-haiku-5.5": ("off", "low"),
+    "anthropic/claude-sonnet-5.5": ("off", "low"),
+    "openai/gpt-6-luna": ("low", "low"),
+}
+
+
+def reasoning_for(provider: str, model: str, profile: TaskProfile) -> str | None:
+    """The ``reasoning`` setting a route sends; ``None`` leaves the model's default."""
+    if provider != "openrouter":
+        return None
+    structured, other = _REASONING_BY_MODEL.get(model, (None, None))
+    if profile in {TaskProfile.FAST_STRUCTURED, TaskProfile.VISION_MULTIMODAL}:
+        return structured
+    return other
+
 
 _LOCAL_TRANSFORMERS_BY_TIER: Final[dict[HardwareTier, tuple[str, ...]]] = {
     HardwareTier.GPU_HIGH: (
@@ -455,7 +517,7 @@ def select_local_candidates(
     return tuple(candidates)
 
 
-def _remote_candidate(provider: str, model: str) -> RouteCandidate:
+def _remote_candidate(provider: str, model: str, profile: TaskProfile) -> RouteCandidate:
     preset = LLM_PROVIDERS[provider]
     spec = cost_spec_for(provider, model)
     tier = RouteTier.FREE if spec.is_free else RouteTier.PAID
@@ -468,6 +530,7 @@ def _remote_candidate(provider: str, model: str) -> RouteCandidate:
         api_key_secret=preset.api_key_secret,
         seed=None if provider == "gemini" else 7,
         max_attempts=2,
+        reasoning=reasoning_for(provider, model, profile),
     )
     return RouteCandidate(
         provider=provider,
@@ -477,6 +540,30 @@ def _remote_candidate(provider: str, model: str) -> RouteCandidate:
         cost_spec=spec,
         device_hint="remote",
     )
+
+
+def model_family(model: str) -> str:
+    """The maker of a model id: ``anthropic/claude-haiku-5.5`` -> ``anthropic``,
+    ``gemini-3.8-flash`` and ``google/gemini-3.8-flash`` -> ``gemini``. A checker of another
+    family than the writer does not share the writer's blind spots."""
+    text = model.strip().lstrip("~").casefold()
+    head = text.split("/", 1)[0] if "/" in text else text.split("-", 1)[0]
+    return "gemini" if head == "google" else head
+
+
+def apply_remote_policy(
+    routes: Sequence[RouteCandidate], policy: RemotePolicy
+) -> tuple[RouteCandidate, ...]:
+    """The routes one request may use under ``policy`` (order kept)."""
+    if policy is RemotePolicy.ALLOWED:
+        return tuple(routes)
+    kept: list[RouteCandidate] = []
+    for cand in routes:
+        if cand.tier is RouteTier.LOCAL:
+            kept.append(cand)
+        elif policy is RemotePolicy.ZERO_RETENTION and cand.provider == "openrouter":
+            kept.append(replace(cand, settings=replace(cand.settings, zero_data_retention=True)))
+    return tuple(kept)
 
 
 def _parse_override(raw: str) -> tuple[str | None, str]:
@@ -539,7 +626,7 @@ def build_task_routes(
             if ov_provider and ov_provider in LLM_PROVIDERS:
                 secret = LLM_PROVIDERS[ov_provider].api_key_secret
                 if secret is None or secret in available_secrets:
-                    _add(_remote_candidate(ov_provider, ov_model))
+                    _add(_remote_candidate(ov_provider, ov_model, profile))
 
         # 2. Explicit custom endpoint or explicit provider setting
         if custom_endpoint:
@@ -571,13 +658,13 @@ def build_task_routes(
                     "",
                 )
                 if chosen:
-                    _add(_remote_candidate(mode, chosen))
+                    _add(_remote_candidate(mode, chosen, profile))
 
         # 3. Matrix routes filtered to configured secrets
         for provider, model in _REMOTE_MATRICES.get((preset, profile), ()):
             secret = LLM_PROVIDERS[provider].api_key_secret
             if secret is None or secret in available_secrets:
-                _add(_remote_candidate(provider, model))
+                _add(_remote_candidate(provider, model, profile))
 
     if fallback_to_local or preset == AiPreset.LOCAL_ONLY or policy_mode == AiPolicyMode.OFFLINE:
         explicit_local = preferred_model if mode in {"local", "transformers"} else None

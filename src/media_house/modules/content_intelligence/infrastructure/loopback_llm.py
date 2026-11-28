@@ -40,6 +40,9 @@ _VERSION = "openai-chat-v1"
 _RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 #: Endpoints that reject OpenAI's optional ``seed`` field on ``/chat/completions``.
 _NO_SEED_HOSTS = frozenset({"generativelanguage.googleapis.com"})
+#: Hosts that understand OpenRouter's extra request fields (``reasoning``, ``usage``,
+#: ``provider``) and answer with the billed cost and the model that actually served.
+_OPENROUTER_HOSTS = frozenset({"openrouter.ai"})
 #: A longer ``Retry-After`` (a daily quota, typically) fails at once instead of blocking a job.
 _MAX_WAIT_SECONDS = 60.0
 _BACKOFF_SECONDS = 1.0
@@ -323,6 +326,7 @@ class LoopbackChatModel:
                 include_seed=include_seed,
                 include_response_format=include_response_format,
                 images=images,
+                openrouter=host in _OPENROUTER_HOSTS,
             )
             try:
                 status, retry_after, raw = self._post(
@@ -411,7 +415,12 @@ class LoopbackChatModel:
                 user_message="The language model returned no text.",
             )
         reply = LlmReply(
-            text, _count(usage.get("prompt_tokens")), _count(usage.get("completion_tokens"))
+            text,
+            _count(usage.get("prompt_tokens")),
+            _count(usage.get("completion_tokens")),
+            cost_usd=_cost(usage.get("cost")),
+            served_model=_label(data.get("model")),
+            served_provider=_label(data.get("provider")),
         )
         # Field names avoid "token": the log redactor masks any key containing it.
         _log.info(
@@ -420,6 +429,9 @@ class LoopbackChatModel:
             model=settings.model,
             usage_prompt=reply.prompt_tokens,
             usage_completion=reply.completion_tokens,
+            billed_usd=reply.cost_usd,
+            served_model=reply.served_model,
+            served_provider=reply.served_provider,
             attempts=attempt,
             seconds=round(time.perf_counter() - started, 2),
         )
@@ -434,6 +446,7 @@ def _build_payload(
     include_seed: bool,
     include_response_format: bool,
     images: Sequence[ImageFramePart] = (),
+    openrouter: bool = False,
 ) -> bytes:
     if images:
         user_content: object = [
@@ -462,7 +475,21 @@ def _build_payload(
         payload["seed"] = settings.seed
     if include_response_format:
         payload["response_format"] = {"type": "json_object"}
+    if openrouter:
+        payload.update(_openrouter_fields(settings))
     return json.dumps(payload).encode("utf-8")
+
+
+def _openrouter_fields(settings: LlmSettings) -> dict[str, object]:
+    """Billed cost in the answer, the route's thinking setting, and the privacy constraint."""
+    fields: dict[str, object] = {"usage": {"include": True}}
+    if settings.reasoning == "off":
+        fields["reasoning"] = {"enabled": False}
+    elif settings.reasoning is not None:
+        fields["reasoning"] = {"effort": settings.reasoning}
+    if settings.zero_data_retention:
+        fields["provider"] = {"zdr": True, "data_collection": "deny"}
+    return fields
 
 
 def _unsupported_optional_fields(
@@ -517,3 +544,13 @@ def _wait_seconds(retry_after: str | None, attempt: int) -> float | None:
 
 def _count(value: object) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _cost(value: object) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return None
+    return float(value) if value >= 0 else None
+
+
+def _label(value: object) -> str | None:
+    return value.strip()[:200] or None if isinstance(value, str) else None

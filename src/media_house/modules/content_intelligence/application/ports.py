@@ -35,6 +35,12 @@ class LlmReply:
     text: str
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
+    #: What the provider billed for this request (OpenRouter ``usage.cost``), if it said.
+    cost_usd: float | None = None
+    #: The model and upstream provider that actually answered (aliases and routers differ from
+    #: the requested id), if the provider said.
+    served_model: str | None = None
+    served_provider: str | None = None
 
 
 class SemanticEngine(Protocol):

@@ -108,7 +108,12 @@ from media_house.modules.content_intelligence.domain.references import (
     resolve_in_texts,
     resolve_references,
 )
-from media_house.modules.content_intelligence.domain.routing import RouteTier, TaskProfile
+from media_house.modules.content_intelligence.domain.routing import (
+    RemotePolicy,
+    RouteTier,
+    TaskProfile,
+    model_family,
+)
 from media_house.modules.content_intelligence.domain.serialization import (
     analysis_from_json,
     analysis_to_json,
@@ -229,7 +234,18 @@ class TaskTextGenerator(Protocol):
         prompt_version: str = "1",
         schema_version: str = "1",
         images: tuple[ImageFramePart, ...] = (),
+        media_consent: bool = False,
+        remote_policy: RemotePolicy = RemotePolicy.ALLOWED,
+        avoid_families: tuple[str, ...] = (),
     ) -> TextGenerationOutcome: ...
+
+
+class PaidSpend(Protocol):
+    """The AI spend budget for paid work outside the text router (e.g. image generation)."""
+
+    def can_spend(self, estimated_usd: float) -> bool: ...
+
+    def record_spend(self, provider: str, model: str, purpose: str, cost_usd: float) -> None: ...
 
 
 class AiStatusProvider(Protocol):
@@ -299,6 +315,7 @@ __all__ = [
     "Opportunity",
     "OpportunityKind",
     "Origin",
+    "PaidSpend",
     "Profile",
     "ProfileSettings",
     "Provenance",
@@ -309,6 +326,7 @@ __all__ = [
     "ReferenceState",
     "RelationKind",
     "Relationship",
+    "RemotePolicy",
     "ResultState",
     "RhetoricalKind",
     "RhetoricalMarker",
@@ -350,6 +368,7 @@ __all__ = [
     "highlights",
     "json_object_validator",
     "key_items",
+    "model_family",
     "opportunities",
     "ranked",
     "redundancy_links",

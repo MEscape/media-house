@@ -23,6 +23,7 @@ from media_house.modules.content_intelligence.application.contracts import (
     ContentAnalyzer,
     ContentCatalog,
     GpuPressureBridge,
+    PaidSpend,
     TaskTextGenerator,
     TextEncoder,
     TextGenerator,
@@ -146,6 +147,7 @@ class ContentIntelligenceModule:
         )
         container.register_factory(TaskTextGenerator, lambda c: c.resolve(RouterTextGenerator))
         container.register_factory(AiStatusProvider, lambda c: c.resolve(RouterTextGenerator))
+        container.register_factory(PaidSpend, lambda c: c.resolve(AiRouter))
         container.register_factory(
             TextGenerator,
             lambda c: (

@@ -132,6 +132,9 @@ def _dump_cached_reply(entry: CachedAiReply) -> str:
                 "cost_usd": p.cost_usd,
                 "attempts": p.attempts,
                 "downgraded_due_to_budget": p.downgraded_due_to_budget,
+                "cost_source": p.cost_source,
+                "served_model": p.served_model,
+                "served_provider": p.served_provider,
             },
         },
         ensure_ascii=False,
@@ -159,5 +162,12 @@ def _parse_cached_reply(raw: str) -> CachedAiReply:
             cache_hit=True,
             attempts=int(prov.get("attempts", 1)),
             downgraded_due_to_budget=bool(prov.get("downgraded_due_to_budget", False)),
+            cost_source=str(prov.get("cost_source", "estimate")),
+            served_model=_opt_str(prov.get("served_model")),
+            served_provider=_opt_str(prov.get("served_provider")),
         ),
     )
+
+
+def _opt_str(value: object) -> str | None:
+    return value if isinstance(value, str) and value else None

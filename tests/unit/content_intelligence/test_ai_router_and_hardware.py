@@ -148,8 +148,15 @@ def test_presets_and_task_profile_routing() -> None:
     editorial_routes = router.routes_for(TaskProfile.REASONING_EDITORIAL)
     vision_routes = router.routes_for(TaskProfile.VISION_MULTIMODAL)
 
-    assert fast_routes[0].tier == RouteTier.FREE
+    # Measured 2026-11-17: Haiku 5.5 with thinking off is the most accurate checker.
+    assert fast_routes[0].model == "anthropic/claude-haiku-5.5"
+    assert fast_routes[0].settings.reasoning == "off"
     assert editorial_routes[0].tier == RouteTier.PAID
+    assert editorial_routes[0].settings.reasoning == "low"
+    creative = router.routes_for(TaskProfile.CREATIVE_LONGFORM)
+    assert creative[0].model == "openai/gpt-6-luna"
+    assert "~deepseek/deepseek-flash-latest" not in {r.model for r in creative}
+    assert all(r.settings.reasoning is None for r in fast_routes if r.provider != "openrouter")
     # Privacy lock blocks cloud endpoints when allow_remote_media_upload=False.
     assert all(r.tier == RouteTier.LOCAL for r in vision_routes)
 
@@ -218,10 +225,10 @@ def test_circuit_breaker_skips_cooled_provider_on_429_402_401_and_5xx(
     secret_value = "sk-or-very-secret-token-999"
     served = _FakeModel(
         {
-            "gemini-2.5-flash": [
+            "anthropic/claude-haiku-5.5": [
                 ExternalSystemError("HTTP 402 payment required", details={"status": 402})
             ],
-            "qwen/qwen-2.5-72b-instruct": [
+            "~deepseek/deepseek-flash-latest": [
                 ExternalSystemError(
                     "HTTP 429 rate limited",
                     details={"status": 429, "retry_after": "120"},
@@ -395,3 +402,139 @@ def test_fetch_models_auto_dry_run_cli() -> None:
     assert proc.returncode == 0, proc.stderr
     assert "Hardware Tier:" in proc.stdout
     assert "Speech:" in proc.stdout
+
+
+class _BillingModel(_FakeModel):
+    """Answers like OpenRouter: the reply says what was billed and which model served."""
+
+    def __init__(self, billed: float | None) -> None:
+        super().__init__()
+        self.billed = billed
+
+    def complete(
+        self,
+        system: str,
+        user: str,
+        settings: LlmSettings,
+        cancellation: CancellationToken,
+    ) -> LlmReply:
+        self.calls.append((settings.endpoint, settings.model))
+        return LlmReply(
+            text='{"ok": true}',
+            prompt_tokens=120,
+            completion_tokens=60,
+            cost_usd=self.billed,
+            served_model=f"{settings.model}-20261001",
+            served_provider="Upstream Inc",
+        )
+
+
+@pytest.mark.parametrize(("billed", "source"), [(0.25, "billed"), (None, "estimate")])
+def test_the_ledger_books_the_billed_cost_when_the_provider_says_it(
+    tmp_path: Path, billed: float | None, source: str
+) -> None:
+    repo = SqliteSpendRepository(tmp_path / "spend.db")
+    router = AiRouter(
+        _FakeModel(),
+        _BillingModel(billed),
+        config=AiRouterConfig(preset=AiPreset.QUALITY, daily_budget_usd=5.0),
+        available_secrets={"openrouter_api_key"},
+        spend_repo=repo,
+        cache=repo,
+    )
+
+    outcome = router.generate_for_task(
+        TaskProfile.CREATIVE_LONGFORM, "sys", "user", CancellationToken(), cache_key="k"
+    )
+
+    prov = outcome.provenance
+    assert prov.cost_source == source
+    if billed is not None:
+        assert prov.cost_usd == pytest.approx(billed)
+        assert router.status().daily_spend_usd == pytest.approx(billed)
+    assert prov.served_model == f"{prov.model}-20261001"
+    assert prov.served_provider == "Upstream Inc"
+    cached = router.generate_for_task(
+        TaskProfile.CREATIVE_LONGFORM, "sys", "user", CancellationToken(), cache_key="k"
+    )
+    assert cached.provenance.served_model == prov.served_model
+    assert cached.provenance.cost_source == source
+
+
+def test_a_refused_answer_is_still_booked_because_the_provider_bills_it() -> None:
+    router = AiRouter(
+        _FakeModel(),
+        _BillingModel(0.1),
+        config=AiRouterConfig(preset=AiPreset.QUALITY, daily_budget_usd=5.0),
+        available_secrets={"openrouter_api_key"},
+    )
+    answers = iter(["too short", None])
+
+    outcome = router.generate_for_task(
+        TaskProfile.CREATIVE_LONGFORM,
+        "sys",
+        "user",
+        CancellationToken(),
+        validator=lambda _text: next(answers),
+    )
+
+    assert outcome.provenance.attempts == 2
+    assert outcome.provenance.cost_usd == pytest.approx(0.1)
+    assert router.status().daily_spend_usd == pytest.approx(0.2)
+
+
+def test_local_only_never_reaches_a_hosted_route_even_in_failover() -> None:
+    served = _FakeModel({"anthropic/claude-haiku-5.5": ['{"ok": "remote"}']})
+    local = _FakeModel({"Qwen/Qwen2.5-1.5B-Instruct": ['{"ok": "local"}']})
+    router = AiRouter(
+        local,
+        served,
+        config=AiRouterConfig(preset=AiPreset.BALANCED),
+        available_secrets={"openrouter_api_key", "gemini_api_key"},
+        device_profiler=_StubProfiler(_gpu_caps(HardwareTier.GPU_LOW, 5)),
+    )
+    from media_house.modules.content_intelligence.domain.routing import RemotePolicy
+
+    out = router.generate_for_task(
+        TaskProfile.FAST_STRUCTURED,
+        "s",
+        "u",
+        CancellationToken(),
+        remote_policy=RemotePolicy.LOCAL_ONLY,
+    )
+
+    assert out.provenance.route_tier == RouteTier.LOCAL
+    assert served.calls == []
+
+
+def test_zero_retention_keeps_only_openrouter_routes_and_marks_them() -> None:
+    from media_house.modules.content_intelligence.domain.routing import (
+        RemotePolicy,
+        apply_remote_policy,
+    )
+
+    router = AiRouter(
+        _FakeModel(),
+        _FakeModel(),
+        config=AiRouterConfig(preset=AiPreset.BALANCED),
+        available_secrets={"openrouter_api_key", "gemini_api_key", "groq_api_key"},
+    )
+    routes = apply_remote_policy(
+        router.routes_for(TaskProfile.FAST_STRUCTURED), RemotePolicy.ZERO_RETENTION
+    )
+
+    remote = [r for r in routes if r.tier != RouteTier.LOCAL]
+    assert remote and all(r.provider == "openrouter" for r in remote)
+    assert all(r.settings.zero_data_retention for r in remote)
+
+
+def test_the_request_window_holds_a_burst_above_the_per_model_limit() -> None:
+    from media_house.modules.content_intelligence.domain.ledger import RequestWindow
+
+    window = RequestWindow(per_minute=2)
+    assert window.reserve("e", "m", 0.0) == 0.0
+    assert window.reserve("e", "m", 1.0) == 0.0
+    assert window.reserve("e", "m", 2.0) == pytest.approx(58.0)
+    assert window.reserve("e", "other", 2.0) == 0.0
+    assert window.reserve("e", "m", 60.5) == 0.0
+    assert RequestWindow(per_minute=0).reserve("e", "m", 0.0) == 0.0

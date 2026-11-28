@@ -44,6 +44,31 @@ class ProviderHealthEntry:
         return max(0.0, self.cooldown_until_monotonic - now_monotonic)
 
 
+class RequestWindow:
+    """Requests per model in a sliding minute, so a burst waits instead of drawing 429s.
+
+    Measured 2026-11-17: a new OpenRouter account gets 20 requests per minute per model
+    (HTTP 429 ``new-account-rpm``); 8 parallel fact checks hit it within seconds.
+    """
+
+    def __init__(self, per_minute: int) -> None:
+        self.per_minute = per_minute
+        self._sent: dict[tuple[str | None, str], list[float]] = {}
+
+    def reserve(self, endpoint: str | None, model: str, now: float) -> float:
+        """Seconds to wait before this request may go (0 = it is booked now)."""
+        if self.per_minute <= 0:
+            return 0.0
+        key = (endpoint, model)
+        recent = [t for t in self._sent.get(key, []) if now - t < 60.0]
+        if len(recent) < self.per_minute:
+            recent.append(now)
+            self._sent[key] = recent
+            return 0.0
+        self._sent[key] = recent
+        return max(0.0, 60.0 - (now - recent[0]))
+
+
 class CircuitBreakerState:
     """Per-(endpoint, model) cooldown registry preventing repeated hits to dead routes."""
 
@@ -110,7 +135,9 @@ def _cooldown_seconds(
             return min(3600.0, retry_after_seconds)
         return float(min(900.0, 30.0 * (2 ** min(5, failures - 1))))
     if kind == CircuitFailureKind.INVALID_OUTPUT:
-        return float(min(300.0, 20.0 * failures))
+        # A refused answer is often our own strict check (a missing name, a wrong key), and the
+        # caller asks again with the exact problem: only repeated refusals cool a route down.
+        return 0.0 if failures < 3 else float(min(120.0, 20.0 * failures))
     if kind == CircuitFailureKind.LOCAL_UNAVAILABLE:
         return 60.0
     return float(min(300.0, 15.0 * (2 ** min(4, failures - 1))))
@@ -238,6 +265,12 @@ class ExecutionProvenance:
     cache_hit: bool = False
     attempts: int = 1
     downgraded_due_to_budget: bool = False
+    #: ``"billed"`` when ``cost_usd`` is what the provider charged, ``"estimate"`` when it comes
+    #: from the catalog price (measured 2026-11-17: estimates were off by 0.3x to 4x).
+    cost_source: str = "estimate"
+    #: Model and upstream provider that actually answered, when the provider said.
+    served_model: str | None = None
+    served_provider: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

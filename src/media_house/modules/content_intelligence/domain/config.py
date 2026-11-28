@@ -124,6 +124,18 @@ class LlmSettings:
     max_attempts: int = 3
     #: Ordered backup models/providers tried when this provider hits a quota, rate limit or error.
     fallbacks: tuple[LlmSettings, ...] = ()
+    #: OpenRouter only. ``"off"`` switches the model's own thinking off; ``"minimal"``, ``"low"``,
+    #: ``"medium"``, ``"high"`` set its effort; ``None`` sends nothing. Measured 2026-11-17
+    #: (docs/model-selection MS-05): with nothing sent, Claude Haiku 5.5 thinks until the whole
+    #: output budget is used and returns an empty answer on long prompts.
+    reasoning: str | None = None
+    #: OpenRouter only: answer only from providers with zero data retention that do not train on
+    #: prompts (``provider: {zdr: true, data_collection: "deny"}``).
+    zero_data_retention: bool = False
+
+
+#: Values :attr:`LlmSettings.reasoning` accepts.
+REASONING_LEVELS: Final = frozenset({"off", "minimal", "low", "medium", "high"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -315,6 +327,10 @@ def _llm_problems(llm: LlmSettings) -> list[tuple[bool, str]]:
                 (current.max_output_tokens < 64, "llm.max_output_tokens is too small"),
                 (current.timeout_seconds <= 0, "llm.timeout_seconds must be positive"),
                 (not 1 <= current.max_attempts <= 10, "llm.max_attempts must be 1-10"),
+                (
+                    current.reasoning is not None and current.reasoning not in REASONING_LEVELS,
+                    "llm.reasoning must be one of off, minimal, low, medium, high",
+                ),
             ]
         )
         stack.extend(current.fallbacks)

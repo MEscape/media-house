@@ -335,3 +335,88 @@ class _UnavailableLocal:
         cancellation: CancellationToken,
     ) -> LlmReply:
         raise ExternalSystemError("not downloaded", user_message="Local model is not downloaded.")
+
+
+def openrouter(**changes: object) -> LlmSettings:
+    preset = LLM_PROVIDERS["openrouter"]
+    base = {
+        "model": "anthropic/claude-haiku-5.5",
+        "endpoint": preset.endpoint,
+        "api_key_secret": preset.api_key_secret,
+        "allow_remote_endpoint": True,
+    }
+    return LlmSettings(**{**base, **changes})  # type: ignore[arg-type]
+
+
+OPENROUTER_BODY = json.dumps(
+    {
+        "model": "anthropic/claude-5.5-haiku-20261001",
+        "provider": "Amazon Bedrock",
+        "choices": [{"message": {"content": '{"ok": true}'}}],
+        "usage": {"prompt_tokens": 12, "completion_tokens": 3, "cost": 0.00042},
+    }
+).encode()
+
+
+@pytest.mark.parametrize(
+    ("reasoning", "expected"),
+    [
+        ("off", {"enabled": False}),
+        ("low", {"effort": "low"}),
+        (None, None),
+    ],
+)
+def test_openrouter_gets_the_routes_reasoning_setting_and_asks_for_the_billed_cost(
+    reasoning: str | None, expected: dict[str, object] | None
+) -> None:
+    post = FakePost((200, None, OPENROUTER_BODY))
+    model(post, {"openrouter_api_key": KEY}).complete(
+        "sys", "user", openrouter(reasoning=reasoning), CancellationToken()
+    )
+
+    body = post.bodies[0]
+    assert body.get("reasoning") == expected
+    assert body["usage"] == {"include": True}
+    assert "provider" not in body
+
+
+def test_zero_data_retention_constrains_the_openrouter_providers() -> None:
+    post = FakePost((200, None, OPENROUTER_BODY))
+    model(post, {"openrouter_api_key": KEY}).complete(
+        "sys", "user", openrouter(zero_data_retention=True), CancellationToken()
+    )
+
+    assert post.bodies[0]["provider"] == {"zdr": True, "data_collection": "deny"}
+
+
+def test_other_providers_never_get_openrouter_fields() -> None:
+    post = FakePost((200, None, OK_BODY))
+    model(post).complete(
+        "sys", "user", groq(reasoning="off", zero_data_retention=True), CancellationToken()
+    )
+
+    assert not {"reasoning", "usage", "provider"} & set(post.bodies[0])
+
+
+def test_the_reply_carries_the_billed_cost_and_the_model_that_served() -> None:
+    post = FakePost((200, None, OPENROUTER_BODY))
+    reply = model(post, {"openrouter_api_key": KEY}).complete(
+        "sys", "user", openrouter(), CancellationToken()
+    )
+
+    assert reply.cost_usd == pytest.approx(0.00042)
+    assert reply.served_model == "anthropic/claude-5.5-haiku-20261001"
+    assert reply.served_provider == "Amazon Bedrock"
+
+
+def test_a_reply_without_billing_data_leaves_the_cost_unknown() -> None:
+    reply = model(FakePost((200, None, OK_BODY))).complete(
+        "sys", "user", groq(), CancellationToken()
+    )
+
+    assert (reply.cost_usd, reply.served_model, reply.served_provider) == (None, None, None)
+
+
+def test_an_unknown_reasoning_level_is_refused() -> None:
+    with pytest.raises(InvalidConfiguration, match="reasoning"):
+        ContentConfig(llm=openrouter(reasoning="max")).validate()
