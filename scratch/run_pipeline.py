@@ -113,14 +113,16 @@ import sys
 import threading
 import tomllib
 from collections.abc import Sequence
+from fractions import Fraction
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, PositiveInt, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt, ValidationError
 
 from media_house.bootstrap.application import Application, StartupOptions
 from media_house.bootstrap.modules import installed_modules
+from media_house.core.domain import Rational
 from media_house.core.modules import ApplicationModule
 from media_house.modules.audio_intelligence.application.contracts import AudioCatalog
 from media_house.modules.audio_intelligence.infrastructure.groq_transcription import (
@@ -134,7 +136,15 @@ from media_house.modules.content_intelligence.domain.config import (
 )
 from media_house.modules.content_intelligence.module import ContentIntelligenceModule
 from media_house.modules.media_inspection.application.contracts import InspectionCatalog
-from media_house.modules.media_library.application.contracts import MediaLibrary
+from media_house.modules.media_library.application.contracts import (
+    SHOWABLE,
+    AssetVault,
+    MediaLibrary,
+    VaultKind,
+    entity_of_file,
+    fold,
+    split_brand,
+)
 from media_house.modules.media_pipeline.application.contracts import (
     AUTO_KEYS,
     DEFAULT_STAGES,
@@ -147,7 +157,9 @@ from media_house.modules.media_pipeline.application.contracts import (
     MediaPipeline,
     PipelineReport,
     RunPipelineCommand,
+    ShowPicture,
     StageSettings,
+    StillPicture,
     TaskKind,
     TaskRecord,
     TaskReport,
@@ -172,9 +184,16 @@ from media_house.modules.reframing_intelligence.application.contracts import (
 from media_house.modules.resolve_adapter.infrastructure.install import ResolveInstall
 from media_house.modules.resolve_adapter.module import ResolveAdapterModule
 from media_house.modules.story_architecture.application.contracts import StoryCatalog
-from media_house.modules.video_intelligence.application.contracts import VideoCatalog
+from media_house.modules.video_intelligence.application.contracts import (
+    ReadStillText,
+    VideoCatalog,
+)
 from media_house.modules.visual_asset_generation.application.contracts import (
     AdjustImageCommand,
+    AdjustmentSettings,
+    BackgroundRemoval,
+    FrameGrabber,
+    GrabFrameCommand,
     ImageAdjuster,
 )
 from media_house.shared.concurrency import CancellationToken, JobContext, JobProgress
@@ -317,6 +336,15 @@ class RunConfig(BaseModel):
     #: Plan the graphics with the Opportunity Engine (needs ``--script``).
     opportunities: bool | None = None
     graphics_feel: str | None = None
+    #: Overlay VFX style (vfx_engine FX_STYLES: off, clean, cinematic, creator_fun).
+    fx_style: str | None = None
+    #: overlay categories that are the channel's topic (e.g. ["pyro"] for a fireworks channel)
+    fx_topic: list[str] = []
+    #: The shop / channel a Short is about (named on screen over the opening and the end).
+    brand: str = ""
+    brand_url: str = ""
+    #: The shop recording's capture (shop-capture.json): when each article's page is on screen.
+    shop_capture: str = ""
     #: The whole text of ``--script`` (facts table, scenes): the number truth.
     opportunity_script: str | None = None
     graphics_profile: str | None = None
@@ -333,8 +361,9 @@ class RunConfig(BaseModel):
     camera_beat: float | None = None
     #: A Short from the long edit: the best (low, high) seconds highlight only.
     edit_excerpt: tuple[float, float] | None = None
-    #: ``condensed`` (default: hook, every item, verdict) or ``contiguous`` (one stretch).
-    edit_excerpt_mode: Literal["condensed", "contiguous"] | None = None
+    #: ``narrative`` (default: whole thoughts that follow from one another), ``condensed`` (hook,
+    #: every item, verdict) or ``contiguous`` (one stretch).
+    edit_excerpt_mode: Literal["narrative", "condensed", "contiguous"] | None = None
     cover: list[CoverEntry] | None = None
     screens: list[ScreenEntry] | None = None
     graphics: list[GraphicEntry] | None = None
@@ -348,8 +377,31 @@ class RunConfig(BaseModel):
     focus_blur: float | None = None
     #: Moving footage under full-frame cards (never shown as B-roll).
     background_footage: Path | None = None
+    #: The brochure show (stage ``brochure_stage``): brochure PDFs as "path" or
+    #: "path|tag|title", the plate behind the brochure, the retailer's logo, names the brief
+    #: knows, extra spellings per name, a preview length, the render folder, the season.
+    brochures: list[str] = Field(default_factory=list)
+    #: Recordings made later for one spot: file name -> anchor phrase (the recording plays
+    #: right after the sentence that says it). Without an entry the file name is read
+    #: ("...-nach-balerino-kommen").
+    inserts: dict[str, str] = Field(default_factory=dict)
+    #: Re-recorded passages: file name -> "first phrase | last phrase" (the sentences from the one
+    #: saying the first phrase to the one saying the last leave, the recording plays instead).
+    replaces: dict[str, str] = Field(default_factory=dict)
+    #: Passages that only go: "first phrase | last phrase" (no replacement recording).
+    drops: list[str] = Field(default_factory=list)
+    brochure_plate: Path | None = None
+    brochure_logo: Path | None = None
+    brochure_known_names: list[str] = Field(default_factory=list)
+    brochure_aliases: dict[str, list[str]] = Field(default_factory=dict)
+    brochure_preview: float | None = None
+    brochure_out: Path | None = None
+    brochure_era: str = ""
     #: The owner's project folder (``00_kontext`` ... ``06_gfx``) the automatic brief reads.
     project_folder: Path | None = None
+    #: The channel's shared brand folder: the intro / outro of EVERY video (one place, always
+    #: used; a project's own ``06_gfx`` intro / outro wins). Default: the asset vault's ``brand``.
+    channel_dir: Path | None = None
     #: ``false``: no automatic brief (only the hand entries above).
     auto_brief: bool | None = None
     #: Attempts at a Short: after one fails the quality gate, its remedies plan the next.
@@ -439,12 +491,28 @@ def load_config(path: Path | None) -> RunConfig:
         raise argparse.ArgumentTypeError(f"configuration {path}: {exc}") from exc
 
 
+_GOPRO_NAME = re.compile(r"^G[HX](\d{2})(\d{4})$", re.IGNORECASE)
+
+
+def recording_order(path: Path) -> tuple[str, int, str]:
+    """Name order, except that the chapters of one GoPro recording stay together: GX01 2010,
+    GX02 2010, GX03 2010 are ONE take that the camera cut into 4 GB pieces, so they come before
+    the next recording (GX01 2012) and not after every first chapter."""
+    found = _GOPRO_NAME.match(path.stem.rsplit("_", 1)[-1])
+    if found is None:
+        return (str(path.parent), 0, path.name)
+    return (str(path.parent), int(found.group(2)), found.group(1))
+
+
 def collect_inputs(inputs: Sequence[Path]) -> tuple[list[Path], list[str]]:
     files: list[Path] = []
     problems: list[str] = []
     for item in inputs:
         if item.is_dir():
-            found = sorted(p for p in item.rglob("*") if p.suffix.lower() in MEDIA_SUFFIXES)
+            found = sorted(
+                (p for p in item.rglob("*") if p.suffix.lower() in MEDIA_SUFFIXES),
+                key=recording_order,
+            )
             if not found:
                 problems.append(f"{item}: no media files found")
             files.extend(found)
@@ -783,6 +851,27 @@ def build_parser() -> argparse.ArgumentParser:
         "Impact'): a section that speaks the name shows that picture on its product card/sticker",
     )
     add(
+        "--show-images",
+        type=Path,
+        action="append",
+        default=[],
+        help="a folder of pictures (logos, packshots) shown whenever their brand or product is "
+        "named (repeatable; the project's *_pck and *_gfx folders and the asset vault are used "
+        "anyway)",
+    )
+    add(
+        "--brochure",
+        action="append",
+        default=[],
+        help="a brochure PDF for the brochure show (stage brochure_stage), as PATH or "
+        "PATH|TAG|TITLE|CUE,CUE (cues: words naming it, e.g. its region; repeatable; the order is the order the brochures are presented in)",
+    )
+    add(
+        "--no-vault",
+        action="store_true",
+        help="do not use the asset vault (~/Documents/MediaHouseAssets/library) for showcases",
+    )
+    add(
         "--project",
         action="store_true",
         help="all inputs, in the order given (a folder: sorted by name), make ONE video; the first "
@@ -790,6 +879,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     add("--verbose", "-v", action="store_true", help="show per-task progress messages and facts")
     return parser
+
+
+def _shop_pages(path: str) -> tuple[tuple[str, float, float], ...]:
+    """(article name, first, last second its page is on screen) from a shop capture file."""
+    if not path:
+        return ()
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return tuple(
+        (str(p["name"]), float(p["page_seen"][0]), float(p["page_seen"][1]))
+        for p in data.get("products", [])
+        if isinstance(p.get("page_seen"), list) and len(p["page_seen"]) == 2
+    )
 
 
 def parse_resolution(
@@ -860,7 +961,8 @@ def import_product_images(
             if name not in rows:
                 continue
             cut = adjuster.execute(
-                AdjustImageCommand(source_asset_id=asset_id), JobContext.detached()
+                AdjustImageCommand(source_asset_id=asset_id, settings=PACKSHOT_CUT),
+                JobContext.detached(),
             )
             if isinstance(cut, Err):
                 print(f"  ! {name}: no cut-out ({cut.error.user_message})")
@@ -869,6 +971,156 @@ def import_product_images(
         print(f"product cards: {', '.join(n for n, _, _ in cards) or 'none'}")
     print()
     return dataclasses.replace(settings, product_images=tuple(named), product_cards=tuple(cards))
+
+
+_PICTURES = {".png", ".jpg", ".jpeg", ".webp"}
+#: A product picture is one solid object (holes filled, a lost white lid recovered).
+PACKSHOT_CUT = AdjustmentSettings(background_removal=BackgroundRemoval(solid=True))
+
+
+def import_show_pictures(
+    app: Application,
+    settings: StageSettings,
+    folder: Path | None,
+    extra: Sequence[Path],
+    *,
+    use_vault: bool,
+    script: Path | None,
+    output: Path | None,
+) -> StageSettings:
+    """Every picture that may be SHOWN when its brand or product is named: the asset vault's
+    logos and packshots, the project's packshots (cut-outs), its logos (``*_gfx``) and any extra
+    folder. Pictures are cut out once by the library (reused when stored); a transparent PNG
+    logo is used as it is. Also prints which project files the vault recommends keeping."""
+    library = app.container.resolve(MediaLibrary)
+    adjuster = app.container.resolve(ImageAdjuster)
+    vault = app.container.resolve(AssetVault)
+
+    def cut(asset_id: str, keep: bool, solid: bool = False) -> str:
+        if keep:
+            return asset_id
+        settings = PACKSHOT_CUT if solid else AdjustmentSettings()
+        made = adjuster.execute(
+            AdjustImageCommand(source_asset_id=asset_id, settings=settings), JobContext.detached()
+        )
+        return made.value.asset.id if not isinstance(made, Err) else asset_id
+
+    shows: dict[tuple[str, str, bool], ShowPicture] = {}
+
+    def keep(p: ShowPicture) -> None:
+        shows.setdefault((fold(p.entity), p.era, p.logo), p)
+
+    # the project's own pictures first: they show THIS season (era 9999 = newest)
+    for name, cut_id, _ in settings.product_cards:
+        keep(ShowPicture(entity=name, image=cut_id, era="9999"))
+    for name, asset_id in settings.product_images:
+        if (fold(name), "9999", False) not in shows:
+            keep(ShowPicture(entity=name, image=cut(asset_id, False, solid=True), era="9999"))
+    dirs = [*extra]
+    if folder is not None:
+        dirs += [d for d in sorted(folder.iterdir()) if d.is_dir() and d.name.endswith("_gfx")]
+    for d in dirs:
+        for path in sorted(d.iterdir()):
+            if path.suffix.lower() not in _PICTURES:
+                continue
+            imported = library.import_file(path)
+            if isinstance(imported, Err):
+                continue
+            entity, brand = split_brand(entity_of_file(path.stem))
+            logo = "logo" in path.stem.casefold() or d.name.endswith("_gfx")
+            aliases = tuple(
+                a
+                for a in (
+                    brand and f"{brand} {entity}",
+                    entity.split()[0] if logo and len(entity.split()) > 1 else "",
+                )
+                if a
+            )
+            png = path.suffix.lower() == ".png"
+            keep(
+                ShowPicture(
+                    entity=entity,
+                    image=cut(imported.value.asset.id, logo and png),
+                    aliases=aliases,
+                    logo=logo,
+                    era="" if logo else "9999",
+                )
+            )
+    if use_vault:
+        ids = vault.sync()
+        for e in vault.entries():
+            if e.kind not in SHOWABLE or e.key not in ids:
+                continue
+            logo = e.kind is VaultKind.LOGO
+            keep(
+                ShowPicture(
+                    entity=e.entity,
+                    image=cut(ids[e.key], logo and e.file.endswith(".png")),
+                    aliases=e.aliases,
+                    logo=logo,
+                    era=e.era,
+                )
+            )
+    print(f"show pictures: {len(shows)} ({', '.join(sorted(p.entity for p in shows.values()))})")
+    stills: list[StillPicture] = []
+    if folder is not None:
+        reader = app.container.resolve(ReadStillText)
+        arc = [d for d in sorted(folder.iterdir()) if d.is_dir() and d.name.endswith("_arc")]
+        for d in arc:
+            for path in sorted(d.iterdir()):
+                if path.suffix.lower() not in _PICTURES:
+                    continue
+                imported = library.import_file(path)
+                if isinstance(imported, Err):
+                    continue
+                asset_id = imported.value.asset.id
+                read = reader.execute(asset_id)
+                texts = (
+                    tuple((t.text, t.x, t.y, t.w, t.h) for t in read.value if t.score >= 0.6)
+                    if not isinstance(read, Err)
+                    else ()
+                )
+                stills.append(StillPicture(f"still:{path.stem}", asset_id, path.stem, texts))
+        print(f"stills: {len(stills)} read ({sum(1 for x in stills if x.texts)} with text)")
+    if folder is not None:
+        text = script.read_text(encoding="utf-8") if script is not None else ""
+        recs = [
+            r
+            for r in vault.recommend(folder, text=text)
+            if r.score >= 0.55 and r.status in {"new", "new_version"}
+        ]
+        if recs:
+            print(
+                f"asset vault: {len(recs)} files recommended for long-term keeping "
+                f'(scripts/asset_vault.py recommend "{folder}" --accept):'
+            )
+            for r in recs[:12]:
+                print(
+                    f"  {r.score:.2f} {r.kind.value:9} {r.entity:26} {Path(r.candidate.path).name}"
+                )
+        if output is not None:
+            output.mkdir(parents=True, exist_ok=True)
+            (output / "vault_recommendations.json").write_text(
+                json.dumps(
+                    [
+                        {
+                            "file": r.candidate.path,
+                            "kind": r.kind.value,
+                            "entity": r.entity,
+                            "era": r.era,
+                            "score": r.score,
+                            "status": r.status,
+                            "reasons": list(r.reasons),
+                        }
+                        for r in recs
+                    ],
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+    print()
+    return dataclasses.replace(settings, show_pictures=tuple(shows.values()), stills=tuple(stills))
 
 
 #: Project folders (``04_arc``) whose recordings are footage to cover with, even when they carry
@@ -965,6 +1217,29 @@ def thumbnail_settings(
             library.add_tags(imported.value.asset.id, tags)  # a stored duplicate joins too
         return imported.value.asset.id
 
+    def plate(path: Path | None) -> str | None:
+        """A picture as it is; a clip (the vault's fireworks plates are footage): its middle
+        frame, grabbed and stored by the library's own frame grabber."""
+        asset_id = picture(path)
+        if (
+            path is None
+            or asset_id is None
+            or path.suffix.lower() not in MEDIA_SUFFIXES - _PICTURES
+        ):
+            return asset_id
+        stored = library.get(asset_id)
+        length = stored.value.duration_seconds if not isinstance(stored, Err) else None
+        middle = Fraction(str(length or 2.0)) / 2
+        grabbed = app.container.resolve(FrameGrabber).execute(
+            GrabFrameCommand(
+                video_asset_id=asset_id, source_time=Rational(middle.numerator, middle.denominator)
+            ),
+            JobContext.detached(),
+        )
+        if isinstance(grabbed, Err):
+            sys.exit(f"thumbnail: {path}: no still ({grabbed.error})")
+        return grabbed.value.asset.id
+
     print(f"thumbnail: {' / '.join(entry.headline)}")
     return dataclasses.replace(
         settings,
@@ -979,7 +1254,7 @@ def thumbnail_settings(
         thumbnail_device_button=entry.device_button,
         thumbnail_device_screen=picture(entry.device_screen),
         thumbnail_badge=entry.badge,
-        thumbnail_plate=picture(entry.plate),
+        thumbnail_plate=plate(entry.plate),
     )
 
 
@@ -991,6 +1266,8 @@ def brief_graphics(
     intro: Path | None = None,
     outro: Path | None = None,
     background: Path | None = None,
+    inserts: Sequence[tuple[Path, str]] = (),
+    replaces: Sequence[tuple[Path | None, str, str]] = (),
 ) -> StageSettings:
     """Screen windows and the brief's graphics, with their files as library asset ids."""
     library = app.container.resolve(MediaLibrary)
@@ -1042,7 +1319,54 @@ def brief_graphics(
         intro_asset_id=asset(intro) if intro is not None else None,
         outro_asset_id=asset(outro) if outro is not None else None,
         background_footage=asset(background) if background is not None else None,
+        edit_inserts=tuple(
+            (a, phrase) for path, phrase in inserts if (a := asset(path)) is not None
+        ),
+        edit_replaces=tuple(
+            ("" if path is None else a, first, last)
+            for path, first, last in replaces
+            if path is None or (a := asset(path)) is not None
+        ),
     )
+
+
+#: A recording named for its spot ("...-muss-nach-balerino-kommen-...", "direkt-nach-seite-11-
+#: also-nach-double-crusher-..."): the anchor is the last "nach-<words>" before a filler word.
+_INSERT_NAME = re.compile(r"nach-([a-z0-9-]+?)-(?:kommen|also|das|regional|info|rein)\b")
+
+
+def insert_anchor(stem: str) -> str | None:
+    found = _INSERT_NAME.findall(stem.casefold())
+    return found[-1].replace("-", " ") if found else None
+
+
+def insert_files(paths: Sequence[Path], given: dict[str, str]) -> list[tuple[Path, str]]:
+    """Recordings to place after an anchor: named in the run config, else by their file name."""
+    out: list[tuple[Path, str]] = []
+    files = [f for p in paths for f in (sorted(p.glob("*")) if p.is_dir() else [p])]
+    for f in files:
+        phrase = given.get(f.name) or given.get(f.stem) or insert_anchor(f.stem)
+        if phrase:
+            out.append((f, phrase))
+    return out
+
+
+def replace_files(
+    paths: Sequence[Path], replaces: dict[str, str], drops: Sequence[str]
+) -> list[tuple[Path | None, str, str]]:
+    """Passages to leave out of the edit: re-recorded by a file ("first | last"), or only cut."""
+    out: list[tuple[Path | None, str, str]] = []
+    files = {f.name: f for p in paths for f in (sorted(p.glob("*")) if p.is_dir() else [p])}
+    for name, spec in replaces.items():
+        file = files.get(name) or next((f for n, f in files.items() if Path(n).stem == name), None)
+        first, _, last = spec.partition("|")
+        if file is not None and first.strip():
+            out.append((file, first.strip(), (last or first).strip()))
+    for spec in drops:
+        first, _, last = spec.partition("|")
+        if first.strip():
+            out.append((None, first.strip(), (last or first).strip()))
+    return out
 
 
 def _said(text: str) -> list[str]:
@@ -1095,6 +1419,81 @@ def cover_wishes(
     return tuple(out)
 
 
+def screen_pages(folder: Path) -> tuple[tuple[str, str, float, float], ...]:
+    """Each cart product's own page in a shop recording (``00_*/shop-capture.json``): (file
+    name, spoken name, start, end) of its longest visit; the spoken name is the product's
+    picture name (``03_pck/<name>.png``), the name the speaker uses."""
+    out: list[tuple[str, str, float, float]] = []
+    for f in sorted(folder.glob("00_*/*.json")):
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not (isinstance(data, dict) and "recording" in data and "products" in data):
+            continue
+        name = Path(str(data["recording"])).name
+        visits = [v for v in data.get("visits", []) if not v[3]]
+        for prod in data["products"]:
+            if not prod.get("page") or not prod.get("picture"):
+                continue
+            spans = [(v[1], v[2]) for v in visits if v[0] == prod["page"]]
+            if spans:
+                a, b = max(spans, key=lambda ab: ab[1] - ab[0])
+                spoken = Path(str(prod["picture"])).stem.replace("-", " ")
+                out.append((name, spoken, float(a), float(b)))
+        # the cart itself, for lines that name it ("36 Artikel im Warenkorb"): its first long
+        # visit (the full cart before any change the summary does not speak of)
+        carts = [(v[1], v[2]) for v in visits if "warenkorb" in v[0] or "cart" in v[0]]
+        long_visits = [ab for ab in carts if ab[1] - ab[0] >= 10.0]
+        if long_visits:
+            a, b = long_visits[0]
+            out.append((name, "warenkorb", float(a), float(b)))
+    if out:
+        print(f"screen recordings: {len(out)} product pages known")
+    return tuple(out)
+
+
+def screen_clicks(folder: Path, library: MediaLibrary) -> tuple[tuple[str, float], ...]:
+    """Clicks on the recorded shop worth a sound (a product put into the cart), as
+    ``scripts/extract_shop_capture.py`` found them: (recording asset id, second). The recording
+    is looked up by its own file (stored once): a silent screen recording is not among the
+    script's takes."""
+    out: list[tuple[str, float]] = []
+    for f in sorted(folder.glob("00_*/*.json")):
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and "recording" in data and "cart_adds" in data:
+            recording = Path(str(data["recording"]))
+            if not recording.is_file():  # the project folder moved: find it by its name
+                recording = next(iter(sorted(folder.glob(f"*/{recording.name}"))), recording)
+            stored = library.import_file(recording) if recording.is_file() else None
+            if stored is not None and not isinstance(stored, Err):
+                out += [(stored.value.asset.id, float(t)) for t in data["cart_adds"]]
+    if out:
+        print(f"screen recordings: {len(out)} add-to-cart clicks")
+    return tuple(out)
+
+
+def screen_skip(folder: Path) -> tuple[tuple[str, float, float], ...]:
+    """Source ranges of screen recordings that must never be shown (another window in front, an
+    account or checkout page), as ``scripts/extract_shop_capture.py`` found them
+    (``00_*/shop-capture.json``); none without such a file."""
+    out: list[tuple[str, float, float]] = []
+    for f in sorted(folder.glob("00_*/*.json")):
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and "recording" in data and "unusable_spans" in data:
+            name = Path(str(data["recording"])).name
+            out += [(name, float(a), float(b)) for a, b in data["unusable_spans"]]
+    if out:
+        print(f"screen recordings: {len(out)} ranges never shown (other windows, private pages)")
+    return tuple(out)
+
+
 def project_folder(config: RunConfig, script: Path | None) -> Path | None:
     """The configured project folder, else the one the script's ``00_*`` folder sits in."""
     if config.project_folder is not None:
@@ -1127,12 +1526,21 @@ def auto_brief(
         app.container.resolve(InspectionCatalog),
         app.container.resolve(StoryCatalog),
     )
+    settings = dataclasses.replace(
+        settings,
+        screen_skip=screen_skip(folder),
+        screen_pages=screen_pages(folder),
+        screen_clicks=screen_clicks(folder, library),
+    )
     result = briefer.execute(
         AutoBriefCommand(
             files=tuple(p for p in sorted(folder.glob("*/*")) if p.is_file()),
             recordings=tuple(recordings),
             script=script.read_text(encoding="utf-8") if script is not None else None,
             settings=settings,
+            channel_dir=(
+                config.channel_dir or Path.home() / "Documents" / "MediaHouseAssets" / "brand"
+            ).expanduser(),
         )
     )
     given = frozenset(k for k in AUTO_KEYS if getattr(config, k) is not None)
@@ -1157,6 +1565,37 @@ def _overrides(
     return tuple(
         sorted((k, tuple(v) if isinstance(v, list) else v) for k, v in (given or {}).items())
     )
+
+
+def _brochure(spec: str) -> tuple[str, str, str, tuple[str, ...]]:
+    """``path`` or ``path|tag|title|cue,cue`` -> (path, tag, title, cues); tag and title from
+    the file name when not given."""
+    path, tag, title, cues = (spec.split("|") + ["", "", ""])[:4]
+    stem = Path(path).stem
+    return (
+        path,
+        tag or stem.split("-")[0].lower()[:12],
+        title or stem,
+        tuple(c.strip() for c in cues.split(",") if c.strip()),
+    )
+
+
+def _brochure_names(specs: Sequence[str]) -> tuple[str, ...]:
+    """The product names printed in the brochures (the edit learns where a passage ends)."""
+    if not specs:
+        return ()
+    from media_house.modules.brochure_show.domain.layout import read_page
+    from media_house.modules.brochure_show.infrastructure.pdfium_reader import (
+        PdfiumBrochureReader,
+    )
+
+    reader = PdfiumBrochureReader()
+    names: list[str] = []
+    for spec in specs:
+        path = Path(_brochure(spec)[0])
+        if path.is_file():
+            names += [i.name for p in reader.primitives(path) for i in read_page(p).items]
+    return tuple(dict.fromkeys(names))
 
 
 def settings_from(config: RunConfig) -> StageSettings:
@@ -1193,6 +1632,11 @@ def settings_from(config: RunConfig) -> StageSettings:
         sponsored=bool(config.sponsored),
         opportunities=bool(config.opportunities),
         graphics_feel=config.graphics_feel,
+        fx_style=config.fx_style,
+        fx_topic=tuple(config.fx_topic),
+        brand=config.brand,
+        brand_url=config.brand_url,
+        shop_pages=_shop_pages(config.shop_capture),
         opportunity_script=config.opportunity_script or "",
         graphics_profile=config.graphics_profile,
         caption_profile=config.caption_profile,
@@ -1204,7 +1648,7 @@ def settings_from(config: RunConfig) -> StageSettings:
         cut_punch=config.cut_punch or 0.0,
         camera_beat=config.camera_beat,
         edit_excerpt=config.edit_excerpt,
-        edit_excerpt_mode=config.edit_excerpt_mode or "condensed",
+        edit_excerpt_mode=config.edit_excerpt_mode or "narrative",
         screen_style=config.screen_style or "crop",
         focus_blur=config.focus_blur or 0.0,
         resolve_auto_grade=bool(config.resolve_auto_grade),
@@ -1213,6 +1657,15 @@ def settings_from(config: RunConfig) -> StageSettings:
         timeline_derivatives=config.timeline_derivatives,
         timeline_conflict_policy=config.timeline_conflict_policy,
         timeline_fit=config.timeline_fit,
+        brochures=tuple(_brochure(b) for b in config.brochures),
+        edit_entities=_brochure_names(config.brochures),
+        brochure_plate=str(config.brochure_plate) if config.brochure_plate else None,
+        brochure_logo=str(config.brochure_logo) if config.brochure_logo else None,
+        brochure_known_names=tuple(config.brochure_known_names),
+        brochure_aliases=tuple(sorted((k, tuple(v)) for k, v in config.brochure_aliases.items())),
+        brochure_preview=config.brochure_preview,
+        brochure_out=str(config.brochure_out) if config.brochure_out else "",
+        brochure_era=config.brochure_era,
         timeline_full_rebuild=config.timeline_full_rebuild is True,
         resolve_policy=config.resolve_policy,
         resolve_project=config.resolve_project or "",
@@ -1450,6 +1903,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         stages = frozenset(TaskKind)
     else:
         stages = frozenset(config.stages) if config.stages else DEFAULT_STAGES
+    if (config.output_format or args.output_format) and TaskKind.EDIT_PLAN in stages:
+        # another shape than the recording: the edit is planned on the reframed picture
+        stages = stages | {TaskKind.REFRAMING}
     merged = config.model_copy(
         update={
             key: getattr(args, key)
@@ -1509,6 +1965,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             if getattr(args, key) is not None
         }
     )
+    if args.brochure:
+        merged = merged.model_copy(update={"brochures": [*merged.brochures, *args.brochure]})
     if args.context is not None:
         try:
             context_text = args.context.expanduser().read_text(encoding="utf-8")
@@ -1542,8 +2000,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     merged_env = {**load_dotenv_file(Path.cwd() / ".env"), **os.environ}  # noqa: TID251 - CLI entry point
     app = Application.start(
         StartupOptions(
-            # Only secrets (API keys) come from the environment; they are held as SecretStr.
-            env={k: v for k, v in merged_env.items() if k.startswith("MEDIA_HOUSE_SECRET_")},
+            # Secrets (API keys, held as SecretStr) and the AI policy (MEDIA_HOUSE_AI__*) come from the environment.
+            env={
+                k: v
+                for k, v in merged_env.items()
+                if k.startswith(("MEDIA_HOUSE_SECRET_", "MEDIA_HOUSE_AI__"))
+            },
             home=args.home,
             environment=Environment.DEVELOPMENT,
             shared_installs=True,  # models and HyperFrames are installed once per machine
@@ -1580,6 +2042,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             merged.intro,
             merged.outro,
             merged.background_footage,
+            insert_files(args.input, merged.inserts),
+            replace_files(args.input, merged.replaces, merged.drops),
         )
         folder = project_folder(merged, args.script)
         auto = folder is not None and merged.auto_brief is not False
@@ -1588,6 +2052,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             pictures = next((d for d in sorted(folder.iterdir()) if d.name.endswith("_pck")), None)
         if pictures is not None:
             settings = import_product_images(app, pictures, settings, args.script)
+        settings = import_show_pictures(
+            app, settings, folder, args.show_images, use_vault=not args.no_vault,
+            script=args.script, output=args.output,
+        )  # fmt: skip
         if auto and folder is not None:
             settings = auto_brief(app, settings, merged, folder, files, args.script, args.output)
         settings = thumbnail_settings(app, settings, merged.thumbnail)
