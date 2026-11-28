@@ -248,6 +248,8 @@ def full_screen_spans(plan: GraphicsPlan) -> list[tuple[Fraction, Fraction]]:
         frames = g.frames
         if g.composition is None or not g.composition.full_frame or frames is None:
             continue
+        if g.request.content.variant == "overlay":
+            continue  # a transparent effect layer (money rain) fills the canvas, not the picture
         if frames.timeline_start is None:
             continue
         start = Fraction(frames.timeline_start.numerator, frames.timeline_start.denominator)

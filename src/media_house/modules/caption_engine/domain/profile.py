@@ -415,10 +415,11 @@ _SHORT_SEGMENTS: Final = Segmentation(
 )
 _FULL: Final = replace(_BASE.selection, mode=CaptionMode.FULL_CAPTIONS.value)
 _DYNAMIC: Final = Animation(reveal="word_by_word", active_word=True, intensity=3)
-#: Shorts (owner 2026-11-11 "max attention"): a big matching emoji flies in on its word about
-#: every 4-5 s, still only where a spoken word matches the vocabulary.
+#: Shorts (owner 2026-11-11 "max attention", 2026-11-19 "too conservative"): a big matching
+#: emoji flies in on its word about every 3 s (never closer than 2 s), still only where a
+#: spoken word matches the vocabulary and never the same one twice within 12 s.
 _STICKERS: Final = Emoji(
-    enabled=True, max_per_minute=12.0, min_spacing=2.0, repeat_spacing=20.0, display="sticker"
+    enabled=True, max_per_minute=20.0, min_spacing=2.0, repeat_spacing=12.0, display="sticker"
 )
 
 PROFILES: Final[dict[str, CaptionProfile]] = {

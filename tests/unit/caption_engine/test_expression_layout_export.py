@@ -87,7 +87,7 @@ def test_emoji_are_off_for_serious_formats_and_spaced_in_shorts() -> None:
 
     assert all(not s.emojis for s in calm.segments)
     emojis = [e for s in haul.segments for e in s.emojis]
-    # 2 s apart, the same emoji not again within 20 s: "krass" once, then "Mega"
+    # 2 s apart, the same emoji not again within 12 s: "krass" once, then "Mega"
     assert [e.emoji for e in emojis] == ["🤯", "🔥"]
     assert all(e.render is RenderStatus.NOT_REQUESTED for e in emojis)
     assert {e.position for e in emojis} == {"above"}  # Shorts: big sticker emoji
@@ -96,7 +96,7 @@ def test_emoji_are_off_for_serious_formats_and_spaced_in_shorts() -> None:
 def test_shorts_emoji_are_denser_stickers() -> None:
     for name in ("shorts_haul", "shorts_product_test", "shorts_versus"):
         e = PROFILES[name].emoji
-        assert e.display == "sticker" and 12 <= e.max_per_minute <= 15 and e.min_spacing == 2
+        assert e.display == "sticker" and 12 <= e.max_per_minute <= 24 and e.min_spacing == 2
     assert PROFILES["shorts_meme"].emoji.display == "inline"  # the static meme line
 
 
