@@ -14,3 +14,15 @@ htmlcov/
 *.log
 .idea/
 .vscode/
+
+# generated previews, screenshots and media: large and rebuildable
+scratch/catalog_preview/
+scratch/albert/
+scratch/**/*.mov
+scratch/**/*.mp4
+scratch/studio/**/*.png
+docs/ui-refinement/**/*.png
+# third-party retailer flyers
+docs/sonderpreis-baumarkt/quellen/*.pdf
+# stray generated project output
+UsersL14mh_workaldi-craft/
