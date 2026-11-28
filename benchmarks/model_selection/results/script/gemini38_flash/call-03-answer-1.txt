@@ -1,0 +1,19 @@
+{
+ "scene_id": "S01",
+ "title": "Einstieg",
+ "intent": "Überraschenden Druckfehler der Neuheit Plasma Pulse enthüllen und Leitfrage öffnen.",
+ "function": "Einstieg",
+ "graphics": "Detailaufnahme des ALDI-Süd-Prospekts / Vitrinen-Labels von Plasma Pulse mit roter Markierung auf dem Druckfehler '80m'",
+ "spoken": [
+  "Auf dieser ALDI-Neuheit brennt die Lunte offenbar in Metern.",
+  "Schaut genau auf die neue Plasma Pulse.",
+  "Statt {{fact:duration_plasma-pulse}} Laufzeit stehen da einfach achtzig Meter.",
+  "[Blick in die Kamera]",
+  "Macht Weco jetzt Feuerwerk zum Abrollen?",
+  "[MEME: verwirrt | Verwirrter Blick auf fehlerhaftes Etikett]",
+  "Wir testen heute alle fünf Vitrinen-Neuheiten.",
+  "Wie viele davon sind wirklich NEU?",
+  "Oder ist die Plasma Pulse trotz Fehldruck nur alte Ware?",
+  "Bevor wir stempeln: Die Vitrine zeigt keine Preise, Nord fehlt komplett."
+ ]
+}

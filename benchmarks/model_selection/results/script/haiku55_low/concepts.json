@@ -1,0 +1,68 @@
+[
+  {
+    "concept_id": "llm-1",
+    "logline": "ALDI Süd zeigt in der Vitrine fünf Neuheiten. Ich prüfe Artikel für Artikel anhand der Etiketten und Verpackungen, welche davon wirklich neu sind und welche nur einen neuen Namen tragen.",
+    "hook": "ALDI zeigt fünf Neuheiten, meine Freunde, und ich habe nachgeschaut, wie viele davon wirklich neu sind.",
+    "red_thread": "Ein Stempel-Zähler: Bei jedem Artikel landet ein Stempel „neu“ oder „alt“ im Bild, am Ende steht die Summe. Jeder Abschnitt bringt einen neuen Befund: erst die Etikettendaten, dann der Vergleich mit dem vermuteten Original, dann die Einordnung. Die Vitrine nennt keine Preise, deshalb gilt in diesem Video nur der Vorjahresvergleich, und die Preise werden nachgetragen.",
+    "retention": [
+      "Zähler: Nach jedem der fünf Artikel steht der Zwischenstand auf dem Stempel, also wie viele neu sind und wie viele alt.",
+      "Neugier-Lücke: Power Circus sieht aus wie Weco Starboy, aber die Daten passen nicht. Die Auflösung kommt erst im Vergleich, und ich sage ehrlich, dass es keine Gleichheit ist.",
+      "Leiter: Von Colour Beast, das vermutlich die Weco Prisma von 2015 ist, bis zu Plasma Pulse und Wonderland als möglichen echten Neuheiten. Das Urteil zu diesen beiden kommt erst nach dem Funktionstest."
+    ],
+    "callback": "Der Stempel aus dem Einstieg kommt am Ende nochmal, diesmal mit dem Endstand aus der Vitrine und dem Hinweis, dass Plasma Pulse und Wonderland noch am Test hängen.",
+    "why_you": "Die Etikettenprüfung ist eine Arbeit am Material, bei der man Zeile für Zeile vergleicht. Eigener Eindruck aus der Filiale: {PLATZHALTER_EINDRUCK_VITRINE}.",
+    "evidence": [
+      "video:9etWVDZnyOs",
+      "rule:seed.hook.first_five_seconds"
+    ],
+    "titles": [
+      "ALDI Feuerwerk 2026/27: Neu oder nur umbenannt?",
+      "Fünf ALDI-Neuheiten: Wie viele sind wirklich neu?",
+      "ALDI Süd Vitrine 2026/27: Der Umlabelungs-Check"
+    ]
+  },
+  {
+    "concept_id": "llm-2",
+    "logline": "Auf einer Plasma-Pulse-Verpackung steht „80m“ statt Sekunden. Ich messe mit Stoppuhr und Entfernungsmesser nach, was der Artikel tatsächlich leistet, und vergleiche das mit der Angabe.",
+    "hook": "Auf dem Karton von Plasma Pulse steht 80 Meter Brenndauer, meine Freunde, und das ist keine Zeit, sondern eine Länge.",
+    "red_thread": "Eine Prüfmechanik mit Messwerten: Jeder Abschnitt liefert eine Messung. Erst die Brenndauer, dann die Höhe, dann der Abgleich mit der Angabe. Die Angaben der Vitrine sind ungeprüft, deshalb steht jede Messung neben dem Wert, den die Verpackung nennt. Voraussetzung ist der Kauf am Verkaufstag und das Einhalten der Abstandsregeln.",
+    "retention": [
+      "Zähler: Messung eins ist die Brenndauer mit der Stoppuhr, Messung zwei ist die Höhe. Nach jeder Messung kommt der Vergleich mit der Angabe.",
+      "Neugier-Lücke: Golden Phoenix druckt „40m Brenndauer“. Warum steht dort eine Länge statt einer Zeit, und stimmt die Angabe überhaupt?",
+      "Leiter: Vom Karton mit der Angabe über die Vitrine-Werte bis zur gemessenen Realität. Die Forum-Lesart weicht ab, und genau dieser Widerspruch wird am Ende aufgelöst."
+    ],
+    "callback": "Die „80m“ vom Einstieg kommen am Ende wieder, zusammen mit der Stoppuhr-Zeit, die der Test wirklich gemessen hat.",
+    "why_you": "Messen statt meinen ist ein Format, das die Zahl selbst entscheiden lässt. Ergebnis des Tests: {PLATZHALTER_MESSERGEBNIS_NACH_DREH}.",
+    "evidence": [
+      "video:d2ChnPz3FRg",
+      "rule:seed.hook.first_five_seconds"
+    ],
+    "titles": [
+      "Plasma Pulse: 80 Meter Brenndauer auf dem Karton? Der Test",
+      "ALDI 2026/27: Stimmt die Angabe auf dem Feuerwerk-Karton?",
+      "Etikett gegen Stoppuhr: ALDI Plasma Pulse im Test"
+    ]
+  },
+  {
+    "concept_id": "llm-3",
+    "logline": "ALDI zeigt kaum Raketen. Ich lege die drei Raketensets der Vitrine neben ihre Vorgänger aus dem Vorjahr und ordne die Lage ein, die sich aus dem Produktionsverbot in China ergibt.",
+    "hook": "Dieses Jahr gibt es bei ALDI deutlich weniger Raketen als sonst, und der Grund liegt in China.",
+    "red_thread": "Eine Leiter von früher zu heute: Jeder Abschnitt steigt eine Stufe höher, vom Vorjahresset zur heutigen Vitrine. Dazu kommt ein Zähler der Raketensets, die noch im Sortiment sind. Die China-Ursache wird sachlich erklärt, ohne Gags.",
+    "retention": [
+      "Leiter: Camelot war früher das Goliath-Set mit Doppel- und Dreischlagraketen, heute sind es zehn normale Raketen. Diese Stufe zuerst.",
+      "Zähler: Drei Raketensets stehen in der Vitrine, Camelot, Night Hawk und Ivanhoe. Nach jedem Set wird der Zähler aktualisiert, und die Frage „was ist davon wirklich neu“ bleibt offen.",
+      "Neugier-Lücke: Was passiert mit der Raketen-Auswahl, wenn der Prospekt erscheint? Diese Frage bleibt bis zum Prospekt offen und wird ehrlich als offen benannt."
+    ],
+    "callback": "Der Zählerstand drei kommt am Ende zurück, mit dem Hinweis, dass die Raketen-Frage erst mit dem Prospekt geklärt wird.",
+    "why_you": "Die Verbindung zwischen Sortiment und Hintergrund ist ein Stoff, bei dem man Quellen nennt und nicht übertreibt. Die Unfallzahlen aus Liuyang bleiben sachlich: 37 Tote und 51 Verletzte, laut NZZ berichtet.",
+    "evidence": [
+      "rule:seed.never.unsupported_superlatives",
+      "video:t_BTkcPy5sw"
+    ],
+    "titles": [
+      "Warum fehlen die Raketen bei ALDI 2026/27?",
+      "ALDI Raketensets 2026/27: Was nach dem China-Verbot übrig bleibt",
+      "Drei Raketensets bei ALDI: früher Goliath, heute zehn Raketen"
+    ]
+  }
+]

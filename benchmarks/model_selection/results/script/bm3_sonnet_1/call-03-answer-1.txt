@@ -1,0 +1,21 @@
+{
+ "scene_id": "S01",
+ "title": "Einstieg",
+ "intent": "Sofort die Nachricht liefern: Die fünf ALDI-Süd-Neuheiten sind laut Forum nicht alle neu. Den leeren Stempel-Zähler zeigen, den Vorbehalt in einem Satz setzen und zwei Fragen öffnen.",
+ "function": "Hook mit der Nachricht, ein Satz Ansage, zwei offene Fragen.",
+ "graphics": "Foto der ALDI-Vitrine mit fünf Neuheiten. Der Stempel-Zähler steht leer im Bild: neu, ähnlich, umbenannt. Einblendung: Datenquelle Forum-Nutzer, ungeprüft. Vitrine vom 10.11.2026, jährlicher Termin, kein Leak. Preise offen.",
+ "spoken": [
+  "Fünf Neuheiten in der Vitrine, und mindestens zwei davon sind alte Bekannte.",
+  "Golden Phoenix gab es laut Forum schon 2019 von Weco.",
+  "Colour Beast sieht aus wie die Weco Prisma von 2015.",
+  "[Blick in die Kamera]",
+  "Neu ist relativ.",
+  "[MEME: skepsis | Vitrine mit fünf angeblichen Neuheiten]",
+  "Alles stammt von Forum-Nutzern und ist ungeprüft.",
+  "Die Vitrine ist vom 10.11.2026, ein jährlicher Termin, kein Leak. Preise sind offen.",
+  "Drei Stempel warten: neu, ähnlich, umbenannt.",
+  "Welchen bekommt Power Circus?",
+  "Und sind Plasma Pulse und Wonderland wirklich neu?",
+  "Erst mal der Beweis: Colour Beast neben seinem Original."
+ ]
+}

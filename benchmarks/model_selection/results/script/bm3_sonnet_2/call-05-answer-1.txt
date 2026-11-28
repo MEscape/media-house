@@ -1,0 +1,23 @@
+{
+ "scene_id": "text",
+ "title": "Colour Beast: Neu oder altbekannt?",
+ "intent": "Klären, ob Colour Beast wirklich neu ist, und die Leitfrage öffnen, welche der Batterien echte Neuentwicklungen sind.",
+ "function": "Erster Kandidat auf dem Beweisblatt: Etikettendaten gegen Original, Stempel 'sehr wahrscheinlich alt'.",
+ "graphics": "Beweisblatt: links Etikettendaten Colour Beast (Fontänen-Kombination, {{fact:duration_colour-beast}}, {{fact:height_colour-beast}}), rechts Weco Prisma 2015, Stempel 'sehr wahrscheinlich alt'. Zähler-Einblendung: eins wahrscheinlich alt, null sicher neu. Kein Vergleichsbild nötig.",
+ "spoken": [
+  "Colour Beast steht im Prospekt als Neuheit.",
+  "Ich habe das Etikett neben eine Weco Prisma von 2015 gelegt.",
+  "Beide sind eine {{fact:effekt_colour-beast}}.",
+  "Beide brennen {{fact:duration_colour-beast}}.",
+  "Beide werden {{fact:height_colour-beast}} hoch.",
+  "Text und Maße passen eins zu eins.",
+  "Neu ist da höchstens der Name.",
+  "[trocken]",
+  "Ein Tierkostüm für einen alten Bekannten.",
+  "[MEME: skepsis | Etikett und Original liegen nebeneinander]",
+  "Sicher ist das nicht, der Beweis fehlt noch.",
+  "Es ist sehr wahrscheinlich die Prisma.",
+  "Damit steht der Zwischenstand auf eins wahrscheinlich alt, null sicher neu.",
+  "Welche der Batterien erweisen sich dann als echte Neuentwicklung?"
+ ]
+}

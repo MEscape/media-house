@@ -1,0 +1,24 @@
+{"scene": "Einstieg", "sentence": "Achtzig Meter Brenndauer.", "supported": true, "why": null, "cost_usd": 0.001498725, "status": 200}
+{"scene": "Einstieg", "sentence": "Auf einem Feuerwerkskarton.", "supported": true, "why": null, "cost_usd": 0.00023911, "status": 200}
+{"scene": "Einstieg", "sentence": "Das ist keine Zeit, das ist eine Länge.", "supported": true, "why": null, "cost_usd": 0.00023311, "status": 200}
+{"scene": "Einstieg", "sentence": "Und genau dieser Karton hat mich stutzig gemacht.", "supported": true, "why": null, "cost_usd": 0.00012131, "status": 200}
+{"scene": "Zahlen", "sentence": "Was geht ab Pyros.", "supported": true, "why": null, "cost_usd": 0.00013771, "status": 200}
+{"scene": "Zahlen", "sentence": "Was ich im Laden schon kenne, überspringe ich.", "supported": true, "why": null, "cost_usd": 0.00018321, "status": 200}
+{"scene": "Zahlen", "sentence": "Wir prüfen jede Etikette.", "supported": true, "why": null, "cost_usd": 0.00023351, "status": 200}
+{"scene": "Zahlen", "sentence": "Preise sind am 10.11. noch offen.", "supported": true, "why": null, "cost_usd": 0.00015001, "status": 200}
+{"scene": "Zahlen", "sentence": "Was an dem Karton faul ist, klärt sich in der zweiten Hälfte.", "supported": true, "why": null, "cost_usd": 0.00033761, "status": 200}
+{"scene": "Vergleich", "sentence": "Platz fünf für Plasma Pulse.", "supported": false, "why": "Brief has no ranking; Plasma Pulse's position is unestablished and the ranking is still pending.", "cost_usd": 0.00021821, "status": 200}
+{"scene": "Vergleich", "sentence": "Platz vier für Wonderland.", "supported": false, "why": "Brief has no ranking; Wonderland's placement is undetermined and unsupported.", "cost_usd": 0.00019781, "status": 200}
+{"scene": "Vergleich", "sentence": "Platz drei für Power Circus.", "supported": false, "why": "Brief has no ranking; Power Circus placement is undetermined and unsupported.", "cost_usd": 0.00019031, "status": 200}
+{"scene": "Vergleich", "sentence": "Das sind etwa zweieinhalb Smartphones.", "supported": false, "why": "Smartphone-weight comparison is a factual claim the brief does not contain.", "cost_usd": 0.00025361, "status": 200}
+{"scene": "Vergleich", "sentence": "Platz zwei für Golden Phoenix.", "supported": false, "why": "Brief contains no ranking; Golden Phoenix second place is invented.", "cost_usd": 0.00019021, "status": 200}
+{"scene": "Vergleich", "sentence": "Und hier die Auflösung: Auch dieser Karton druckt Meter statt Sekunden.", "supported": true, "why": null, "cost_usd": 0.00025561, "status": 200}
+{"scene": "Vergleich", "sentence": "Platz eins für Colour Beast.", "supported": false, "why": "Ranking result not in brief; Colour Beast data largely open (NEM, Schuss, Kaliber).", "cost_usd": 0.00025541, "status": 200}
+{"scene": "Schnelldurchlauf", "sentence": "Hyperion steht ebenfalls in der Vitrine.", "supported": true, "why": null, "cost_usd": 0.00012141, "status": 200}
+{"scene": "Schnelldurchlauf", "sentence": "Heavy Metal Reloaded ist bei Süd zu sehen, bei Nord gestrichen.", "supported": true, "why": null, "cost_usd": 0.00016221, "status": 200}
+{"scene": "Schnelldurchlauf", "sentence": "Hornito und Schweizer Vulkane bleiben im Regal.", "supported": true, "why": null, "cost_usd": 0.00040251, "status": 200}
+{"scene": "Schnelldurchlauf", "sentence": "Camelot, Night Hawk und Ivanhoe bilden die Raketensets.", "supported": true, "why": null, "cost_usd": 0.00018731, "status": 200}
+{"scene": "Rückblick", "sentence": "Was ist belegt und was bleibt offen?", "supported": true, "why": null, "cost_usd": 0.00011871, "status": 200}
+{"scene": "Rückblick", "sentence": "Die Vitrine zeigt neue Namen, aber viele alte Effekte.", "supported": false, "why": "Brief says 'mehrere vermutlich umetikettiert'; sentence drops the hedge and states 'viele' as fact.", "cost_usd": 0.00026641, "status": 200}
+{"scene": "Rückblick", "sentence": "Preise folgen im Prospekt.", "supported": true, "why": null, "cost_usd": 0.00023361, "status": 200}
+{"scene": "Outro", "sentence": "abonnieren, liken und Schwarzpulver inhalieren.", "supported": true, "why": null, "cost_usd": 0.00019711, "status": 200}

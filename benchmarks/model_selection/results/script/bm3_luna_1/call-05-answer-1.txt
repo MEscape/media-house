@@ -1,0 +1,23 @@
+{
+  "scene_id": "S03",
+  "title": "Schuss und Kaliber",
+  "intent": "Die Wonderland-Werte nennen und ihren Prüfstatus klar markieren.",
+  "function": "Zeigt die angegebenen Produktdaten, ohne sie als unabhängig geprüft darzustellen.",
+  "graphics": "Quelle: S. 2. Laufender Prüfstand: Vermutung oder belastbarer Vergleich.",
+  "spoken": [
+    "Wonderland kommt auf {{fact:shots_wonderland}} Schuss, aber die Angaben sind ungeprüft.",
+    "Das Kaliber liegt bei {{fact:kaliber_wonderland}}.",
+    "Dazu stehen {{fact:effektmasse_wonderland}} Effektmasse und rund {{fact:duration_wonderland}} Brenndauer im Prospekt.",
+    "Das ist einiges für eine kleine Batterie.",
+    "Die Höhe wird mit rund {{fact:height_wonderland}} angegeben.",
+    "Der Effekt: {{fact:effekt_wonderland}}.",
+    "Doch hier zählt erst mal die Herkunft.",
+    "Das Forum führt Wonderland als komplett neu.",
+    "Das ist eine Forumsangabe, kein unabhängiger Beweis.",
+    "Darum bleibt der Prüfstatus: neu laut Forum.",
+    "Preis und Verfügbarkeit sind hier noch offen.",
+    "Und genau da wird der Vergleich spannend.",
+    "Denn bei einem anderen Artikel passen die Zahlen nicht zusammen.",
+    "Was Wonderland selbst angeht: Werte stehen da, Wirkung bleibt ungeprüft."
+  ]
+}

@@ -1,0 +1,18 @@
+```json
+{
+ "scene_id": "S01",
+ "title": "Hook: Neuheit oder Umlabelung?",
+ "intent": "Die Frage aufwerfen, ob Plasma Pulse wirklich neu ist, und den Zuschauer neugierig machen, bevor der Test kommt.",
+ "function": "Hook: Einstieg mit der größten Neuigkeit des Prospekts, offene Frage eröffnen, Brücke zur Kartonbeschriftung.",
+ "graphics": "Kartonfoto Plasma Pulse, Ausschnitt mit der Angabe 80m, Zähler: eins bei Plasma Pulse, Ampel noch leer.",
+ "spoken": [
+  "Der Karton von Plasma Pulse druckt achtzig Meter statt Sekunden.",
+  "Meine Freunde, das ist Plasma Pulse, und der Karton erinnert mich an was ganz anderes.",
+  "Die Optik kommt mir bekannt vor, sehr bekannt sogar.",
+  "[2 s Pause]",
+  "Ist Plasma Pulse wirklich neu, oder nur umetikettiert?",
+  "Ich zeige dir gleich, was genau auf dem Karton steht, und warum das komisch ist.",
+  "Und ehrlich, mit achtzig Metern hat der Hersteller sich selbst ein Ei gelegt."
+ ]
+}
+```

@@ -1,0 +1,123 @@
+{"scene": "Hook", "sentence": "Meine Freunde, auf dem Plasma Pulse Karton steht „80 Meter“ statt Sekunden.", "supported": true, "why": null, "cost_usd": 0.00017101, "status": 200}
+{"scene": "Hook", "sentence": "ALDI Süd listet fünf Neuheiten, doch der Druckfehler betrifft zwei Artikel.", "supported": true, "why": null, "cost_usd": 0.00026491, "status": 200}
+{"scene": "Hook", "sentence": "Welche ist wirklich neu?", "supported": true, "why": null, "cost_usd": 0.00016951, "status": 200}
+{"scene": "Hook", "sentence": "Der Stempel für Plasma Pulse fehlt noch.", "supported": true, "why": null, "cost_usd": 0.00030171, "status": 200}
+{"scene": "Hook", "sentence": "Wer misst Brenndauer eigentlich mit dem Zollstock?", "supported": true, "why": null, "cost_usd": 0.00018451, "status": 200}
+{"scene": "Hook", "sentence": "Die Regeln für den Stempel kommen jetzt.", "supported": true, "why": null, "cost_usd": 0.00016891, "status": 200}
+{"scene": "Regeln der Prüfung", "sentence": "Die Quelle ist die ALDI-Süd-Vitrine vom 10.11.2026.", "supported": true, "why": null, "cost_usd": 0.00015641, "status": 200}
+{"scene": "Regeln der Prüfung", "sentence": "Kein Leak, nur der übliche Termin.", "supported": true, "why": null, "cost_usd": 0.00015001, "status": 200}
+{"scene": "Regeln der Prüfung", "sentence": "Forum-Nutzer haben die Daten von den Kartons gelesen.", "supported": true, "why": null, "cost_usd": 0.00017081, "status": 200}
+{"scene": "Regeln der Prüfung", "sentence": "Preise gibt es keine.", "supported": true, "why": null, "cost_usd": 0.00043551, "status": 200}
+{"scene": "Regeln der Prüfung", "sentence": "Der Stempel hat drei Stufen: neu, ähnlich, umbenannt.", "supported": true, "why": null, "cost_usd": 0.00031851, "status": 200}
+{"scene": "Regeln der Prüfung", "sentence": "Zähler: null von fünf.", "supported": false, "why": "Brief leaves the new-vs-relabeled count open; Plasma Pulse and Wonderland remain candidates.", "cost_usd": 0.00030461, "status": 200}
+{"scene": "Regeln der Prüfung", "sentence": "Für acht Klassiker fehlen mir Daten.", "supported": true, "why": null, "cost_usd": 0.00030551, "status": 200}
+{"scene": "Regeln der Prüfung", "sentence": "Poison, Hyperion, Heavy Metal Reloaded, Hornito.", "supported": true, "why": null, "cost_usd": 0.00023571, "status": 200}
+{"scene": "Regeln der Prüfung", "sentence": "Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe.", "supported": true, "why": null, "cost_usd": 0.00025891, "status": 200}
+{"scene": "Regeln der Prüfung", "sentence": "Das sage ich nur einmal.", "supported": true, "why": null, "cost_usd": 0.00012181, "status": 200}
+{"scene": "Regeln der Prüfung", "sentence": "Der erste Stempel fällt bei dem Artikel, der am wenigsten Zweifel lässt: Colour Beast.", "supported": true, "why": null, "cost_usd": 0.00030401, "status": 200}
+{"scene": "Colour Beast", "sentence": "Colour Beast klingt nach Neuheit.", "supported": true, "why": null, "cost_usd": 0.00024641, "status": 200}
+{"scene": "Colour Beast", "sentence": "Genau diese Zahlen kenne ich schon.", "supported": true, "why": null, "cost_usd": 0.00029431, "status": 200}
+{"scene": "Colour Beast", "sentence": "Text und Maße passen zur Weco Prisma von 2015.", "supported": false, "why": "Brief hedges 'sehr wahrscheinlich'; sentence states identity as certain.", "cost_usd": 0.00018761, "status": 200}
+{"scene": "Colour Beast", "sentence": "Die Fontäne ist also elf Jahre alt und hat nur einen neuen Namen bekommen.", "supported": false, "why": "Brief hedges 'sehr wahrscheinlich'; sentence states it as certain fact.", "cost_usd": 0.00021041, "status": 200}
+{"scene": "Colour Beast", "sentence": "Vier Meter sind übrigens etwa so groß wie ein Lkw.", "supported": false, "why": "Adds an unsourced size comparison to a Lkw; brief only gives ca. 4 m.", "cost_usd": 0.00036491, "status": 200}
+{"scene": "Colour Beast", "sentence": "Ein Lkw, der Funken spuckt, aber ein alter.", "supported": false, "why": "Behauptet 'ein alter' ohne den Vorbehalt 'sehr wahrscheinlich' aus dem Brief", "cost_usd": 0.00035921, "status": 200}
+{"scene": "Colour Beast", "sentence": "Der Stempel lautet: sehr wahrscheinlich umbenannt.", "supported": true, "why": null, "cost_usd": 0.00027651, "status": 200}
+{"scene": "Colour Beast", "sentence": "Zähler: null von fünf.", "supported": true, "why": null, "cost_usd": 0.00036791, "status": 200}
+{"scene": "Colour Beast", "sentence": "Beim nächsten Etikett steht sogar ein Fehler auf dem Karton.", "supported": false, "why": "Brief says Colour Beast's text and dimensions match Prisma; no label error is recorded.", "cost_usd": 0.00030271, "status": 200}
+{"scene": "Golden Phoenix: Herkunft und Etikett", "sentence": "Golden Phoenix ist kein Neuling, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.00015391, "status": 200}
+{"scene": "Golden Phoenix: Herkunft und Etikett", "sentence": "Das Ding kam schon 2019 von Weco.", "supported": true, "why": null, "cost_usd": 0.00022161, "status": 200}
+{"scene": "Golden Phoenix: Herkunft und Etikett", "sentence": "Verkauft wurde es auch als Goldfinger.", "supported": true, "why": null, "cost_usd": 0.00015811, "status": 200}
+{"scene": "Golden Phoenix: Herkunft und Etikett", "sentence": "Gleiche Batterie, anderer Goldschmuck.", "supported": true, "why": null, "cost_usd": 0.00025691, "status": 200}
+{"scene": "Golden Phoenix: Herkunft und Etikett", "sentence": "Und jetzt der Karton.", "supported": true, "why": null, "cost_usd": 0.00012261, "status": 200}
+{"scene": "Golden Phoenix: Herkunft und Etikett", "sentence": "Da steht „40m Brenndauer“.", "supported": true, "why": null, "cost_usd": 0.00014801, "status": 200}
+{"scene": "Golden Phoenix: Herkunft und Etikett", "sentence": "Für eine Brenndauer.", "supported": true, "why": null, "cost_usd": 0.00022541, "status": 200}
+{"scene": "Golden Phoenix: Herkunft und Etikett", "sentence": "In welche Richtung hier umetikettiert wurde, weiß ich nicht.", "supported": true, "why": null, "cost_usd": 0.00024281, "status": 200}
+{"scene": "Golden Phoenix: Herkunft und Etikett", "sentence": "Der Fehler steckt übrigens in zwei Artikeln.", "supported": true, "why": null, "cost_usd": 0.00028751, "status": 200}
+{"scene": "Golden Phoenix: Herkunft und Etikett", "sentence": "Den zweiten kriegst du gleich.", "supported": true, "why": null, "cost_usd": 0.00021321, "status": 200}
+{"scene": "Golden Phoenix: Herkunft und Etikett", "sentence": "Stempel: umbenannt, aber noch ohne Beweis.", "supported": false, "why": "Labels Golden Phoenix 'umbenannt', but the brief leaves the direction of relabeling open.", "cost_usd": 0.00040771, "status": 200}
+{"scene": "Golden Phoenix: Herkunft und Etikett", "sentence": "Und der nächste Kandidat sieht aus wie ein alter Bekannter.", "supported": true, "why": null, "cost_usd": 0.00024251, "status": 200}
+{"scene": "Golden Phoenix: Herkunft und Etikett", "sentence": "Ist er aber nicht.", "supported": false, "why": "Brief says Golden Phoenix is a 2019 Weco product, so 'not' contradicts it", "cost_usd": 0.00037371, "status": 200}
+{"scene": "Power Circus: Umlabelung oder nicht?", "sentence": "Power Circus sieht aus wie Weco Starboy.", "supported": true, "why": null, "cost_usd": 0.00018091, "status": 200}
+{"scene": "Power Circus: Umlabelung oder nicht?", "sentence": "Gleiche Optik, anderes Logo.", "supported": false, "why": "Brief says 'ähnliche Optik', not 'gleiche'; 'anderes Logo' is not in the brief.", "cost_usd": 0.00026841, "status": 200}
+{"scene": "Power Circus: Umlabelung oder nicht?", "sentence": "Dann ziehe ich den Zollstock raus.", "supported": true, "why": null, "cost_usd": 0.00012101, "status": 200}
+{"scene": "Power Circus: Umlabelung oder nicht?", "sentence": "Weco Starboy brennt 50 s und steigt 45 m hoch.", "supported": true, "why": null, "cost_usd": 0.00015471, "status": 200}
+{"scene": "Power Circus: Umlabelung oder nicht?", "sentence": "Er wiegt 464 g.", "supported": true, "why": null, "cost_usd": 0.00033151, "status": 200}
+{"scene": "Power Circus: Umlabelung oder nicht?", "sentence": "Rund zwei Zuckerwürfel.", "supported": false, "why": "Zuckerwürfel-Vergleich steht nicht im Brief; neue Faktenbehauptung", "cost_usd": 0.00032991, "status": 200}
+{"scene": "Power Circus: Umlabelung oder nicht?", "sentence": "Kürzer, niedriger, schwerer.", "supported": true, "why": null, "cost_usd": 0.00019951, "status": 200}
+{"scene": "Power Circus: Umlabelung oder nicht?", "sentence": "Das ist kein Zwilling.", "supported": true, "why": null, "cost_usd": 0.00022961, "status": 200}
+{"scene": "Power Circus: Umlabelung oder nicht?", "sentence": "Ehrlich keine Gleichheit.", "supported": true, "why": null, "cost_usd": 0.00018741, "status": 200}
+{"scene": "Power Circus: Umlabelung oder nicht?", "sentence": "Bleiben zwei Kandidaten für echte Neuheiten.", "supported": true, "why": null, "cost_usd": 0.00020321, "status": 200}
+{"scene": "Wonderland", "sentence": "Das sind 89 Chancen, dass irgendwas glitzert.", "supported": true, "why": null, "cost_usd": 0.00018861, "status": 200}
+{"scene": "Wonderland", "sentence": "Nicht viel, aber es ist ja auch Glitter.", "supported": true, "why": null, "cost_usd": 0.00019121, "status": 200}
+{"scene": "Wonderland", "sentence": "Das sind rund dreizehneinhalb Stockwerke.", "supported": true, "why": null, "cost_usd": 0.00039111, "status": 200}
+{"scene": "Wonderland", "sentence": "Und die Frage, meine Freunde: neu oder nur umgelabelt?", "supported": true, "why": null, "cost_usd": 0.00014241, "status": 200}
+{"scene": "Wonderland", "sentence": "Das Forum sagt: komplett neu.", "supported": true, "why": null, "cost_usd": 0.00015321, "status": 200}
+{"scene": "Wonderland", "sentence": "Ich habe nichts dagegen gefunden.", "supported": false, "why": "Drops the hedge: brief says 'laut Forum' and awaits verification, not a found-nothing-against claim.", "cost_usd": 0.00037121, "status": 200}
+{"scene": "Wonderland", "sentence": "Der Stempel kommt trotzdem nur in Bleistift.", "supported": true, "why": null, "cost_usd": 0.00040351, "status": 200}
+{"scene": "Wonderland", "sentence": "Ohne Funktionstest bleibt der Zähler, wo er ist.", "supported": true, "why": null, "cost_usd": 0.00021191, "status": 200}
+{"scene": "Wonderland", "sentence": "Jetzt fehlt nur noch der Karton mit „80m“.", "supported": false, "why": "Der „80m“-Karton gehört zu Plasma Pulse, nicht zu Wonderland.", "cost_usd": 0.00018351, "status": 200}
+{"scene": "Der Karton mit „80m“", "sentence": "Da steht „80m“.", "supported": true, "why": null, "cost_usd": 0.00016861, "status": 200}
+{"scene": "Der Karton mit „80m“", "sentence": "Gemeint sind aber Sekunden.", "supported": true, "why": null, "cost_usd": 0.00041651, "status": 200}
+{"scene": "Der Karton mit „80m“", "sentence": "Das kennst du schon von Golden Phoenix.", "supported": false, "why": "Brief ties the '80m' misprint to Plasma Pulse; Golden Phoenix prints '40m'.", "cost_usd": 0.00029291, "status": 200}
+{"scene": "Der Karton mit „80m“", "sentence": "Gleicher Fehler, anderer Karton.", "supported": true, "why": null, "cost_usd": 0.00024411, "status": 200}
+{"scene": "Der Karton mit „80m“", "sentence": "Meter und Zeit sind hier offenbar dasselbe.", "supported": true, "why": null, "cost_usd": 0.00031901, "status": 200}
+{"scene": "Der Karton mit „80m“", "sentence": "Das sind etwa 8,5 Stockwerke.", "supported": false, "why": "Stockwerk-Umrechnung (8,5) steht nicht im Briefing; Höhe ist je nach Quelle 25 oder 40 m.", "cost_usd": 0.00028611, "status": 200}
+{"scene": "Der Karton mit „80m“", "sentence": "Die Optik erinnert an Pyromould.", "supported": true, "why": null, "cost_usd": 0.00015031, "status": 200}
+{"scene": "Der Karton mit „80m“", "sentence": "Neu laut Forum, mehr nicht.", "supported": true, "why": null, "cost_usd": 0.00016931, "status": 200}
+{"scene": "Der Karton mit „80m“", "sentence": "Also: neu oder alter Bekannter?", "supported": true, "why": null, "cost_usd": 0.00012071, "status": 200}
+{"scene": "Der Karton mit „80m“", "sentence": "Das weiß ich erst nach dem Funktionstest.", "supported": true, "why": null, "cost_usd": 0.00012111, "status": 200}
+{"scene": "Der Karton mit „80m“", "sentence": "Der Stempel für Plasma Pulse lautet deshalb: ähnlich.", "supported": false, "why": "Brief lists Plasma Pulse as a candidate for real novelty; verdict awaits functional test.", "cost_usd": 0.00039801, "status": 200}
+{"scene": "Der Karton mit „80m“", "sentence": "Der Zähler bleibt bei null von fünf.", "supported": false, "why": "Brief leaves the count of truly new items open; 'null von fünf' asserts an unverified value", "cost_usd": 0.00026011, "status": 200}
+{"scene": "Der Karton mit „80m“", "sentence": "Bevor er endgültig wird, kommen die acht Klassiker.", "supported": true, "why": null, "cost_usd": 0.00020981, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Drei Bekannte sind zurück: Poison, Hyperion und Hornito.", "supported": true, "why": null, "cost_usd": 0.00030431, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Poison ist wieder im Regal.", "supported": true, "why": null, "cost_usd": 0.00012251, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Hyperion steht in der Vitrine.", "supported": true, "why": null, "cost_usd": 0.00012291, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Ein Forum-Nutzer würde sie wieder kaufen.", "supported": true, "why": null, "cost_usd": 0.00016021, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Ein Nutzer, immerhin.", "supported": true, "why": null, "cost_usd": 0.00021361, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Hornito ist eine Fontänen-Batterie.", "supported": true, "why": null, "cost_usd": 0.00014711, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Nutzer halten sie für schwächer als die frühere Pegasus.", "supported": true, "why": null, "cost_usd": 0.00016221, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Heavy Metal Reloaded gibt es bei Süd.", "supported": true, "why": null, "cost_usd": 0.00017401, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Bei Nord ist sie laut Forum gestrichen.", "supported": true, "why": null, "cost_usd": 0.00016511, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Der Preis schreckt Nutzer ab.", "supported": true, "why": null, "cost_usd": 0.00018311, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Camelot ist jetzt ein Set mit zehn normalen Raketen.", "supported": true, "why": null, "cost_usd": 0.00015571, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Früher war es das Goliath-Set mit Doppel- und Dreischlagraketen.", "supported": true, "why": null, "cost_usd": 0.00012411, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Das ist eher eine Diät.", "supported": true, "why": null, "cost_usd": 0.00019761, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Night Hawk hieß früher Lancelot, davor Indianapolis.", "supported": true, "why": null, "cost_usd": 0.00016611, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Ivanhoe war das Tanga-Set.", "supported": true, "why": null, "cost_usd": 0.00015561, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Beide sind laut Forum schwächer geworden.", "supported": true, "why": null, "cost_usd": 0.00028931, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Neuer Name, weniger Wumms.", "supported": true, "why": null, "cost_usd": 0.00027561, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Bei den Schweizer Vulkanen sind die Namen noch offen.", "supported": true, "why": null, "cost_usd": 0.00015891, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Nutzer holen sie, wenn Lidl ausverkauft ist.", "supported": true, "why": null, "cost_usd": 0.00017301, "status": 200}
+{"scene": "Klassiker: neu, zurück, gestrichen", "sentence": "Zeit für den Rückblick und die Termine.", "supported": true, "why": null, "cost_usd": 0.00012261, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Zurück zur Frage vom Anfang: Wer ist hier wirklich neu?", "supported": true, "why": null, "cost_usd": 0.00014921, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Colour Beast bekommt den Stempel „umbenannt“.", "supported": false, "why": "Brief says Colour Beast is only 'sehr wahrscheinlich' Weco Prisma; stamp 'umbenannt' drops the hedge.", "cost_usd": 0.00025441, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Sehr wahrscheinlich die Weco Prisma von 2015.", "supported": true, "why": null, "cost_usd": 0.00020841, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Golden Phoenix: auch „umbenannt“.", "supported": true, "why": null, "cost_usd": 0.00042701, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Eine Weco-Neuheit von 2019.", "supported": true, "why": null, "cost_usd": 0.00019121, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Die Jahreszahl ist älter als manches Handy.", "supported": true, "why": null, "cost_usd": 0.00025481, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Power Circus landet bei „ähnlich“.", "supported": true, "why": null, "cost_usd": 0.00021131, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Sieht aus wie die Weco Starboy, aber die Daten passen nicht.", "supported": true, "why": null, "cost_usd": 0.00020321, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Bestätigt ist nichts.", "supported": true, "why": null, "cost_usd": 0.00040971, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Wonderland ist laut Forum komplett neu.", "supported": true, "why": null, "cost_usd": 0.00012061, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Bleibt Plasma Pulse.", "supported": true, "why": null, "cost_usd": 0.00023941, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Hier ist der Karton mit „80m“ statt Sekunden.", "supported": true, "why": null, "cost_usd": 0.00015291, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Das Etikett kann rechnen, aber keine Zeit messen.", "supported": true, "why": null, "cost_usd": 0.00021441, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Plasma Pulse bekommt „Kandidat“, aber nur vorsichtig.", "supported": true, "why": null, "cost_usd": 0.00018611, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Der Funktionstest fehlt noch.", "supported": true, "why": null, "cost_usd": 0.00017271, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Der Zähler steht deshalb auf null von fünf.", "supported": true, "why": null, "cost_usd": 0.00038411, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Endgültig wird er erst nach dem Test.", "supported": true, "why": null, "cost_usd": 0.00026531, "status": 200}
+{"scene": "Rückblick mit Ampel", "sentence": "Jetzt noch die Termine und was ihr beachten müsst.", "supported": true, "why": null, "cost_usd": 0.00012161, "status": 200}
+{"scene": "Termine und Regeln", "sentence": "Verkauf ist vom 29. bis 31.12.2026, so wird es erwartet.", "supported": true, "why": null, "cost_usd": 0.00022051, "status": 200}
+{"scene": "Termine und Regeln", "sentence": "Bestätigt ist das noch nicht.", "supported": true, "why": null, "cost_usd": 0.00017391, "status": 200}
+{"scene": "Termine und Regeln", "sentence": "Pyrotechnik gibt es ab 18.", "supported": false, "why": "Brief sets F1 Kleinstfeuerwerk at ab 12; blanket 18+ omits this.", "cost_usd": 0.00060251, "status": 200}
+{"scene": "Termine und Regeln", "sentence": "Jugendfeuerwerk der Klasse F1 ab 12.", "supported": true, "why": null, "cost_usd": 0.00025341, "status": 200}
+{"scene": "Termine und Regeln", "sentence": "Gezündet wird nur im Freien, mit Abstand.", "supported": true, "why": null, "cost_usd": 0.00016581, "status": 200}
+{"scene": "Termine und Regeln", "sentence": "Böllerverbotszonen beachtest du.", "supported": true, "why": null, "cost_usd": 0.00017351, "status": 200}
+{"scene": "Termine und Regeln", "sentence": "Preise für Plasma Pulse, Wonderland, Power Circus, Golden Phoenix und Colour Beast gibt es noch nicht.", "supported": true, "why": null, "cost_usd": 0.00016441, "status": 200}
+{"scene": "Termine und Regeln", "sentence": "Die kommen nach dem Prospekt.", "supported": false, "why": "Brief says prices appear in the Prospekt or at sale, not after it.", "cost_usd": 0.00039531, "status": 200}
+{"scene": "Termine und Regeln", "sentence": "Bis dahin kostet jede Neuheit exakt null Euro.", "supported": false, "why": "Brief says all prices are open; claiming exactly zero euros is unsupported", "cost_usd": 0.00017571, "status": 200}
+{"scene": "Termine und Regeln", "sentence": "Ich rechne eisern damit.", "supported": false, "why": "Doubles down on the zero-price claim, which the brief leaves open.", "cost_usd": 0.00036441, "status": 200}
+{"scene": "Termine und Regeln", "sentence": "Meine Freunde, welche Neuheit ist für euch wirklich neu?", "supported": true, "why": null, "cost_usd": 0.00012121, "status": 200}
+{"scene": "Verabschiedung", "sentence": "Das war's für heute, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.00011881, "status": 200}
+{"scene": "Verabschiedung", "sentence": "Der Karton mit dem „80m“ bleibt in Erinnerung.", "supported": true, "why": null, "cost_usd": 0.00020331, "status": 200}
+{"scene": "Verabschiedung", "sentence": "Und jetzt: abonnieren, liken und Schwarzpulver inhalieren.", "supported": true, "why": null, "cost_usd": 0.00015331, "status": 200}

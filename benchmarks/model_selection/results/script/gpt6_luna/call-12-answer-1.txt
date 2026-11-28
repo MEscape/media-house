@@ -1,0 +1,12 @@
+{
+  "scene_id": "S10",
+  "title": "Ausblick",
+  "intent": "Zeigt, was auf dem Kanal als Nächstes kommt.",
+  "function": "Verweist auf Shorts zu den Top-Artikeln und leitet in den Endscreen über.",
+  "graphics": "Endscreen startet.",
+  "spoken": [
+    "Als Nächstes kommen Shorts zu den Top-Artikeln.",
+    "Welche davon soll ich zuerst genauer zeigen?",
+    "Jetzt startet der Endscreen."
+  ]
+}

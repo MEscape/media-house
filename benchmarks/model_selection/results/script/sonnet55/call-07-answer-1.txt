@@ -1,0 +1,21 @@
+{
+ "scene_id": "S05",
+ "title": "Power Circus: Umlabelung oder nicht?",
+ "intent": "Klären, ob Power Circus nur ein umetikettierter Weco Starboy ist, und den stärksten Beleg dafür, die abweichenden Daten, nennen. Stempel: ähnlich, keine bestätigte Umlabelung.",
+ "function": "Vergleich",
+ "graphics": "Zwei Spalten im Bild: links Weco Starboy mit {{fact:assessment_power-circus}} als Textzeile, rechts Power Circus mit {{fact:shots_power-circus}}, {{fact:effektmasse_power-circus}}, {{fact:duration_power-circus}}, {{fact:height_power-circus}}. Danach Prüfstempel „ähnlich“. Zähler oben im Bild bleibt bei „Echt neu: null von fünf“. Kleine Quellenzeile: ALDI-Süd-Vitrine vom 10.11.2026, Forum-Daten, ungeprüft. Kein Preis.",
+ "spoken": [
+  "Power Circus sieht aus wie Weco Starboy.",
+  "Gleiche Optik, anderes Logo. Also Umlabelung?",
+  "[trocken]",
+  "Dann ziehe ich den Zollstock raus.",
+  "Weco Starboy brennt 50 s und steigt 45 m hoch. Er wiegt 464 g.",
+  "Power Circus hat {{fact:shots_power-circus}} und wiegt {{fact:effektmasse_power-circus}}.",
+  "Er brennt {{fact:duration_power-circus}} und steigt {{fact:height_power-circus}}.",
+  "Das sind pro Schuss {{fact:mass_per_shot_power-circus}}. Rund zwei Zuckerwürfel.",
+  "Kürzer, niedriger, schwerer. Das ist kein Zwilling.",
+  "Stempel: ähnlich. Ehrlich keine Gleichheit.",
+  "[MEME: skepsis | Zwei Kartons nebeneinander, Lupe darüber]",
+  "Bleiben zwei Kandidaten für echte Neuheiten. Zuerst Wonderland."
+ ]
+}

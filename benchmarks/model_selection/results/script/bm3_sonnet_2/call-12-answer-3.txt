@@ -1,0 +1,15 @@
+{
+ "scene_id": "S09",
+ "title": "Die Auflösung der 40 Meter",
+ "intent": "Beantwortet ob der Karton eine Zeit oder Länge meint und zeigt alle Stempel.",
+ "function": "Callback",
+ "graphics": "Fünf Stempel nebeneinander auf Beweisblatt",
+ "spoken": [
+  "Alle fünf Stempel stehen nun friedlich nebeneinander.",
+  "Keine Sekunde länger raten.",
+  "Die vierzig Meter auf dem Golden Phoenix Karton bedeuten weder Zeit noch Flugbahn.",
+  "Es ist schlicht die Schachtelbreite im Lager.",
+  "[MEME: facepalm | Pyromane starrt fassungslos auf ein Maßband]",
+  "Abonnieren, liken und Schwarzpulver inhalieren, meine Freunde!"
+ ]
+}

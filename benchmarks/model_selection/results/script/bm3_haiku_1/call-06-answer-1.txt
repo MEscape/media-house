@@ -1,0 +1,27 @@
+{
+ "scene_id": "S02",
+ "title": "Was ist die Vitrine, und was fehlt noch?",
+ "intent": "Zeigen, was die ALDI-Süd-Vitrine ist, und welche Lücken offen sind, ohne zu raten.",
+ "function": "Einordnen: Quelle, Termin, Umfang und fehlende Daten der Vitrine klären.",
+ "graphics": "Overlay 1: Vitrine 2026/27, ALDI Süd. Overlay 2: Termin 10.11., bekannt seit dem Tag. Overlay 3: Liste der offenen Artikel (Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe) mit dem Hinweis: Daten fehlen.",
+ "spoken": [
+  "ALDI Süd zeigt fünf Neuheiten.",
+  "Mehrere davon sind vermutlich alte Bekannte.",
+  "Die Vitrine 2026/27 ist seit dem 10.11. bekannt.",
+  "Kein Leak, sondern ein Termin.",
+  "Jedes Jahr Mitte November, immer zur gleichen Zeit.",
+  "Leuchtfeuerwerk? Kaum.",
+  "Preise? Die gibt es noch nicht.",
+  "ALDI Nord fehlt komplett.",
+  "Plasma Pulse und Wonderland stehen drin, als Neuheit verkauft.",
+  "Ob sie wirklich neu sind, weiß ich noch nicht.",
+  "Bei acht Artikeln fehlen mir Daten.",
+  "Poison, Hyperion, Heavy Metal Reloaded, Hornito.",
+  "Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe.",
+  "Ich rate hier nicht. Ich nenne sie nur, damit ihr sie kennt.",
+  "Mit drei Regeln prüfe ich jeden Artikel einzeln.",
+  "Die Vitrine 2026/27 steht.",
+  "Quellen und Lücken nicht.",
+  "[MEME: skepsis | Zuschauer schaut auf eine leere Preisspalte]"
+ ]
+}

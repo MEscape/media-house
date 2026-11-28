@@ -1,0 +1,51 @@
+{
+ "promise": "Ich zeige euch, welche ALDI-Neuheiten echte Kracher sind und wo ihr nur alten Wein in neuen Schläuchen kauft.",
+ "stakes": "Wer blind kauft, zahlt für alte Effekte den Neuheiten-Aufschlag oder steht vor leeren Regalen.",
+ "central_question": "L1: Welche der fünf ALDI-Neuheiten sind wirklich neu am Himmel?",
+ "mechanic": "Etiketten-Check: Wir vergleichen Daten der Vitrine mit alten Weco-Listen, um Umetikettierungen zu entlarven.",
+ "payoff": "Nur zwei von fünf sind echte Neuheiten; der Rest ist bekanntes Material mit neuem Namen.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Warum druckt ALDI 80 Meter auf eine 15 mm Batterie?",
+   "reveal": "Es sind Sekunden, nicht Meter – ein fetter Druckfehler auf der Plasma Pulse. [MEME: facepalm | Jemand starrt fassungslos auf einen Karton]",
+   "emotion": "überraschung",
+   "intensity": 5,
+   "opens": [
+    "L1: Welche der fünf ALDI-Neuheiten sind wirklich neu am Himmel?",
+    "L2: Was steckt hinter dem 80-Meter-Fehler?"
+   ],
+   "closes": [],
+   "bridge": "Aber das ist nicht das einzige Rätsel in der neuen Vitrine."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [],
+   "question": "Was wissen wir bisher über die Vitrine 2026/27?",
+   "reveal": "Süd-Vitrine steht, Nord ist offen, Preise fehlen noch komplett. Werdet Mitglied für exklusive Infos!",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [
+    "L3: Werden die Preise wie im Vorjahr falsch ausgezeichnet?"
+   ],
+   "closes": [
+    "L2"
+   ],
+   "bridge": "Wir machen jetzt den Etiketten-Check bei den fünf Neuheiten."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Wonderland"
+   ],
+   "question": "Ist die Wonderland wirklich eine echte Neuheit?",
+   "reveal": "Ja, 89 Schuss und 392 g NEM sprechen für frisches Material am Himmel.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [],

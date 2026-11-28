@@ -1,0 +1,23 @@
+{
+ "scene_id": "S04",
+ "title": "Wonderland Check",
+ "intent": "Prüfen, ob die Wonderland-Batterie wirklich eine echte Neuheit ist.",
+ "function": "Echtheitsprüfung von Wonderland",
+ "graphics": "Overlay: Wonderland | Weco | Kaliber: {{fact:kaliber_wonderland}} | Schuss: {{fact:shots_wonderland}} | NEM: {{fact:effektmasse_wonderland}} | Stempel: Echte Neuheit | Zähler: 2",
+ "spoken": [
+  "Hält die nächste Batterie mit Feuertopf-Glitter Wort?",
+  "Vorhin habe ich genau das gefragt, meine Freunde.",
+  "Hier kommt Wonderland.",
+  "Das Teil liefert {{fact:shots_wonderland}} aus einem {{fact:kaliber_wonderland}}-Kaliber.",
+  "Dazu satte {{fact:effektmasse_wonderland}} Effektmasse.",
+  "Die Effekte steigen auf rund 13,5 Stockwerke.",
+  "[zeigt aufs Etikett]",
+  "Das Forum bestätigt: Dieses Ding ist komplett neu.",
+  "Keine alte Weco-Umlabelung im Schrank.",
+  "Wonderland kriegt den Stempel: Echte Neuheit!",
+  "[MEME: triumph | Siegespose nach erfolgreichem Check]",
+  "Zähler: zwei.",
+  "Bleibt diese Neuheiten-Quote jetzt makellos?",
+  "Jetzt kommt ein schwerer Brocken, der verdächtig vertraut aussieht."
+ ]
+}

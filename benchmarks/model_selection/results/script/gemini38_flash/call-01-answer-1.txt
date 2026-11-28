@@ -1,0 +1,70 @@
+{
+ "concepts": [
+  {
+   "logline": "Der Creator prüft die fünf angeblichen Neuheiten aus der ALDI-Süd-Vitrine mit einem Echtheits-Stempel und deckt auf, welche Batterien nur umgelabelte Altware sind.",
+   "hook": "Auf diesem Karton von Plasma Pulse steht achtzig Meter Brenndauer, meine Freunde, und das ist keine Zeitangabe, sondern eine Länge.",
+   "red_thread": "Eine dreistufige Stempel-Prüfung bewertet jeden der fünf Vitrinen-Artikel direkt nach den technischen Daten als echte Neuheit, Verdachtsfall oder Mogelpackung.",
+   "retention": [
+    "Ein Zähler auf dem Bildschirm hält fest: Wie viele von den fünf Artikeln sind wirklich neu?",
+    "Die Neugier-Lücke zu Golden Phoenix: Warum druckt Weco hier einen Fächer-Effekt von vor vielen Jahren neu ab?",
+    "Eine Vergleichsleiter für Power Circus zeigt Schusszahl und Effektmasse direkt neben den Werten der bekannten Starboy."
+   ],
+   "callback": "Am Ende greift der Creator den Druckfehler von Plasma Pulse noch einmal auf, wenn das Fazit zur gesamten Vitrine gezogen wird.",
+   "why_you": "MEsc ist in der Pyro-Community für schonungslose Vergleiche bekannt und lässt sich von neuen Produktnamen im Discounter nicht täuschen.",
+   "evidence": [
+    "rule:seed.hook.first_five_seconds",
+    "rule:seed.voice.spoken_short",
+    "rule:seed.structure.outro_catchphrase"
+   ],
+   "titles": [
+    "ALDI Feuerwerk: Die 5 Neuheiten im Check",
+    "Mogelpackung bei ALDI Süd? Der Vitrinen-Test",
+    "ALDI Neuheiten enthüllt: Was steckt wirklich drin?"
+   ]
+  },
+  {
+   "logline": "Ein faktenbasierter Countdown ordnet die fünf Vitrinen-Artikel nach ihrem dokumentierten Neuheitswert und warnt vor Etiketten-Fallen.",
+   "hook": "ALDI zeigt fünf Neuheiten in der Vitrine, aber bei Colour Beast passt der Text exakt zu einem Fontänen-Artikel von zweitausendfünfzehn.",
+   "red_thread": "Ein klassischer Countdown von Platz fünf bis Platz eins führt von der offensichtlichsten Umlabelung bis zur einzigen komplett unberührten Neuheit.",
+   "retention": [
+    "Der Platz-Zähler führt schrittweise zum Artikel mit dem höchsten Potenzial.",
+    "Eine Fakten-Tabelle blendet bei jedem Platz den Status für Schusszahl, Kaliber und NEM ein.",
+    "Die Neugier-Lücke: Welcher der fünf Kartons ist laut Forum tatsächlich eine echte Neuentwicklung?"
+   ],
+   "callback": "Beim Erreichen von Platz eins vergleicht der Creator die Bauform direkt mit den Auffälligkeiten von Platz fünf.",
+   "why_you": "Das Top-N-Format gehört zum festen Kern von MEsc und gibt den Zuschauern eine glasklare Orientierung für den Einkaufszettel.",
+   "evidence": [
+    "video:t_BTkcPy5sw",
+    "rule:seed.never.unsupported_superlatives",
+    "rule:seed.voice.scene_names_plain"
+   ],
+   "titles": [
+    "ALDI Vitrine: Alle 5 Neuheiten im Ranking",
+    "Top 5 ALDI Neuheiten: Neu oder umgelabelt?",
+    "Welche ALDI Neuheit lohnt sich wirklich?"
+   ]
+  },
+  {
+   "logline": "Anhand der Vitrine und den internationalen Produktionsstopps analysiert der Creator das drastisch geschrumpfte Raketen-Angebot bei ALDI Süd.",
+   "hook": "In der ALDI-Vitrine stehen dieses Jahr deutlich weniger Raketen als sonst, meine Freunde, und der Grund liegt achttausend Kilometer entfernt.",
+   "red_thread": "Ein Ursache-Wirkungs-Faden verknüpft die drei verbliebenen Raketensets Camelot, Night Hawk und Ivanhoe direkt mit den realen Importausfällen.",
+   "retention": [
+    "Ein Bestands-Vergleich blendet die historischen Raketensets gegen das aktuelle Angebot ein.",
+    "Die Neugier-Lücke: Warum taucht bei Camelot plötzlich keine Doppel- und Dreischlagrakete mehr auf?",
+    "Ein Fakten-Check trennt gesicherte Vitrinen-Daten sauber von den noch offenen Prospektpreisen."
+   ],
+   "callback": "Beim Fazit zu den Batterien wird noch einmal gezeigt, warum dieses Jahr Fächer-Batterien wie Golden Phoenix die fehlenden Raketen ersetzen müssen.",
+   "why_you": "MEsc liefert seiner Community nicht nur Einkaufslisten, sondern erklärt genau die Hintergründe, die man am Verkaufsregal wissen muss.",
+   "evidence": [
+    "video:9etWVDZnyOs",
+    "rule:seed.voice.spoken_short",
+    "rule:seed.never.thumbnails"
+   ],
+   "titles": [
+    "Warum fehlen die Raketen bei ALDI?",
+    "ALDI Raketen-Krise: Das Sortiment im Check",
+    "ALDI Feuerwerk: Wo sind die Raketen hin?"
+   ]
+  }
+ ]
+}

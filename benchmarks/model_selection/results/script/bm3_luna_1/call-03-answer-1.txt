@@ -1,0 +1,15 @@
+{
+  "scene_id": "S01",
+  "title": "Einstieg",
+  "intent": "Die widersprüchliche Angabe auf dem Plasma Pulse öffnen.",
+  "function": "Hook und offene Frage zum Aufdruck „80m“.",
+  "graphics": "Prüfstand: belastbare Vergleiche 0 | Vermutungen 0",
+  "spoken": [
+    "Auf dem Plasma Pulse steht „80m“ – aber ist das Zeit oder Höhe?",
+    "Der Karton druckt: {{fact:assessment_plasma-pulse}}",
+    "Als Brenndauer stehen {{fact:duration_plasma-pulse}} da.",
+    "Die Höhe bleibt {{fact:height_plasma-pulse}}, das Kaliber {{fact:kaliber_plasma-pulse}}.",
+    "Preise und Verfügbarkeit bleiben offen.",
+    "Bleib kurz, ich prüfe die Quelle."
+  ]
+}

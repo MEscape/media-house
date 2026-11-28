@@ -1,0 +1,13 @@
+{
+ "scene_id": "S10",
+ "title": "Was kommt in den Endscreen?",
+ "intent": "Der Endscreen startet jetzt.",
+ "function": "Ausstieg",
+ "graphics": "Endscreen",
+ "spoken": [
+  "Was geht ab Pyros.",
+  "Das war es schon wieder.",
+  "abonnieren, liken und Schwarzpulver inhalieren",
+  "[MEME: erleichterung | Der Vorhang fällt und die Kasse bleibt zu]"
+ ]
+}

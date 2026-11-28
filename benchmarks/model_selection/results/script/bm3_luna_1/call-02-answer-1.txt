@@ -1,0 +1,208 @@
+{
+  "promise": "Ein Herkunfts-Check der fünf in der ALDI-Süd-Vitrine 2026/27 als Neuheit gezeigten Artikel: Was sagt die Quelle, welche älteren Produkte ähneln ihnen und was bleibt offen?",
+  "stakes": "Wer vor dem Kauf wissen will, ob hinter einem neuen Namen wirklich ein neues Produkt steckt, bekommt die belegten Hinweise und klar markierte Unsicherheiten. Preise nennt die Vitrine nicht; wer jetzt ein Preis- oder Nord-Urteil erwartet, bekommt es hier noch nicht.",
+  "central_question": "Welche der fünf als neu gezeigten Artikel sind laut den verfügbaren Hinweisen tatsächlich neu, welche haben ältere Entsprechungen und wo bleibt die Herkunft ungeklärt?",
+  "mechanic": "Prüfstand mit drei Status: „Neu laut Forum“, „Ähnlichkeit“ und „Herkunft offen“. Der Status ändert sich nur mit einem Beleg; Forumseinschätzungen und ausgelesene Listendaten bleiben ausdrücklich ungeprüft. Nach jedem Artikel kurz den Zwischenstand nennen. Preise bleiben offen, bis der ALDI-Süd-Prospekt geprüft ist.",
+  "payoff": "Die fünf Status werden zusammengefasst, ohne Vermutungen als bestätigte Gleichheiten auszugeben. Plasma Pulse’ Aufdruck „80m“ wird vom ungeprüften Wert von ca. 80 Sekunden und der ungeprüften Höhenangabe von ca. 25 m getrennt. Es gibt keinen bestätigten Funktionstest, keine bestätigten Preise und keine Nord-Einordnung.",
+  "beats": [
+    {
+      "scene_id": "S01",
+      "function": "hook",
+      "covers": [
+        "Plasma Pulse"
+      ],
+      "question": "Was soll „80m“ auf dem Plasma-Pulse-Karton bedeuten?",
+      "reveal": "Der Aufdruck lautet „80m“; die ausgelesene Liste nennt dagegen ca. 80 s Brenndauer und ca. 25 m Höhe. Beide Listendaten sind ungeprüft. Einstieg mit diesem auffälligen Widerspruch, nicht mit Begrüßung.",
+      "emotion": "überraschung",
+      "intensity": 5,
+      "opens": [
+        "L1: Wie ist der „80m“-Aufdruck von Plasma Pulse einzuordnen?",
+        "L2: Welche fünf Artikel haben belastbare ältere Bezüge?"
+      ],
+      "closes": [],
+      "bridge": "Der Widerspruch braucht erst eine Prüfregel, bevor Zahlen als Beleg gelten."
+    },
+    {
+      "scene_id": "S02",
+      "function": "context",
+      "covers": [],
+      "question": "Was genau wird hier geprüft, und was ist noch nicht bekannt?",
+      "reveal": "Quelle ist die ALDI-Süd-Vitrine 2026/27, seit dem 10.11. bekannt: die jährliche Ausstellung Mitte November, kein Leak. Die Vitrine nennt keine Preise; ALDI Nord ist offen. Die drei Prüfstatus erklären und die Listendaten als ungeprüft kennzeichnen. Die acht Artikel ohne weitere Herkunftsdaten einmalig als Datenlücke benennen. Verkaufstermine und Altersregeln vor Veröffentlichung gegen beide Prospekte und die Sprengstoffverordnung prüfen; Sicherheitsangaben ernst halten.",
+      "emotion": "skepsis",
+      "intensity": 2,
+      "opens": [
+        "L3: Welche Hinweise sprechen bei Wonderland für Neuheit?"
+      ],
+      "closes": [],
+      "bridge": "Mit derselben Skala lässt sich zuerst der zweite mögliche Neuheitskandidat prüfen."
+    },
+    {
+      "scene_id": "S03",
+      "function": "product",
+      "covers": [
+        "Wonderland"
+      ],
+      "question": "Reicht die Forumseinschätzung für ein Neuheitsurteil?",
+      "reveal": "Wonderland wird laut Forum als komplett neu beschrieben, aber der Hinweis ist ungeprüft. Die Liste nennt eine Feuertopf-Glitter-Batterie mit 89 Schuss, 20 mm, 392 g, ca. 40 s und ca. 40 m; auch diese Angaben sind ungeprüft. Status: „Neu laut Forum“, nicht bestätigt.",
+      "emotion": "neugier",
+      "intensity": 3,
+      "opens": [
+        "L4: Ist Power Circus eine umgelabelte Weco Starboy?"
+      ],
+      "closes": [
+        "L3"
+      ],
+      "bridge": "Ein älterer Vergleich kann stärker sein als ein bloßes Neuheitslabel."
+    },
+    {
+      "scene_id": "S04",
+      "function": "comparison",
+      "covers": [
+        "Power Circus"
+      ],
+      "question": "Wie weit trägt die Ähnlichkeit zu Weco Starboy?",
+      "reveal": "Power Circus ähnelt laut Quelle Weco Starboy, aber die aufgeführten Daten weichen ab: 80 Schuss, 20 mm, 488 g, ca. 40 s und ca. 35 m gegenüber Starboys 50 s, 45 m und 464 g. Angaben ungeprüft; keine bestätigte Umlabelung. Status: „Ähnlichkeit“.",
+      "emotion": "skepsis",
+      "intensity": 3,
+      "opens": [
+        "L1: Wie ist der „80m“-Aufdruck von Plasma Pulse einzuordnen?"
+      ],
+      "closes": [
+        "L4"
+      ],
+      "bridge": "Der besonders auffällige Aufdruck bekommt im Rückblick seinen eigenen Abgleich."
+    },
+    {
+      "scene_id": "S05",
+      "function": "callback",
+      "covers": [
+        "Plasma Pulse"
+      ],
+      "question": "Sind die Angaben auf der Liste ein Beweis für die Bedeutung des Aufdrucks?",
+      "reveal": "Nein. Die Liste führt 100 Schuss und 15 mm sowie ca. 80 s und ca. 25 m; sämtliche Angaben sind ungeprüft. „80m“ auf dem Karton wird nicht als bestätigte Brenndauer oder Höhenangabe ausgegeben. Optik erinnert laut Quelle an Pyromould, ebenfalls kein Herkunftsbeleg. Status bleibt „Neu laut Forum“.",
+      "emotion": "ernst",
+      "intensity": 4,
+      "opens": [
+        "L5: Welcher ältere Bezug steckt hinter Golden Phoenix?"
+      ],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Ein älterer Produktbezug kann eine Frage beantworten und eine andere offenlassen."
+    },
+    {
+      "scene_id": "S06",
+      "function": "product",
+      "covers": [
+        "Golden Phoenix"
+      ],
+      "question": "Was belegt der Bezug zu Weco 2019 und Goldfinger – und was nicht?",
+      "reveal": "Die Quelle ordnet Golden Phoenix als Weco-Neuheit von 2019 ein und nennt auch Goldfinger. Die Richtung einer möglichen Umlabelung bleibt offen; eine bestätigte Gleichheit liegt nicht vor. Die Liste nennt 21 Schuss, 30 mm, ca. 40 s und ca. 70 m; die NEM ist offen, alle Werte ungeprüft. Der Karton druckt „40m Brenndauer“. Status: Herkunftshinweis vorhanden, Umlabelungsrichtung offen.",
+      "emotion": "überraschung",
+      "intensity": 5,
+      "opens": [
+        "L6: Wie belastbar ist die Zuordnung von Colour Beast zu Weco Prisma?"
+      ],
+      "closes": [
+        "L5"
+      ],
+      "bridge": "Beim letzten der fünf zeigen Text und Maße auf einen anderen älteren Bezug."
+    },
+    {
+      "scene_id": "S07",
+      "function": "product",
+      "covers": [
+        "Colour Beast"
+      ],
+      "question": "Bestätigen Text und Maße, dass Colour Beast Weco Prisma von 2015 ist?",
+      "reveal": "Die Zuordnung zu Weco Prisma von 2015 gilt laut Quelle als sehr wahrscheinlich, nicht als bestätigte Gleichheit. Colour Beast ist als Fontänen-Kombination beschrieben; Schusszahl, Kaliber und NEM sind offen. Genannt werden ca. 80 s und ca. 4 m, ungeprüft. Status: „Ähnlichkeit“.",
+      "emotion": "neugier",
+      "intensity": 4,
+      "opens": [
+        "L7: Was lässt sich aus den übrigen acht Artikeln tatsächlich ableiten?"
+      ],
+      "closes": [
+        "L6"
+      ],
+      "bridge": "Die übrigen Namen gehören ebenfalls zum Sortiment, aber ihre Herkunftsdaten fehlen."
+    },
+    {
+      "scene_id": "S08",
+      "function": "comparison",
+      "covers": [
+        "Poison",
+        "Hyperion",
+        "Heavy Metal Reloaded",
+        "Hornito"
+      ],
+      "question": "Welche Sortimentshinweise gibt es, ohne daraus mehr als die Quelle zu machen?",
+      "reveal": "Schnelldurchlauf: Poison wird als wieder im Sortiment beschrieben; Hyperion steht in der Vitrine und ein Forum-Nutzer würde sie wieder kaufen. Heavy Metal Reloaded ist laut Forum bei Süd in der Vitrine und bei Nord gestrichen. Hornito steht in der Vitrine; Nutzer halten sie für schwächer als Pegasus. Für diese Artikel fehlen weitere Daten.",
+      "emotion": "humor",
+      "intensity": 2,
+      "opens": [
+        "L8: Welche Veränderungen zeigen die übrigen Raketen- und Vulkanartikel?"
+      ],
+      "closes": [
+        "L7"
+      ],
+      "bridge": "Auch bei den restlichen Namen unterscheiden sich Rückkehr, Veränderung und offene Details."
+    },
+    {
+      "scene_id": "S09",
+      "function": "comparison",
+      "covers": [
+        "Schweizer Vulkane",
+        "Camelot",
+        "Night Hawk",
+        "Ivanhoe"
+      ],
+      "question": "Was lässt sich zu Namen und Veränderungen sagen, ohne fehlende Daten zu ergänzen?",
+      "reveal": "Schweizer Vulkane sind in der Vitrine; genaue Namen bleiben offen. Camelot umfasst jetzt 10 normale Raketen; früher war es das Goliath-Set mit Doppel- und Dreischlagraketen. Night Hawk hieß früher Lancelot, davor Indianapolis; laut Forum schwächer geworden. Ivanhoe war früher das Tanga-Set; laut Forum ebenfalls schwächer geworden. Weitere Daten fehlen.",
+      "emotion": "skepsis",
+      "intensity": 2,
+      "opens": [
+        "L9: Was kann man vor dem ALDI-Süd-Prospekt über Preis und Verfügbarkeit sagen?"
+      ],
+      "closes": [
+        "L8"
+      ],
+      "bridge": "Herkunftshinweise ersetzen weder Prospektpreise noch einen Nordvergleich."
+    },
+    {
+      "scene_id": "S10",
+      "function": "context",
+      "covers": [],
+      "question": "Welche Kaufangaben sind jetzt tatsächlich belastbar?",
+      "reveal": "Die Vitrine nennt keine Preise; vor dem Dreh jeden Preis am ALDI-Süd-Prospekt 2026/27 abgleichen und danach gegebenenfalls nachtragen. ALDI Nord ist offen, ebenso Unterschiede zwischen Nord und Süd. Keine Preisversprechen machen; Preis pro Schuss und Preis pro Gramm NEM erst berechnen, wenn geprüfte Preise und NEM vorliegen. Verfügbarkeit nicht aus der Vitrine ableiten.",
+      "emotion": "ernst",
+      "intensity": 3,
+      "opens": [
+        "L2: Welche fünf Artikel haben belastbare ältere Bezüge?"
+      ],
+      "closes": [
+        "L9"
+      ],
+      "bridge": "Zum Schluss zählt nicht, wie neu ein Name klingt, sondern welcher Status belegt ist."
+    },
+    {
+      "scene_id": "S11",
+      "function": "outro",
+      "covers": [
+        "Plasma Pulse",
+        "Wonderland",
+        "Power Circus",
+        "Golden Phoenix",
+        "Colour Beast"
+      ],
+      "question": "Welche der fünf Neuheitsbehauptungen ist bestätigt – und welche bleiben vorläufig?",
+      "reveal": "Rückblick: Plasma Pulse und Wonderland sind „Neu laut Forum“, ungeprüft; Power Circus und Colour Beast tragen einen Ähnlichkeitshinweis, ohne bestätigte Gleichheit; Golden Phoenix hat einen älteren Bezug, aber die Umlabelungsrichtung bleibt offen. Kein Artikel ist durch einen Funktionstest bestätigt. Preise, Nord-Sortiment und offene Angaben bleiben bis zur Prüfung offen. Kommentarfrage nach dem Herkunftshinweis, den Zuschauer am überzeugendsten finden; Catchphrase „abonnieren, liken und Schwarzpulver inhalieren“ vor dem Endscreen.",
+      "emotion": "erleichterung",
+      "intensity": 4,
+      "opens": [],
+      "closes": [
+        "L2"
+      ],
+      "bridge": ""
+    }
+  ]
+}

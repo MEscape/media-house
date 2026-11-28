@@ -1,0 +1,66 @@
+[
+  {
+    "concept_id": "det-1",
+    "logline": "ALDI: Wir trennen neue Namen, ähnliche Daten und belegte Herkunft.",
+    "hook": "Neu auf dem Karton. Aber auch neu am Himmel?",
+    "red_thread": "Etiketten-Check",
+    "retention": [
+      "Zähler: Platz 13 bis Platz 1",
+      "Leiter: jedes Produkt legt eine Stufe drauf"
+    ],
+    "callback": "Am Ende kommt die Anfangsfrage zurück: Was ist belegt, was bleibt offen?",
+    "why_you": "Nutzt dein belegtes Muster „claim_hook“ (Ein klares Versprechen in einem Satz (ca. 25 s): „Diese zehn Feuerwerksartikel dürfen an Silvester auf keinen Fall fehlen“.). Deine persönliche Erfahrung ergänzt du selbst; sie wird nicht erfunden.",
+    "evidence": [
+      "video:t_BTkcPy5sw",
+      "video:d2ChnPz3FRg",
+      "video:bw7fkdSK1Vk"
+    ],
+    "titles": [
+      "ALDI: Neu oder umbenannt?",
+      "ALDI: Was die Vitrine wirklich zeigt",
+      "Plasma Pulse und Co.: Daten statt Vermutungen"
+    ]
+  },
+  {
+    "concept_id": "det-2",
+    "logline": "ALDI: Wir lesen die Verpackungen und suchen Widersprüche, ohne sie wegzuraten.",
+    "hook": "Was verraten die Etiketten, bevor wir Preise haben?",
+    "red_thread": "Daten-Check",
+    "retention": [
+      "Neugier-Lücke: Was passiert nach dem Ritual?",
+      "Zähler: Produkt 1 von 13"
+    ],
+    "callback": "Die erste offene Angabe wird am Ende erneut geprüft.",
+    "why_you": "Nutzt dein belegtes Muster „release_day_announcement“ (Die Neuigkeit zuerst, direkt und aufgeregt: „Das Prospekt ist da, meine Freunde“.). Deine persönliche Erfahrung ergänzt du selbst; sie wird nicht erfunden.",
+    "evidence": [
+      "video:9etWVDZnyOs"
+    ],
+    "titles": [
+      "ALDI: Was verrät Plasma Pulse?",
+      "ALDI: Was die Vitrine wirklich zeigt",
+      "Plasma Pulse und Co.: Daten statt Vermutungen"
+    ]
+  },
+  {
+    "concept_id": "det-3",
+    "logline": "ALDI: Wir vergleichen Wirkung und Aufbau; das Preisurteil wartet auf aktuelle Preise.",
+    "hook": "Mehr Schüsse heißt nicht automatisch mehr Wirkung.",
+    "red_thread": "Entscheidungshilfe",
+    "retention": [
+      "Neugier-Lücke: Die Auswahl erst ganz am Ende",
+      "Leiter: Fakten werden von Produkt zu Produkt konkreter"
+    ],
+    "callback": "Die Zuschauer wählen nach Effekt statt nach einer erfundenen Rangliste.",
+    "why_you": "Nutzt dein belegtes Muster „claim_hook“ (Ein klares Versprechen in einem Satz (ca. 25 s): „Diese zehn Feuerwerksartikel dürfen an Silvester auf keinen Fall fehlen“.). Deine persönliche Erfahrung ergänzt du selbst; sie wird nicht erfunden.",
+    "evidence": [
+      "video:t_BTkcPy5sw",
+      "video:d2ChnPz3FRg",
+      "video:bw7fkdSK1Vk"
+    ],
+    "titles": [
+      "ALDI: Was passt zu dir?",
+      "ALDI: Was die Vitrine wirklich zeigt",
+      "Plasma Pulse und Co.: Daten statt Vermutungen"
+    ]
+  }
+]

@@ -1,0 +1,75 @@
+{"scene": "Einstieg", "sentence": "Fünf Neuheiten in der Vitrine, und mindestens zwei davon sind alte Bekannte.", "supported": false, "why": "Drops hedge; only Golden Phoenix confirmed old, Colour Beast only very likely.", "cost_usd": 0.0004025592, "status": 200}
+{"scene": "Einstieg", "sentence": "Golden Phoenix gab es laut Forum schon 2019 von Weco.", "supported": true, "why": null, "cost_usd": 6.2668e-05, "status": 200}
+{"scene": "Einstieg", "sentence": "Colour Beast sieht aus wie die Weco Prisma von 2015.", "supported": false, "why": "Drops hedge 'sehr wahrscheinlich' from brief", "cost_usd": 8.6786e-05, "status": 200}
+{"scene": "Einstieg", "sentence": "Neu ist relativ.", "supported": true, "why": null, "cost_usd": 6.029352e-05, "status": 200}
+{"scene": "Einstieg", "sentence": "Alles stammt von Forum-Nutzern und ist ungeprüft.", "supported": false, "why": "Nicht alles stammt von Forum-Nutzern; Quellen und Prüfstatus variieren.", "cost_usd": 0.00018364, "status": 200}
+{"scene": "Einstieg", "sentence": "Die Vitrine ist vom 10.11.2026, ein jährlicher Termin, kein Leak.", "supported": true, "why": null, "cost_usd": 9.1358e-05, "status": 200}
+{"scene": "Einstieg", "sentence": "Preise sind offen.", "supported": true, "why": null, "cost_usd": 0.000405562, "status": 200}
+{"scene": "Einstieg", "sentence": "Drei Stempel warten: neu, ähnlich, umbenannt.", "supported": true, "why": null, "cost_usd": 0.000135022, "status": 200}
+{"scene": "Einstieg", "sentence": "Welchen bekommt Power Circus?", "supported": true, "why": null, "cost_usd": 5.5868e-05, "status": 200}
+{"scene": "Einstieg", "sentence": "Und sind Plasma Pulse und Wonderland wirklich neu?", "supported": true, "why": null, "cost_usd": 9.2441e-05, "status": 200}
+{"scene": "Einstieg", "sentence": "Erst mal der Beweis: Colour Beast neben seinem Original.", "supported": false, "why": "Drops 'sehr wahrscheinlich'; asserts Colour Beast's original as fact.", "cost_usd": 7.6408e-05, "status": 200}
+{"scene": "Colour Beast", "sentence": "Das ist etwa ein Lkw im Hochformat.", "supported": true, "why": null, "cost_usd": 0.000171028, "status": 200}
+{"scene": "Colour Beast", "sentence": "Und genau diese Daten kennt das Forum schon.", "supported": true, "why": null, "cost_usd": 0.00022012368, "status": 200}
+{"scene": "Colour Beast", "sentence": "Sehr wahrscheinlich ist es die Weco Prisma von 2015.", "supported": true, "why": null, "cost_usd": 7.3816e-05, "status": 200}
+{"scene": "Colour Beast", "sentence": "Text und Maße passen.", "supported": true, "why": null, "cost_usd": 5.7788e-05, "status": 200}
+{"scene": "Colour Beast", "sentence": "Elf Jahre alt, neues Etikett.", "supported": false, "why": "Drops 'sehr wahrscheinlich' hedge on Colour Beast being 2015 Prisma.", "cost_usd": 0.0001848492, "status": 200}
+{"scene": "Colour Beast", "sentence": "Das Biest hat einfach den Namen gewechselt.", "supported": false, "why": "Drops hedge; brief says only 'sehr wahrscheinlich' Prisma", "cost_usd": 6.1698e-05, "status": 200}
+{"scene": "Colour Beast", "sentence": "Der Preis steht noch offen.", "supported": true, "why": null, "cost_usd": 0.000108064, "status": 200}
+{"scene": "Golden Phoenix", "sentence": "Golden Phoenix hat zwei Namen und einen Jahrgang.", "supported": true, "why": null, "cost_usd": 0.000157324, "status": 200}
+{"scene": "Golden Phoenix", "sentence": "Das Forum kennt ihn als Weco-Neuheit von 2019.", "supported": true, "why": null, "cost_usd": 0.000111124, "status": 200}
+{"scene": "Golden Phoenix", "sentence": "Verkauft wird er auch als Goldfinger.", "supported": true, "why": null, "cost_usd": 7.4816e-05, "status": 200}
+{"scene": "Golden Phoenix", "sentence": "Ein Phoenix, der aus der Asche steigt.", "supported": true, "why": null, "cost_usd": 5.852168e-05, "status": 200}
+{"scene": "Golden Phoenix", "sentence": "Nur eben seit 2019.", "supported": true, "why": null, "cost_usd": 8.78724e-05, "status": 200}
+{"scene": "Golden Phoenix", "sentence": "Der Karton druckt 40m Brenndauer.", "supported": true, "why": null, "cost_usd": 6.74928e-05, "status": 200}
+{"scene": "Golden Phoenix", "sentence": "Das sind rund 23,5 Stockwerke.", "supported": false, "why": "Stockwerk-Umrechnung steht nicht im Briefing.", "cost_usd": 0.000232311, "status": 200}
+{"scene": "Golden Phoenix", "sentence": "Wer hier wen umgelabelt hat, weiß ich nicht.", "supported": true, "why": null, "cost_usd": 0.0001015092, "status": 200}
+{"scene": "Golden Phoenix", "sentence": "Belegt ist das nicht.", "supported": true, "why": null, "cost_usd": 0.0001932192, "status": 200}
+{"scene": "Golden Phoenix", "sentence": "Jetzt einer, der ähnlich aussieht, aber andere Zahlen hat.", "supported": false, "why": "Similar-but-different-numbers is Power Circus detail, not Golden Phoenix.", "cost_usd": 0.0003803292, "status": 200}
+{"scene": "Power Circus gegen Weco Starboy", "sentence": "Power Circus sieht aus wie die Weco Starboy.", "supported": true, "why": null, "cost_usd": 7.71624e-05, "status": 200}
+{"scene": "Power Circus gegen Weco Starboy", "sentence": "Die Zahlen sagen etwas anderes.", "supported": true, "why": null, "cost_usd": 0.000142676, "status": 200}
+{"scene": "Power Circus gegen Weco Starboy", "sentence": "Die Starboy brennt 50 Sekunden und steigt 45 Meter.", "supported": true, "why": null, "cost_usd": 0.000135984, "status": 200}
+{"scene": "Power Circus gegen Weco Starboy", "sentence": "Also kürzer und niedriger.", "supported": true, "why": null, "cost_usd": 0.0001632492, "status": 200}
+{"scene": "Power Circus gegen Weco Starboy", "sentence": "Mit Crackling und Gold-Glitter.", "supported": true, "why": null, "cost_usd": 5.96274e-05, "status": 200}
+{"scene": "Power Circus gegen Weco Starboy", "sentence": "Mehr Show für weniger Sekunden.", "supported": true, "why": null, "cost_usd": 0.00022214, "status": 200}
+{"scene": "Power Circus gegen Weco Starboy", "sentence": "Eine bestätigte Umlabelung ist das nicht.", "supported": true, "why": null, "cost_usd": 0.000115712, "status": 200}
+{"scene": "Power Circus gegen Weco Starboy", "sentence": "Also kein Stempel umbenannt.", "supported": true, "why": null, "cost_usd": 0.000176748, "status": 200}
+{"scene": "Power Circus gegen Weco Starboy", "sentence": "Zähler: zwei umbenannt, einer ähnlich.", "supported": false, "why": "Drops 'sehr wahrscheinlich' for Colour Beast; calls two renamed.", "cost_usd": 0.0002138292, "status": 200}
+{"scene": "Power Circus gegen Weco Starboy", "sentence": "Merk dir, was du vergeben würdest, meine Freunde.", "supported": true, "why": null, "cost_usd": 7.0571e-05, "status": 200}
+{"scene": "Power Circus gegen Weco Starboy", "sentence": "Zwei Kandidaten haben noch keinen Stempel.", "supported": true, "why": null, "cost_usd": 0.0004556928, "status": 200}
+{"scene": "Plasma Pulse und Wonderland", "sentence": "Plasma Pulse ist eine Blitzstern-Batterie mit Crackling.", "supported": true, "why": null, "cost_usd": 6.3116e-05, "status": 200}
+{"scene": "Plasma Pulse und Wonderland", "sentence": "Auf dem Karton steht aber \"80m\".", "supported": true, "why": null, "cost_usd": 6.83424e-05, "status": 200}
+{"scene": "Plasma Pulse und Wonderland", "sentence": "Sekunden wären ehrlicher gewesen.", "supported": true, "why": null, "cost_usd": 7.64928e-05, "status": 200}
+{"scene": "Plasma Pulse und Wonderland", "sentence": "Die Optik erinnert an Pyromould.", "supported": true, "why": null, "cost_usd": 5.7648e-05, "status": 200}
+{"scene": "Plasma Pulse und Wonderland", "sentence": "Laut Forum ist sie trotzdem neu.", "supported": true, "why": null, "cost_usd": 0.000118093, "status": 200}
+{"scene": "Plasma Pulse und Wonderland", "sentence": "Laut Forum komplett neu.", "supported": true, "why": null, "cost_usd": 6.94692e-05, "status": 200}
+{"scene": "Plasma Pulse und Wonderland", "sentence": "Mehr kann ich gerade nicht beweisen.", "supported": true, "why": null, "cost_usd": 0.000115164, "status": 200}
+{"scene": "Plasma Pulse und Wonderland", "sentence": "Also bleiben beide ohne Stempel, bis der Funktionstest da ist.", "supported": true, "why": null, "cost_usd": 0.0020913, "status": 200}
+{"scene": "Plasma Pulse und Wonderland", "sentence": "Kurz noch der Rest der Vitrine, dann löse ich den Zähler auf.", "supported": true, "why": null, "cost_usd": 9.3881e-05, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Für die Klassiker fehlen mir Daten.", "supported": true, "why": null, "cost_usd": 0.000139106, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Das sind nur Forum-Stimmen, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.0002405592, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "In der Vitrine stehen Poison, Hyperion, Heavy Metal Reloaded, Hornito und die Schweizer Vulkane.", "supported": true, "why": null, "cost_usd": 0.000132716, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Poison ist wieder da, tiefe Zerlegung, rot-grünes Bukett.", "supported": true, "why": null, "cost_usd": 4.88592e-05, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Hyperion kaufen Forum-Nutzer wieder.", "supported": true, "why": null, "cost_usd": 8.1256e-05, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Heavy Metal Reloaded schreckt mit dem Preis ab.", "supported": true, "why": null, "cost_usd": 0.000120344, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Hornito gilt als schwächer als die frühere Pegasus.", "supported": true, "why": null, "cost_usd": 7.587552e-05, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Die Schweizer Vulkane holt man, wenn Lidl leer ist.", "supported": true, "why": null, "cost_usd": 0.000130372, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Das ist Zweite-Reihe-Charme.", "supported": true, "why": null, "cost_usd": 6.24492e-05, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Und die Raketensets?", "supported": true, "why": null, "cost_usd": 9.4004e-05, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Camelot sind jetzt zehn normale Raketen.", "supported": true, "why": null, "cost_usd": 6.66624e-05, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Früher war es das Goliath-Set, mit Doppel- und Dreischlagraketen.", "supported": true, "why": null, "cost_usd": 8.3996e-05, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Night Hawk hieß mal Lancelot.", "supported": true, "why": null, "cost_usd": 0.000105732, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Ivanhoe war das Tanga-Set.", "supported": true, "why": null, "cost_usd": 0.000102356, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Beide sind laut Forum schwächer geworden.", "supported": true, "why": null, "cost_usd": 0.000122726, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Neuer Name, weniger Rakete.", "supported": null, "why": null, "cost_usd": 0.000783666, "status": 200}
+{"scene": "Die Klassiker im Schnelldurchlauf", "sentence": "Und jetzt zurück zum Stempel von Power Circus.", "supported": true, "why": null, "cost_usd": 0.000160624, "status": 200}
+{"scene": "Auflösung und Kommentar-Frage", "sentence": "Zähler am Ende: zwei umbenannt, einer ähnlich, zwei offen.", "supported": false, "why": "Colour Beast nur sehr wahrscheinlich umbenannt; Golden Phoenix Richtung offen.", "cost_usd": 0.000382868, "status": 200}
+{"scene": "Auflösung und Kommentar-Frage", "sentence": "Colour Beast und Golden Phoenix sind laut Forum olle Weco-Kamellen im neuen Kleid.", "supported": false, "why": "Colour Beast ist laut Brief nur sehr wahrscheinlich Weco Prisma; Hedge fehlt.", "cost_usd": 0.0004688928, "status": 200}
+{"scene": "Auflösung und Kommentar-Frage", "sentence": "Plasma Pulse und Wonderland bleiben offen, bis ich sie gezündet habe.", "supported": true, "why": null, "cost_usd": 0.00121908, "status": 200}
+{"scene": "Auflösung und Kommentar-Frage", "sentence": "Und Power Circus?", "supported": true, "why": null, "cost_usd": 4.715368e-05, "status": 200}
+{"scene": "Auflösung und Kommentar-Frage", "sentence": "Die Batterie sieht aus wie die Weco Starboy.", "supported": true, "why": null, "cost_usd": 8.3716e-05, "status": 200}
+{"scene": "Auflösung und Kommentar-Frage", "sentence": "Eine bestätigte Umlabelung gibt es nicht.", "supported": true, "why": null, "cost_usd": 0.0001282974, "status": 200}
+{"scene": "Auflösung und Kommentar-Frage", "sentence": "Das ist also kein Stempel für mich, sondern für euch.", "supported": true, "why": null, "cost_usd": 0.0001489392, "status": 200}
+{"scene": "Auflösung und Kommentar-Frage", "sentence": "Meine Freunde, welchen Stempel kriegt Power Circus: neu, ähnlich oder umbenannt?", "supported": true, "why": null, "cost_usd": 0.000145468, "status": 200}
+{"scene": "Auflösung und Kommentar-Frage", "sentence": "Schreibt es in die Kommentare.", "supported": true, "why": null, "cost_usd": 5.5308e-05, "status": 200}
+{"scene": "Auflösung und Kommentar-Frage", "sentence": "Und bis dahin: abonnieren, liken und Schwarzpulver inhalieren.", "supported": true, "why": null, "cost_usd": 7.68528e-05, "status": 200}

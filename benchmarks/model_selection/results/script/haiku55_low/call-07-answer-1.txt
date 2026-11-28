@@ -1,0 +1,25 @@
+```json
+{
+ "scene_id": "S04",
+ "title": "Power Circus: Umlabelung prüfen",
+ "intent": "Beantwortet die Frage, ob Power Circus eine umgelabelte Weco Starboy ist, und setzt den Stempel auf offen.",
+ "function": "Vergleich der Vitrinendaten mit der Weco Starboy, Einordnung der Abweichung, Stempel offen. Löst die Schleife L2 auf.",
+ "graphics": "Stempel-Zähler: Power Circus auf offen. Etikett-Foto der Vitrine mit Daten-Overlay (Schuss, Kaliber, Effektmasse, Laufzeit, Höhe). Gegenüber ein Kartenausschnitt zur Weco Starboy mit abweichenden Werten, ohne Zahlen im Overlay, die nicht aus dem Briefing stammen. Ein Vergleichsbild mit Zuckerwürfeln.",
+ "spoken": [
+  "Power Circus sieht aus wie eine Weco Starboy, nur im Glitzerkleid.",
+  "[2 s Pause]",
+  "Die Frage war: Ist Power Circus eine umgelabelte Weco Starboy?",
+  "Die Vitrine sagt: {{fact:shots_power-circus}} Schuss, {{fact:kaliber_power-circus}} Kaliber, {{fact:effektmasse_power-circus}} Effektmasse.",
+  "Dazu {{fact:duration_power-circus}} Laufzeit und {{fact:height_power-circus}} Höhe.",
+  "Die Weco Starboy hat mehr Sekunden und mehr Meter.",
+  "Aber weniger Gramm. Das ist die Wendung.",
+  "Die Daten weichen ab. Das ist kein Beweis für eine Umlabelung.",
+  "Und auch kein Freispruch. Belegt ist nichts.",
+  "Pro Schuss sind das {{fact:mass_per_shot_power-circus}}.",
+  "Rund zwei Zuckerwürfel pro Schuss. Mehr Zauber steckt da nicht.",
+  "[MEME: skepsis | Etikett neben Zuckerwürfeln, Zuschauer sieht beides]",
+  "Der Stempel für Power Circus ist also: OFFEN.",
+  "Bei Golden Phoenix ist die Herkunft fast klar, meine Freunde. Nur die Richtung noch nicht."
+ ]
+}
+```

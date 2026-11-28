@@ -1,0 +1,22 @@
+{
+ "scene_id": "S05",
+ "title": "Power Circus gegen Weco Starboy",
+ "intent": "Klären, ob Power Circus eine bestätigte Umlabelung der Weco Starboy ist: ähnlich im Aussehen, aber abweichende Daten, also kein Beweis.",
+ "function": "Produkt-Check mit Datenvergleich und Urteil, Stempel auf dem Beweisblatt",
+ "graphics": "Beweisblatt: links Etikettendaten Power Circus (80 Schuss, 20 mm, 488 g, 40 s, 35 m), rechts Weco Starboy (464 g, 50 s, 45 m). Stempel: Unbestätigt. Stempelzähler zeigt drei.",
+ "spoken": [
+  "Power Circus sieht aus wie die Weco Starboy.",
+  "Das fällt sofort auf.",
+  "Aber sieht gleich aus, heißt noch lange nicht gleich.",
+  "Power Circus ist eine XXL-Gold-Glitter-Batterie mit Crackling.",
+  "{{fact:shots_power-circus}}, {{fact:kaliber_power-circus}}, {{fact:effektmasse_power-circus}} Effektmasse.",
+  "Das macht {{fact:mass_per_shot_power-circus}} pro Schuss, rund zwei Zuckerwürfel.",
+  "Die Starboy kommt auf 464 Gramm, 50 Sekunden und 45 Meter.",
+  "Power Circus schafft {{fact:duration_power-circus}} und {{fact:height_power-circus}}.",
+  "[trocken]",
+  "Selbe Optik, andere Zahlen. Ein sehr verdächtiger Zwilling.",
+  "[MEME: skepsis | Zwei fast gleiche Batterien nebeneinander]",
+  "Beweis für einen Klon ist das aber nicht.",
+  "Mein Urteil: unbestätigt."
+ ]
+}

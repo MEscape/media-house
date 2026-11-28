@@ -1,0 +1,79 @@
+{"scene": "Einstieg", "sentence": "Auf dem Plasma Pulse steht „80m“ – aber ist das Zeit oder Höhe?", "supported": true, "why": null, "cost_usd": 0.00021431, "status": 200}
+{"scene": "Einstieg", "sentence": "Preise und Verfügbarkeit bleiben offen.", "supported": true, "why": null, "cost_usd": 0.00017881, "status": 200}
+{"scene": "Einstieg", "sentence": "Bleib kurz, ich prüfe die Quelle.", "supported": true, "why": null, "cost_usd": 0.00012101, "status": 200}
+{"scene": "Was sagt die Quelle wirklich?", "sentence": "Bei Golden Phoenix widersprechen sich sogar Karton und Produktangabe.", "supported": true, "why": null, "cost_usd": 0.00023381, "status": 200}
+{"scene": "Was sagt die Quelle wirklich?", "sentence": "Und Wonderland gilt im Forum als komplett neu.", "supported": true, "why": null, "cost_usd": 0.00012331, "status": 200}
+{"scene": "Was sagt die Quelle wirklich?", "sentence": "Ungeprüft bleibt es trotzdem.", "supported": true, "why": null, "cost_usd": 0.00020541, "status": 200}
+{"scene": "Was sagt die Quelle wirklich?", "sentence": "Was ist also belegt?", "supported": true, "why": null, "cost_usd": 0.00013771, "status": 200}
+{"scene": "Was sagt die Quelle wirklich?", "sentence": "Wonderland: Neu laut Forum, aber noch ohne unabhängigen Vergleich.", "supported": true, "why": null, "cost_usd": 0.00024181, "status": 200}
+{"scene": "Was sagt die Quelle wirklich?", "sentence": "Power Circus sieht aus wie Weco Starboy, doch die Daten weichen ab.", "supported": true, "why": null, "cost_usd": 0.00019211, "status": 200}
+{"scene": "Was sagt die Quelle wirklich?", "sentence": "Eine bestätigte Umlabelung gibt es nicht.", "supported": true, "why": null, "cost_usd": 0.00014341, "status": 200}
+{"scene": "Was sagt die Quelle wirklich?", "sentence": "Golden Phoenix ist laut Quelle kein neues Produkt.", "supported": true, "why": null, "cost_usd": 0.00019021, "status": 200}
+{"scene": "Was sagt die Quelle wirklich?", "sentence": "Colour Beast ist sehr wahrscheinlich Weco Prisma; Text und Maße passen.", "supported": true, "why": null, "cost_usd": 0.00017111, "status": 200}
+{"scene": "Was sagt die Quelle wirklich?", "sentence": "Der Prüfstand trennt Belege von Vermutungen.", "supported": true, "why": null, "cost_usd": 0.00015631, "status": 200}
+{"scene": "Was sagt die Quelle wirklich?", "sentence": "Jetzt wird der eine Artikel konkret.", "supported": true, "why": null, "cost_usd": 0.00012201, "status": 200}
+{"scene": "Schuss und Kaliber", "sentence": "Das ist einiges für eine kleine Batterie.", "supported": true, "why": null, "cost_usd": 0.00020581, "status": 200}
+{"scene": "Schuss und Kaliber", "sentence": "Doch hier zählt erst mal die Herkunft.", "supported": true, "why": null, "cost_usd": 0.00014521, "status": 200}
+{"scene": "Schuss und Kaliber", "sentence": "Das Forum führt Wonderland als komplett neu.", "supported": true, "why": null, "cost_usd": 0.00014831, "status": 200}
+{"scene": "Schuss und Kaliber", "sentence": "Das ist eine Forumsangabe, kein unabhängiger Beweis.", "supported": true, "why": null, "cost_usd": 0.00018561, "status": 200}
+{"scene": "Schuss und Kaliber", "sentence": "Darum bleibt der Prüfstatus: neu laut Forum.", "supported": true, "why": null, "cost_usd": 0.00023361, "status": 200}
+{"scene": "Schuss und Kaliber", "sentence": "Preis und Verfügbarkeit sind hier noch offen.", "supported": true, "why": null, "cost_usd": 0.00017861, "status": 200}
+{"scene": "Schuss und Kaliber", "sentence": "Und genau da wird der Vergleich spannend.", "supported": true, "why": null, "cost_usd": 0.00012141, "status": 200}
+{"scene": "Schuss und Kaliber", "sentence": "Denn bei einem anderen Artikel passen die Zahlen nicht zusammen.", "supported": true, "why": null, "cost_usd": 0.00025271, "status": 200}
+{"scene": "Schuss und Kaliber", "sentence": "Was Wonderland selbst angeht: Werte stehen da, Wirkung bleibt ungeprüft.", "supported": true, "why": null, "cost_usd": 0.00022231, "status": 200}
+{"scene": "Zahlenvergleich", "sentence": "Power Circus: zwanzig Millimeter, etwa so groß wie eine Zehn-Cent-Münze.", "supported": false, "why": "Coin-size comparison is an added factual claim; brief only gives 20 mm.", "cost_usd": 0.00026701, "status": 200}
+{"scene": "Zahlenvergleich", "sentence": "Achtzig Schuss, vierhundertachtundachtzig Gramm und ungefähr vierzig Sekunden.", "supported": true, "why": null, "cost_usd": 0.00022511, "status": 200}
+{"scene": "Zahlenvergleich", "sentence": "Die angegebene Höhe: fünfunddreißig Meter.", "supported": true, "why": null, "cost_usd": 0.00020741, "status": 200}
+{"scene": "Zahlenvergleich", "sentence": "Das klingt nach vielen Zahlen für einen Karton.", "supported": true, "why": null, "cost_usd": 0.00012191, "status": 200}
+{"scene": "Zahlenvergleich", "sentence": "Aber die Daten weichen von der ähnlichen Starboy ab.", "supported": true, "why": null, "cost_usd": 0.00022961, "status": 200}
+{"scene": "Zahlenvergleich", "sentence": "Eine bestätigte Umlabelung ist das nicht.", "supported": true, "why": null, "cost_usd": 0.00015451, "status": 200}
+{"scene": "Zahlenvergleich", "sentence": "Golden Phoenix: dreißig Millimeter, etwa so groß wie eine Zwei-Euro-Münze.", "supported": false, "why": "Brief gives 30 mm caliber only; the two-euro coin comparison is an added, inaccurate claim.", "cost_usd": 0.00024671, "status": 200}
+{"scene": "Zahlenvergleich", "sentence": "Einundzwanzig Schuss, ungefähr vierzig Sekunden und siebzig Meter Höhe.", "supported": true, "why": null, "cost_usd": 0.00019961, "status": 200}
+{"scene": "Zahlenvergleich", "sentence": "Siebzig Meter sind rund dreiundzwanzig Komma fünf Stockwerke.", "supported": false, "why": "Stockwerk-Umrechnung mit unbelegter Stockhöhe; Brief nennt keine solche Angabe.", "cost_usd": 0.00037281, "status": 200}
+{"scene": "Zahlenvergleich", "sentence": "Und da steckt der Widerspruch: Auf dem Karton stehen vierzig Meter Brenndauer.", "supported": true, "why": null, "cost_usd": 0.00030621, "status": 200}
+{"scene": "Zahlenvergleich", "sentence": "Die Länge ist also nicht die Höhe.", "supported": true, "why": null, "cost_usd": 0.00026451, "status": 200}
+{"scene": "Zahlenvergleich", "sentence": "Jetzt zum echten Umbenennungsfall.", "supported": true, "why": null, "cost_usd": 0.00012101, "status": 200}
+{"scene": "Herkunft prüfen", "sentence": "Golden Phoenix sieht neu aus, hat aber schon eine Vorgeschichte.", "supported": true, "why": null, "cost_usd": 0.00019731, "status": 200}
+{"scene": "Herkunft prüfen", "sentence": "Ist das also ein umbenanntes Produkt?", "supported": true, "why": null, "cost_usd": 0.00014501, "status": 200}
+{"scene": "Herkunft prüfen", "sentence": "Die Brenndauer klingt dabei fast wie eine Höhenangabe.", "supported": true, "why": null, "cost_usd": 0.00023591, "status": 200}
+{"scene": "Herkunft prüfen", "sentence": "Jetzt prüfen wir, wie weit Umlabeln gehen kann.", "supported": true, "why": null, "cost_usd": 0.00015151, "status": 200}
+{"scene": "Power Circus prüfen", "sentence": "Power Circus sieht Weco Starboy ähnlich, doch die Daten weichen ab.", "supported": true, "why": null, "cost_usd": 0.00017531, "status": 200}
+{"scene": "Power Circus prüfen", "sentence": "Ist Power Circus also wirklich Starboy?", "supported": true, "why": null, "cost_usd": 0.00015051, "status": 200}
+{"scene": "Power Circus prüfen", "sentence": "Der Vergleich belegt keine Umlabelung.", "supported": true, "why": null, "cost_usd": 0.00016861, "status": 200}
+{"scene": "Power Circus prüfen", "sentence": "Der Status bleibt: Ähnlichkeit.", "supported": true, "why": null, "cost_usd": 0.00019421, "status": 200}
+{"scene": "Power Circus prüfen", "sentence": "Night Hawk hieß früher Lancelot, davor Indianapolis.", "supported": true, "why": null, "cost_usd": 0.00015641, "status": 200}
+{"scene": "Power Circus prüfen", "sentence": "Laut Forum ist Night Hawk schwächer geworden.", "supported": true, "why": null, "cost_usd": 0.00012221, "status": 200}
+{"scene": "Power Circus prüfen", "sentence": "Ivanhoe war früher das Tanga-Set.", "supported": true, "why": null, "cost_usd": 0.00015901, "status": 200}
+{"scene": "Power Circus prüfen", "sentence": "Auch Ivanhoe sei laut Forum schwächer geworden.", "supported": true, "why": null, "cost_usd": 0.00017631, "status": 200}
+{"scene": "Power Circus prüfen", "sentence": "Jetzt zum Prüfstand.", "supported": true, "why": null, "cost_usd": 0.00012131, "status": 200}
+{"scene": "Offener Artikel", "sentence": "Welcher Artikel bleibt offen?", "supported": true, "why": null, "cost_usd": 0.00011881, "status": 200}
+{"scene": "Offener Artikel", "sentence": "Beim Colour Beast gibt es eine deutliche Spur.", "supported": false, "why": "Brief hedges Colour Beast as 'sehr wahrscheinlich' Weco Prisma; sentence drops that hedge", "cost_usd": 0.00025251, "status": 200}
+{"scene": "Offener Artikel", "sentence": "Der Status lautet: Ähnlichkeit, kein Beweis.", "supported": true, "why": null, "cost_usd": 0.00028071, "status": 200}
+{"scene": "Offener Artikel", "sentence": "Preis und Verfügbarkeit bleiben offen.", "supported": true, "why": null, "cost_usd": 0.00016621, "status": 200}
+{"scene": "Offener Artikel", "sentence": "Zum Abschluss bleibt noch der Plasma Pulse-Aufdruck.", "supported": true, "why": null, "cost_usd": 0.00020981, "status": 200}
+{"scene": "Der Aufdruck", "sentence": "Was bedeutet 80m wirklich?", "supported": true, "why": null, "cost_usd": 0.00014291, "status": 200}
+{"scene": "Der Aufdruck", "sentence": "Beim Plasma Pulse ist das der Karton-Aufdruck.", "supported": true, "why": null, "cost_usd": 0.00016441, "status": 200}
+{"scene": "Der Aufdruck", "sentence": "Das ist keine Brenndauer.", "supported": true, "why": null, "cost_usd": 0.00031371, "status": 200}
+{"scene": "Der Aufdruck", "sentence": "Klingt erst mal beruhigend.", "supported": true, "why": null, "cost_usd": 0.00014601, "status": 200}
+{"scene": "Der Aufdruck", "sentence": "Die angegebenen 80 Sekunden sind davon getrennt und ungeprüft.", "supported": true, "why": null, "cost_usd": 0.00028231, "status": 200}
+{"scene": "Der Aufdruck", "sentence": "Auch die 25 Meter Höhe sind noch nicht bestätigt.", "supported": true, "why": null, "cost_usd": 0.00022411, "status": 200}
+{"scene": "Der Aufdruck", "sentence": "Der Prüfstatus bleibt: Neu laut Forum.", "supported": true, "why": null, "cost_usd": 0.00016131, "status": 200}
+{"scene": "Der Aufdruck", "sentence": "Der Aufdruck belegt weder Brenndauer noch Höhe.", "supported": true, "why": null, "cost_usd": 0.00028271, "status": 200}
+{"scene": "Der Aufdruck", "sentence": "Preise bleiben offen, bis der ALDI-Süd-Prospekt geprüft ist.", "supported": true, "why": null, "cost_usd": 0.00016081, "status": 200}
+{"scene": "Der Aufdruck", "sentence": "Jetzt kommt das Fazit mit allen Status.", "supported": true, "why": null, "cost_usd": 0.00014671, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Zur Frage vom Einstieg: Bist du raus?", "supported": true, "why": null, "cost_usd": 0.00011951, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Nein, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.00012051, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Die fünf Prüfstände bleiben bei Neu laut Forum, Ähnlichkeit oder Herkunft offen.", "supported": false, "why": "Colour Beast is 'sehr wahrscheinlich' Weco Prisma; saying all five stay open drops that hedge.", "cost_usd": 0.00042241, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Ein Status ändert sich nur mit Beleg.", "supported": true, "why": null, "cost_usd": 0.00012371, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Poison ist eine wiederkehrende Zerleger-Batterie mit tiefen Zerlegern.", "supported": true, "why": null, "cost_usd": 0.00020591, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Hyperion steht in der Vitrine; ein Forumsnutzer würde sie wieder kaufen.", "supported": true, "why": null, "cost_usd": 0.00012231, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Heavy Metal Reloaded steht bei Süd in der Vitrine.", "supported": true, "why": null, "cost_usd": 0.00016651, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Der Preis schreckt Nutzer ab; bei Nord sei sie gestrichen.", "supported": true, "why": null, "cost_usd": 0.00026721, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Hornito ist eine Fontänen-Batterie, die Nutzer schwächer als Pegasus finden.", "supported": true, "why": null, "cost_usd": 0.00018281, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Schweizer Vulkane bleiben bei den genauen Namen offen.", "supported": true, "why": null, "cost_usd": 0.00017031, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Camelot enthält jetzt zehn normale Raketen.", "supported": true, "why": null, "cost_usd": 0.00017641, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Früher war es das Goliath-Set mit Doppel- und Dreischlagraketen.", "supported": true, "why": null, "cost_usd": 0.00017051, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Die Preise bleiben offen, bis der ALDI-Süd-Prospekt geprüft ist.", "supported": true, "why": null, "cost_usd": 0.00012231, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Neu laut Forum ist kein Beleg für eine echte Neuheit.", "supported": true, "why": null, "cost_usd": 0.00020411, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Was würdest du davon kaufen, meine Freunde?", "supported": true, "why": null, "cost_usd": 0.00012201, "status": 200}
+{"scene": "Fazit und Frage", "sentence": "Abonnieren, liken und Schwarzpulver inhalieren.", "supported": true, "why": null, "cost_usd": 0.00020221, "status": 200}

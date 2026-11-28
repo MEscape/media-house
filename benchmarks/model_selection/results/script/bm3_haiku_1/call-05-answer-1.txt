@@ -1,0 +1,22 @@
+```json
+{
+ "scene_id": "S01",
+ "title": "Ist Plasma Pulse neu?",
+ "intent": "Die Frage beantworten, ob Plasma Pulse wirklich neu ist. Die Antwort bleibt offen, es gibt nur einen Hinweis.",
+ "function": "Hook: Die größte Neuigkeit des Prospekts nennen, eine offene Frage stellen und zeigen, warum sie sich nicht sofort beantworten lässt. Danach zur Vitrine und zu den Prüfregeln überleiten.",
+ "graphics": "Kartonausschnitt von Plasma Pulse mit der Längenangabe in Metern einblenden, daneben die Stelle, an der Sekunden stehen müssten. Stempel NEU (noch nicht belegt) einblenden. Kein weiteres Overlay in dieser Szene.",
+ "spoken": [
+  "Die größte Neuigkeit im Prospekt: Plasma Pulse soll neu sein.",
+  "Ist Plasma Pulse wirklich neu, oder steht nur neu auf dem Karton?",
+  "Der Karton gibt eine Länge in Metern an, wo Sekunden stehen müssten.",
+  "Metern statt Sekunden. Das fällt auf, meine Freunde.",
+  "Laut Forum sieht die Optik nach Pyromould aus.",
+  "Ein Hinweis, kein Beweis.",
+  "Ich sage erst mal: Das ist nicht belegt.",
+  "Wie soll man das prüfen, bevor man an der Kasse steht?",
+  "Die Regeln kommen gleich, und die Vitrine ist der Ausgangspunkt.",
+  "Neu steht drauf. Belegt ist es nicht.",
+  "[MEME: ungläubig | Kartonausschnitt mit Metern, dann Fragezeichen]"
+ ]
+}
+```

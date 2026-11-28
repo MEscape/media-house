@@ -1,0 +1,68 @@
+[
+  {
+    "concept_id": "llm-1",
+    "logline": "Ein Herkunfts-Check für die fünf Artikel, die ALDI Süd in der Vitrine als Neuheiten zeigt. Wir trennen echte Neuheiten von ähnlichen Produkten und offenen Verdachtsfällen.",
+    "hook": "Auf dem Karton von Plasma Pulse steht „80m“ – aber ist damit wirklich eine Länge gemeint?",
+    "red_thread": "Jeder Artikel bekommt einen Prüfstatus: bestätigt neu, ähnelt einem älteren Produkt oder Herkunft noch offen. Der Status ändert sich nur, wenn ein Beleg dazukommt. So bleibt die Frage bei Golden Phoenix bis zur zweiten Hälfte offen.",
+    "retention": [
+      "Die Zuschauer verfolgen eine Prüfleiter: Plasma Pulse, Wonderland, Power Circus, Golden Phoenix und Colour Beast bekommen nacheinander ihren Status.",
+      "Eine Neugier-Lücke bleibt bis zum Golden-Phoenix-Abschnitt offen: Was lässt sich über die Verbindung zu Weco und Goldfinger belegen – und was nicht?",
+      "Zwischenstände halten Verdacht und Bestätigung auseinander. Power Circus sieht Weco Starboy ähnlich, aber eine Umlabelung ist nicht bestätigt."
+    ],
+    "callback": "Am Ende greifen wir den „80m“-Aufdruck von Plasma Pulse wieder auf und ordnen ihn als Verpackungsangabe ein, nicht als bestätigten Funktionstest.",
+    "why_you": "MEsc spricht Feuerwerksfans und Silvester-Käufer direkt an. Der nüchterne Herkunfts-Check passt zum Wunsch nach Vergleich und klarem Urteil, ohne aus einer Ähnlichkeit vorschnell eine Tatsache zu machen. Die Quelle ist die ALDI-Süd-Vitrine, gesehen am zehnten November; sie ist ein jährlicher Termin und kein Leak. Preise fehlen und bleiben offen, bis der Prospekt geprüft ist.",
+    "evidence": [
+      "rule:seed.voice.spoken_short",
+      "rule:seed.never.unsupported_superlatives"
+    ],
+    "titles": [
+      "ALDI Süd: Neu oder nur umbenannt?",
+      "Plasma Pulse, Golden Phoenix und der Neuheiten-Check",
+      "Was steckt hinter den ALDI-Neuheiten?"
+    ]
+  },
+  {
+    "concept_id": "llm-2",
+    "logline": "Ein Etiketten-Check, der Verpackungsangaben von bestätigten Eigenschaften trennt. Im Mittelpunkt stehen die widersprüchlichen Aufdrucke bei Plasma Pulse und Golden Phoenix.",
+    "hook": "Bei Plasma Pulse steht „80m“ auf dem Karton, obwohl die Angabe als Brenndauer gemeint sein könnte.",
+    "red_thread": "Jeder Prüfpunkt ist eine Angabe auf der Verpackung: Was steht dort, was lässt sich aus der Vitrine ablesen und was muss am Prospekt oder an der Ware geprüft werden? Ein Funktionstest kommt erst infrage, wenn die Artikel am Verkaufstag gekauft und sicher getestet werden können.",
+    "retention": [
+      "Die Zuschauer bekommen pro Artikel einen neuen Prüfstand: Aufdruck, Vitrinenangabe oder noch offen.",
+      "Die Auflösung zu Golden Phoenix kommt erst später: Der Karton druckt „40m Brenndauer“, während die tatsächliche Laufzeit ungeprüft bleibt.",
+      "Wonderland und Power Circus erweitern den Check um Daten, die aus der Verpackung ausgelesen wurden. Sie bleiben ausdrücklich ungeprüft, bis Ware oder Prospekt gegengeprüft sind."
+    ],
+    "callback": "Zum Schluss kehren wir zu Plasma Pulse zurück und nennen klar, welche Frage nur ein sicherer Funktionstest beantworten kann.",
+    "why_you": "Das Konzept gibt den Zuschauern den gewünschten Wirkungsbeweis nicht vor, sondern macht die Grenze zwischen Kartonangabe und getestetem Effekt sichtbar. Es passt zu MEscs direkter Ansprache und bleibt ehrlich, solange Preise, NEM oder weitere Angaben offen sind. Ein Test ist nur möglich, wenn die Artikel am Verkaufstag gekauft werden und Abstandsregeln eingehalten werden.",
+    "evidence": [
+      "rule:seed.hook.first_five_seconds",
+      "rule:seed.voice.spoken_short"
+    ],
+    "titles": [
+      "Der Etiketten-Check: Plasma Pulse und Golden Phoenix",
+      "Was steht wirklich auf den ALDI-Feuerwerkskartons?",
+      "ALDI Feuerwerk: Aufdruck gegen geprüfte Angaben"
+    ]
+  },
+  {
+    "concept_id": "llm-3",
+    "logline": "Eine Bestandsaufnahme der Raketen in der ALDI-Süd-Vitrine. Das Video zeigt, was zu Camelot, Night Hawk und Ivanhoe bekannt ist – und trennt Forumseinschätzungen von gesicherten Informationen.",
+    "hook": "In der ALDI-Süd-Vitrine stehen Camelot, Night Hawk und Ivanhoe – doch was wissen wir über diese Raketensets wirklich?",
+    "red_thread": "Eine offene-Fragen-Leiter führt durch das Video: Was zeigt die Süd-Vitrine, was stammt nur aus dem Forum und was bleibt bis zum Nord-Prospekt ungeklärt? Bei jedem Schritt wächst die Bestandsaufnahme, ohne aus Vermutungen einen Grund für die Sortimentlage zu machen.",
+    "retention": [
+      "Ein Fortschrittszähler hält fest, welche Aussagen direkt auf der Süd-Vitrine beruhen und welche nur Forumseinschätzungen sind.",
+      "Die Nord-Frage bleibt als Neugier-Lücke bestehen: Der Nord-Inhalt ist offen und wird erst eingeordnet, wenn der Prospekt vorliegt.",
+      "Der Rückblick auf Camelot, Night Hawk und Ivanhoe unterscheidet die beschriebenen früheren Namen von den nicht belegten Ursachen für die aktuelle Auswahl."
+    ],
+    "callback": "Am Ende kommen wir zur Eingangsfrage zurück: Was lässt sich über die Raketen tatsächlich sagen, und was muss bis zum Nord-Prospekt offenbleiben?",
+    "why_you": "Feuerwerksfans und Käufer bekommen eine klare Bestandsaufnahme, ohne eine Ursache für die Auswahl zu behaupten. Die Süd-Vitrine ist seit dem zehnten November bekannt; sie ist ein jährlicher Termin und kein Leak. ALDI Nord ist derzeit offen. Auch Preise fehlen, deshalb gibt es keine aktuellen Preisversprechen.",
+    "evidence": [
+      "video:9etWVDZnyOs",
+      "rule:seed.never.unsupported_superlatives"
+    ],
+    "titles": [
+      "ALDI-Raketen: Was zeigen Camelot, Night Hawk und Ivanhoe?",
+      "Die Raketen in der ALDI-Süd-Vitrine im Faktencheck",
+      "ALDI Nord noch offen: Was wissen wir über die Raketen?"
+    ]
+  }
+]

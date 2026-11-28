@@ -1,0 +1,12 @@
+{
+ "scene_id": "S11",
+ "title": "Verabschiedung",
+ "intent": "Den Kanal mit der Catchphrase verabschieden, bevor der Endscreen läuft.",
+ "function": "Outro: Catchphrase des Kanals, danach Endscreen.",
+ "graphics": "Catchphrase als Texteinblendung, danach Endscreen mit Abo-Button und Verweis auf weitere Videos.",
+ "spoken": [
+  "Das war's für heute, meine Freunde.",
+  "Der Karton mit dem „80m“ bleibt in Erinnerung.",
+  "Und jetzt: abonnieren, liken und Schwarzpulver inhalieren."
+ ]
+}

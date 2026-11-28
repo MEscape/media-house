@@ -1,0 +1,23 @@
+{
+ "scene_id": "S04",
+ "title": "Golden Phoenix und Colour Beast im Vergleich",
+ "intent": "Beantwortet: Ist Golden Phoenix die gleiche Batterie wie Goldfinger? Zeigt, dass Golden Phoenix laut Karton eine Weco-Neuheit von 2019 ist und Colour Beast sehr wahrscheinlich die Weco Prisma von 2015.",
+ "function": "comparison",
+ "graphics": "Zwei Karten nebeneinander: links Golden Phoenix mit 21 Schuss, 30 mm Kaliber, ca. 40 s, 70 m Höhe; rechts Colour Beast mit ca. 80 s, 4 m Höhe. Darunter Ampel-Zähler 4/5 mit Gefühl stolz.",
+ "spoken": [
+  "Golden Phoenix. Das ist der Artikel, der sich mit Goldfinger verkleidet.",
+  "Der Karton sagt: vierzig Meter Brenndauer. Aber der Effekt ist ein ganz anderer Kopf.",
+  "Ich hab nachgeschaut. Das Ding ist eine Weco-Neuheit von 2019.",
+  "Golden Phoenix hat 21 Schuss, Kaliber 30 mm, ca. 40 Sekunden.",
+  "Und die Höhe: {{fact:height_golden-phoenix}}. Das sind rund 23,5 Stockwerke.",
+  "Also: gleiche Familie, gleicher Trick, neuer Name.",
+  "[2 s Pause]",
+  "Zurück zur Frage: Ist Golden Phoenix die gleiche Batterie wie Goldfinger? Ja, sehr wahrscheinlich.",
+  "Jetzt zu Colour Beast. Das ist die Fontänen-Kombination.",
+  "Ungefähr achtzig Sekunden Laufzeit, vier Meter Höhe, etwa so groß wie ein Lkw.",
+  "Der Text und die Maße passen zur Weco Prisma von 2015.",
+  "Sehr wahrscheinlich also alter Bekannter. Nicht bewiesen, aber ziemlich klar.",
+  "[MEME: stolz | Ich zeige stolz auf den Vergleich, das Ergebnis ist klar]",
+  "Golden Phoenix ist damit ziemlich klar ein alter Bekannter, und Plasma Pulse bleibt die große Frage."
+ ]
+}

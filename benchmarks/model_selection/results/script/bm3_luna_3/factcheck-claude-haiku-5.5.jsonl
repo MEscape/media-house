@@ -1,0 +1,73 @@
+{"scene": "Einstieg", "sentence": "Ist das eine Länge oder nur ein Aufdruck?", "supported": true, "why": null, "cost_usd": 0.00016611, "status": 200}
+{"scene": "Einstieg", "sentence": "Als neu gilt Plasma Pulse im Forum.", "supported": true, "why": null, "cost_usd": 0.00014821, "status": 200}
+{"scene": "Einstieg", "sentence": "Ein Funktionstest bestätigt die „80m“ bislang nicht.", "supported": true, "why": null, "cost_usd": 0.00023921, "status": 200}
+{"scene": "Einstieg", "sentence": "Die Herkunft bleibt also offen.", "supported": true, "why": null, "cost_usd": 0.00027021, "status": 200}
+{"scene": "Prüfregeln und Vitrinen-Grenzen", "sentence": "Die ALDI-Süd-Vitrine 2026/27 zeigt seit dem 10.11.2026 fünf neue Artikel.", "supported": false, "why": "Calls all five 'neue Artikel', dropping the brief's hedge that several are likely relabeled old products.", "cost_usd": 0.00030941, "status": 200}
+{"scene": "Prüfregeln und Vitrinen-Grenzen", "sentence": "Alle Preise und offene Daten fehlen in der Ausstellung.", "supported": true, "why": null, "cost_usd": 0.00023781, "status": 200}
+{"scene": "Prüfregeln und Vitrinen-Grenzen", "sentence": "Ein Prüfstatus ändert sich nur mit harten Belegen.", "supported": true, "why": null, "cost_usd": 0.00020261, "status": 200}
+{"scene": "Prüfregeln und Vitrinen-Grenzen", "sentence": "Das ist das Gesetz der Vitrine.", "supported": true, "why": null, "cost_usd": 0.00020381, "status": 200}
+{"scene": "Prüfregeln und Vitrinen-Grenzen", "sentence": "Welche Produkte bleiben trotz ähnlicher Optik ohne bestätigte Umlabelung?", "supported": true, "why": null, "cost_usd": 0.00014751, "status": 200}
+{"scene": "Prüfregeln und Vitrinen-Grenzen", "sentence": "Mit der Skala steht fest, was Plasma Pulse schon verrät – und was nicht.", "supported": true, "why": null, "cost_usd": 0.00033261, "status": 200}
+{"scene": "Plasma Pulse", "sentence": "Auf Plasma Pulse steht „80m“ – ist das wirklich eine Höhenangabe?", "supported": true, "why": null, "cost_usd": 0.00019901, "status": 200}
+{"scene": "Plasma Pulse", "sentence": "Nein: Der Kartonaufdruck ist kein bestätigter Funktionstest.", "supported": true, "why": null, "cost_usd": 0.00023301, "status": 200}
+{"scene": "Plasma Pulse", "sentence": "Die NEM bleibt offen.", "supported": true, "why": null, "cost_usd": 0.00015661, "status": 200}
+{"scene": "Plasma Pulse", "sentence": "Neu ist Plasma Pulse laut Forum.", "supported": true, "why": null, "cost_usd": 0.00012041, "status": 200}
+{"scene": "Plasma Pulse", "sentence": "Die Optik erinnert an Pyromould, doch ein Funktionstest fehlt.", "supported": true, "why": null, "cost_usd": 0.00018131, "status": 200}
+{"scene": "Plasma Pulse", "sentence": "Damit bleibt der Herkunftsstempel offen.", "supported": true, "why": null, "cost_usd": 0.00017391, "status": 200}
+{"scene": "Plasma Pulse", "sentence": "Der nächste Artikel hat ebenfalls einen Neuheitsanspruch, aber andere belegte Eckdaten.", "supported": false, "why": "Calls the data 'belegt', but the brief says it is unverified and contradictory.", "cost_usd": 0.00036821, "status": 200}
+{"scene": "Wonderland", "sentence": "Wonderland bringt laut Angaben rund vierzig Meter Höhe mit – doch neu ist damit noch nichts bewiesen.", "supported": true, "why": null, "cost_usd": 0.00021151, "status": 200}
+{"scene": "Wonderland", "sentence": "Die Batterie ist als Feuertopf-Glitter-Batterie beschrieben.", "supported": true, "why": null, "cost_usd": 0.00012501, "status": 200}
+{"scene": "Wonderland", "sentence": "Das Forum nennt Wonderland komplett neu.", "supported": true, "why": null, "cost_usd": 0.00012421, "status": 200}
+{"scene": "Wonderland", "sentence": "Ohne Funktionstest bleibt das aber ein Kandidat, keine Bestätigung.", "supported": true, "why": null, "cost_usd": 0.00017581, "status": 200}
+{"scene": "Wonderland", "sentence": "Reicht dir dieser Neuheitsanspruch schon?", "supported": true, "why": null, "cost_usd": 0.00014911, "status": 200}
+{"scene": "Wonderland", "sentence": "Bei Power Circus liefert der Vergleich mit einem älteren Produkt einen konkreten Prüfstein.", "supported": true, "why": null, "cost_usd": 0.00027931, "status": 200}
+{"scene": "Vergleich", "sentence": "Power Circus wirft Gold-Glitter und Crackling, aber die Daten weichen ab.", "supported": true, "why": null, "cost_usd": 0.00019251, "status": 200}
+{"scene": "Vergleich", "sentence": "Die Frage war: Belegt die Ähnlichkeit zu Weco Starboy eine Umlabelung?", "supported": true, "why": null, "cost_usd": 0.00016131, "status": 200}
+{"scene": "Vergleich", "sentence": "Ähnlich, aber nicht bestätigt.", "supported": true, "why": null, "cost_usd": 0.00019201, "status": 200}
+{"scene": "Vergleich", "sentence": "Power Circus bleibt bei Herkunft noch offen.", "supported": true, "why": null, "cost_usd": 0.00015591, "status": 200}
+{"scene": "Vergleich", "sentence": "Die übrigen acht Artikel bekommen jetzt einen schnellen Zwischenstand.", "supported": false, "why": "Brief has five Neuheiten; after Power Circus, four remain, not eight.", "cost_usd": 0.00041751, "status": 200}
+{"scene": "Bekannte Sortimentseinträge im Schnelllauf", "sentence": "Was zeigen die Raketen- und Vulkaneinträge über Rückkehr und Veränderung?", "supported": true, "why": null, "cost_usd": 0.00016091, "status": 200}
+{"scene": "Bekannte Sortimentseinträge im Schnelllauf", "sentence": "Poison kehrt zurück ins Sortiment.", "supported": true, "why": null, "cost_usd": 0.00012411, "status": 200}
+{"scene": "Bekannte Sortimentseinträge im Schnelllauf", "sentence": "Sie bringt wie im Vorjahr 16 Schuss mit.", "supported": false, "why": "Brief gives 16 Schuss only for 2025/26; 2026/27 count is open.", "cost_usd": 0.00028201, "status": 200}
+{"scene": "Bekannte Sortimentseinträge im Schnelllauf", "sentence": "Der Preis lag damals bei circa 3,99 Euro.", "supported": true, "why": null, "cost_usd": 0.00028541, "status": 200}
+{"scene": "Bekannte Sortimentseinträge im Schnelllauf", "sentence": "Hyperion steht ebenfalls bereit.", "supported": true, "why": null, "cost_usd": 0.00017211, "status": 200}
+{"scene": "Bekannte Sortimentseinträge im Schnelllauf", "sentence": "Nutzer würden sie sofort wieder einpacken.", "supported": false, "why": "Brief has one forum user; sentence generalizes to 'Nutzer' and adds 'sofort'.", "cost_usd": 0.00028291, "status": 200}
+{"scene": "Bekannte Sortimentseinträge im Schnelllauf", "sentence": "Heavy Metal Reloaded liegt bei Süd in der Auslage.", "supported": true, "why": null, "cost_usd": 0.00018041, "status": 200}
+{"scene": "Bekannte Sortimentseinträge im Schnelllauf", "sentence": "Bei Nord fehlt sie komplett.", "supported": false, "why": "Brief says Nord dropped it only 'laut Forum'; sentence states it as fact.", "cost_usd": 0.00031751, "status": 200}
+{"scene": "Bekannte Sortimentseinträge im Schnelllauf", "sentence": "Hornito wirkt laut Foren schwächer als die alte Pegasus.", "supported": true, "why": null, "cost_usd": 0.00017351, "status": 200}
+{"scene": "Bekannte Sortimentseinträge im Schnelllauf", "sentence": "Belege für exakte Vorläufer fehlen hier.", "supported": true, "why": null, "cost_usd": 0.00029041, "status": 200}
+{"scene": "Bekannte Sortimentseinträge im Schnelllauf", "sentence": "Die zweite schnelle Gruppe ergänzt die Raketen-Sets und den Eintrag mit noch offenem Namen.", "supported": true, "why": null, "cost_usd": 0.00036931, "status": 200}
+{"scene": "Veränderungen und offene Angaben", "sentence": "Welche Veränderungen oder offenen Angaben gibt es bei diesen vier Einträgen?", "supported": true, "why": null, "cost_usd": 0.00015141, "status": 200}
+{"scene": "Veränderungen und offene Angaben", "sentence": "Bei Schweizer Vulkane bleiben die genauen Namen offen.", "supported": true, "why": null, "cost_usd": 0.00017401, "status": 200}
+{"scene": "Veränderungen und offene Angaben", "sentence": "Camelot enthält jetzt zehn normale Raketen.", "supported": true, "why": null, "cost_usd": 0.00016361, "status": 200}
+{"scene": "Veränderungen und offene Angaben", "sentence": "Früher war es das Goliath-Set mit Doppel- und Dreischlagraketen.", "supported": true, "why": null, "cost_usd": 0.00017101, "status": 200}
+{"scene": "Veränderungen und offene Angaben", "sentence": "Night Hawk hieß früher Lancelot, davor Indianapolis.", "supported": true, "why": null, "cost_usd": 0.00016401, "status": 200}
+{"scene": "Veränderungen und offene Angaben", "sentence": "Laut Forum sei es schwächer geworden.", "supported": true, "why": null, "cost_usd": 0.00016611, "status": 200}
+{"scene": "Veränderungen und offene Angaben", "sentence": "Ivanhoe war früher das Tanga-Set.", "supported": true, "why": null, "cost_usd": 0.00015591, "status": 200}
+{"scene": "Veränderungen und offene Angaben", "sentence": "Auch hier sagt das Forum: schwächer geworden.", "supported": true, "why": null, "cost_usd": 0.00017131, "status": 200}
+{"scene": "Veränderungen und offene Angaben", "sentence": "Das sind Hinweise, keine bestätigten Umlabelungen.", "supported": true, "why": null, "cost_usd": 0.00020691, "status": 200}
+{"scene": "Veränderungen und offene Angaben", "sentence": "Jetzt zurück zu dem Fall, bei dem ein älterer Name und eine Jahreszahl den Status ändern.", "supported": true, "why": null, "cost_usd": 0.00043171, "status": 200}
+{"scene": "Herkunft Golden Phoenix", "sentence": "Meine Freunde, Golden Phoenix war 2019 schon Weco 2019.", "supported": true, "why": null, "cost_usd": 0.00030991, "status": 200}
+{"scene": "Herkunft Golden Phoenix", "sentence": "Löst das endlich die Herkunftsfrage aus dem Einstieg?", "supported": true, "why": null, "cost_usd": 0.00014951, "status": 200}
+{"scene": "Herkunft Golden Phoenix", "sentence": "Damit ist Golden Phoenix definitiv kein Neuprodukt.", "supported": false, "why": "Brief says origin must be proven; 'definitiv' drops the hedge", "cost_usd": 0.00041841, "status": 200}
+{"scene": "Herkunft Golden Phoenix", "sentence": "Die Umlabel-Richtung zu Goldfinger bleibt aber offen.", "supported": true, "why": null, "cost_usd": 0.00021141, "status": 200}
+{"scene": "Herkunft Golden Phoenix", "sentence": "Der nächste Vergleich ist stark, aber unbestätigt.", "supported": true, "why": null, "cost_usd": 0.00023261, "status": 200}
+{"scene": "Colour Beast und Weco Prisma", "sentence": "Stückzahl, Kaliber und NEM bleiben offen.", "supported": true, "why": null, "cost_usd": 0.00018301, "status": 200}
+{"scene": "Colour Beast und Weco Prisma", "sentence": "Passt das zu Weco Prisma?", "supported": true, "why": null, "cost_usd": 0.00014761, "status": 200}
+{"scene": "Colour Beast und Weco Prisma", "sentence": "Das ist wahrscheinlich, aber keine bestätigte Umlabelung.", "supported": false, "why": "Brief says 'sehr wahrscheinlich'; sentence drops 'sehr' to 'wahrscheinlich'.", "cost_usd": 0.00036541, "status": 200}
+{"scene": "Colour Beast und Weco Prisma", "sentence": "Und was beweist dann der „80m“-Aufdruck bei Plasma Pulse?", "supported": true, "why": null, "cost_usd": 0.00018391, "status": 200}
+{"scene": "Status-Check Abschluss", "sentence": "Was geht ab Pyros.", "supported": true, "why": null, "cost_usd": 0.00013871, "status": 200}
+{"scene": "Status-Check Abschluss", "sentence": "Ihr wolltet wissen, was die Prüfstatus der fünf Artikel wirklich bedeuten.", "supported": true, "why": null, "cost_usd": 0.00030851, "status": 200}
+{"scene": "Status-Check Abschluss", "sentence": "Golden Phoenix bleibt eine alte Weco-Neuheit von 2019.", "supported": true, "why": null, "cost_usd": 0.00034091, "status": 200}
+{"scene": "Status-Check Abschluss", "sentence": "Colour Beast ähnelt stark Weco Prisma von 2015.", "supported": true, "why": null, "cost_usd": 0.00035051, "status": 200}
+{"scene": "Status-Check Abschluss", "sentence": "Power Circus bleibt offen, weil Daten abweichen.", "supported": true, "why": null, "cost_usd": 0.00026271, "status": 200}
+{"scene": "Status-Check Abschluss", "sentence": "Wonderland und Plasma Pulse bleiben Kandidaten für echte Neuheiten.", "supported": true, "why": null, "cost_usd": 0.00018511, "status": 200}
+{"scene": "Status-Check Abschluss", "sentence": "Das sind rund achteinhalb Stockwerke.", "supported": false, "why": "Brief lists Plasma Pulse height as conflicting (25 m vs. 40 m) and open; sentence asserts one value.", "cost_usd": 0.00043431, "status": 200}
+{"scene": "Status-Check Abschluss", "sentence": "Das ist der Beweis.", "supported": false, "why": "Asserts proof for a height claim (achteinhalb Stockwerke) the brief never contains.", "cost_usd": 0.00034441, "status": 200}
+{"scene": "Status-Check Abschluss", "sentence": "Abonnieren, liken und Schwarzpulver inhalieren.", "supported": true, "why": null, "cost_usd": 0.00033691, "status": 200}
+{"scene": "Outro", "sentence": "Meine Freunde, welche Herkunft prüft ihr zuerst vor Ort?", "supported": true, "why": null, "cost_usd": 0.00012001, "status": 200}
+{"scene": "Outro", "sentence": "Golden Phoenix als Weco 2019 oder Colour Beast als Prisma?", "supported": true, "why": null, "cost_usd": 0.00023291, "status": 200}
+{"scene": "Outro", "sentence": "Schreibt die Wahl in die Kommentar-Frage.", "supported": true, "why": null, "cost_usd": 0.00015701, "status": 200}
+{"scene": "Outro", "sentence": "Dann die Catchphrase.", "supported": true, "why": null, "cost_usd": 0.00012011, "status": 200}
+{"scene": "Outro", "sentence": "Abonnieren, liken und Schwarzpulver inhalieren.", "supported": true, "why": null, "cost_usd": 0.00021331, "status": 200}
+{"scene": "Outro", "sentence": "Jetzt der Endscreen.", "supported": true, "why": null, "cost_usd": 0.00012041, "status": 200}

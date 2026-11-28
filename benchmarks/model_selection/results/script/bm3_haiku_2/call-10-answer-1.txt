@@ -1,0 +1,26 @@
+```json
+{
+  "scene_id": "S06",
+  "title": "Power Circus: Neu oder Starboy?",
+  "intent": "Klären, ob Power Circus eine echte Neuheit ist oder ein umgelabelter Starboy, und dabei nur belegte Daten nennen.",
+  "function": "Vergleich: Die Werte des Power Circus werden genannt, dann mit dem Starboy verglichen. Der Zuschauer erfährt, was belegt ist und was nicht.",
+  "graphics": "Datenkarte Power Circus mit den Werten aus den Fakten. Danach zwei Kartons nebeneinander: Power Circus und Weco Starboy, Daten in Spalten. Am Ende ein Stempel 'Umlabelung: nicht belegt' und 'Exklusiv: nicht belegt'.",
+  "spoken": [
+    "Power Circus hat {{fact:shots_power-circus}}, meine Freunde.",
+    "Das ist ein ganzer Zirkus in einer Batterie.",
+    "Kaliber: {{fact:kaliber_power-circus}}. Masse: {{fact:effektmasse_power-circus}}.",
+    "Pro Schuss sind das {{fact:mass_per_shot_power-circus}}.",
+    "Das sind rund zwei Zuckerwürfel pro Schuss.",
+    "Höhe: {{fact:height_power-circus}}. Brenndauer: {{fact:duration_power-circus}}.",
+    "[2 s Pause]",
+    "Und hier wird's interessant. Der Karton sieht aus wie der Starboy von Weco.",
+    "Gleiche Optik. Die Daten passen nicht ganz.",
+    "Der Starboy brennt länger und fliegt höher.",
+    "Eine bestätigte Umlabelung gibt es nicht.",
+    "Exklusiv für ALDI Süd? Auch nicht belegt.",
+    "Der Name ist lauter als die Papiere.",
+    "[MEME: skepsis | Zwei Kartons nebeneinander, der Name steht groß drauf]",
+    "Platz zwei: Wonderland. Der erste echte Neuheits-Kandidat."
+  ]
+}
+```

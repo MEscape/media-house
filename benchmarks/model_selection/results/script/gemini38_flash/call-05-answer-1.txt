@@ -1,0 +1,24 @@
+{
+ "scene_id": "S03",
+ "title": "Check der Batterie Plasma Pulse",
+ "intent": "Auflösung des Druckfehlers und Bewertung von Plasma Pulse",
+ "function": "product",
+ "graphics": "Overlay: Stempel 'Echte Neuheit', Zähler: 1, Datenblatt Plasma Pulse mit 100 Schuss und Druckfehler-Hinweis",
+ "spoken": [
+  "Erinnert ihr euch an das Rätsel mit den achtzig Metern?",
+  "Genau das klären wir jetzt bei Plasma Pulse.",
+  "Auf dem Karton steht tatsächlich achtzig Meter Brenndauer.",
+  "Das ist natürlich ein fetter Druckfehler.",
+  "Gemeint sind {{fact:duration_plasma-pulse}} Laufzeit.",
+  "Die Effekte steigen auf {{fact:height_plasma-pulse}} Höhe.",
+  "Das entspricht rund achteinhalb Stockwerken.",
+  "Mit {{fact:shots_plasma-pulse}} und Kaliber {{fact:kaliber_plasma-pulse}} liefert sie {{fact:effekt_plasma-pulse}}.",
+  "Laut Forum ist das Teil wirklich komplett neu.",
+  "[zeigt aufs Etikett]",
+  "Keine Mogelpackung, sondern ein echter Erstling.",
+  "[MEME: erleichterung | Pyro freut sich über echte Neuheit]",
+  "Damit kriegt Plasma Pulse den Stempel: Echte Neuheit!",
+  "Zähler: eins.",
+  "Doch hält auch die nächste Batterie mit Feuertopf-Glitter Wort?"
+ ]
+}

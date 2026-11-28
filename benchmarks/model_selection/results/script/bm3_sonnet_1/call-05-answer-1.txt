@@ -1,0 +1,22 @@
+{
+ "scene_id": "S03",
+ "title": "Golden Phoenix",
+ "intent": "Golden Phoenix als zweiten Altartikel stempeln, Richtung der Umlabelung offen lassen.",
+ "function": "Produktszene: Beweisblatt, Stempel umbenannt, Zähler zwei, Brücke zu Power Circus.",
+ "graphics": "Beweisblatt: ALDI-Etikett neben dem Forum-Eintrag Weco 2019 und Goldfinger. Karton-Detail mit der Aufschrift 40m Brenndauer. Stempel-Zähler springt von eins auf zwei bei umbenannt. Werte als Einblendung: Schuss, Kaliber, Brenndauer, Höhe.",
+ "spoken": [
+  "Golden Phoenix hat zwei Namen und einen Jahrgang.",
+  "Das Forum kennt ihn als Weco-Neuheit von 2019.",
+  "Verkauft wird er auch als Goldfinger.",
+  "[trocken]",
+  "Ein Phoenix, der aus der Asche steigt. Nur eben seit 2019.",
+  "[MEME: skepsis | Etikett neben altem Forum-Eintrag]",
+  "Die Daten: {{fact:shots_golden-phoenix}}, {{fact:kaliber_golden-phoenix}}, ein Gold-Glitter-Fächer.",
+  "Der Karton druckt 40m Brenndauer.",
+  "Gemessen sind das {{fact:duration_golden-phoenix}} laut Datenblatt.",
+  "Die Höhe liegt bei {{fact:height_golden-phoenix}}. Das sind rund 23,5 Stockwerke.",
+  "Wer hier wen umgelabelt hat, weiß ich nicht. Belegt ist das nicht.",
+  "Stempel: umbenannt. Zähler: zwei.",
+  "Jetzt einer, der ähnlich aussieht, aber andere Zahlen hat."
+ ]
+}

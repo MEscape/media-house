@@ -1,0 +1,17 @@
+{
+  "scene_id": "S04",
+  "title": "Wonderland",
+  "intent": "Einordnen, was über Wonderland bekannt ist und ob die Neuheit bestätigt ist.",
+  "function": "Die technischen Angaben und den vorläufigen Herkunftsstatus nennen.",
+  "graphics": "Statusstempel: Herkunft noch offen. Technische Angaben zu Wonderland.",
+  "spoken": [
+    "Wonderland bringt laut Angaben rund vierzig Meter Höhe mit – doch neu ist damit noch nichts bewiesen.",
+    "Die Batterie ist als Feuertopf-Glitter-Batterie beschrieben.",
+    "Sie hat {{fact:shots_wonderland}} Schuss, {{fact:kaliber_wonderland}} und {{fact:effektmasse_wonderland}} NEM.",
+    "Die Laufzeit beträgt etwa {{fact:duration_wonderland}}, die angegebene Höhe {{fact:height_wonderland}}.",
+    "Das Forum nennt Wonderland komplett neu.",
+    "Ohne Funktionstest bleibt das aber ein Kandidat, keine Bestätigung.",
+    "Reicht dir dieser Neuheitsanspruch schon?",
+    "Bei Power Circus liefert der Vergleich mit einem älteren Produkt einen konkreten Prüfstein."
+  ]
+}

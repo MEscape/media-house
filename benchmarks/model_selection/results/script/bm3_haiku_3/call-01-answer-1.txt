@@ -1,0 +1,84 @@
+```json
+{
+ "concepts": [
+  {
+   "logline": "ALDI Süd zeigt in der Vitrine fünf Neuheiten zu Silvester 2026/27. Ich prüfe Artikel für Artikel, welche davon wirklich neu sind und welche nur ein neues Etikett tragen.",
+   "hook": "ALDI zeigt fünf Neuheiten, und ich habe nachgeschaut, wie viele davon wirklich neu sind.",
+   "red_thread": "Stempel-Zähler: Nach jedem Artikel bekommt er einen Stempel, neu oder alt, und der Zähler läuft live mit. Jeder Abschnitt bringt einen neuen Beleg, zum Beispiel Schusszahl, Kaliber oder NEM aus dem Etikett, und der Zählerstand ändert sich. Am Ende steht das Ergebnis: Zähler: eins neu, der Rest alt oder offen.",
+   "retention": [
+    "Einstieg mit der Vitrine vom 10.11.2026 in der Süd-Filiale, dazu die Ansage: Nord und alle Preise sind noch offen, Preise werden nachgetragen.",
+    "Erster Artikel Plasma Pulse: Das Etikett druckt eine Länge statt Sekunden, dazu die Angabe {{fact:shots_plasma-pulse}} Schuss. Stempel offen, Zähler bleibt bei null, bis der Test klar ist.",
+    "Colour Beast gegen die Weco Prisma von 2015: Text und Maße passen, sehr wahrscheinlich dasselbe Produkt. Der Zähler springt auf alt.",
+    "Golden Phoenix: Kein neues Produkt, Weco-Neuheit von 2019, auch als Goldfinger verkauft. Die Richtung der Umlabelung bleibt offen, bis die Herkunft belegt ist.",
+    "Power Circus gegen Weco Starboy: ähnliche Optik, aber andere Daten (Zähler bleibt bei unklar). Ich sage ehrlich, dass es keine Gleichheit ist.",
+    "Wonderland: Laut Forum komplett neu, mit {{fact:shots_wonderland}} Schuss. Das ist einer der beiden Kandidaten für echte Neuheiten, Urteil erst nach Funktionstest.",
+    "Schluss: Ampel mit neu, ähnlich und umbenannt, dazu die Bitte, eigene Entdeckungen in die Kommentare zu schreiben. Vorher die Catchphrase: abonnieren, liken und Schwarzpulver inhalieren."
+   ],
+   "callback": "Der Stempel-Zähler aus dem Einstieg kommt im Schluss wieder: Die Ampel zeigt den Zählerstand, und die offenen Artikel bekommen einen Hinweis, was am Prospekt geprüft werden muss.",
+   "why_you": "Der Kanal lebt davon, Etiketten und Daten selbst nachzuprüfen und ehrlich zu sagen, was offen ist. Genau das verlangt dieser Vergleich von den Neuheiten der Vitrine.",
+   "evidence": [
+    "rule:seed.hook.first_five_seconds",
+    "rule:seed.voice.spoken_short",
+    "rule:seed.voice.scene_names_plain"
+   ],
+   "titles": [
+    "ALDI Feuerwerk 2026/27: Fünf Neuheiten, aber wie viele sind wirklich neu?",
+    "Neu oder umbenannt? Ich prüfe die ALDI-Süd-Vitrine Artikel für Artikel",
+    "ALDI Süd Silvester 2026/27: Neuheit oder alter Artikel im neuen Karton?"
+   ]
+  },
+  {
+   "logline": "Auf dem Plasma-Pulse-Karton steht eine Länge statt einer Zeit. Ich messe nach, wie lange und wie hoch der Artikel wirklich brennt, und vergleiche das mit den Angaben aus der Vitrine.",
+   "hook": "Auf diesem Karton steht eine Länge, wo eigentlich eine Zeit stehen müsste, und ich messe nach, was stimmt.",
+   "red_thread": "Messleiter: Jede Stufe ist eine Messung, erst Angabe lesen, dann Stoppuhr, dann Höhe. Der Abstand zwischen Angabe und Messwert wird in jeder Stufe größer oder kleiner, und die Leiter zeigt den Stand nach jeder Messung.",
+   "retention": [
+    "Einstieg: Vitrine ALDI Süd, gesehen am 10.11.2026. Vorab die Regeln: Nur im Freien, Abstand halten, Böllerverbotszonen beachten, Testabbrand nur am Verkaufstag mit gekauftem Artikel.",
+    "Stufe eins, die Vitrinen-Angabe: Plasma Pulse mit {{fact:duration_plasma-pulse}} und {{fact:height_plasma-pulse}}. Die Forum-Lesart für den Karton weicht ab, und das bleibt als offener Punkt stehen.",
+    "Stufe zwei, die Stoppuhr: Ich starte die Zeit beim ersten Effekt und stoppe beim letzten Crackling, ohne Wertung, nur Messung.",
+    "Stufe drei, die Höhe: Mit dem Entfernungsmesser prüfe ich, wie hoch die Effekte kommen, und vergleiche mit der Angabe.",
+    "Zwischenstand: Die Messung allein reicht noch nicht. Ich brauche die Prüfung der Ware am Verkaufstag, bevor ich ein Urteil fälle.",
+    "Golden Phoenix als Gegenprobe: Der Karton druckt eine Brenndauer, die mit der Herkunft als Goldfinger-Verkauf zusammenpassen könnte, das bleibt offen, bis die Herkunft belegt ist.",
+    "Schluss: Was ich gemessen habe, was offen bleibt, und die Catchphrase: abonnieren, liken und Schwarzpulver inhalieren, bevor der Endscreen kommt."
+   ],
+   "callback": "Die Messleiter aus dem Einstieg wird am Ende noch einmal gezeigt, jetzt mit den Messwerten als Stufen, und die letzte Stufe bleibt bewusst leer, bis der Testabbrand gemacht ist.",
+   "why_you": "Messen, prüfen und offen sagen, was nicht stimmt: Das ist die Art, wie der Kanal Produkte für Käufer vergleicht, die vor dem Kauf wissen wollen, was der Effekt wirklich leistet.",
+   "evidence": [
+    "rule:seed.hook.first_five_seconds",
+    "rule:seed.voice.spoken_short",
+    "rule:seed.structure.outro_catchphrase"
+   ],
+   "titles": [
+    "Plasma Pulse: Karton sagt Meter statt Sekunden, ich messe nach",
+    "ALDI Feuerwerk: Etikett falsch oder Angabe richtig? Ich messe Plasma Pulse",
+    "Golden Phoenix und Plasma Pulse: Stoppuhr und Messband gegen den Karton"
+   ]
+  },
+  {
+   "logline": "Bei ALDI Süd gibt es nur drei Raketensets, und ich erkläre, warum. Die Spur führt über das chinesische Produktionsverbot nach der Hunan-Explosion zu den Regalen in Deutschland.",
+   "hook": "Bei ALDI Süd gibt es nur drei Raketensets, und der Grund liegt rund 8.000 Kilometer entfernt.",
+   "red_thread": "Ursachen-Leiter: Stufe für Stufe von der Ursache zur Vitrine. Jede Stufe nennt eine neue Ursache oder eine neue Folge, und am Ende steht die offene Frage, was der Prospekt noch zeigt.",
+   "retention": [
+    "Einstieg: Hook, dann Ansage, dass die Vitrine vom 10.11.2026 stammt und Preise noch offen sind. Begrüßung: Was geht ab Pyros.",
+    "Stufe eins, der Vorfall: Die Explosion in der Provinz Hunan am 4. Mai 2026 ist belegt, mit 37 Toten und 51 Verletzten in Liuyang laut NZZ. Ich bleibe sachlich.",
+    "Stufe zwei, das Verbot: Nach dem Vorfall gilt in China ein Produktionsverbot für Raketen. Das ist die Quelle, die ich zitiere, keine eigene Behauptung.",
+    "Stufe drei, die Vitrine: Camelot {{fact:effekt_camelot}}, Night Hawk {{fact:effekt_night-hawk}} und Ivanhoe {{fact:effekt_ivanhoe}}, die drei Raketensets, sind laut Forum umetikettierte Altartikel.",
+    "Stufe vier, die Preise: Pyroland rechnet laut Meldung vom 5. Oktober 2026 mit Aufschlägen von bis zu 25 Prozent. Das ist eine Erwartung, keine bestätigte Preisliste, ALDI hat noch keine Preise genannt.",
+    "Offene Frage: Ob der Nord-Prospekt weitere Raketen zeigt, ist noch unklar, und ob die Raketen am Verkaufstag ausverkauft sind, zeigt die Vitrine nicht.",
+    "Schluss: Die Antwort aus dem Prospekt, sobald er da ist, und die Catchphrase: abonnieren, liken und Schwarzpulver inhalieren, vor dem Endscreen."
+   ],
+   "callback": "Die Ursachen-Leiter kehrt am Ende zurück, und die letzte Stufe ist leer, mit dem Hinweis, dass der Prospekt die Antwort liefert.",
+   "why_you": "Der Kanal erklärt, was hinter Sortiment und Preis steckt. Für Käufer, die Raketen wollen, ist die Ursache genauso wichtig wie der Preis selbst.",
+   "evidence": [
+    "rule:seed.voice.scene_names_plain",
+    "rule:seed.voice.spoken_short",
+    "rule:seed.hook.first_five_seconds"
+   ],
+   "titles": [
+    "Warum fehlen bei ALDI die Raketen? Die China-Geschichte",
+    "ALDI Süd 2026/27: Drei Raketensets und der Grund in China",
+    "Raketen bei ALDI: Verbot in China, Preisaufschlag, was bleibt?"
+   ]
+  }
+ ]
+}
+```

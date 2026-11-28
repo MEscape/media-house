@@ -1,0 +1,21 @@
+{
+ "scene_id": "S06",
+ "title": "Altes Modell hinter Colour Beast",
+ "intent": "Die Frage beantworten: Welches alte Modell versteckt sich hinter Colour Beast? Die Antwort ist sehr wahrscheinlich die Weco Prisma von 2015, mit ehrlichem Vorbehalt.",
+ "function": "Auflösung der offenen Frage und Beweis über Maße und Text",
+ "graphics": "Einblendung 1: Colour Beast Verpackung mit Hinweis 'Etikett neu, Innenleben?'. Einblendung 2: Vergleichsbild Lkw neben der Angabe 4 m (nur Video-Inhalt, kein Vorschaubild). Einblendung 3: Textfeld 'Sehr wahrscheinlich: Weco Prisma von 2015'.",
+ "spoken": [
+  "Colour Beast klingt nach Monster, meine Freunde.",
+  "Die Wahrheit ist ruhiger: ein Veteran mit neuem Etikett.",
+  "Welches alte Modell versteckt sich hinter Colour Beast?",
+  "[2 s Pause]",
+  "Meine Antwort: sehr wahrscheinlich die Weco Prisma von 2015.",
+  "{{fact:assessment_colour-beast}}",
+  "Der Effekt laut Angabe: {{fact:effekt_colour-beast}}.",
+  "Dauer: {{fact:duration_colour-beast}}. Höhe: {{fact:height_colour-beast}}.",
+  "Vier Meter sind etwa so groß wie ein Lkw.",
+  "Ein Lkw am Himmel, und der Karton sagt: neu.",
+  "[MEME: ungläubig | Lkw-Bild neben dem Wort neu]",
+  "Ein Oldie im neuen Karton. Den Rest schauen wir im Schnelldurchlauf an."
+ ]
+}

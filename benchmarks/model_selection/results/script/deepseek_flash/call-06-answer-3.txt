@@ -1,0 +1,134 @@
+{
+ "scenes": [
+  {
+   "scene_id": "S01",
+   "title": "Einstieg",
+   "intent": "Die größte Neuigkeit des Prospekts direkt als Widerspruch nennen.",
+   "function": "hook",
+   "graphics": "Nahaufnahme des Plasma-Pulse-Kartons mit dem Aufdruck 80m",
+   "spoken": [
+    "Auf diesem Karton steht achtzig Meter Brenndauer.",
+    "[2 s Pause] Das ist keine Zeit, das ist eine Länge."
+   ]
+  },
+  {
+   "scene_id": "S02",
+   "title": "Zahlen",
+   "intent": "Die Spielregeln der Auswahl kurz erklären.",
+   "function": "context",
+   "graphics": "Übersicht der fünf Neuheiten aus der ALDI-Süd-Vitrine vom 10.11.2026",
+   "spoken": [
+    "Was geht ab Pyros.",
+    "Was ich im Laden schon kenne, überspringe ich.",
+    "Wir prüfen jede Etikette.",
+    "Preise sind am Zehnten elften noch offen."
+   ]
+  },
+  {
+   "scene_id": "S03",
+   "title": "Vergleich",
+   "intent": "Ersten Artikel Plasma Pulse prüfen.",
+   "function": "product",
+   "graphics": "Plasma Pulse Etikett mit Detail 100 Schuss und 15 mm",
+   "spoken": [
+    "Platz fünf für Plasma Pulse.",
+    "Die Blitzstern-Batterie bringt {fact:shots_plasma-pulse}.",
+    "Das Kaliber von {fact:kaliber_plasma-pulse} ist so groß wie eine 1-Cent-Münze.",
+    "Die Dauer von {fact:duration_plasma-pulse} sind rund zweieinhalb Werbespots.",
+    "{fact:assessment_plasma-pulse}"
+   ]
+  },
+  {
+   "scene_id": "S04",
+   "title": "Vergleich",
+   "intent": "Zweiten Artikel Wonderland prüfen.",
+   "function": "product",
+   "graphics": "Wonderland Verpackung mit 89 Schuss",
+   "spoken": [
+    "Platz vier für Wonderland.",
+    "Die Feuertopf-Glitter-Batterie hat {fact:shots_wonderland}.",
+    "Das Kaliber misst {fact:kaliber_wonderland}.",
+    "Die NEM liegt bei {fact:effektmasse_wonderland}, rund sechseinhalb Eier schwer.",
+    "{fact:assessment_wonderland}"
+   ]
+  },
+  {
+   "scene_id": "S05",
+   "title": "Vergleich",
+   "intent": "Dritten Artikel Power Circus prüfen.",
+   "function": "product",
+   "graphics": "Power Circus Karton mit 80 Schuss",
+   "spoken": [
+    "Platz drei für Power Circus.",
+    "Die XXL-Gold-Glitter-Batterie zeigt {fact:shots_power-circus}.",
+    "Dazu kommen {fact:effektmasse_power-circus} NEM.",
+    "Das sind etwa zweieinhalb Smartphones.",
+    "{fact:assessment_power-circus}"
+   ]
+  },
+  {
+   "scene_id": "S06",
+   "title": "Vergleich",
+   "intent": "Vierten Artikel Golden Phoenix prüfen und offene Schleife auflösen.",
+   "function": "product",
+   "graphics": "Golden Phoenix Fächer-Batterie mit 21 Schuss",
+   "spoken": [
+    "Platz zwei für Golden Phoenix.",
+    "Die Fächer-Batterie bietet {fact:shots_golden-phoenix}.",
+    "Das Kaliber von {fact:kaliber_golden-phoenix} entspricht einer 2-Euro-Münze.",
+    "Genau hier schließt sich die Frage aus dem Einstieg.",
+    "{fact:assessment_golden-phoenix}"
+   ]
+  },
+  {
+   "scene_id": "S07",
+   "title": "Vergleich",
+   "intent": "Fünften Artikel Colour Beast prüfen.",
+   "function": "product",
+   "graphics": "Colour Beast Fontänen-Kombination",
+    "spoken": [
+    "Platz eins für Colour Beast.",
+    "Die Fontänen-Kombination läuft laut Etikett rund {fact:duration_colour-beast}.",
+    "Die Höhe von {fact:height_colour-beast} ist so groß wie ein Lkw.",
+    "{fact:assessment_colour-beast}"
+   ]
+  },
+  {
+   "scene_id": "S08",
+   "title": "Schnelldurchlauf",
+   "intent": "Klassiker und Rückkehrer kurz abhaken.",
+   "function": "comparison",
+   "graphics": "Liste der Klassiker Poison bis Ivanhoe",
+   "spoken": [
+    "[schneller] Poison bringt {fact:assessment_poison}.",
+    "Hyperion steht ebenfalls in der Vitrine.",
+    "Heavy Metal Reloaded ist bei Süd zu sehen, bei Nord gestrichen.",
+    "Hornito und Schweizer Vulkane bleiben im Regal.",
+    "Camelot, Night Hawk und Ivanhoe bilden die Raketensets."
+   ]
+  },
+  {
+   "scene_id": "S09",
+   "title": "Rückblick",
+   "intent": "Ergebnis des Etiketten-Checks zusammenfassen.",
+   "function": "callback",
+   "graphics": "Zusammenfassung der Vitrine vom 10.11.2026",
+   "spoken": [
+    "Was ist belegt und was bleibt offen?",
+    "Die Vitrine zeigt neue Namen, aber viele alte Effekte.",
+    "Preise folgen im Prospekt."
+   ]
+  },
+  {
+   "scene_id": "S10",
+   "title": "Outro",
+   "intent": "Community-Frage und Verabschiedung.",
+   "function": "cta",
+   "graphics": "Endscreen",
+   "spoken": [
+    "Welche Batterie holst du dir vom {fact:campaign_window}?",
+    "abonnieren, liken und Schwarzpulver inhalieren."
+   ]
+  }
+ ]
+}

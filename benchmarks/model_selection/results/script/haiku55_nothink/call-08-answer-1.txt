@@ -1,0 +1,23 @@
+```json
+{
+ "scene_id": "S05",
+ "title": "Schnelldurchlauf der restlichen Artikel",
+ "intent": "Die übrigen acht Artikel knapp einordnen, damit klar wird, warum die Auswahl dünn wirkt.",
+ "function": "Schnelldurchlauf: Die Restartikel werden in je ein bis zwei Sätzen abgehakt, mit Hinweis auf Wiederkehrer und Umlabelungen, ohne eigene Daten zu behaupten.",
+ "graphics": "Ein Eintrag pro Artikel als Liste mit Name, Ampelhinweis (wiederkehrend, umetikettiert oder unklar) und Hinweis 'Forum-Angabe'. Keine Preise außer den Vorjahrespreisen, klar als Vorjahr markiert.",
+ "spoken": [
+  "Jetzt der Schnelldurchlauf, meine Freunde. Der Rest der Vitrine.",
+  "Poison. Wieder im Sortiment. Zerleger-Batterie mit sechzehn Schuss.",
+  "Hyperion. Batterie mit einunddreißig Schuss im Vorjahr. Forum-Nutzer würde sie wieder kaufen.",
+  "Heavy Metal Reloaded. Neunzehn Schuss im Vorjahr. Bei Süd in der Vitrine, der Preis schreckt ab.",
+  "[schneller] Hornito. Fontänen-Batterie. Nutzer halten sie für schwächer als die frühere Pegasus.",
+  "Schweizer Vulkane. Holen sie sich Nutzer, wenn Lidl ausverkauft ist. Genaue Namen offen.",
+  "Camelot. Jetzt zehn normale Raketen. Früher das Goliath-Set.",
+  "Night Hawk. Früher Lancelot, davor Indianapolis. Laut Forum schwächer geworden.",
+  "Ivanhoe. Früher das Tanga-Set. Laut Forum auch schwächer geworden.",
+  "[trocken] Acht Artikel, und die meisten kennen wir schon.",
+  "Das heißt nicht, dass sie schlecht sind. Es heißt nur, dass sie nicht neu sind.",
+  "Wenn du das Gefühl hast, die Auswahl ist dünn, hast du recht. Das erkläre ich jetzt kurz."
+ ]
+}
+```

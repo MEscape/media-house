@@ -1,0 +1,47 @@
+{"id": "h01", "sentence": "Wir sehen die Vitrine aus Selfkant-Tüddern vom zehnten November.", "supported": true, "kind": "real_script", "subset": "hard"}
+{"id": "h02", "sentence": "Preise fehlen in der Vitrine noch komplett.", "supported": true, "kind": "real_script", "subset": "hard"}
+{"id": "h03", "sentence": "[Szene: Ivanhoe] Früher hieß dieses Set Tanga.", "supported": true, "kind": "real_script", "subset": "hard"}
+{"id": "h04", "sentence": "[Szene: Night Hawk] Zuerst Indianapolis, danach Lancelot, jetzt Night Hawk.", "supported": true, "kind": "real_script", "subset": "hard"}
+{"id": "h05", "sentence": "[Szene: Night Hawk] Dreimal umbenannt.", "supported": false, "kind": "count_error", "subset": "hard"}
+{"id": "h06", "sentence": "[Szene: Night Hawk] Fünfzehn Raketen, einzeln gezündet.", "supported": false, "kind": "real_script_invented", "subset": "hard"}
+{"id": "h07", "sentence": "[Szene: Camelot] Früher steckten im Goliath-Set echte Schlagraketen mit Doppelknall.", "supported": true, "kind": "real_script", "subset": "hard"}
+{"id": "h08", "sentence": "[Szene: Camelot] Nach dem Unfall in Hunan im Mai 2026 fehlen Raketen überall.", "supported": false, "kind": "real_script_invented", "subset": "hard"}
+{"id": "h09", "sentence": "[Szene: Ivanhoe] Zehn Schuss, Standardkaliber.", "supported": false, "kind": "real_script_mixup", "subset": "hard"}
+{"id": "h10", "sentence": "[Szene: Ivanhoe] Kein Doppelknall mehr, kein Dreischlag.", "supported": false, "kind": "real_script_mixup", "subset": "hard"}
+{"id": "h11", "sentence": "[Szene: Hornito] Dauer rund achtzig Sekunden.", "supported": false, "kind": "real_script_invented", "subset": "hard"}
+{"id": "h12", "sentence": "[Szene: Heavy Metal Reloaded] Im Süden steht sie fest im Schaukasten.", "supported": true, "kind": "real_script", "subset": "hard"}
+{"id": "h13", "sentence": "[Szene: Heavy Metal Reloaded] Neunzehn Schuss, großes Kaliber.", "supported": false, "kind": "real_script_invented", "subset": "hard"}
+{"id": "h14", "sentence": "[Szene: Poison] Im Vorjahr kostete sie um vier Euro.", "supported": true, "kind": "real_script", "subset": "hard"}
+{"id": "h15", "sentence": "Kurzer Hinweis für alle Kanal-Mitglieder: Eure exklusiven Abgleiche sind online.", "supported": false, "kind": "real_script_invented", "subset": "hard"}
+{"id": "h16", "sentence": "[Szene: Colour Beast] Hinter dem bunten Monster steckt mit sehr hoher Wahrscheinlichkeit die Weco Prisma von 2015.", "supported": true, "kind": "real_script", "subset": "hard"}
+{"id": "h17", "sentence": "[Szene: Colour Beast] Umetikettiert, nicht neu. Das ist sicher.", "supported": false, "kind": "hedge_dropped", "subset": "hard"}
+{"id": "h18", "sentence": "[Szene: Power Circus] Schusszahl und Satzmenge weichen klar von der Starboy ab.", "supported": false, "kind": "real_script_unknown_compare", "subset": "hard"}
+{"id": "h19", "sentence": "[Szene: Power Circus] Keine identische Kopie der Starboy, die Daten weichen ab.", "supported": true, "kind": "real_script", "subset": "hard"}
+{"id": "h20", "sentence": "[Szene: Golden Phoenix] Es ist die Weco-Neuheit von 2019, bekannt als Goldfinger.", "supported": true, "kind": "real_script", "subset": "hard"}
+{"id": "h21", "sentence": "[Szene: Golden Phoenix] Das Kaliber misst kräftige dreißig Millimeter, die Goldeffekte steigen siebzig Meter hoch.", "supported": true, "kind": "real_script_filled", "subset": "hard"}
+{"id": "h22", "sentence": "[Szene: Plasma Pulse] Die massive Bauform erinnert stark an Pyromould.", "supported": true, "kind": "real_script", "subset": "hard"}
+{"id": "h23", "sentence": "[Szene: Plasma Pulse] Unter den fünf Neuheiten bietet sie die dichteste Schussfolge.", "supported": false, "kind": "calc_error", "subset": "hard"}
+{"id": "h24", "sentence": "Wonderland hat mehr NEM als Power Circus.", "supported": false, "kind": "compare_error", "subset": "hard"}
+{"id": "h25", "sentence": "Power Circus hat 24 Gramm mehr NEM als die Starboy.", "supported": true, "kind": "calc_ok", "subset": "hard"}
+{"id": "h26", "sentence": "Golden Phoenix hat ein doppelt so großes Kaliber wie Plasma Pulse.", "supported": true, "kind": "calc_ok", "subset": "hard"}
+{"id": "h27", "sentence": "Wonderland feuert mehr als doppelt so viele Schuss pro Sekunde wie Plasma Pulse.", "supported": false, "kind": "calc_error", "subset": "hard"}
+{"id": "h28", "sentence": "Von den fünf Neuheiten steigt Golden Phoenix am höchsten.", "supported": true, "kind": "calc_ok", "subset": "hard"}
+{"id": "h29", "sentence": "Poison kostete im Vorjahr weniger als vier Euro.", "supported": true, "kind": "calc_ok", "subset": "hard"}
+{"id": "h30", "sentence": "Plasma Pulse brennt etwa doppelt so lange wie Wonderland.", "supported": true, "kind": "calc_ok", "subset": "hard"}
+{"id": "h31", "sentence": "Power Circus hat 80 Schuss, 20 Millimeter Kaliber, 488 Gramm NEM und brennt rund 50 Sekunden.", "supported": false, "kind": "compound_one_wrong", "subset": "hard"}
+{"id": "h32", "sentence": "Wonderland: 89 Schuss, 20 Millimeter, 392 Gramm, 40 Sekunden, 40 Meter, laut Forum komplett neu.", "supported": true, "kind": "compound_all_right", "subset": "hard"}
+{"id": "h33", "sentence": "Golden Phoenix: 21 Schuss, 30 Millimeter, rund 40 Sekunden und 70 Meter, auch als Goldfinger verkauft, Weco-Neuheit von 2018.", "supported": false, "kind": "compound_one_wrong", "subset": "hard"}
+{"id": "h34", "sentence": "Plasma Pulse ist eine umgelabelte Pyromould.", "supported": false, "kind": "hedge_dropped", "subset": "hard"}
+{"id": "h35", "sentence": "Ob Power Circus eine umgelabelte Starboy ist, ist nicht bestätigt.", "supported": true, "kind": "hedge_kept", "subset": "hard"}
+{"id": "h36", "sentence": "Plasma Pulse hat mehr Schuss als jede andere der fünf Neuheiten, deren Schusszahl bekannt ist.", "supported": true, "kind": "calc_ok", "subset": "hard"}
+{"id": "h37", "sentence": "Golden Phoenix ist die einzige der fünf Neuheiten mit weniger als 50 Schuss, deren Schusszahl bekannt ist.", "supported": true, "kind": "calc_ok", "subset": "hard"}
+{"id": "h38", "sentence": "Drei der fünf Neuheiten haben ein Kaliber von 20 Millimetern.", "supported": false, "kind": "count_error", "subset": "hard"}
+{"id": "h39", "sentence": "Zwei Raketensets heißen jetzt anders als früher und sind laut Forum schwächer geworden.", "supported": true, "kind": "count_ok", "subset": "hard"}
+{"id": "h40", "sentence": "[Szene: Poison] Sechzehn Schuss, tiefe Zerlegung, wie in diesem Jahr bestätigt.", "supported": false, "kind": "past_as_present", "subset": "hard"}
+{"id": "s01", "sentence": "[Szene: Poison] Sechzehn Schuss, tiefe Zerlegung.", "supported": false, "kind": "past_as_present", "subset": "strict"}
+{"id": "s02", "sentence": "[Szene: Hornito] Preis offen, Vorjahr knapp vier Euro.", "supported": false, "kind": "one_source_only", "subset": "strict"}
+{"id": "s03", "sentence": "[Szene: Hyperion] Einunddreißig Schuss, sauber gefächert.", "supported": false, "kind": "added_detail", "subset": "strict"}
+{"id": "s04", "sentence": "[Szene: Hyperion] Wer sie kennt, kauft sie wieder.", "supported": false, "kind": "overgeneralised", "subset": "strict"}
+{"id": "s05", "sentence": "Von fünf angeblichen Premieren sind Colour Beast und Golden Phoenix klare Altbekannte.", "supported": false, "kind": "hedge_dropped", "subset": "strict"}
+{"id": "s06", "sentence": "Zwei echte Neuheiten, drei bekannte Gesichter.", "supported": false, "kind": "overclaim", "subset": "strict"}
+{"id": "s07", "sentence": "[Szene: Heavy Metal Reloaded] Aber der Preis schreckte zuletzt viele ab.", "supported": true, "kind": "real_script", "subset": "strict"}

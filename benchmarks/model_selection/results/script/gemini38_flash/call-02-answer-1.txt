@@ -1,0 +1,165 @@
+{
+ "promise": "Welche der fünf angeblichen ALDI-Süd-Neuheiten echte Ware und welche umgelabelte Altartikel sind.",
+ "stakes": "Wer die Mogelpackungen nicht kennt, kauft alte Weco-Effekte zum vielleicht teureren Neuheiten-Preis.",
+ "central_question": "Wie viele der fünf Vitrinen-Neuheiten sind wirklich neu?",
+ "mechanic": "Dreistufiger Echtheits-Stempel (Echte Neuheit, Verdachtsfall, Mogelpackung) mit Zähler für echte Neuheiten.",
+ "payoff": "Genau zwei von fünf Artikeln sind echte Neuheiten, zwei sind Umlabelungen und einer bleibt Verdachtsfall.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Was stimmt mit der angeblichen Neuheit Plasma Pulse nicht?",
+   "reveal": "Auf dem Karton stehen 80 Meter Brenndauer statt Sekunden.",
+   "emotion": "überraschung",
+   "intensity": 5,
+   "opens": [
+    "L1: Wie viele der fünf Vitrinen-Neuheiten sind wirklich neu?",
+    "L2: Ist Plasma Pulse trotz Druckfehler eine echte Neuheit?"
+   ],
+   "closes": [],
+   "bridge": "Bevor wir stempeln: Die Vitrine zeigt keine Preise, Nord fehlt komplett."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Welche Regeln gelten für den Vitrinen-Check und die bekannten Artikel?",
+   "reveal": "Für die acht bekannten Vitrinen-Artikel fehlen detaillierte Daten; Bekanntes wird übersprungen.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [
+    "L3: Schafft ein Artikel den Stempel 'Echte Neuheit'?"
+   ],
+   "closes": [],
+   "bridge": "Prüfen wir die erste Batterie mit dem bizarren Längen-Druckfehler."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Welchen Stempel erhält die 100-Schuss-Batterie Plasma Pulse?",
+   "reveal": "Trotz 80-Meter-Druckfehler ist sie laut Forum neu; Stempel: Echte Neuheit (Zähler: 1).",
+   "emotion": "erleichterung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [
+    "L2"
+   ],
+   "bridge": "Doch hält auch die nächste Batterie mit Feuertopf-Glitter Wort?"
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Wonderland"
+   ],
+   "question": "Ist Wonderland mit 89 Schuss und 392 Gramm NEM tatsächlich neu?",
+   "reveal": "Laut Forum komplett neu; Stempel: Echte Neuheit (Zähler: 2).",
+   "emotion": "stolz",
+   "intensity": 3,
+   "opens": [
+    "L4: Bleibt die Neuheiten-Quote makellos?"
+   ],
+   "closes": [
+    "L3"
+   ],
+   "bridge": "Jetzt kommt ein schwerer Brocken, der verdächtig vertraut aussieht."
+  },
+  {
+   "scene_id": "S05",
+   "function": "comparison",
+   "covers": [
+    "Power Circus"
+   ],
+   "question": "Ist Power Circus nur die bekannte Weco Starboy im neuen Gewand?",
+   "reveal": "Die Werte weichen ab (488 g statt 464 g); Stempel: Verdachtsfall.",
+   "emotion": "spannung",
+   "intensity": 4,
+   "opens": [
+    "L5: Warum druckt Weco bei der nächsten Batterie alte Fächer-Effekte ab?"
+   ],
+   "closes": [
+    "L4"
+   ],
+   "bridge": "Bei der nächsten Batterie wird es richtig dreist mit alten Bekannten."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Golden Phoenix"
+   ],
+   "question": "Was verbirgt sich hinter Golden Phoenix mit 40 Metern Brenndauer?",
+   "reveal": "Kein neues Produkt, sondern die Weco-Neuheit von 2019 (Goldfinger); Stempel: Mogelpackung.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [],
+   "closes": [
+    "L5"
+   ],
+   "bridge": "Und das Leuchtfeuerwerk Colour Beast setzt dem Ganzen die Krone auf."
+  },
+  {
+   "scene_id": "S07",
+   "function": "product",
+   "covers": [
+    "Colour Beast"
+   ],
+   "question": "Welches alte Relikt steckt hinter der Fontäne Colour Beast?",
+   "reveal": "Sehr wahrscheinlich die Weco Prisma von 2015; Stempel: Mogelpackung.",
+   "emotion": "humor",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Zählen wir zusammen, was der 80-Meter-Druckfehler für die Vitrine bedeutet."
+  },
+  {
+   "scene_id": "S08",
+   "function": "callback",
+   "covers": [
+    "Plasma Pulse",
+    "Wonderland",
+    "Power Circus",
+    "Golden Phoenix",
+    "Colour Beast"
+   ],
+   "question": "Wie lautet das Gesamtfazit zur Echtheit der fünf ALDI-Süd-Neuheiten?",
+   "reveal": "Nur zwei echte Neuheiten, ein Verdachtsfall und zwei klare Mogelpackungen.",
+   "emotion": "ernst",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": "Schreibt mir eure Meinung zu den Umlabelungen in die Kommentare."
+  },
+  {
+   "scene_id": "S09",
+   "function": "cta",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Welche Frage geht an die Community vor dem Verkaufsstart?",
+   "reveal": "Frage nach Kaufabsichten bei Mogelpackungen; Kanal-Catchphrase folgt vor Endscreen.",
+   "emotion": "stolz",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Endscreen."
+  }
+ ]
+}

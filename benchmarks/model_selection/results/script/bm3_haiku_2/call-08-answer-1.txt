@@ -1,0 +1,21 @@
+```json
+{
+  "scene_id": "S04",
+  "title": "Colour Beast",
+  "intent": "Klären, ob Colour Beast eine echte Neuheit ist oder ein alter Bekannter im neuen Karton.",
+  "function": "product",
+  "graphics": "Etikett von Colour Beast, daneben die Angaben Effekt, Laufzeit und Höhe als Einblendung. Der Verdacht Weco Prisma 2015 wird als Vergleichsangabe eingeblendet.",
+  "spoken": [
+    "Colour Beast sieht auf dem Karton aus wie eine Neuheit.",
+    "Der Inhalt erzählt eine andere Geschichte, meine Freunde.",
+    "Platz fünf: Im Kern steckt eine {{fact:effekt_colour-beast}}.",
+    "Laufzeit: {{fact:duration_colour-beast}}. Höhe: {{fact:height_colour-beast}}.",
+    "Vier Meter. Ungefähr so groß wie ein Lkw.",
+    "Und das Urteil: {{fact:assessment_colour-beast}}.",
+    "Keine Neuheit.",
+    "Neu ist hier nur der Karton.",
+    "[MEME: skepsis | Zwei identische Kartons stehen nebeneinander]",
+    "Platz vier: Der Goldene Phönix. Der hat auch schon einen Verdacht."
+  ]
+}
+```

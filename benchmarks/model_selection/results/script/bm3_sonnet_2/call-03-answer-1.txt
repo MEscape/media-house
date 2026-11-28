@@ -1,0 +1,19 @@
+{
+ "scene_id": "S01",
+ "title": "Einstieg",
+ "intent": "Mit der Nachricht über ALDI Süds fünf Neuheiten starten und den irritierenden Karton des Golden Phoenix als offene Frage setzen.",
+ "function": "Hook: Nachricht, Widerspruch auf dem Karton, Begrüßung nach dem ersten Bogen.",
+ "graphics": "Vitrine mit fünf Kartons, Datum 10.11.2026 eingeblendet. Nahaufnahme des Golden-Phoenix-Kartons mit der Aufschrift '40m Brenndauer', daneben die Einblendung {{fact:duration_golden-phoenix}} und {{fact:height_golden-phoenix}}. Stempel-Zähler: null. Echtes Kartonmaterial, kein künstliches Feuerwerk.",
+ "spoken": [
+  "ALDI Süd zeigt am 10.11.2026 fünf Neuheiten.",
+  "Der erste Karton behauptet 40 Meter Brenndauer.",
+  "[Blick in die Kamera]",
+  "Meter. Für Zeit.",
+  "Der Golden Phoenix schießt {{fact:shots_golden-phoenix}} in {{fact:duration_golden-phoenix}} ab.",
+  "Wer da Meter misst, hat andere Sorgen als ich.",
+  "[MEME: verwirrt | Karton mit Meterangabe als Brenndauer]",
+  "Was geht ab Pyros!",
+  "Sind die fünf wirklich neu, oder nur frisch beklebt?",
+  "Zähler steht auf null."
+ ]
+}

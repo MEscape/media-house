@@ -1,0 +1,27 @@
+{
+ "scene_id": "S07",
+ "title": "Die Klassiker in der Vitrine",
+ "intent": "Acht bekannte Artikel im Schnelldurchlauf: wer zurückkehrt, wer schwächer geworden ist, was offen bleibt.",
+ "function": "comparison",
+ "graphics": "Acht Kurzkarten mit Artikelname und Vorjahresdaten. Vorjahrespreise sind als Vorjahr markiert. Stempel-Zähler läuft unten mit.",
+ "spoken": [
+  "[schneller]",
+  "Poison ist wieder da, mit tiefer Zerlegung und rot-grünem Bukett.",
+  "Im Vorjahr hatte sie {{fact:effekt_poison}}.",
+  "Hyperion steht in der Vitrine, und ein Forum-Nutzer würde sie wieder kaufen.",
+  "Heavy Metal Reloaded hat ein Preisproblem, sagen Nutzer.",
+  "Bei Nord ist sie laut Forum gestrichen.",
+  "Hornito gilt als schwächer als die frühere Pegasus.",
+  "Die Schweizer Vulkane greifen Nutzer, wenn Lidl ausverkauft ist.",
+  "Die genauen Namen bleiben offen.",
+  "[ruhiger, sachlicher Ton]",
+  "Bei den Raketensets wird es dünn.",
+  "Camelot hat jetzt zehn normale Raketen, früher gab es das Goliath-Set mit Doppel- und Dreischlagraketen.",
+  "Night Hawk hieß früher Lancelot, davor Indianapolis, und soll laut Forum schwächer sein.",
+  "Ivanhoe war mal das Tanga-Set, auch hier meckert das Forum.",
+  "[trocken]",
+  "Der Name wechselt öfter als die Raketen.",
+  "[MEME: skepsis | Drei Raketensets mit neuen Namen]",
+  "Zum Schluss kommen noch die harten Fakten zu Termin, Alter und Sicherheit."
+ ]
+}

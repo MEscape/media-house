@@ -1,0 +1,20 @@
+{
+ "scene_id": "S04",
+ "title": "Golden Phoenix: neu oder Goldfinger?",
+ "intent": "Beantwortet, ob Golden Phoenix wirklich neu ist, und löst die Frage zum Karton aus dem Einstieg teilweise auf.",
+ "function": "Produktprüfung mit Beweisblatt und Stempel, löst die offene Schleife zum Karton teilweise auf.",
+ "graphics": "Beweisblatt Golden Phoenix: {{fact:shots_golden-phoenix}}, {{fact:kaliber_golden-phoenix}}, {{fact:duration_golden-phoenix}} neben dem Karton-Aufdruck \"40m Brenndauer\". Forum-Hinweis: Weco-Neuheit 2019, auch als Goldfinger verkauft. Stempel-Zähler unten im Bild springt auf zwei.",
+ "spoken": [
+  "Der Karton von Golden Phoenix druckt \"40m Brenndauer\".",
+  "Meter. Für eine Zeit.",
+  "[trocken]",
+  "Das war die Frage vom Anfang. Teilweise lösen wir sie jetzt.",
+  "Golden Phoenix ist eine {{fact:effekt_golden-phoenix}}. Auf dem Beweisblatt stehen {{fact:shots_golden-phoenix}} und {{fact:kaliber_golden-phoenix}}. Die Brenndauer liegt bei {{fact:duration_golden-phoenix}}.",
+  "Also wohl ein Zeitfehler auf dem Karton.",
+  "[MEME: ungläubig | Karton mit \"40m Brenndauer\" in Großaufnahme]",
+  "Und neu? Das Forum sagt: Weco-Neuheit von 2019. Auch als Goldfinger verkauft.",
+  "Welche Version zuerst da war, ist nicht belegt. Das lasse ich offen.",
+  "[Stempel fällt]",
+  "Stempel: umbenannt. Zähler: zwei."
+ ]
+}

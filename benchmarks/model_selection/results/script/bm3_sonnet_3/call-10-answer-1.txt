@@ -1,0 +1,15 @@
+{
+ "scene_id": "S08",
+ "title": "Kommentar-Frage und Abschied",
+ "intent": "Die Zuschauer tippen im Kommentar, welche der fünf ALDI-Neuheiten für sie wirklich neu ist. Danach folgt die Catchphrase vor dem Endscreen.",
+ "function": "Kommentar-Frage an die Zuschauer, dann Catchphrase, dann Endscreen.",
+ "graphics": "Der Stempel-Zähler bleibt unten im Bild stehen. Die offenen Stempel bei Plasma Pulse und Wonderland sind sichtbar. Am Ende läuft der Endscreen.",
+ "spoken": [
+  "Der Stempel für Plasma Pulse und Wonderland bleibt offen.",
+  "Bis der Funktionstest kommt, seid ihr die Jury.",
+  "Welche der fünf Neuheiten ist für euch wirklich neu, meine Freunde?",
+  "Schreibt es in die Kommentare.",
+  "[Blick in die Kamera]",
+  "Abonnieren, liken und Schwarzpulver inhalieren."
+ ]
+}

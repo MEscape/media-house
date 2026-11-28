@@ -1,0 +1,23 @@
+{
+  "scene_id": "S08",
+  "title": "Rückkehrer und Ausfälle",
+  "intent": "Bekannte Artikel einordnen und die offene Frage nach Rückkehrern beantworten.",
+  "function": "Zeigt Rückkehrer, einen Ausfall bei Nord und Forumseinschätzungen zu Raketen-Sets.",
+  "graphics": "Herkunfts-Stempel: belegt, ähnlich oder offen. Forumseinschätzungen klar als solche markieren.",
+  "spoken": [
+    "Welche bekannten Artikel kehren zurück, und welcher fällt bei Nord raus?",
+    "Die Frage löst sich bei Poison und Hyperion: Beide sind wieder da.",
+    "Poison ist eine Salut-Batterie mit tiefer Zerlegung und rot-grünem Bukett. {{fact:assessment_poison}}",
+    "Bei Hyperion sagt ein Forum-Nutzer: Die würde er wieder kaufen. {{fact:assessment_hyperion}}",
+    "Das ist eine Nutzermeinung, kein Praxistest.",
+    "Heavy Metal Reloaded steht in der Süd-Vitrine. Bei Nord ist sie laut Forum gestrichen. {{fact:assessment_heavy-metal-reloaded}}",
+    "Der Preis schreckt Nutzer ab.",
+    "Hornito ist eine Fontänen-Batterie; Nutzer finden sie schwächer als Pegasus. {{fact:assessment_hornito}}",
+    "Schweizer Vulkane bleiben als Vulkane in der Vitrine. Manche holen sie, wenn Lidl ausverkauft ist. {{fact:assessment_schweizer-vulkane}}",
+    "Bei den Raketen-Sets wird der Rückblick deutlicher.",
+    "Camelot enthält jetzt zehn normale Raketen. Früher war es das Goliath-Set mit Doppel- und Dreischlagraketen. {{fact:assessment_camelot}}",
+    "Night Hawk hieß früher Lancelot, davor Indianapolis. Laut Forum ist es schwächer geworden. {{fact:assessment_night-hawk}}",
+    "Ivanhoe war früher das Tanga-Set. Auch hier lautet das Forum-Urteil: schwächer geworden. {{fact:assessment_ivanhoe}}",
+    "Zeit für das Fazit zu den Vitrinen-Stempeln."
+  ]
+}

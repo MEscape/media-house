@@ -1,0 +1,158 @@
+{
+ "promise": "Wir decken auf, welche der fünf ALDI-Süd-Neuheiten echte Innovationen sind und welche nur umetikettierte Altartikel aus früheren Jahren.",
+ "stakes": "Wer ungesprüft kauft, zahlt am Ende für alte Ware im neuen Gewand und verpasst die echten Highlights des Jahres.",
+ "central_question": "Welche der neuen ALDI-Süd-Artikel sind echte Innovationen und welche nur clever recycelte Altlasten?",
+ "mechanic": "Jeder Artikel bekommt fest einen von drei Prüfstatus zugeteilt: Neu laut Forum, Ähnlichkeit oder Herkunft offen.",
+ "payoff": "Am Ende stehen alle fünf Status fest und die Mogelpackungen sind entlarvt.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Was hat es mit dem seltsamen Aufdruck auf dem Plasma-Pulse-Karton auf sich?",
+   "reveal": "Auf dem Karton steht achtzig Meter statt Sekunden, während die echten Daten noch völlig ungeprüft sind.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [
+    "L1: Stimmen die Daten der fünf angeblichen Neuheiten wirklich?"
+   ],
+   "closes": [],
+   "bridge": "Was die Foren zu den einzelnen Modellen sagen, zeigt der Blick auf den Prüfstand."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Wie schlagen sich die bekannten Klassiker im diesjährigen Sortiment?",
+   "reveal": "Acht Artikel wie Poison, Camelot oder Heavy Metal Reloaded laufen im Schnelldurchlauf, da ihre Daten und teils geänderten Inhalte bereits bekannt sind.",
+   "emotion": "skeptis",
+   "intensity": 2,
+   "opens": [
+    "L2: Welcher Klassiker fliegt komplett aus dem Sortiment?"
+   ],
+   "closes": [],
+   "bridge": "Kommen wir zu den fünf vermeintlichen Haupt-Neuheiten der ALDI-Süd-Vitrine."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Ist Plasma Pulse wirklich eine brandneue Blitzstern-Batterie?",
+    "reveal": "Plasma Pulse läuft unter Neu laut Forum mit hundert Schuss und fünfzehn Millimeter Kaliber, doch die Optik erinnert stark an Pyromould.",
+   "emotion": "überraschung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Direkt weiter zum nächsten Kandidaten in der Vitrine."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Wonderland"
+   ],
+   "question": "Hält Wonderland als Feuertopf-Glitter-Batterie, was das Forum verspricht?",
+   "reveal": "Wonderland gilt laut Forum als komplett neu mit achtzig Schuss und knapp vierzig Gramm effektiver Nettoexplosivmasse.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Doch bei den nächsten Modellen wird es verdächtig ähnlich."
+  },
+  {
+   "scene_id": "S05",
+   "function": "product",
+   "covers": [
+    "Power Circus"
+   ],
+   "question": "Handelt es sich bei Power Circus nur um eine Kopie der Weco Starboy?",
+   "reveal": "Power Circus ähnelt der Weco Starboy, aber die Daten bei Schusszahl und Gramm weichen klar voneinander ab.",
+   "emotion": "skeptis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt wird es historisch und richtig unklar."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Golden Phoenix"
+   ],
+   "question": "Ist Golden Phoenix wirklich eine echte Neuheit oder nur ein alter Bekannter?",
+   "reveal": "Golden Phoenix ist eine Weco-Neuheit von 2019 und wird auch als Goldfinger gehandelt, während die genaue Richtung der Umlabelung offen bleibt.",
+   "emotion": "spannung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Kommen wir zum letzten verdächtigen Artikel in der Runde."
+  },
+  {
+   "scene_id": "S07",
+   "function": "product",
+   "covers": [
+    "Colour Beast"
+   ],
+   "question": "Versteckt sich hinter Colour Beast ein alter Klassiker von Weco?",
+   "reveal": "Colour Beast ist sehr wahrscheinlich die Weco Prisma aus dem Jahr 2015, da Text und Maße exakt passen.",
+   "emotion": "erleichterung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Zeit für das finale Fazit und den Abgleich."
+  },
+  {
+   "scene_id": "S08",
+   "function": "callback",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Was bleibt nach dem Check vom mysteriösen Plasma-Pulse-Karton übrig?",
+   "reveal": "Der fehlerhafte Kartonaufdruck wird von bestätigten Laufzeiten getrennt und der finale Prüfstand zeigt das ernüchternde Ergebnis.",
+   "emotion": "stolz",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": "Abonnieren, liken und Schwarzpulver inhalieren, meine Freunde!"
+  },
+  {
+   "scene_id": "S09",
+   "function": "cta",
+   "covers": [],
+   "question": "Wie verbleiben wir bis zum offiziellen ALDI-Prospekt?",
+   "reveal": "Preise bleiben bis zum offiziellen Prospekt offen, während alle Verkaufsregeln und Termine gelten.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Bis zum nächsten Mal!"
+  },
+  {
+   "scene_id": "S10",
+   "function": "outro",
+   "covers": [],
+   "question": "Welcher Endscreen schließt diesen Herkunfts-Check ab?",
+   "reveal": "Der Endscreen wird ohne weitere Effekte eingeblendet.",
+   "emotion": "neugier",
+   "intensity": 1,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "scene_id": "S01",
+ "title": "Einstieg",
+ "intent": "Sofort die Nachricht liefern: Der Karton von Plasma Pulse druckt \"80m\" statt Sekunden. Drei Fragen öffnen, die später aufgelöst werden: Welche der fünf ALDI-Süd-Neuheiten ist wirklich neu, wie fällt der Stempel für Plasma Pulse aus, welche zwei Artikel tragen denselben Druckfehler.",
+ "function": "Hook in den ersten Sekunden. Keine Begrüßung, genau eine Frage, ein Cliffhanger zur Regel-Szene.",
+ "graphics": "Nahaufnahme des Kartons von Plasma Pulse mit markierter Angabe \"80m\" (nur echtes Material). Oben im Bild der Zähler \"Echt neu: null von fünf\". Overlay: 100 Schuss, 15 mm, 80 s, 25 m als Einblendung aus den Fakten. Leerer Stempel mit drei Stufen (neu, ähnlich, umbenannt) als Vorschau.",
+ "spoken": [
+  "Auf dem Karton von Plasma Pulse steht \"80m\" statt Sekunden.",
+  "Das ist nicht mal der einzige Haken.",
+  "[MEME: ungläubig | Karton mit falscher Einheit in Nahaufnahme]",
+  "ALDI Süd zeigt fünf Neuheiten.",
+  "Plasma Pulse ist eine Blitzstern-Batterie mit Crackling: {{fact:shots_plasma-pulse}}, {{fact:kaliber_plasma-pulse}}, {{fact:duration_plasma-pulse}}.",
+  "Die Höhe liegt bei {{fact:height_plasma-pulse}}. Das sind rund achteinhalb Stockwerke.",
+  "Im Forum heißt es: neu.",
+  "Die Optik erinnert aber an Pyromould.",
+  "Und noch ein Druckfehler steckt in zwei Artikeln.",
+  "[2 s Pause]",
+  "Welche der fünf ist also wirklich neu?",
+  "Dafür brauche ich einen Stempel mit festen Regeln."
+ ]
+}

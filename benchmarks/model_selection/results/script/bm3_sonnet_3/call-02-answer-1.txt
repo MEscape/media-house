@@ -1,0 +1,105 @@
+{
+ "promise": "In unter einer Minute: Von den fünf ALDI-Süd-Neuheiten sind zwei echte Kandidaten. Ein Stempel zeigt, welche nur ein neues Etikett tragen.",
+ "stakes": "Wer jetzt weggeht, verpasst, welche Neuheiten nur ein neues Etikett tragen. Er verpasst auch, welche zwei als echt gelten. Und er verpasst, was auf dem Karton von Plasma Pulse steht.",
+ "central_question": "Wie viele der fünf ALDI-Neuheiten sind wirklich neu?",
+ "mechanic": "Ein Stempel-Zähler unten im Bild. Jede Neuheit bekommt ein Beweisblatt mit Etikettendaten neben dem vermuteten Original. Dann fällt der Stempel: neu, ähnlich oder umbenannt. Der Zähler springt weiter.",
+ "payoff": "Endstand des Zählers. Colour Beast gilt als sehr wahrscheinlich dasselbe Produkt wie die Weco Prisma von 2015. Golden Phoenix ist laut Forum kein neues Produkt. Power Circus ist ähnlich, aber mit anderen Daten. Das Urteil zu Plasma Pulse und Wonderland kommt erst nach dem Funktionstest, der Stempel bleibt bis dahin offen. Der Stempel erscheint auch bei Camelot, Night Hawk und Ivanhoe.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": ["Plasma Pulse"],
+   "question": "Was steht da auf dem Karton von Plasma Pulse?",
+   "reveal": "Der Karton druckt \"80m\" statt Sekunden. Das ist die erste Merkwürdigkeit der fünf ALDI-Neuheiten. Der Zähler steht bei null.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": ["L1: Wie viele der fünf Neuheiten sind wirklich neu?", "L2: Was ist Plasma Pulse, wenn der Karton Meter statt Sekunden druckt?"],
+   "closes": [],
+   "bridge": "Gleich gibt es die Regeln für den Stempel, dann das erste Beweisblatt."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [],
+   "question": "Was ist diese Vitrine, und worauf kann ich mich verlassen?",
+   "reveal": "Die Vitrine ist die jährliche Ausstellung Mitte November, seit dem 10.11. bekannt, kein Leak. Alle Daten stammen aus ungeprüften Forum-Fotos, Preise gibt es keine. Für acht Klassiker fehlen noch Daten und werden nachgetragen. Das Urteil zu Plasma Pulse und Wonderland kommt erst nach dem Funktionstest.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": ["L3: Wie fallen die Urteile zu Plasma Pulse und Wonderland nach dem Funktionstest aus?"],
+   "closes": [],
+   "bridge": "Der erste Stempel fällt bei dem Kandidaten, der am sichersten aussieht."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": ["Colour Beast"],
+   "question": "Ist Colour Beast die Weco Prisma von 2015?",
+   "reveal": "Beweisblatt: Fontänen-Kombination, ca. 80 s, ca. 4 m. Text und Maße passen zur Weco Prisma von 2015. Stempel: sehr wahrscheinlich dasselbe Produkt, umbenannt.",
+   "emotion": "humor",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Der nächste Kandidat ist ebenfalls älter, aber hier ist die Richtung unklar."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": ["Golden Phoenix"],
+   "question": "Ist Golden Phoenix wirklich neu, oder steckt Goldfinger darin?",
+   "reveal": "Beweisblatt: 21 Schuss, 30 mm, ca. 40 s. Das Forum nennt sie eine Weco-Neuheit von 2019, auch als Goldfinger verkauft. Der Karton druckt \"40m Brenndauer\". Die Richtung der Umlabelung bleibt offen, solange sie nicht belegt ist. Die Frage zum Karton aus dem Einstieg lösen wir damit teilweise.",
+   "emotion": "überraschung",
+   "intensity": 3,
+   "opens": [],
+   "closes": ["L2"],
+   "bridge": "Beim nächsten sieht es aus wie ein Original, aber die Zahlen passen nicht."
+  },
+  {
+   "scene_id": "S05",
+   "function": "comparison",
+   "covers": ["Power Circus"],
+   "question": "Ist Power Circus die Weco Starboy?",
+   "reveal": "Beweisblatt: Power Circus hat 80 Schuss, 20 mm, 488 g, ca. 40 s, 35 m. Starboy hat 50 s, 45 m, 464 g. Die Daten weichen ab, es gibt keine bestätigte Umlabelung. Stempel: ähnlich.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Drei Stempel sind gefallen. Jetzt kommen die beiden Kandidaten für echte Neuheiten."
+  },
+  {
+   "scene_id": "S06",
+   "function": "pick",
+   "covers": ["Plasma Pulse", "Wonderland"],
+   "question": "Sind Plasma Pulse und Wonderland die echten Neuheiten?",
+   "reveal": "Plasma Pulse: Blitzstern-Batterie mit Crackling, 100 Schuss, 15 mm. Wonderland: Feuertopf-Glitter-Batterie, 89 Schuss, 20 mm, laut Forum komplett neu. Der Stempel bleibt offen, das Urteil kommt erst nach dem Funktionstest.",
+   "emotion": "spannung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [],
+   "bridge": "Bis der Test da ist, gehen wir die acht Klassiker im Schnelldurchlauf durch."
+  },
+  {
+   "scene_id": "S07",
+   "function": "callback",
+   "covers": ["Poison", "Hyperion", "Heavy Metal Reloaded", "Hornito", "Schweizer Vulkane", "Camelot", "Night Hawk", "Ivanhoe"],
+   "question": "Was ist mit den Klassikern und Rückkehrern?",
+   "reveal": "Ein bis zwei Sätze je Artikel. Poison, Hyperion, Heavy Metal Reloaded, Hornito und Schweizer Vulkane laufen schnell durch. Camelot bekommt den Stempel mit \"früher: Goliath-Set\", Night Hawk mit \"früher: Lancelot\", Ivanhoe mit \"früher: Tanga-Set\". Dann steht der Endstand des Zählers.",
+   "emotion": "erleichterung",
+   "intensity": 3,
+   "opens": [],
+   "closes": ["L1", "L3"],
+   "bridge": "Zum Schluss kommt die Frage an die Kommentare."
+  },
+  {
+   "scene_id": "S08",
+   "function": "outro",
+   "covers": [],
+   "question": "Wie sieht euer Tipp aus?",
+   "reveal": "Kommentar-Frage an die Zuschauer. Dann die Catchphrase \"abonnieren, liken und Schwarzpulver inhalieren\" vor dem Endscreen.",
+   "emotion": "stolz",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+```json
+{
+  "scene_id": "S02",
+  "title": "Billig-Plätze 13 bis 10",
+  "intent": "Beantwortet die Frage, was die Billig-Plätze 13 bis 10 taugen, und liefert pro Artikel ein klares Urteil.",
+  "function": "Schnellcheck der vier Billig-Plätze mit Urteil, Vorjahrespreis und Verfügbarkeit, am Ende Auflösung der offenen Frage und Brücke zu Platz 9 bis 6.",
+  "graphics": "Zähler oben links: Platz dreizehn bis zehn. Beim Namen jedes Artikels ein Einblender mit dem Produktnamen. Beim Urteil ein Einblender mit dem Wort Vitrine oder Gestrichen, nur wenn es im Satz fällt. Insgesamt höchstens drei Overlays pro Minute. Keine Vorschaubilder.",
+  "spoken": [
+    "Platz dreizehn bis zehn, das sind die Billig-Plätze im Prospekt.",
+    "Und vier davon kenne ich schon aus dem letzten Jahr.",
+    "Was ich kenne, überspringe ich. Hier bleiben nur diese vier.",
+    "Platz dreizehn: Poison.",
+    "{{fact:effekt_poison}}",
+    "{{fact:assessment_poison}}",
+    "Den Vorjahrespreis gibt es bei {{fact:historical_product_poison}}, aber das ist nicht der neue Preis.",
+    "Platz zwölf: Hyperion.",
+    "{{fact:effekt_hyperion}}",
+    "{{fact:assessment_hyperion}}",
+    "Vorhin habe ich gesagt: Ein Artikel stutzt mich. Welcher?",
+    "Platz elf: Heavy Metal Reloaded.",
+    "Reloaded heißt nachgeladen. Der Name verrät schon zu viel.",
+    "{{fact:effekt_heavy-metal-reloaded}}",
+    "{{fact:assessment_heavy-metal-reloaded}}",
+    "Das ist der Artikel, der mich gestutzt hat. Ein alter Name im neuen Karton.",
+    "Platz zehn: Hornito.",
+    "{{fact:effekt_hornito}}",
+    "{{fact:assessment_hornito}}",
+    "Der Vorjahrespreis lag bei {{fact:historical_product_hornito}}.",
+    "Das Fazit: Die Billig-Plätze sind Altbekannte im neuen Karton.",
+    "Weiter mit Plätzen neun bis sechs: Raketen, die mal besser waren."
+  ]
+}
+```

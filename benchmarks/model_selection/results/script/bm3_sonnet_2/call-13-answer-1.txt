@@ -1,0 +1,14 @@
+{
+ "scene_id": "S10",
+ "title": "Abschied mit Catchphrase",
+ "intent": "Der Kanal verabschiedet sich mit der festen Handlungsanweisung vor dem Endscreen. Kein neuer Inhalt, nur ein kurzer Abschluss mit Frage an die Zuschauer.",
+ "function": "Abschluss: Kommentar-Frage, Verabschiedung des Kanals, Übergang zum Endscreen.",
+ "graphics": "Schwarzer Hintergrund mit dem Kanallogo. Eine Texteinblendung mit der Kommentar-Frage. Danach der Endscreen mit Abo-Button und Verweis auf ein weiteres Video.",
+ "spoken": [
+  "Welche der fünf Neuheiten landet bei dir im Einkaufswagen?",
+  "Schreib es in die Kommentare.",
+  "Und wenn du beim Karton wieder zweimal hinschaust: Dann hat sich das Video gelohnt.",
+  "[Blick in die Kamera]",
+  "Bis zum nächsten Mal, meine Freunde. Passt auf eure Finger auf."
+ ]
+}

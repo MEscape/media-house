@@ -1,0 +1,14 @@
+{
+  "scene_id": "S05",
+  "title": "Herkunft prüfen",
+  "intent": "Klären, ob Golden Phoenix neu oder umbenannt ist.",
+  "function": "Zeigt den belegten Herkunftsstatus und öffnet den Vergleich mit weiteren Umlabelungen.",
+  "graphics": "Prüfstatus: kein neues Produkt. Herkunftsangabe und Kartonaufdruck einblenden.",
+  "spoken": [
+    "Golden Phoenix sieht neu aus, hat aber schon eine Vorgeschichte.",
+    "Ist das also ein umbenanntes Produkt?",
+    "Der Herkunftscheck sagt: {{fact:assessment_golden-phoenix}}",
+    "Die Brenndauer klingt dabei fast wie eine Höhenangabe.",
+    "Jetzt prüfen wir, wie weit Umlabeln gehen kann."
+  ]
+}

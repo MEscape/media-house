@@ -1,0 +1,30 @@
+{
+  "scene_id": "S09",
+  "title": "Fazit und Frage",
+  "intent": "Die Herkunftsprüfung abschließen, offene Preise benennen und zur Zuschauerfrage führen.",
+  "function": "Fazit und CTA",
+  "graphics": "Prüfstand: Neu laut Forum | Ähnlichkeit | Herkunft offen. Preise: offen.",
+  "spoken": [
+    "Zur Frage vom Einstieg: Bist du raus? Nein, meine Freunde.",
+    "Die fünf Prüfstände bleiben bei Neu laut Forum, Ähnlichkeit oder Herkunft offen.",
+    "Ein Status ändert sich nur mit Beleg.",
+    "Poison ist eine wiederkehrende Zerleger-Batterie mit tiefen Zerlegern.",
+    "{{fact:assessment_poison}}",
+    "Hyperion steht in der Vitrine; ein Forumsnutzer würde sie wieder kaufen.",
+    "{{fact:assessment_hyperion}}",
+    "Heavy Metal Reloaded steht bei Süd in der Vitrine.",
+    "Der Preis schreckt Nutzer ab; bei Nord sei sie gestrichen.",
+    "{{fact:assessment_heavy-metal-reloaded}}",
+    "Hornito ist eine Fontänen-Batterie, die Nutzer schwächer als Pegasus finden.",
+    "{{fact:assessment_hornito}}",
+    "Schweizer Vulkane bleiben bei den genauen Namen offen.",
+    "{{fact:assessment_schweizer-vulkane}}",
+    "Camelot enthält jetzt zehn normale Raketen.",
+    "Früher war es das Goliath-Set mit Doppel- und Dreischlagraketen.",
+    "{{fact:assessment_camelot}}",
+    "Die Preise bleiben offen, bis der ALDI-Süd-Prospekt geprüft ist.",
+    "Neu laut Forum ist kein Beleg für eine echte Neuheit.",
+    "Was würdest du davon kaufen, meine Freunde?",
+    "Abonnieren, liken und Schwarzpulver inhalieren."
+  ]
+}

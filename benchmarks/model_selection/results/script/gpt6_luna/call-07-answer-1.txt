@@ -1,0 +1,16 @@
+{
+  "scene_id": "S05",
+  "title": "Ähnlichkeit mit Starboy",
+  "intent": "Prüfen, ob Power Circus eine umetikettierte Weco Starboy ist.",
+  "function": "Power Circus mit Weco Starboy vergleichen und den Herkunfts-Stempel setzen.",
+  "graphics": "Herkunfts-Stempel: ähnlich. Vergleichsdaten zu Weco Starboy einblenden.",
+  "spoken": [
+    "Power Circus bringt {{fact:shots_power-circus}} Schuss mit {{fact:kaliber_power-circus}}.",
+    "Aber genau diese Batterie erinnert an Weco Starboy.",
+    "Der Herkunfts-Stempel lautet: ähnlich.",
+    "{{fact:assessment_power-circus}}",
+    "Eine bestätigte Umlabelung ist das nicht.",
+    "Und {{fact:effect_power-circus}} liefert Power Circus obendrauf.",
+    "Jetzt wird’s spannend bei der vermeintlichen Fächer-Batterie."
+  ]
+}

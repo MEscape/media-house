@@ -1,0 +1,65 @@
+[
+  {
+    "concept_id": "llm-1",
+    "logline": "Wir entlarven die ALDI-Neuheiten als alte Bekannte und checken, was wirklich neu ist.",
+    "hook": "Was geht ab Pyros, ALDI zeigt uns fünf Neuheiten in der Vitrine, aber ich habe das Gefühl, die meisten davon kenne ich schon seit Jahren unter anderem Namen.",
+    "red_thread": "Der Umlabelungs-Detektiv: Wir prüfen jedes neue Produkt gegen die Weco-Historie und vergeben einen Stempel für echte Neuheiten oder alte Bekannte.",
+    "retention": [
+      "Umlabelungs-Stempel (Echt vs. Fake)",
+      "NEM-Barometer für den Vergleich zum Vorjahr"
+    ],
+    "callback": "Erinnert ihr euch noch an die Weco Prisma von vor zehn Jahren?",
+    "why_you": "MEsc kennt jedes Weco-Label auswendig und die Community vertraut seinem Adlerauge bei Umlabelungen.",
+    "evidence": [
+      "video:t_BTkcPy5sw",
+      "rule:seed.voice.spoken_short"
+    ],
+    "titles": [
+      "ALDI Feuerwerk 2026: Alles nur Fake?",
+      "Die Wahrheit über die ALDI-Neuheiten",
+      "Umlabelungs-Alarm bei ALDI Süd"
+    ]
+  },
+  {
+    "concept_id": "llm-2",
+    "logline": "Wir suchen die peinlichsten Druckfehler auf den neuen Batterien und klären das Raketen-Rätsel aus China.",
+    "hook": "Meine Freunde, auf diesem Karton hier steht achtzig Meter Brenndauer, aber seit wann misst man Zeit eigentlich in Metern?",
+    "red_thread": "Die Fehler-Leiter: Wir arbeiten uns von kleinen Tippfehlern auf den Kartons bis zum großen Raketen-Ausfall durch das China-Produktionsverbot vor.",
+    "retention": [
+      "Fehler-Zähler im Bild",
+      "China-Update-Ticker für die Hintergründe"
+    ],
+    "callback": "Wie bei der Hornito, die ist laut euch ja auch schwächer als die alte Pegasus.",
+    "why_you": "MEsc findet jeden Fehler auf dem Karton und erklärt den Pyros die echte Lage hinter den Kulissen.",
+    "evidence": [
+      "video:9etWVDZnyOs",
+      "rule:seed.hook.first_five_seconds"
+    ],
+    "titles": [
+      "Peinliche Fehler in der ALDI-Vitrine",
+      "Warum ALDI kaum noch Raketen hat",
+      "Plasma Pulse: Der 80-Meter-Fail"
+    ]
+  },
+  {
+    "concept_id": "llm-3",
+    "logline": "Der ultimative Vergleich zwischen Nord und Süd und warum ihr dieses Jahr genau auf die Schusszahl achten müsst.",
+    "hook": "Dieses Jahr gibt es bei ALDI so wenige Raketen wie nie, und der Grund liegt achttausend Kilometer entfernt in einer Fabrik in China.",
+    "red_thread": "Die Preis-Prognose: Wir vergleichen die neuen Daten der Vitrine mit den Vorjahres-Preisen von Nord und Süd, um den besten Deal zu finden.",
+    "retention": [
+      "Nord-Süd-Duell-Anzeige",
+      "Schuss-pro-Euro-Rechner (sobald Preise da sind)"
+    ],
+    "callback": "Wisst ihr noch, als das Set Indianapolis noch richtig gedrückt hat?",
+    "why_you": "MEsc ist der Experte für den Preis-Leistungs-Check und hilft den Freunden beim Sparen.",
+    "evidence": [
+      "video:bw7fkdSK1Vk",
+      "rule:seed.structure.outro_catchphrase"
+    ],
+    "titles": [
+      "ALDI Nord vs. Süd: Der große Check",
+      "Feuerwerk-Preise 2026: Was uns erwartet",
+      "Raketen-Verbot? Das plant ALDI"
+    ]
+  }
+]

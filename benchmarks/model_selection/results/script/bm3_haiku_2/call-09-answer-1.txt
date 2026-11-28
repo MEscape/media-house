@@ -1,0 +1,24 @@
+```json
+{
+ "scene_id": "S05",
+ "title": "Golden Phoenix: Weco 2019 oder Goldfinger?",
+ "intent": "Klärt, ob der Golden Phoenix eine Neuheit ist, und zeigt die Kartonangaben mit ihrem Fehler.",
+ "function": "Vergleich: Prüft den Golden Phoenix am Etikett und zeigt, dass der Karton Meter statt Sekunden druckt.",
+ "graphics": "Etikett-Check-Einblendung: Golden Phoenix, Kein neues Produkt. Dann Overlay mit den Kartonwerten: {{fact:shots_golden-phoenix}}, {{fact:kaliber_golden-phoenix}}, {{fact:height_golden-phoenix}}, {{fact:duration_golden-phoenix}}. Preis: offen.",
+ "spoken": [
+  "Der Karton sagt Meter. Gemeint ist Zeit.",
+  "Golden Phoenix, Platz vier. Die Frage: Weco 2019 oder Goldfinger?",
+  "Die Antwort, meine Freunde: Weco 2019.",
+  "Kein neues Produkt. Eine Neuheit von 2019, nur anders verkauft.",
+  "Goldfinger ist der neue Name auf dem Karton.",
+  "Der Karton nennt {{fact:shots_golden-phoenix}}, {{fact:kaliber_golden-phoenix}} und {{fact:height_golden-phoenix}}.",
+  "Die Höhe: {{fact:height_golden-phoenix}}. Das sind rund 23,5 Stockwerke.",
+  "Brennen soll er etwa {{fact:duration_golden-phoenix}}.",
+  "Und auf dem Karton steht Meter statt Sekunden.",
+  "[ruhiger, sachlicher Ton] Das ist kein Tippfehler, den man überliest.",
+  "Die Frage von vorhin ist damit beantwortet: Weco 2019, nicht Goldfinger.",
+  "Der Preis fehlt noch, meine Freunde. Offen bleibt er.",
+  "Platz drei: Power Circus. Der sieht aus wie der Starboy."
+ ]
+}
+```

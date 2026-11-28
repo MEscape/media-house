@@ -1,0 +1,20 @@
+{
+ "scene_id": "S10",
+ "title": "Status-Check Abschluss",
+ "intent": "Welche Status bleiben nach dem Herkunfts-Check – und was beweist „80m“?",
+ "function": "Einstieg",
+ "graphics": "Prüfstatus-Tabelle (Golden Phoenix, Colour Beast, Power Circus, Wonderland, Plasma Pulse)",
+ "spoken": [
+  "Was geht ab Pyros.",
+  "Ihr wolltet wissen, was die Prüfstatus der fünf Artikel wirklich bedeuten.",
+  "Golden Phoenix bleibt eine alte Weco-Neuheit von 2019.",
+  "Colour Beast ähnelt stark Weco Prisma von 2015.",
+  "Power Circus bleibt offen, weil Daten abweichen.",
+  "Wonderland und Plasma Pulse bleiben Kandidaten für echte Neuheiten.",
+  "Und der Aufdruck bei Plasma Pulse zeigt {{fact:height_plasma-pulse}} Höhe.",
+  "Das sind rund achteinhalb Stockwerke.",
+  "[MEME: stolz | Blick auf die fertige Prüfliste]",
+  "Das ist der Beweis.",
+  "Abonnieren, liken und Schwarzpulver inhalieren."
+ ]
+}

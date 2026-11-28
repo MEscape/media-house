@@ -1,0 +1,18 @@
+{
+  "scene_id": "S06",
+  "title": "Power Circus prüfen",
+  "intent": "Prüfen, ob Power Circus eine bestätigte Umlabelung von Weco Starboy ist.",
+  "function": "Power Circus ähnelt Weco Starboy, aber abweichende Daten belegen keine Umlabelung. Night Hawk und Ivanhoe erhalten kurze Herkunftschecks.",
+  "graphics": "Prüfstatus: Power Circus – Ähnlichkeit, keine bestätigte Umlabelung. Night Hawk – frühere Namen laut Forum. Ivanhoe – früheres Set laut Forum.",
+  "spoken": [
+    "Power Circus sieht Weco Starboy ähnlich, doch die Daten weichen ab.",
+    "Ist Power Circus also wirklich Starboy?",
+    "Der Vergleich belegt keine Umlabelung.",
+    "Der Status bleibt: Ähnlichkeit.",
+    "Night Hawk hieß früher Lancelot, davor Indianapolis.",
+    "Laut Forum ist Night Hawk schwächer geworden.",
+    "Ivanhoe war früher das Tanga-Set.",
+    "Auch Ivanhoe sei laut Forum schwächer geworden.",
+    "Jetzt zum Prüfstand."
+  ]
+}

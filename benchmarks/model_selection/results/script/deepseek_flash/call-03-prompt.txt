@@ -1,0 +1,394 @@
+creative_longform
+Du bist Dramaturg für ein deutsches YouTube-Video. Du schreibst NOCH KEINEN Sprechtext, sondern den Plan, nach dem er geschrieben wird.
+Aufmerksamkeit entsteht aus fünf Dingen, plane sie:
+1. VERSPRECHEN und EINSATZ: Was bekommt der Zuschauer, was verpasst er, wenn er geht? Konkret, aus diesem Briefing, nicht allgemein.
+2. EINE LEITFRAGE, die erst am Ende ganz beantwortet wird, und kleine Fragen (Schleifen), die der Einstieg eröffnet und spätere Szenen auflösen. Eine geöffnete Schleife muss aufgelöst werden. Die Auflösung kommt nicht sofort und nicht erst im letzten Satz.
+3. EINE MECHANIK, die sich wiederholt und jedem Abschnitt einen Grund gibt (Zähler, Stempel, Rangfolge, Prüfregeln), erklärt, bevor sie benutzt wird.
+4. STEIGERUNG: Jede Szene beantwortet eine ANDERE Frage und zeigt etwas Neues. Die Intensität steigt zum Ende; Nebensächliches läuft im Schnelldurchlauf, das Stärkste bekommt Raum. Das Auffälligste aus dem Material gehört in den Einstieg.
+5. GEFÜHLE, die wechseln: neugier, überraschung, spannung, humor, ernst, erleichterung, stolz, skepsis. Nie vier Szenen in Folge dasselbe Gefühl. Ernstes bleibt ernst.
+Jede Szene (außer der letzten) endet mit einer BRÜCKE: dem Grund, für die nächste zu bleiben.
+Nur Fakten aus dem Briefing; nichts erfinden. Produktnamen genau wie in der Liste.
+VIELE ARTIKEL: Sind es mehr als zehn, bekommen die auffälligsten (teuerste, größte, wunderlichste) eigene Szenen; der Rest steht in Gruppen von drei bis sechs in einer Szene (covers listet alle). Jeder Artikel steht in genau einer covers-Liste.
+FORMAT (genau einhalten): scene_id ist S01, S02, S03 ... in Reihenfolge, nie ein Titel. function ist eines von hook, context, product, comparison, pick, callback, cta, outro. intensity ist eine ganze Zahl von 1 bis 5. Jede Schleife in 'opens' beginnt mit ihrer Kennung, zum Beispiel 'L1: Frage ...'; in 'closes' steht NUR die Kennung (L1), nie der Fragetext. emotion ist genau eines der oben genannten Wörter, klein geschrieben.
+Antworte NUR mit JSON in dieser Form:
+{
+ "promise": "text",
+ "stakes": "text",
+ "central_question": "text",
+ "mechanic": "text",
+ "payoff": "text",
+ "beats": [
+  {
+   "scene_id": "text",
+   "function": "text",
+   "covers": [
+    "text"
+   ],
+   "question": "text",
+   "reveal": "text",
+   "emotion": "text",
+   "intensity": 0,
+   "opens": [
+    "text"
+   ],
+   "closes": [
+    "text"
+   ],
+   "bridge": "text"
+  }
+ ]
+}
+
+=====
+
+STIL DES CREATORS:
+Kanal: MEsc. Sprache: Deutsch. Informelles Deutsch. Zuschauer werden mit „meine Freunde“ angesprochen.
+Zielgruppe: Deutsche Feuerwerks-Fans und Silvester-Käufer, die vor dem Kauf Preise, Verfügbarkeit und den Effekt vergleichen wollen: klares Urteil, Preis, Wo kaufen, Wirkungsbeweis.
+Begrüßung: „Was geht ab Pyros“. Catchphrase: „abonnieren, liken und Schwarzpulver inhalieren“
+Nie: Zukunftsversprechen oder Superlative ohne Beleg; Dezimalpunkt bei Preisen (15.99) oder fehlendes Euro-Zeichen; Künstliches Feuerwerk über echtem Testmaterial; Dekorative Übergänge (Glitch, Form, Maske)
+Format Ranking / Top-N: Claim-Hook -> Mitglieder-Hinweis -> Countdown Platz N bis Platz 1 -> Rückblick -> Kommentar-Frage -> Catchphrase -> Endscreen
+Tempo: 4-6 Schnitte/min, höchstens 3 Overlays/min.
+Regeln:
+- [MUSS] Keine Thumbnails planen, erzeugen oder abfragen.
+- [MUSS] Keine Superlative ohne Beleg: nur „unter diesen fünf“, nie „von allen“.
+- [Standard] Ein Hook in den ersten 5 Sekunden.
+- [Standard] Der Abschluss trägt die Catchphrase des Kanals, vor dem Endscreen.
+- [Standard] Szenen heißen nach ihrer Funktion in einfachen Worten (Einstieg, Zahlen, Vergleich), nie nach einem Motto.
+- [Standard] Kurze gesprochene Sätze im Ton des Kanals, Zuschauer als „meine Freunde“. Kein Schreibdeutsch, kein Selbst-Pitch.
+
+KONZEPT:
+Logline: ALDI: Wir trennen neue Namen, ähnliche Daten und belegte Herkunft.
+Hook: Neu auf dem Karton. Aber auch neu am Himmel?
+Roter Faden: Etiketten-Check
+Callback: Am Ende kommt die Anfangsfrage zurück: Was ist belegt, was bleibt offen?
+Bindung: Zähler: Platz 13 bis Platz 1; Leiter: jedes Produkt legt eine Stufe drauf
+
+PROFIL: Prospekt-Show / Sortiment | Stimme: Erzählt und witzig | Form: short
+- Einstieg: Die größte Neuigkeit des Prospekts im ersten Satz, ohne Begrüßung davor.
+- Mechanik: Seite für Seite, Bekanntes überspringen, ein Urteil pro Artikel, Verfügbarkeit und Preis nennen.
+- Aufbau: Einstieg mit der Nachricht -> Regeln der Auswahl ('was ich kenne, überspringe ich') -> Artikel in Prospektreihenfolge, Highlights vorziehen -> Verfügbarkeit -> Fazit.
+- Tempo: Schnell, Veröffentlichungstag-Tempo: ein bis drei Sätze je Standardartikel.
+- Aussagen: Preise, Filialen und Zeiträume nur aus dem Prospekt; Offenes sagen, nicht raten.
+- Stimme: Wie 'Erzählt', plus Humor, der aus dem Material kommt. Werkzeuge: Untertreibung, ernst vorgetragene Übertreibung, Dreierliste mit Wendung im dritten Glied, ein laufender Gag (höchstens zwei, jeder kehrt zurück), ernste Analyse von etwas Albernem (Produktnamen sind oft schon der Witz), Selbstironie über Budget und Entscheidungen. Ein Witz pro 20 bis 30 Sekunden, nicht pro Satz. Die Pointe steht am Satzende in höchstens neun Wörtern und wird nie erklärt. Sicherheits-, Rechts- und Werbezeilen bleiben ernst; Humor greift nie jemanden an, den es gibt. Fakten bleiben exakt: der Witz steht neben der Zahl, nicht an ihrer Stelle. Nach einer Pointe darf eine Reaktion als [MEME: Gefühl | Situation] folgen (siehe MEME-REGELN).
+- Form: Kurzform (unter 60 Sekunden gesprochen, etwa 130 bis 160 Wörter, hochkant): ein Einstiegssatz in den ersten zwei Sekunden, GENAU eine Frage, ein Beweis, eine Pointe oder ein Cliffhanger zum Schluss. Keine Begrüßung, keine Mechanik-Erklärung über einen Satz hinaus, keine Vorbehalts-Liste, höchstens drei Artikel oder Zahlen. Jeder Satz höchstens 12 Wörter.
+- Vergleiche sind kontrolliert: höchstens ein Vergleich je Szene und nur in etwa 30 % der Szenen; nur aus dem VERGLEICHSANGEBOT (vom Code nachgerechnet) oder mit einer Sache, deren Größe jeder kennt und die zur Zahl passt. Ein Vergleich, der nicht stimmt, wird gestrichen.
+- MEME-REGELN: Ein Meme-Hinweis steht auf eigener Zeile als [MEME: Gefühl | Situation] direkt NACH einer Pointe. Gefühl ist eines von schock, ungläubig, skepsis, panik, peinlich, stolz, triumph, enttäuscht, überfordert, verwirrt, gier, erleichterung, facepalm, applaus; Situation beschreibt in höchstens acht Wörtern, was gerade passiert (zum Beispiel was der Zuschauer sehen soll), ohne ein bestimmtes Meme oder Bild zu nennen. Die Zeile davor ist ein kurzer Satz (höchstens neun Wörter), der auch ohne Bild funktioniert. Höchstens ein Hinweis alle 25 Sekunden, nie in ernsten Szenen (Sicherheit, Recht, Werbung), nie auf einer Zahl, die gelesen werden soll.
+VERGLEICHSANGEBOT (vom Code nachgerechnet, passt nachweislich; nutze davon nur wenige, wo ein Bild wirklich hilft):
+- Plasma Pulse: 15 mm sind etwa so groß wie eine 1-Cent-Münze
+- Plasma Pulse: 80 s sind rund 2,5 Werbespots
+- Plasma Pulse: 25 m sind rund 8,5 Stockwerke
+- Wonderland: 20 mm sind etwa so groß wie eine 10-Cent-Münze
+- Wonderland: 392 g sind rund 6,5 Eier
+- Wonderland: 40 s sind rund 40 Herzschläge
+- Wonderland: 40 m sind rund 13,5 Stockwerke
+- Power Circus: 20 mm sind etwa so groß wie eine 10-Cent-Münze
+- Power Circus: 488 g sind rund 2,5 Smartphones
+- Power Circus: 40 s sind rund 40 Herzschläge
+- Power Circus: 35 m sind rund 11,5 Stockwerke
+- Golden Phoenix: 30 mm sind etwa so groß wie eine 2-Euro-Münze
+- Golden Phoenix: 40 s sind rund 40 Herzschläge
+- Golden Phoenix: 70 m sind rund 23,5 Stockwerke
+- Colour Beast: 80 s sind rund 2,5 Werbespots
+- Colour Beast: 4 m sind etwa so groß wie ein Lkw
+- Power Circus: 6,1 g sind rund 2 Zuckerwürfel
+DRAMATURGIE (aus den Fakten berechnet, ein Vorschlag, keine Pflicht; Zitate stammen wörtlich aus dem Briefing):
+- AUFHÄNGER (stärkste Spannung im Material): Plasma Pulse: „Neu laut Forum; Karton druckt "80m" statt Sekunden. Optik erinnert an Pyromould.“. Daraus der Einstieg: das auffälligste Detail zuerst, als Widerspruch oder Frage.
+- AUFLÖSUNG (zweitstärkste): Golden Phoenix: „Kein neues Produkt: Weco-Neuheit von 2019, auch als Goldfinger verkauft. Karton druckt "40m Brenndauer".“. Die Frage aus dem Einstieg wird hier beantwortet, in der zweiten Hälfte, nicht beiläufig.
+- 9 Artikel tragen eine Herkunftsfrage: eine Prüfmechanik (Zähler, Stempel, Skala) gibt jedem Abschnitt einen Grund. Regeln früh erklären, dann in jedem Abschnitt einen Zwischenstand nennen.
+- EIGENE SZENE (Daten vorhanden): Plasma Pulse, Wonderland, Power Circus, Golden Phoenix, Colour Beast.
+- SCHNELLDURCHLAUF (keine eigenen Daten, ein bis zwei Sätze je Artikel, schnelleres Tempo): Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe.
+- LÜCKEN: Für diese Artikel fehlen Daten. Sag das EINMAL und früh, danach nicht mehr in jedem Abschnitt: Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe.
+
+BRIEFING-REGELN:
+- [hard] Die ALDI-Süd-Vitrine 2026/27 ist seit dem 10.11. bekannt: fünf Artikel werden als Neuheit gezeigt, davon sind mehrere vermutlich umetikettierte Altartikel; kaum Leuchtfeuerwerk, keine Preise.
+- [hard] ALDI Nord und alle Preise fehlen noch.
+- [hard] Sie ist ein jährlicher Termin Mitte November, kein Leak.
+- [hard] Quelle und Datum nennen: Vitrine oder Prospekt, Nord oder Süd, wann gesehen.
+- [hard] Verkaufstermine (29.–31.12.2026), 18+ Regel, Jugendfeuerwerk (F1, ab 12), Ausverkaufsrisiko am ersten Tag.
+- [hard] Jeden Artikel zeigen, ohne Rosinenpicken: Name, Marke (Weco, Nico, andere), Nord/Süd/beide, Preis, Schusszahl oder Stückzahl, Kaliber, NEM, Effekt, Kategorie.
+- [hard] Neu, zurück, gestrichen gegenüber 2025/26 einblenden.
+- [hard] Umlabelungen klar von echten Neuheiten trennen (siehe Artikelliste).
+- [hard] Wertmetriken: Preis pro Schuss und Preis pro Gramm NEM, sobald Preise da sind.
+- [hard] Unterschiede Nord und Süd erklären; Nutzer beklagen große Abweichungen bei Sortiment und Preis.
+- [hard] Hinweis, dass sich Preise bis zum Prospekt ändern; im Vorjahr gab es falsche Preisschilder.
+- [hard] Sicherheit und lokale Regeln: Böllerverbotszonen, nur im Freien, Abstand.
+- [hard] Affiliate-Hinweis, falls Links genutzt werden.
+- [hard] Alle Preise sind offen, die Vitrine nennt keine.
+- [hard] Alles mit "offen" muss am Prospekt oder an der Ware geprüft werden.
+- [hard] Das ist der erste Punkt, den das Vitrinen-Video klären muss (Kapitelmarken prüfen).
+- [hard] Vor dem Dreh jeden Preis am ALDI-Prospekt 2026/27 abgleichen.
+- [hard] Im Video deshalb keine Preisversprechen, nur den Vorjahresvergleich aus dem vorigen Abschnitt und die Ansage, dass Preise nachgetragen werden.
+- [hard] Wichtig für die Einordnung: Die Vitrine ist die jährliche Mitte-November-Ausstellung und kein Leak.
+- [hard] Zu prüfen vor Veröffentlichung: Termine und Altersregeln gegen die Prospekte beider ALDI-Gesellschaften und gegen die Sprengstoffverordnung abgleichen.
+- [hard] Colour Beast gegen Weco Prisma 2015: sehr wahrscheinlich dasselbe Produkt.
+- [hard] Golden Phoenix gegen Weco 2019 und Goldfinger: Herkunft nachweisen, Richtung der Umlabelung offen lassen, solange nicht belegt.
+- [hard] Plasma Pulse und Wonderland als die beiden Kandidaten für echte Neuheiten; Urteil erst nach Funktionstest.
+- [conditional] Voraussetzung: Artikel am Verkaufstag kaufen und testen, Abstandsregeln einhalten.
+- [hard] Hook: "Dieses Jahr gibt es bei ALDI so wenige Raketen wie nie, und der Grund liegt 8.000 Kilometer entfernt." Vor Veröffentlichung prüfen, ob "so wenige wie nie" belegbar ist, sonst auf "deutlich weniger als sonst" abschwächen.
+- [conditional] Nur möglich, wenn der Nord-Prospekt erscheint.
+- [hard] Wichtig: Nord- Inhalt vor dem Dreh prüfen, derzeit ist er offen.
+- [conditional] "Fünf Neuheiten, und keine davon ist, was sie scheint?" (nur bei bestätigter Lage)
+- [hard] Das sagt dir ALDI nicht." (Quelle Forum, vor Veröffentlichung gegen Prospekt prüfen)
+- [hard] 0:20–1:30 Kontext: Vitrine, China, Preise offen Erwartungen klären
+- [hard] Fremde Bilder aus Forum und Reddit sind Nutzerinhalte und dürfen nicht ohne Rückfrage weiterverwendet werden.
+- [hard] Nutzerrechte plus Nur mit Plattformregeln Zustimmung des
+- [hard] Ohne Antwort wird das Bild nicht verwendet.
+- [hard] ALDI-Süd-Prospekt abwarten und alle Preise nachtragen
+- [hard] Herkunft von Power Circus prüfen (Starboy-Ähnlichkeit, "exklusiv für ALDI Süd" ist unbelegt)
+- [hard] Golden Phoenix gegen Goldfinger: Richtung der Umlabelung klären
+- [hard] Bildrechte anfragen und Quellenlog anlegen
+- [hard] Power Circus XXL-Gold-Glitter- 80 20 mm 488 g ca. 40 s / ca. Sieht aus wie Weco Batterie mit 35 m Starboy (50 s, 45 m, 464 Crackling g), Daten weichen ab. Keine bestätigte Umlabelung.
+
+Produkte: Plasma Pulse, Wonderland, Power Circus, Golden Phoenix, Colour Beast, Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe
+Fakten mit Werten und Herkunft:
+- effekt_plasma-pulse: Blitzstern-Batterie mit Crackling ; ungeprüft; Quelle: S. 2 — Plasma Pulse    Blitzstern-Batterie    100       15 mm    offen   ca. 80 s / ca.   Neu laut Forum; Karton
+mit Crackling                                     25 m             druckt "80m" statt
+Sekunden. Optik erinnert
+an Pyromould.
+- shots_plasma-pulse: 100 Schuss; ungeprüft; Quelle: S. 2 — Plasma Pulse    Blitzstern-Batterie    100       15 mm    offen   ca. 80 s / ca.   Neu laut Forum; Karton
+mit Crackling                                     25 m             druckt "80m" statt
+Sekunden. Optik erinnert
+an Pyromould.
+- kaliber_plasma-pulse: 15 mm; ungeprüft; Quelle: S. 2 — Plasma Pulse    Blitzstern-Batterie    100       15 mm    offen   ca. 80 s / ca.   Neu laut Forum; Karton
+mit Crackling                                     25 m             druckt "80m" statt
+Sekunden. Optik erinnert
+an Pyromould.
+- duration_plasma-pulse: 80 s; ungeprüft; Quelle: S. 2 — Plasma Pulse    Blitzstern-Batterie    100       15 mm    offen   ca. 80 s / ca.   Neu laut Forum; Karton
+mit Crackling                                     25 m             druckt "80m" statt
+Sekunden. Optik erinnert
+an Pyromould.
+- height_plasma-pulse: 25 m; ungeprüft; Quelle: S. 2 — Plasma Pulse    Blitzstern-Batterie    100       15 mm    offen   ca. 80 s / ca.   Neu laut Forum; Karton
+mit Crackling                                     25 m             druckt "80m" statt
+Sekunden. Optik erinnert
+an Pyromould.
+- assessment_plasma-pulse: Neu laut Forum; Karton druckt "80m" statt Sekunden. Optik erinnert an Pyromould. ; ungeprüft; Quelle: S. 2 — Plasma Pulse    Blitzstern-Batterie    100       15 mm    offen   ca. 80 s / ca.   Neu laut Forum; Karton
+mit Crackling                                     25 m             druckt "80m" statt
+Sekunden. Optik erinnert
+an Pyromould.
+- effekt_wonderland: Feuertopf-Glitter- Batterie ; ungeprüft; Quelle: S. 2 — Wonderland      Feuertopf-Glitter-     89        20 mm    392 g   ca. 40 s / ca.   Komplett neu laut Forum.
+Batterie                                          40 m
+- shots_wonderland: 89 Schuss; ungeprüft; Quelle: S. 2 — Wonderland      Feuertopf-Glitter-     89        20 mm    392 g   ca. 40 s / ca.   Komplett neu laut Forum.
+Batterie                                          40 m
+- kaliber_wonderland: 20 mm; ungeprüft; Quelle: S. 2 — Wonderland      Feuertopf-Glitter-     89        20 mm    392 g   ca. 40 s / ca.   Komplett neu laut Forum.
+Batterie                                          40 m
+- effektmasse_wonderland: 392 g; ungeprüft; Quelle: S. 2 — Wonderland      Feuertopf-Glitter-     89        20 mm    392 g   ca. 40 s / ca.   Komplett neu laut Forum.
+Batterie                                          40 m
+- duration_wonderland: 40 s; ungeprüft; Quelle: S. 2 — Wonderland      Feuertopf-Glitter-     89        20 mm    392 g   ca. 40 s / ca.   Komplett neu laut Forum.
+Batterie                                          40 m
+- height_wonderland: 40 m; ungeprüft; Quelle: S. 2 — Wonderland      Feuertopf-Glitter-     89        20 mm    392 g   ca. 40 s / ca.   Komplett neu laut Forum.
+Batterie                                          40 m
+- assessment_wonderland: Komplett neu laut Forum. ; ungeprüft; Quelle: S. 2 — Wonderland      Feuertopf-Glitter-     89        20 mm    392 g   ca. 40 s / ca.   Komplett neu laut Forum.
+Batterie                                          40 m
+- effekt_power-circus: XXL-Gold-Glitter- Batterie mit Crackling ; ungeprüft; Quelle: S. 3 — Power Circus     XXL-Gold-Glitter-         80        20 mm     488 g    ca. 40 s / ca.    Sieht aus wie Weco
+Batterie mit                                           35 m              Starboy (50 s, 45 m, 464
+Crackling                                                                g), Daten weichen ab.
+Keine bestätigte
+Umlabelung.
+- shots_power-circus: 80 Schuss; ungeprüft; Quelle: S. 3 — Power Circus     XXL-Gold-Glitter-         80        20 mm     488 g    ca. 40 s / ca.    Sieht aus wie Weco
+Batterie mit                                           35 m              Starboy (50 s, 45 m, 464
+Crackling                                                                g), Daten weichen ab.
+Keine bestätigte
+Umlabelung.
+- kaliber_power-circus: 20 mm; ungeprüft; Quelle: S. 3 — Power Circus     XXL-Gold-Glitter-         80        20 mm     488 g    ca. 40 s / ca.    Sieht aus wie Weco
+Batterie mit                                           35 m              Starboy (50 s, 45 m, 464
+Crackling                                                                g), Daten weichen ab.
+Keine bestätigte
+Umlabelung.
+- effektmasse_power-circus: 488 g; ungeprüft; Quelle: S. 3 — Power Circus     XXL-Gold-Glitter-         80        20 mm     488 g    ca. 40 s / ca.    Sieht aus wie Weco
+Batterie mit                                           35 m              Starboy (50 s, 45 m, 464
+Crackling                                                                g), Daten weichen ab.
+Keine bestätigte
+Umlabelung.
+- duration_power-circus: 40 s; ungeprüft; Quelle: S. 3 — Power Circus     XXL-Gold-Glitter-         80        20 mm     488 g    ca. 40 s / ca.    Sieht aus wie Weco
+Batterie mit                                           35 m              Starboy (50 s, 45 m, 464
+Crackling                                                                g), Daten weichen ab.
+Keine bestätigte
+Umlabelung.
+- height_power-circus: 35 m; ungeprüft; Quelle: S. 3 — Power Circus     XXL-Gold-Glitter-         80        20 mm     488 g    ca. 40 s / ca.    Sieht aus wie Weco
+Batterie mit                                           35 m              Starboy (50 s, 45 m, 464
+Crackling                                                                g), Daten weichen ab.
+Keine bestätigte
+Umlabelung.
+- assessment_power-circus: Sieht aus wie Weco Starboy (50 s, 45 m, 464 g), Daten weichen ab. Keine bestätigte Umlabelung. ; ungeprüft; Quelle: S. 3 — Power Circus     XXL-Gold-Glitter-         80        20 mm     488 g    ca. 40 s / ca.    Sieht aus wie Weco
+Batterie mit                                           35 m              Starboy (50 s, 45 m, 464
+Crackling                                                                g), Daten weichen ab.
+Keine bestätigte
+Umlabelung.
+- effekt_golden-phoenix: XXL-Gold-Glitter- Fächer-Batterie ; ungeprüft; Quelle: S. 3 — Golden           XXL-Gold-Glitter-         21        30 mm     offen    ca. 40 s / ca.    Kein neues Produkt:
+Phoenix          Fächer-Batterie                                        70 m              Weco-Neuheit von 2019,
+auch als Goldfinger
+verkauft. Karton druckt
+"40m Brenndauer".
+- shots_golden-phoenix: 21 Schuss; ungeprüft; Quelle: S. 3 — Golden           XXL-Gold-Glitter-         21        30 mm     offen    ca. 40 s / ca.    Kein neues Produkt:
+Phoenix          Fächer-Batterie                                        70 m              Weco-Neuheit von 2019,
+auch als Goldfinger
+verkauft. Karton druckt
+"40m Brenndauer".
+- kaliber_golden-phoenix: 30 mm; ungeprüft; Quelle: S. 3 — Golden           XXL-Gold-Glitter-         21        30 mm     offen    ca. 40 s / ca.    Kein neues Produkt:
+Phoenix          Fächer-Batterie                                        70 m              Weco-Neuheit von 2019,
+auch als Goldfinger
+verkauft. Karton druckt
+"40m Brenndauer".
+- duration_golden-phoenix: 40 s; ungeprüft; Quelle: S. 3 — Golden           XXL-Gold-Glitter-         21        30 mm     offen    ca. 40 s / ca.    Kein neues Produkt:
+Phoenix          Fächer-Batterie                                        70 m              Weco-Neuheit von 2019,
+auch als Goldfinger
+verkauft. Karton druckt
+"40m Brenndauer".
+- height_golden-phoenix: 70 m; ungeprüft; Quelle: S. 3 — Golden           XXL-Gold-Glitter-         21        30 mm     offen    ca. 40 s / ca.    Kein neues Produkt:
+Phoenix          Fächer-Batterie                                        70 m              Weco-Neuheit von 2019,
+auch als Goldfinger
+verkauft. Karton druckt
+"40m Brenndauer".
+- assessment_golden-phoenix: Kein neues Produkt: Weco-Neuheit von 2019, auch als Goldfinger verkauft. Karton druckt "40m Brenndauer". ; ungeprüft; Quelle: S. 3 — Golden           XXL-Gold-Glitter-         21        30 mm     offen    ca. 40 s / ca.    Kein neues Produkt:
+Phoenix          Fächer-Batterie                                        70 m              Weco-Neuheit von 2019,
+auch als Goldfinger
+verkauft. Karton druckt
+"40m Brenndauer".
+- effekt_colour-beast: Fontänen- Kombination ; ungeprüft; Quelle: S. 3 — Colour Beast     Fontänen-                 offen     offen     offen    ca. 80 s / ca. 4  Sehr wahrscheinlich die
+Kombination                                            m                 Weco Prisma von 2015;
+Text und Maße passen.
+- duration_colour-beast: 80 s; ungeprüft; Quelle: S. 3 — Colour Beast     Fontänen-                 offen     offen     offen    ca. 80 s / ca. 4  Sehr wahrscheinlich die
+Kombination                                            m                 Weco Prisma von 2015;
+Text und Maße passen.
+- height_colour-beast: 4 m; ungeprüft; Quelle: S. 3 — Colour Beast     Fontänen-                 offen     offen     offen    ca. 80 s / ca. 4  Sehr wahrscheinlich die
+Kombination                                            m                 Weco Prisma von 2015;
+Text und Maße passen.
+- assessment_colour-beast: Sehr wahrscheinlich die Weco Prisma von 2015; Text und Maße passen. ; ungeprüft; Quelle: S. 3 — Colour Beast     Fontänen-                 offen     offen     offen    ca. 80 s / ca. 4  Sehr wahrscheinlich die
+Kombination                                            m                 Weco Prisma von 2015;
+Text und Maße passen.
+- effekt_poison: Zerleger-Batterie (16 Schuss im Vorjahr) ; ungeprüft; Quelle: S. 3 — Poison                    Zerleger-Batterie (16 Schuss              Wieder im Sortiment; tiefe Zerlegung,
+im Vorjahr)                               rot-grünes Bukett, Salut-Batterie.
+Vorjahrespreis ca. 3,99 €.
+- assessment_poison: Wieder im Sortiment; tiefe Zerlegung, rot-grünes Bukett, Salut-Batterie. Vorjahrespreis ca. 3,99 €. ; ungeprüft; Quelle: S. 3 — Poison                    Zerleger-Batterie (16 Schuss              Wieder im Sortiment; tiefe Zerlegung,
+im Vorjahr)                               rot-grünes Bukett, Salut-Batterie.
+Vorjahrespreis ca. 3,99 €.
+- effekt_hyperion: Batterie (31 Schuss im Vorjahr) ; ungeprüft; Quelle: S. 3 — Hyperion                  Batterie (31 Schuss im                    In der Vitrine; Forum-Nutzer würde sie
+Vorjahr)                                  wieder kaufen.
+- assessment_hyperion: In der Vitrine; Forum-Nutzer würde sie wieder kaufen. ; ungeprüft; Quelle: S. 3 — Hyperion                  Batterie (31 Schuss im                    In der Vitrine; Forum-Nutzer würde sie
+Vorjahr)                                  wieder kaufen.
+- effekt_heavy-metal-reloaded: Batterie (19 Schuss im Vorjahr) ; ungeprüft; Quelle: S. 3 — Heavy Metal               Batterie (19 Schuss im                    In der Vitrine bei Süd; der Preis
+Reloaded                  Vorjahr)                                  schreckt Nutzer ab. Bei Nord laut
+Forum gestrichen.
+- assessment_heavy-metal-reloaded: In der Vitrine bei Süd; der Preis schreckt Nutzer ab. Bei Nord laut Forum gestrichen. ; ungeprüft; Quelle: S. 3 — Heavy Metal               Batterie (19 Schuss im                    In der Vitrine bei Süd; der Preis
+Reloaded                  Vorjahr)                                  schreckt Nutzer ab. Bei Nord laut
+Forum gestrichen.
+- effekt_hornito: Fontänen-Batterie ; ungeprüft; Quelle: S. 3 — Hornito                   Fontänen-Batterie                         In der Vitrine; Nutzer halten sie für
+schwächer als die frühere Pegasus.
+- assessment_hornito: In der Vitrine; Nutzer halten sie für schwächer als die frühere Pegasus. ; ungeprüft; Quelle: S. 3 — Hornito                   Fontänen-Batterie                         In der Vitrine; Nutzer halten sie für
+schwächer als die frühere Pegasus.
+- effekt_schweizer-vulkane: Vulkane ; ungeprüft; Quelle: S. 3 — Schweizer                 Vulkane                                   In der Vitrine; Nutzer holen sie, wenn
+Vulkane                                                             Lidl ausverkauft ist. Genaue Namen
+offen.
+- assessment_schweizer-vulkane: In der Vitrine; Nutzer holen sie, wenn Lidl ausverkauft ist. Genaue Namen offen. ; ungeprüft; Quelle: S. 3 — Schweizer                 Vulkane                                   In der Vitrine; Nutzer holen sie, wenn
+Vulkane                                                             Lidl ausverkauft ist. Genaue Namen
+offen.
+- effekt_camelot: Raketenset ; ungeprüft; Quelle: S. 3 — Camelot                   Raketenset                                Jetzt 10 normale Raketen; früher das
+Goliath-Set mit Doppel- und
+Dreischlagraketen.
+- assessment_camelot: Jetzt 10 normale Raketen; früher das Goliath-Set mit Doppel- und Dreischlagraketen. ; ungeprüft; Quelle: S. 3 — Camelot                   Raketenset                                Jetzt 10 normale Raketen; früher das
+Goliath-Set mit Doppel- und
+Dreischlagraketen.
+- effekt_night-hawk: Raketenset ; ungeprüft; Quelle: S. 3 — Night Hawk                Raketenset                                Früher Lancelot, davor Indianapolis;
+laut Forum schwächer geworden.
+- assessment_night-hawk: Früher Lancelot, davor Indianapolis; laut Forum schwächer geworden. ; ungeprüft; Quelle: S. 3 — Night Hawk                Raketenset                                Früher Lancelot, davor Indianapolis;
+laut Forum schwächer geworden.
+- effekt_ivanhoe: Raketenset ; ungeprüft; Quelle: S. 4 — Ivanhoe                  Raketenset                           Früher das Tanga-Set; laut Forum
+schwächer geworden.
+- assessment_ivanhoe: Früher das Tanga-Set; laut Forum schwächer geworden. ; ungeprüft; Quelle: S. 4 — Ivanhoe                  Raketenset                           Früher das Tanga-Set; laut Forum
+schwächer geworden.
+- historical_product_time-machine: Time Machine ; ungeprüft; Quelle: S. 4 — Time Machine                 Süd und           158 Schuss           offen
+Nord
+- historical_product_dragons-breath-nico: Dragons Breath (Nico) ; ungeprüft; Quelle: S. 4 — Dragons Breath               Nord              160 Schuss           ca. 49,99 €
+(Nico)
+- historical_price_dragons-breath-nico: 49,99 €; ungeprüft; Quelle: S. 4 — Dragons Breath               Nord              160 Schuss           ca. 49,99 €
+(Nico)
+- historical_product_glitzerkiste-nico: Glitzerkiste (Nico) ; ungeprüft; Quelle: S. 4 — Glitzerkiste (Nico)          Nord              111 Schuss           ca. 7,99 €
+- historical_price_glitzerkiste-nico: 7,99 €; ungeprüft; Quelle: S. 4 — Glitzerkiste (Nico)          Nord              111 Schuss           ca. 7,99 €
+- historical_product_trickster-nico: Trickster (Nico) ; ungeprüft; Quelle: S. 4 — Trickster (Nico)             Nord              45 Schuss            ca. 24,99 €
+- historical_price_trickster-nico: 24,99 €; ungeprüft; Quelle: S. 4 — Trickster (Nico)             Nord              45 Schuss            ca. 24,99 €
+- historical_product_hellhounds-nico: Hellhounds (Nico) ; ungeprüft; Quelle: S. 4 — Hellhounds (Nico)            Nord              43 Schuss            ca. 22,99 €
+- historical_price_hellhounds-nico: 22,99 €; ungeprüft; Quelle: S. 4 — Hellhounds (Nico)            Nord              43 Schuss            ca. 22,99 €
+- historical_product_thunderbolt-nico: Thunderbolt (Nico) ; ungeprüft; Quelle: S. 4 — Thunderbolt (Nico)           Nord              47 Schuss            ca. 19,99 €
+- historical_price_thunderbolt-nico: 19,99 €; ungeprüft; Quelle: S. 4 — Thunderbolt (Nico)           Nord              47 Schuss            ca. 19,99 €
+- historical_product_boss-monster-nico: Boss Monster (Nico) ; ungeprüft; Quelle: S. 4 — Boss Monster (Nico)          Nord              30 Schuss            ca. 16,99 €
+- historical_price_boss-monster-nico: 16,99 €; ungeprüft; Quelle: S. 4 — Boss Monster (Nico)          Nord              30 Schuss            ca. 16,99 €
+- historical_product_kaboomer-nico: Kaboomer (Nico) ; ungeprüft; Quelle: S. 5 — Kaboomer (Nico)               Nord             54 Schuss             ca. 7,99 €
+- historical_price_kaboomer-nico: 7,99 €; ungeprüft; Quelle: S. 5 — Kaboomer (Nico)               Nord             54 Schuss             ca. 7,99 €
+- historical_product_parzival: Parzival ; ungeprüft; Quelle: S. 5 — Parzival                      Süd und          72 Schuss             ca. 6,99 €
+Nord
+- historical_price_parzival: 6,99 €; ungeprüft; Quelle: S. 5 — Parzival                      Süd und          72 Schuss             ca. 6,99 €
+Nord
+- historical_product_poison: Poison ; ungeprüft; Quelle: S. 5 — Poison                        Süd und          16 Schuss             ca. 3,79–3,99 €
+Nord
+- historical_product_hornito: Hornito ; ungeprüft; Quelle: S. 5 — Hornito                       Süd und          Fontäne               2,99 € oder 3,99 € (Quellen
+Nord                                   weichen ab)
+- historical_product_camelot: Camelot ; ungeprüft; Quelle: S. 5 — Camelot                       Süd              Raketenset            ca. 19,99 €
+- historical_price_camelot: 19,99 €; ungeprüft; Quelle: S. 5 — Camelot                       Süd              Raketenset            ca. 19,99 €
+- historical_product_night-hawk: Night Hawk ; ungeprüft; Quelle: S. 5 — Night Hawk                    Süd              15 Raketen            ca. 19,99 €
+- historical_price_night-hawk: 19,99 €; ungeprüft; Quelle: S. 5 — Night Hawk                    Süd              15 Raketen            ca. 19,99 €
+- historical_product_ivanhoe: Ivanhoe ; ungeprüft; Quelle: S. 5 — Ivanhoe                       Süd              Raketenset            ca. 12,99 €
+- historical_price_ivanhoe: 12,99 €; ungeprüft; Quelle: S. 5 — Ivanhoe                       Süd              Raketenset            ca. 12,99 €
+- historical_product_magma-monster: Magma Monster ; ungeprüft; Quelle: S. 5 — Magma Monster                 Süd              Vulkan                ca. 6,99 €
+- historical_price_magma-monster: 6,99 €; ungeprüft; Quelle: S. 5 — Magma Monster                 Süd              Vulkan                ca. 6,99 €
+- historical_product_lichter-fest-lichterfest: Lichter Fest / Lichterfest ; ungeprüft; Quelle: S. 5 — Lichter Fest /                Süd und          85+ Teile             ca. 4,99 €
+Lichterfest                   Nord
+- historical_price_lichter-fest-lichterfest: 4,99 €; ungeprüft; Quelle: S. 5 — Lichter Fest /                Süd und          85+ Teile             ca. 4,99 €
+Lichterfest                   Nord
+- target_minutes_min: 12 min; ungeprüft; Quelle: S. 2 — Länge: 12–20 Minuten, dazu ein Short pro Top-Artikel.
+- target_minutes_max: 20 min; ungeprüft; Quelle: S. 2 — Länge: 12–20 Minuten, dazu ein Short pro Top-Artikel.
+- campaign_window: 2026-12-29/2026-12-31 ; ungeprüft; Quelle: S. 2 — Verkaufstermine (29.–31.12.2026), 18+ Regel, Jugendfeuerwerk (F1, ab 12), Ausverkaufsrisiko am ersten Tag.
+Offene Punkte (nicht erfinden):
+- Liegt die Freigabe vor? „Voraussetzung: Artikel am Verkaufstag kaufen und testen, Abstandsregeln einhalten.“
+- Liegt die Freigabe vor? „Nur möglich, wenn der Nord-Prospekt erscheint.“
+- Liegt die Freigabe vor? „"Fünf Neuheiten, und keine davon ist, was sie scheint?" (nur bei bestätigter Lage)“
+- Klären: Alle Preise sind offen, die Vitrine nennt keine.
+- Klären: Alles mit "offen" muss am Prospekt oder an der Ware geprüft werden.
+- Klären: Plasma Pulse Blitzstern-Batterie 100 15 mm offen ca. 80 s / ca.
+- Klären: Golden XXL-Gold-Glitter- 21 30 mm offen ca. 40 s / ca.
+- Klären: Colour Beast Fontänen- offen offen offen ca. 80 s / ca. 4 Sehr wahrscheinlich die
+- Klären: offen.
+- Klären: Jugendfeuerwerk (Vorjahr: Schatzinsel, Happy Hotspots) und Knallsortimente: in den Forum-Beiträgen nicht erwähnt, Status offen.
+- Klären: ALDI Nord ist ganz offen; ein Nutzer sagt, bei Nord gebe es weiter Nico-Artikel, ein anderer erwartet dort kaum ein besseres Angebot.
+- Klären: Time Machine Süd und 158 Schuss offen
+- Klären: Golden Phoenix gegen Weco 2019 und Goldfinger: Herkunft nachweisen, Richtung der Umlabelung offen lassen, solange nicht belegt.
+- Text maximal drei Wörter: "NEU??
+- Konzept 3: "Warum fehlen die Raketen?
+- Klären: Wichtig: Nord- Inhalt vor dem Dreh prüfen, derzeit ist er offen.
+- Klären: 0:20–1:30 Kontext: Vitrine, China, Preise offen Erwartungen klären
+- Klären: Offen, bevor gedreht wird:
+- Klären: Plasma Pulse Blitzstern-Batterie 100 15 mm offen ca. 80 s / ca. Neu laut Forum; Karton mit Crackling 25 m druckt "80m" statt Sekunden. Optik erinnert an Pyromould.
+- Klären: Golden XXL-Gold-Glitter- 21 30 mm offen ca. 40 s / ca. Kein neues Produkt: Phoenix Fächer-Batterie 70 m Weco-Neuheit von 2019, auch als Goldfinger verkauft. Karton druckt "40m Brenndauer".
+- Klären: Colour Beast Fontänen- offen offen offen ca. 80 s / ca. 4 Sehr wahrscheinlich die Kombination m Weco Prisma von 2015; Text und Maße passen.
+- Klären: Schweizer Vulkane In der Vitrine; Nutzer holen sie, wenn Vulkane Lidl ausverkauft ist. Genaue Namen offen.
+
+IDEEN DES CREATORS:
+(keine)
+
+Deine letzte Antwort war ungültig (S09: löst „L4“ auf, die vorher nicht eröffnet wurde.; S08: Gefühl „enttäuscht“ ist keins von ('neugier', 'überraschung', 'spannung', 'humor', 'ernst', 'erleichterung', 'stolz', 'skepsis').; S12: Frage und Enthüllung der Szene fehlen.). Antworte erneut NUR mit gültigem JSON in genau dieser Form:
+{
+ "promise": "text",
+ "stakes": "text",
+ "central_question": "text",
+ "mechanic": "text",
+ "payoff": "text",
+ "beats": [
+  {
+   "scene_id": "text",
+   "function": "text",
+   "covers": [
+    "text"
+   ],
+   "question": "text",
+   "reveal": "text",
+   "emotion": "text",
+   "intensity": 0,
+   "opens": [
+    "text"
+   ],
+   "closes": [
+    "text"
+   ],
+   "bridge": "text"
+  }
+ ]
+}

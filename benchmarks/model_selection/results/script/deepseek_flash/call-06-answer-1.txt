@@ -1,0 +1,92 @@
+{
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "title": "Einstieg",
+      "intent": "Die Anfangsfrage setzen: neuer Karton, neuer Inhalt?",
+      "function": "hook",
+      "graphics": "Nahaufnahme der Vitrine, Kamera zieht über die fünf Neuheiten-Kartons, Fragezeichen-Blende über dem ersten Karton.",
+      "spoken": [
+        "Neu auf dem Karton.",
+        "Aber auch neu am Himmel?",
+        "Fünf Artikel nennt ALDI Süd neu. [VERIFY]",
+        "Ich prüfe die Etiketten."
+      ]
+    },
+    {
+      "scene_id": "S02",
+      "title": "Regeln",
+      "intent": "In einem Satz erklären, wie aussortiert wird",
+      "function": "context",
+      "graphics": "Hand schiebt bekannte Kartons zur Seite, drei bleiben in der Mitte stehen.",
+      "spoken": [
+        "Was ich kenne, überspringe ich.",
+        "Der Rest kommt auf den Prüfstand."
+      ]
+    },
+    {
+      "scene_id": "S03",
+      "title": "Plasma Pulse",
+      "intent": "Erster Kandidat für echt neu, mit Etikettenfehler als Pointe",
+      "function": "product",
+      "graphics": "Makro auf das Plasma-Pulse-Etikett, Finger fährt über die Brenndauer-Zeile, danach Standbild der Verpackung.",
+      "spoken": [
+        "Plasma Pulse: {{fact:shots_plasma-pulse}}, {{fact:kaliber_plasma-pulse}}.",
+        "Der Karton druckt bei der Brenndauer Meter statt Sekunden. [VERIFY]",
+        "Das ist eine Länge, keine Zeit.",
+        "[MEME: verwirrt | Finger zeigt auf das Meterzeichen]"
+      ]
+    },
+    {
+      "scene_id": "S04",
+      "title": "Golden Phoenix",
+      "intent": "Zweiter Artikel, Herkunft offenlegen",
+      "function": "product",
+      "graphics": "Golden-Phoenix-Karton, daneben eingeblendet ein älteres Weco-Etikett, beide mit gleichem Fächer-Aufdruck.",
+      "spoken": [
+        "Golden Phoenix: {{fact:shots_golden-phoenix}}, {{fact:kaliber_golden-phoenix}}.",
+        "Kein neues Produkt. [VERIFY]",
+        "Das ist die Weco-Neuheit von 2019, auch als Goldfinger verkauft. [VERIFY]",
+        "Neu ist hier nur der Name."
+      ]
+    },
+    {
+      "scene_id": "S05",
+      "title": "Colour Beast",
+      "intent": "Dritter Artikel, wahrscheinliche Umlabelung zeigen",
+      "function": "product",
+      "graphics": "Colour-Beast-Karton neben einem Foto der Weco Prisma, Maße und Text werden mit Linien verglichen.",
+      "spoken": [
+        "Colour Beast, Fontänen-Kombination.",
+        "Sehr wahrscheinlich die Weco Prisma von 2015. [VERIFY]",
+        "Text und Maße passen."
+      ]
+    },
+    {
+      "scene_id": "S06",
+      "title": "Auflösung",
+      "intent": "Die Anfangsfrage beantworten: was ist belegt, was offen",
+      "function": "callback",
+      "graphics": "Drei Kartons mit Stempel ALT, zwei mit Fragezeichen, Zähler oben rechts bleibt bei zwei offenen stehen.",
+      "spoken": [
+        "Golden Phoenix und Colour Beast sind alte Bekannte.",
+        "Plasma Pulse und Wonderland sind die zwei Kandidaten für echt neu.",
+        "Urteil erst nach dem Test."
+      ]
+    },
+    {
+      "scene_id": "S07",
+      "title": "Abschluss",
+      "intent": "Preise offen lassen, Frage an die Zuschauer, Catchphrase",
+      "function": "outro",
+      "graphics": "Vitrine in der Totalen, Preisschild-Feld bleibt leer, danach Kanalschriftzug vor dem Endscreen.",
+      "spoken": [
+        "Preise nennt die Vitrine keine.",
+        "Die kommen erst mit dem Prospekt.",
+        "Verkauf Ende Dezember, ab 18.",
+        "Was tippt ihr: neu oder nur umbenannt?",
+        "Abonnieren, liken und Schwarzpulver inhalieren."
+      ]
+    }
+  ]
+}

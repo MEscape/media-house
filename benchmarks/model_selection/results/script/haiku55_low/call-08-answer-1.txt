@@ -1,0 +1,25 @@
+```json
+{
+ "scene_id": "S05",
+ "title": "Ist Golden Phoenix neu?",
+ "intent": "Beantwortet die Frage: Ist Golden Phoenix überhaupt eine Neuheit? Antwort: Nein. Der Stempel ist ALT.",
+ "function": "Urteil zu Golden Phoenix mit Beleg aus Etikett, Karton und Vorjahresvergleich. Die Herkunft wird benannt, die Frage nach der ersten Marke bleibt offen, bis sie belegt ist.",
+ "graphics": "Stempel „ALT“ im Bild. Einblendung Vitrinen-Etikett mit Schuss-, Kaliber- und Höhenangabe. Karton mit der Meterangabe ins Bild halten. Gefühl: überraschung 4/5. Höchstens ein Overlay in dieser Szene.",
+ "spoken": [
+  "Golden Phoenix klingt nach Neuheit, meine Freunde.",
+  "Ist sie aber nicht.",
+  "Die Batterie hat {{fact:shots_golden-phoenix}}, Kaliber {{fact:kaliber_golden-phoenix}}.",
+  "Laut Vitrine steigt sie bis {{fact:height_golden-phoenix}}.",
+  "Der Karton druckt Meter statt Sekunden.",
+  "[MEME: ungläubig | Karton mit Meterangabe ins Bild halten]",
+  "Die echte Brenndauer liegt bei etwa {{fact:duration_golden-phoenix}}.",
+  "Golden Phoenix ist eine Weco-Neuheit von 2019.",
+  "Verkauft wird sie auch als Goldfinger.",
+  "Das ist kein neues Produkt, sondern ein alter Artikel mit neuem Namen.",
+  "Mein Stempel: ALT.",
+  "Welche Marke zuerst war, lasse ich offen, bis es belegt ist.",
+  "Jetzt kommt der Artikel, der aus der Reihe fällt.",
+  "Er trägt seinen Namen am ehrlichsten."
+ ]
+}
+```

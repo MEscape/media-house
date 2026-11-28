@@ -1,0 +1,19 @@
+{
+ "scene_id": "S07",
+ "title": "Klassiker-Check",
+ "intent": "Bekannte Artikel im Prospekt durchgehen und deren aktuelle Schwächen im Vergleich zu Vorjahren aufdecken.",
+ "function": "Vergleich",
+ "graphics": "Tabelle mit den acht Klassikern und ihren Eigenschaften",
+ "spoken": [
+  "Erster Blick gilt der Vitrine.",
+  "{{fact:assessment_poison}}",
+  "{{fact:assessment_hyperion}}",
+  "{{fact:assessment_heavy-metal-reloaded}}",
+  "{{fact:assessment_hornito}}",
+  "{{fact:assessment_schweizer-vulkane}}",
+  "{{fact:assessment_camelot}}",
+  "{{fact:assessment_night-hawk}}",
+  "{{fact:assessment_ivanhoe}}",
+  "Zum Schluss kommen noch die harten Fakten zu Termin, Alter und Sicherheit."
+ ]
+}

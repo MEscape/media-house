@@ -1,0 +1,99 @@
+{"scene": "Hook: Neuheit oder Umlabelung?", "sentence": "Der Karton von Plasma Pulse druckt achtzig Meter statt Sekunden.", "supported": true, "why": null, "cost_usd": 9.04392e-05, "status": 200}
+{"scene": "Hook: Neuheit oder Umlabelung?", "sentence": "Meine Freunde, das ist Plasma Pulse, und der Karton erinnert mich an was ganz anderes.", "supported": true, "why": null, "cost_usd": 0.000172602, "status": 200}
+{"scene": "Hook: Neuheit oder Umlabelung?", "sentence": "Die Optik kommt mir bekannt vor, sehr bekannt sogar.", "supported": true, "why": null, "cost_usd": 5.9878e-05, "status": 200}
+{"scene": "Hook: Neuheit oder Umlabelung?", "sentence": "Ist Plasma Pulse wirklich neu, oder nur umetikettiert?", "supported": true, "why": null, "cost_usd": 0.000114566, "status": 200}
+{"scene": "Hook: Neuheit oder Umlabelung?", "sentence": "Ich zeige dir gleich, was genau auf dem Karton steht, und warum das komisch ist.", "supported": true, "why": null, "cost_usd": 0.0001289592, "status": 200}
+{"scene": "Hook: Neuheit oder Umlabelung?", "sentence": "Und ehrlich, mit achtzig Metern hat der Hersteller sich selbst ein Ei gelegt.", "supported": true, "why": null, "cost_usd": 0.000146426, "status": 200}
+{"scene": "Wonderland", "sentence": "Wonderland steht als Feuertopf-Glitter-Batterie in der Vitrine.", "supported": true, "why": null, "cost_usd": 7.01892e-05, "status": 200}
+{"scene": "Wonderland", "sentence": "Neunundachtzig Schuss, zwanzig Millimeter Kaliber.", "supported": true, "why": null, "cost_usd": 0.00162625, "status": 200}
+{"scene": "Wonderland", "sentence": "Zwanzig Millimeter sind etwa so groß wie eine Zehn-Cent-Münze.", "supported": false, "why": "Adds coin-size comparison not in brief.", "cost_usd": 0.000169344, "status": 200}
+{"scene": "Wonderland", "sentence": "Vier Komma vier Gramm Effektmasse pro Schuss.", "supported": true, "why": null, "cost_usd": 0.000301066, "status": 200}
+{"scene": "Wonderland", "sentence": "Dauer vierzig Sekunden, Höhe vierzig Meter.", "supported": false, "why": "Drops 'ca.' hedge; brief gives approx. 40 s/40 m.", "cost_usd": 0.000270372, "status": 200}
+{"scene": "Wonderland", "sentence": "Das Forum nennt es komplett neu.", "supported": true, "why": null, "cost_usd": 8.6775e-05, "status": 200}
+{"scene": "Wonderland", "sentence": "Kein alter Name, keine Umlabelung.", "supported": false, "why": "Brief only says forum calls it new; relabeling not confirmed.", "cost_usd": 0.0004245192, "status": 200}
+{"scene": "Wonderland", "sentence": "Ampel steht auf Grün.", "supported": true, "why": null, "cost_usd": 0.000202164, "status": 200}
+{"scene": "Wonderland", "sentence": "Bei Plasma Pulse war das anders.", "supported": false, "why": "Bewertung von Plasma Pulse steht nicht im Briefing.", "cost_usd": 9.6938e-05, "status": 200}
+{"scene": "Ist Power Circus eine Umlabelung?", "sentence": "Die erinnert mich sofort an die Weco Starboy.", "supported": true, "why": null, "cost_usd": 0.000163332, "status": 200}
+{"scene": "Ist Power Circus eine Umlabelung?", "sentence": "Gleiche Ecken, gleicher Glitzer, gleicher Karton.", "supported": false, "why": "Gleicher Karton ist nicht belegt; Daten weichen ab.", "cost_usd": 7.4648e-05, "status": 200}
+{"scene": "Ist Power Circus eine Umlabelung?", "sentence": "Ich habe beide nebeneinander gelegt.", "supported": true, "why": null, "cost_usd": 0.000209928, "status": 200}
+{"scene": "Ist Power Circus eine Umlabelung?", "sentence": "Und dann die Daten.", "supported": true, "why": null, "cost_usd": 5.0766e-05, "status": 200}
+{"scene": "Ist Power Circus eine Umlabelung?", "sentence": "Die Starboy hat fünfzig Sekunden, fünfundvierzig Meter und vierhundertvierundsechzig Gramm.", "supported": true, "why": null, "cost_usd": 0.000102168, "status": 200}
+{"scene": "Ist Power Circus eine Umlabelung?", "sentence": "Das passt nicht zusammen, meine Freunde.", "supported": true, "why": null, "cost_usd": 5.7248e-05, "status": 200}
+{"scene": "Ist Power Circus eine Umlabelung?", "sentence": "Eine Umlabelung kann ich damit nicht bestätigen.", "supported": true, "why": null, "cost_usd": 0.0016584, "status": 200}
+{"scene": "Ist Power Circus eine Umlabelung?", "sentence": "Die Ähnlichkeit ist da, die Zahlen weichen aber ab.", "supported": true, "why": null, "cost_usd": 0.0001698192, "status": 200}
+{"scene": "Ist Power Circus eine Umlabelung?", "sentence": "Verwandt, aber nicht bewiesen.", "supported": true, "why": null, "cost_usd": 0.0001093974, "status": 200}
+{"scene": "Ist Power Circus eine Umlabelung?", "sentence": "Die Daten passen nicht ganz, und genau deshalb schauen wir als Nächstes auf den Vergleich.", "supported": true, "why": null, "cost_usd": 0.0001501992, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Das ist der Artikel, der sich mit Goldfinger verkleidet.", "supported": false, "why": "Richtung der Umlabelung ist laut Brief offen", "cost_usd": 8.6548e-05, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Der Karton sagt: vierzig Meter Brenndauer.", "supported": true, "why": null, "cost_usd": 6.22524e-05, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Aber der Effekt ist ein ganz anderer Kopf.", "supported": true, "why": null, "cost_usd": 0.0002379174, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Ich hab nachgeschaut.", "supported": true, "why": null, "cost_usd": 5.69328e-05, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Das Ding ist eine Weco-Neuheit von 2019.", "supported": true, "why": null, "cost_usd": 0.0001009056, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Golden Phoenix hat 21 Schuss, Kaliber 30 mm, ca.", "supported": true, "why": null, "cost_usd": 9.78192e-05, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Das sind rund 23,5 Stockwerke.", "supported": false, "why": "Adds floor conversion not in brief", "cost_usd": 0.0002214528, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Also: gleiche Familie, gleicher Trick, neuer Name.", "supported": false, "why": "Brief does not equate Golden Phoenix and Colour Beast; different origins.", "cost_usd": 0.0002549274, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Zurück zur Frage: Ist Golden Phoenix die gleiche Batterie wie Goldfinger?", "supported": true, "why": null, "cost_usd": 0.000165824, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Ja, sehr wahrscheinlich.", "supported": true, "why": null, "cost_usd": 9.6208e-05, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Jetzt zu Colour Beast.", "supported": true, "why": null, "cost_usd": 5.4538e-05, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Das ist die Fontänen-Kombination.", "supported": true, "why": null, "cost_usd": 0.0001093392, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Ungefähr achtzig Sekunden Laufzeit, vier Meter Höhe, etwa so groß wie ein Lkw.", "supported": false, "why": "Größenvergleich mit Lkw steht nicht im Briefing", "cost_usd": 0.000111586, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Der Text und die Maße passen zur Weco Prisma von 2015.", "supported": true, "why": null, "cost_usd": 0.0001508724, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Sehr wahrscheinlich also alter Bekannter.", "supported": true, "why": null, "cost_usd": 0.000165572, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Nicht bewiesen, aber ziemlich klar.", "supported": true, "why": null, "cost_usd": 0.000164302, "status": 200}
+{"scene": "Golden Phoenix und Colour Beast im Vergleich", "sentence": "Golden Phoenix ist damit ziemlich klar ein alter Bekannter, und Plasma Pulse bleibt die große Frage.", "supported": true, "why": null, "cost_usd": 6.8308e-05, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Jetzt der Schnelldurchlauf, meine Freunde.", "supported": true, "why": null, "cost_usd": 7.3716e-05, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Der Rest der Vitrine.", "supported": true, "why": null, "cost_usd": 9.3784e-05, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Wieder im Sortiment.", "supported": true, "why": null, "cost_usd": 0.000122304, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Zerleger-Batterie mit sechzehn Schuss.", "supported": false, "why": "16 Schuss gelten laut Brief nur fürs Vorjahr.", "cost_usd": 0.0003953124, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Batterie mit einunddreißig Schuss im Vorjahr.", "supported": true, "why": null, "cost_usd": 0.0001201392, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Forum-Nutzer würde sie wieder kaufen.", "supported": true, "why": null, "cost_usd": 0.000121224, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Heavy Metal Reloaded.", "supported": true, "why": null, "cost_usd": 5.9188e-05, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Neunzehn Schuss im Vorjahr.", "supported": true, "why": null, "cost_usd": 5.8238e-05, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Bei Süd in der Vitrine, der Preis schreckt ab.", "supported": true, "why": null, "cost_usd": 0.0001543392, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Nutzer halten sie für schwächer als die frühere Pegasus.", "supported": true, "why": null, "cost_usd": 0.000111892, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Holen sie sich Nutzer, wenn Lidl ausverkauft ist.", "supported": true, "why": null, "cost_usd": 0.000212232, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Genaue Namen offen.", "supported": true, "why": null, "cost_usd": 7.39074e-05, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Jetzt zehn normale Raketen.", "supported": true, "why": null, "cost_usd": 0.000123496, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Früher das Goliath-Set.", "supported": true, "why": null, "cost_usd": 0.000116748, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Früher Lancelot, davor Indianapolis.", "supported": true, "why": null, "cost_usd": 0.000106604, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Laut Forum schwächer geworden.", "supported": true, "why": null, "cost_usd": 0.000112284, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Früher das Tanga-Set.", "supported": true, "why": null, "cost_usd": 8.96256e-05, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Laut Forum auch schwächer geworden.", "supported": true, "why": null, "cost_usd": 9.1736e-05, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Acht Artikel, und die meisten kennen wir schon.", "supported": true, "why": null, "cost_usd": 0.0002259792, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Das heißt nicht, dass sie schlecht sind.", "supported": true, "why": null, "cost_usd": 6.65574e-05, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Es heißt nur, dass sie nicht neu sind.", "supported": true, "why": null, "cost_usd": 0.0001719792, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Wenn du das Gefühl hast, die Auswahl ist dünn, hast du recht.", "supported": null, "why": null, "cost_usd": 0.0011221992, "status": 200}
+{"scene": "Schnelldurchlauf der restlichen Artikel", "sentence": "Das erkläre ich jetzt kurz.", "supported": true, "why": null, "cost_usd": 5.33856e-05, "status": 200}
+{"scene": "Ampel-Auswertung", "sentence": "Jetzt die Ampeln für alle fünf.", "supported": true, "why": null, "cost_usd": 5.6058e-05, "status": 200}
+{"scene": "Ampel-Auswertung", "sentence": "Plasma Pulse: Grau.", "supported": false, "why": "Brief leaves Plasma Pulse rating open until function test.", "cost_usd": 0.000346406, "status": 200}
+{"scene": "Ampel-Auswertung", "sentence": "Noch offen, bis der Test kommt.", "supported": true, "why": null, "cost_usd": 9.3766e-05, "status": 200}
+{"scene": "Ampel-Auswertung", "sentence": "Echte Neuheit, 89 Schuss, 20 Millimeter.", "supported": false, "why": "Brief only calls Wonderland a candidate; final judgment after test.", "cost_usd": 0.000325884, "status": 200}
+{"scene": "Ampel-Auswertung", "sentence": "Power Circus: Gelb.", "supported": true, "why": null, "cost_usd": 8.4458e-05, "status": 200}
+{"scene": "Ampel-Auswertung", "sentence": "Sehr ähnlich zu Weco Starboy, Daten weichen ab.", "supported": true, "why": null, "cost_usd": 0.000110016, "status": 200}
+{"scene": "Ampel-Auswertung", "sentence": "Golden Phoenix: Rot.", "supported": true, "why": null, "cost_usd": 0.0003705456, "status": 200}
+{"scene": "Ampel-Auswertung", "sentence": "Ist die Weco Goldfinger von 2019.", "supported": true, "why": null, "cost_usd": 0.000300784, "status": 200}
+{"scene": "Ampel-Auswertung", "sentence": "Colour Beast: Rot.", "supported": null, "why": null, "cost_usd": 0.000816104, "status": 200}
+{"scene": "Ampel-Auswertung", "sentence": "Sehr wahrscheinlich die Weco Prisma von 2015.", "supported": true, "why": null, "cost_usd": 6.0378e-05, "status": 200}
+{"scene": "Ampel-Auswertung", "sentence": "Zwei Neuheiten, eine Ähnlichkeit, zwei Umetikettierungen.", "supported": false, "why": "Overstates: two new products and two relabels not confirmed.", "cost_usd": 0.0002914656, "status": 200}
+{"scene": "Ampel-Auswertung", "sentence": "Bleibt noch die Frage, was fehlt, bevor du kaufst.", "supported": true, "why": null, "cost_usd": 5.7518e-05, "status": 200}
+{"scene": "Ampel-Auswertung", "sentence": "Das sage ich dir gleich.", "supported": true, "why": null, "cost_usd": 8.732e-05, "status": 200}
+{"scene": "Was fehlt noch", "sentence": "Also, was fehlt noch, bevor du kaufst?", "supported": true, "why": null, "cost_usd": 7.17456e-05, "status": 200}
+{"scene": "Was fehlt noch", "sentence": "Erstens: die Preise.", "supported": true, "why": null, "cost_usd": 0.000119248, "status": 200}
+{"scene": "Was fehlt noch", "sentence": "Die stehen noch nicht fest.", "supported": true, "why": null, "cost_usd": 0.000160424, "status": 200}
+{"scene": "Was fehlt noch", "sentence": "Ich nenne dir keinen Preis, den ich nicht schwarz auf weiß habe, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.000112148, "status": 200}
+{"scene": "Was fehlt noch", "sentence": "Zweitens: ALDI Nord.", "supported": true, "why": null, "cost_usd": 6.8848e-05, "status": 200}
+{"scene": "Was fehlt noch", "sentence": "Die fehlen komplett.", "supported": true, "why": null, "cost_usd": 0.000501208, "status": 200}
+{"scene": "Was fehlt noch", "sentence": "Wer im Norden wohnt, muss also noch warten.", "supported": true, "why": null, "cost_usd": 9.73728e-05, "status": 200}
+{"scene": "Was fehlt noch", "sentence": "Drittens: der Zeitraum.", "supported": true, "why": null, "cost_usd": 0.000105004, "status": 200}
+{"scene": "Was fehlt noch", "sentence": "Verkauft wird am 29., 30. und 31.12.2026.", "supported": false, "why": "Verkaufstage sind laut Brief nicht bestätigt, Hedge fehlt", "cost_usd": 0.0001653192, "status": 200}
+{"scene": "Was fehlt noch", "sentence": "Und die 18+ Regel gilt, wie immer.", "supported": true, "why": null, "cost_usd": 0.000160283, "status": 200}
+{"scene": "Was fehlt noch", "sentence": "Kein Preis, kein Nord-Prospekt, nur drei Verkaufstage.", "supported": false, "why": "Verkaufstage sind laut Briefing unbestätigt, nicht faktisch drei.", "cost_usd": 0.000429466, "status": 200}
+{"scene": "Was fehlt noch", "sentence": "Ich prüfe weiter, sobald die Zahlen da sind.", "supported": true, "why": null, "cost_usd": 0.000111084, "status": 200}
+{"scene": "Was fehlt noch", "sentence": "Bis dahin: nicht blind kaufen.", "supported": true, "why": null, "cost_usd": 7.72992e-05, "status": 200}
+{"scene": "Was fehlt noch", "sentence": "Ich zähle jetzt noch einmal durch, wie viele davon wirklich neu sind.", "supported": true, "why": null, "cost_usd": 0.000112934, "status": 200}
+{"scene": "Fazit", "sentence": "Zwei von fünf sind wirklich neu.", "supported": false, "why": "Brief only calls two candidates for real new; judgment after test.", "cost_usd": 0.0002180592, "status": 200}
+{"scene": "Fazit", "sentence": "Plasma Pulse bleibt rot, Golden Phoenix gelb.", "supported": false, "why": "Contradicts brief: Plasma Pulse candidate new; Golden Phoenix old, not yellow.", "cost_usd": 0.0003889584, "status": 200}
+{"scene": "Fazit", "sentence": "Wonderland grün, Power Circus gelb, Colour Beast grün.", "supported": false, "why": "Colour Beast ist sehr wahrscheinlich alte Weco Prisma, nicht neu.", "cost_usd": 0.000391748, "status": 200}
+{"scene": "Fazit", "sentence": "Meine Freunde, ruft eure Ampelfarbe in die Kommentare.", "supported": true, "why": null, "cost_usd": 6.9281e-05, "status": 200}
+{"scene": "Fazit", "sentence": "Preise und Nord-Daten fehlen noch.", "supported": true, "why": null, "cost_usd": 0.000100862, "status": 200}
+{"scene": "Fazit", "sentence": "Nicht blind kaufen, bevor der Prospekt da ist.", "supported": true, "why": null, "cost_usd": 0.000126212, "status": 200}
+{"scene": "Fazit", "sentence": "Abonnieren, liken und Schwarzpulver inhalieren.", "supported": true, "why": null, "cost_usd": 0.0001104192, "status": 200}

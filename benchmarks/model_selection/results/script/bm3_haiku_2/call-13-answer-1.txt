@@ -1,0 +1,29 @@
+```json
+{
+ "scene_id": "S09",
+ "title": "Was ist belegt, was offen",
+ "intent": "Die Zuschauer wissen am Ende genau, welche Artikel belegt, welche vermutet und welche offen sind, und was sie vor dem Kauf noch prüfen müssen.",
+ "function": "Auflösung der offenen Frage aus dem Einstieg: Belegt, Vermutet, Offen. Danach Kaufrahmen, Affiliate-Hinweis und Kommentar-Frage.",
+ "graphics": "Dreispaltige Tabelle mit den Spalten Belegt, Vermutung, Offen. Belegt: Colour Beast gleich Weco Prisma 2015, Golden Phoenix gleich Goldfinger 2019. Vermutung: Power Circus gleich Starboy. Neu-Kandidaten: Wonderland und Plasma Pulse. Offen: Preise, Nord, Prospekt. Kaufzeitraum 29.12. bis 31.12., 18+, Hinweis auf Böllerverbotszonen als Einblendung unten.",
+ "spoken": [
+  "Wir hatten gefragt: Was ist belegt, was offen.",
+  "[ruhiger, sachlicher Ton]",
+  "Belegt sind drei Umlabelungen, meine Freunde.",
+  "Colour Beast ist Weco Prisma 2015. Gleicher Kern, neues Etikett.",
+  "Golden Phoenix ist Goldfinger 2019.",
+  "Power Circus ist vermutlich Starboy. Vermutlich, nicht belegt.",
+  "[2 s Pause]",
+  "Zwei Kandidaten für echte Neuheiten: Wonderland und Plasma Pulse.",
+  "Acht Altbekannte bleiben. Die Raketen-Sets rutschen nach unten.",
+  "Vom Podest gefallen. Das Podest war eh nur Karton.",
+  "[MEME: erleichterung | Zuschauer sieht eine leere Raketen-Reihe im Regal]",
+  "Offen bleiben die Preise. Offen bleibt auch Nord.",
+  "Erst den Prospekt abwarten, dann rechnen.",
+  "Gekauft wird vom 29.12. bis 31.12., nur ab 18.",
+  "Und in Böllerverbotszonen bleibt das Zeug im Karton.",
+  "Die Links stehen in der Beschreibung. Affiliate, ich sag's ehrlich.",
+  "Welchen Artikel testen wir? Schreibt's in die Kommentare.",
+  "Abonnieren, liken und Schwarzpulver inhalieren."
+ ]
+}
+```

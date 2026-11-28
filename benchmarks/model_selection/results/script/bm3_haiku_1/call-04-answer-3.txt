@@ -1,0 +1,14 @@
+{
+ "scene_id": "S01",
+ "title": "Ist der neue Plasma Pulse wirklich neu?",
+ "intent": "Der Einstieg setzt die größte Neuigkeit des Prospekts, ohne Begrüßung davor: Der Plasma Pulse hat achtzig Meter statt Sekunden auf dem Karton, und die Optik zeigt Pyromould.",
+ "function": "Einstieg",
+ "graphics": "Titel: Plasma Pulse im Blick. Hinweis: 80m statt Sekunden.",
+ "spoken": [
+  "Plasma Pulse druckt achtzig Meter statt Sekunden auf den Karton.",
+  "Das sieht verdammt nach Pyromould aus.",
+  "[MEME: skepsis | schaut misstrauisch auf den Pappkarton]",
+  "Ist das Ding wirklich neu?",
+  "Oder nur teuer."
+ ]
+}

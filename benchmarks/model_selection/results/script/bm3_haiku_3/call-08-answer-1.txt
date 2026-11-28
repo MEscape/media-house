@@ -1,0 +1,30 @@
+```json
+{
+ "scene_id": "S05",
+ "title": "Golden Phoenix: neu oder alter Karton?",
+ "intent": "Klären, ob Golden Phoenix eine echte Neuheit ist, und die offene Frage aus dem Einstieg auflösen.",
+ "function": "Prüfung eines einzelnen Artikels: Name, Herkunft und Daten gegen den Karton halten und ein klares Urteil fällen.",
+ "graphics": "Einblendung Golden Phoenix mit Kaliber, Schusszahl, Höhe und Brenndauer aus der Faktenliste. Darunter die Zeile 'Kein neues Produkt' als Urteil. Keine Preisanzeige, da kein Preis im Briefing steht.",
+ "spoken": [
+  "Golden Phoenix sieht nach Neuheit aus. Ist sie aber nicht.",
+  "Die Antwort steht auf dem Karton, wenn man genau liest.",
+  "Ich hatte gefragt: Was ist wirklich neu?",
+  "Und was ist nur ein alter Karton mit neuem Namen?",
+  "[2 s Pause]",
+  "Golden Phoenix ist eine Weco-Neuheit von 2019.",
+  "Verkauft wurde sie auch als Goldfinger.",
+  "Kein neues Produkt. Ein alter Bekannter im goldenen Kleid.",
+  "Der Effekt: {{fact:effekt_golden-phoenix}}.",
+  "Kaliber {{fact:kaliber_golden-phoenix}}, und {{fact:shots_golden-phoenix}} Schuss.",
+  "Hoch geht es bis {{fact:height_golden-phoenix}}.",
+  "Das sind rund dreiundzwanzigeinhalb Stockwerke.",
+  "Der Karton druckt 40m Brenndauer.",
+  "Die Daten sagen: ca. {{fact:duration_golden-phoenix}}. Die Einheit auf dem Karton stimmt also nicht.",
+  "Einen Preis für Golden Phoenix nenne ich nicht. Der fehlt mir.",
+  "Die Frage von vorhin beantwortet der Karton: Der Name ist neu.",
+  "Der Rest ist alt.",
+  "Warum so ein alter Bekannter überhaupt unter neuem Namen in der Vitrine liegt, meine Freunde, ist die nächste Frage.",
+  "Auch unser letzter Top-Artikel bringt eine historische Spur mit."
+ ]
+}
+```

@@ -1,0 +1,16 @@
+{
+ "scene_id": "S02",
+ "title": "Was genau wird hier geprüft – und was kann die Vitrine nicht beantworten?",
+ "intent": "Erklärung der Prüfregeln für die ALDI-Süd-Vitrine 2026/27, Einordnung der fehlenden Preise und offener Daten.",
+ "function": "Prüfregeln und Vitrinen-Check",
+ "graphics": "Prüfstatus-Skala, Einblendung ALDI-Süd-Vitrine 2026/27",
+ "spoken": [
+  "Die ALDI-Süd-Vitrine 2026/27 zeigt fünf angebliche Neuheiten.",
+  "Keine Preise, keine Garantien.",
+  "[skepsis]",
+  "Ein Status ändert sich nur mit harten Belegen.",
+  "Preise und offene Daten bleiben vor Ort zu prüfen.",
+  "Welche Produkte bleiben trotz ähnlicher Optik ohne bestätigte Umlabelung?",
+  "Mit der Skala steht fest, was Plasma Pulse schon verrät – und was nicht."
+ ]
+}

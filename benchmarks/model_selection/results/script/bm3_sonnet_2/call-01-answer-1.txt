@@ -1,0 +1,70 @@
+{
+ "concepts": [
+  {
+   "logline": "ALDI Süd zeigt fünf Neuheiten. Ich prüfe Artikel für Artikel, welche davon wirklich neu sind und welche vermutlich nur umetikettiert wurden. Der Stand ist die Vitrine vom 10.11.2026, Preise gibt es noch keine.",
+   "hook": "ALDI zeigt fünf Neuheiten, und bei Golden Phoenix steht auf dem Karton „40m Brenndauer“.",
+   "red_thread": "Ein Stempel-Zähler: Jede der fünf Neuheiten bekommt ein Beweisblatt. Links stehen die Etikettendaten, rechts das vermutete Original. Danach gibt es einen Stempel: „neu“, „ähnlich“ oder „wahrscheinlich alt“. Am Anfang erkläre ich die Regeln und sage einmal: Für Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk und Ivanhoe fehlen noch Daten. Dann geht es der Reihe nach. Colour Beast kommt zuerst, weil es sehr wahrscheinlich die Weco Prisma von 2015 ist. Dann folgt Golden Phoenix, die Weco-Neuheit von 2019, die auch als Goldfinger verkauft wird. Bei der Richtung der Umlabelung lege ich mich nicht fest, solange es keinen Beleg gibt. Power Circus kommt als Nächstes. Er sieht aus wie die Weco Starboy, aber die Daten weichen ab, also ist es keine bestätigte Umlabelung. Zum Schluss kommen Plasma Pulse und Wonderland als Kandidaten für echte Neuheiten, das Urteil gibt es erst nach dem Funktionstest. Danach folgt ein Schnelldurchlauf der acht Klassiker. Zum Schluss gibt es Termin, 18+ und Sicherheit.",
+   "retention": [
+    "Zähler: Der Stempelstand steht immer eingeblendet, zum Beispiel „Zwischenstand: eins wahrscheinlich alt, null sicher neu“.",
+    "Neugier-Lücke: Ich sage früh, dass Plasma Pulse und Wonderland die beiden Kandidaten für echte Neuheiten sind. Das Urteil kommt erst ganz am Ende nach dem Funktionstest.",
+    "Leiter: Die Beweise werden stärker. Zuerst ist es „sehr wahrscheinlich“, dann „ähnlich, aber andere Daten“, zuletzt „offen bis zum Test“."
+   ],
+   "callback": "Der Stempel vom Anfang taucht am Ende wieder auf. Ich stelle die fünf Stempel nebeneinander und frage, ob beim Hook-Karton mit „40m Brenndauer“ eine Zeit oder eine Länge gemeint ist.",
+   "why_you": "Deine Zuschauer wollen vor dem Kauf wissen, was drinsteckt. Ein klares Urteil pro Artikel mit Wirkungsbeweis passt dazu. Du sagst dabei offen, was gesichert ist, was Forum-Behauptung ist und was noch offen bleibt. Die Quelle ist die Vitrine vom 10.11. und die Liste kommt aus dem Forum.",
+   "evidence": [
+    "video:9etWVDZnyOs",
+    "rule:seed.hook.first_five_seconds",
+    "rule:seed.voice.scene_names_plain"
+   ],
+   "titles": [
+    "ALDI Feuerwerk 2026: Fünf Neuheiten, wie viele sind wirklich neu?",
+    "Neu oder nur umbenannt? ALDI Süd Vitrine im Check",
+    "Golden Phoenix, Colour Beast und Co: Was ist alt?"
+   ]
+  },
+  {
+   "logline": "Auf den Kartons stehen Angaben, die nicht stimmen können. Ich prüfe, wie lange und wie hoch die Artikel wirklich gehen. Dafür kaufe ich sie am Verkaufstag und teste sie mit Stoppuhr und Entfernungsmesser.",
+   "hook": "Auf diesem Karton steht 80 Meter Brenndauer, und das ist keine Zeit, das ist eine Länge.",
+   "red_thread": "Eine Prüfskala mit Angabe gegen Messung. Am Anfang sage ich klar: Das hier hängt davon ab, dass ich die Artikel am Verkaufstag kaufen kann, und Abstandsregeln halte ich ein. Preise sind offen, sie kommen nach dem Prospekt. Dann prüfe ich vier Artikel: Plasma Pulse (laut Vitrine {{fact:duration_plasma-pulse}} und {{fact:height_plasma-pulse}}, das Forum liest 70 Sekunden und 40 Meter, ein Widerspruch), Golden Phoenix ({{fact:duration_golden-phoenix}}, {{fact:height_golden-phoenix}}), Wonderland ({{fact:duration_wonderland}}, {{fact:height_wonderland}}) und Power Circus ({{fact:duration_power-circus}}, {{fact:height_power-circus}}). Bei jedem Artikel gibt es erst die Angabe, dann die Messung, dann die Abweichung. Das Ergebnis weiß ich vorher nicht. Alle Werte sind bisher ungeprüft. Die Klassiker gibt es danach im Schnelldurchlauf.",
+   "retention": [
+    "Zähler: „Stimmt die Angabe? Stand: null von vier“, nach jedem Test eine Zeile weiter.",
+    "Neugier-Lücke: Ich sage am Anfang, dass bei Plasma Pulse zwei Lesarten im Raum stehen, und löse es erst im Test auf.",
+    "Leiter: Erst die Abweichung bei der Zeit, dann bei der Höhe, dann der Gesamteindruck am Himmel."
+   ],
+   "callback": "Der Karton aus dem Hook kommt am Ende zurück. Ich lege die Messwerte daneben und sage, was dort wirklich hätte stehen müssen.",
+   "why_you": "Du gibst deinen Zuschauern einen Wirkungsbeweis statt Verpackungsversprechen. Deine Zielgruppe will den Effekt vor dem Kauf sehen, echtes Testmaterial passt dazu. Es wird kein künstliches Feuerwerk über Testbilder gelegt.",
+   "evidence": [
+    "video:t_BTkcPy5sw",
+    "rule:seed.never.unsupported_superlatives",
+    "rule:seed.structure.outro_catchphrase"
+   ],
+   "titles": [
+    "80 Meter Brenndauer? ALDI Karton im Messtest",
+    "Plasma Pulse und Golden Phoenix: Stimmen die Angaben?",
+    "Ich messe nach: Zeit und Höhe bei ALDI Feuerwerk"
+   ]
+  },
+  {
+   "logline": "Raketen sind im Sortiment auffällig dünn. Ich prüfe, was in der Vitrine wirklich steht und was das mit dem Raketenverbot in China zu tun hat. Dabei bleibe ich sachlich und trenne Daten von Vermutung.",
+   "hook": "Drei Raketensets bei ALDI Süd, alle drei früher unter anderem Namen, und der Grund liegt 8.000 Kilometer entfernt.",
+   "red_thread": "Eine Namensleiter: Jedes Raketenset wird seinem früheren Namen zugeordnet. Camelot ist jetzt ein Set mit 10 normalen Raketen, früher war es das Goliath-Set. Night Hawk hieß früher Lancelot, davor Indianapolis. Ivanhoe war früher das Tanga-Set. Vorjahrespreise zeige ich als Vorjahr, nicht als aktuell: {{fact:historical_price_camelot}}, {{fact:historical_price_night-hawk}} und {{fact:historical_price_ivanhoe}}. Dazwischen steht der Kontext: Nach der Explosion in Hunan am 4. Mai 2026 gilt in China ein Produktionsverbot für Raketen. Die NZZ berichtet von 37 Toten, das ist kein Stoff für Gags. Ob der Zusammenhang mit dem Sortiment wirklich besteht, ist eine Vermutung und kein Beleg. Ob es „so wenige wie nie“ sind, prüfe ich vor Veröffentlichung, sonst sage ich „deutlich weniger als sonst“. Am Ende kommt, was bei den Neuheiten stattdessen im Regal steht und was noch offen ist: Nord-Prospekt, alle Preise.",
+   "retention": [
+    "Leiter: Jedes Set zeigt eine Namenskette, die nach hinten länger wird.",
+    "Zähler: „Raketensets in der Vitrine: eins, zwei, drei“, danach die Frage, wie viele davon wirklich anders sind.",
+    "Neugier-Lücke: Ich sage früh, dass die Nord-Seite noch offen ist, und löse am Ende auf, was dafür nachgetragen wird."
+   ],
+   "callback": "Der Hook mit den 8.000 Kilometern kommt am Schluss zurück. Dann sage ich, was gesichert ist, was Vermutung ist und was ich beim Prospekt nachtrage.",
+   "why_you": "Deine Zuschauer wollen wissen, ob sie Raketen bei ALDI überhaupt kaufen können. Du lieferst Einordnung und klares Urteil, ohne Superlative ohne Beleg. Die Aussage zu den Raketen stützt sich auf die Vitrine vom 10.11. und das Forum.",
+   "evidence": [
+    "video:bw7fkdSK1Vk",
+    "rule:seed.never.unsupported_superlatives",
+    "rule:seed.voice.spoken_short"
+   ],
+   "titles": [
+    "Warum gibt es bei ALDI so wenige Raketen?",
+    "Camelot, Night Hawk, Ivanhoe: Alte Sets, neue Namen",
+    "ALDI Raketen 2026: Was steckt dahinter?"
+   ]
+  }
+ ]
+}

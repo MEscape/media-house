@@ -1,0 +1,12 @@
+{
+ "scene_id": "S01",
+ "title": "Ist der neue Plasma Pulse wirklich neu?",
+ "intent": "Der Einstieg zeigt die größte Neuigkeit des Prospekts und öffnet die Frage zu Plasma Pulse.",
+ "function": "Einstieg",
+ "graphics": "Titel: Plasma Pulse im Prospekt-Check",
+ "spoken": [
+  "Plasma Pulse verspricht neue Effekte, aber der Karton druckt achtzig Meter.",
+  "Ist das Ding wirklich neu, oder nur gut verpackt?",
+  "[MEME: skepsis | schaut misstrauisch auf den Kartonaufdruck]"
+ ]
+}

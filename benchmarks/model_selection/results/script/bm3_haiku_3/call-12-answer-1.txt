@@ -1,0 +1,22 @@
+```json
+{
+  "scene_id": "S09",
+  "title": "Abschluss und Catchphrase",
+  "intent": "Beantwortet die Frage, wie der Kanal das Video abschließt, und zeigt die Catchphrase: Abonnieren, liken und Schwarzpulver inhalieren!",
+  "function": "Schluss: Einstieg mit neuem Wissen aufgreifen, ein zitierbarer Satz, eine Kommentarfrage, Catchphrase, Verabschiedung vor dem Endscreen.",
+  "graphics": "Eine Einblendung mit der Catchphrase 'Abonnieren, liken und Schwarzpulver inhalieren!' beim Satz zur Verabschiedung. Keine weiteren Einblendungen in dieser Szene. Keine Zahlen, keine Preise.",
+  "spoken": [
+    "Vorhin fragten wir: Neu auf dem Karton, aber auch neu am Himmel?",
+    "Die Antwort steht jetzt fest. Manches ist neu.",
+    "Manches ist nur neu beklebt.",
+    "Was BELEGT ist, wissen wir. Was offen bleibt, sagen wir euch ehrlich.",
+    "Ein Etikett glaube ich erst, wenn ich die Herkunft gesehen habe.",
+    "Ich lese Etiketten inzwischen lieber als Prospekte.",
+    "[MEME: stolz | Zuschauer hält einen Karton hoch und liest das Etikett]",
+    "Welches Etikett hat euch überrascht, meine Freunde? Schreibt es unten rein.",
+    "[Blick in die Kamera]",
+    "Abonnieren, liken und Schwarzpulver inhalieren!",
+    "Bis zum nächsten Mal, meine Freunde."
+  ]
+}
+```

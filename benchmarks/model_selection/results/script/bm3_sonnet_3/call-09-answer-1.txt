@@ -1,0 +1,26 @@
+{
+ "scene_id": "text",
+ "title": "Klassiker und Rückkehrer",
+ "intent": "Die acht bekannten Artikel im Schnelldurchlauf einordnen, die drei Raketensets mit Stempel versehen, den Zählerendstand nennen und die Leitfrage und die Etikett-Frage aus dem Einstieg auflösen.",
+ "function": "Schnelldurchlauf der Klassiker und Rückkehrer, Stempel für Camelot, Night Hawk und Ivanhoe, Endstand des Zählers, Auflösung der offenen Fragen.",
+ "graphics": "Stempel-Zähler unten im Bild läuft weiter. Kurze Karten je Artikel mit Vitrinen-Hinweis. Drei Stempel 'früher: Goliath-Set', 'früher: Lancelot', 'früher: Tanga-Set'. Zum Schluss der Endstand des Zählers, Plasma Pulse und Wonderland als offener Stempel.",
+ "spoken": [
+  "[schneller]",
+  "Poison ist wieder da. Zerleger-Batterie, {{fact:effekt_poison}}.",
+  "Der Vorjahrespreis lag bei {{fact:historical_product_poison}}. Der aktuelle Preis bleibt offen.",
+  "Hyperion steht in der Vitrine. Ein Forum-Nutzer würde sie wieder kaufen. Ein Mann, eine Meinung.",
+  "Heavy Metal Reloaded schreckt mit dem Preis ab. Bei Nord ist sie laut Forum gestrichen.",
+  "Hornito gilt als schwächer als die frühere Pegasus. Schweizer Vulkane holen Nutzer, wenn Lidl leer ist.",
+  "[ruhiger, sachlicher Ton]",
+  "Jetzt die Raketensets. Camelot hat nur noch 10 normale Raketen. Früher war es das Goliath-Set mit Doppel- und Dreischlagraketen.",
+  "Stempel: früher Goliath-Set.",
+  "Night Hawk hieß früher Lancelot. Laut Forum ist sie schwächer geworden. Stempel drauf.",
+  "Ivanhoe war das Tanga-Set. Auch schwächer, sagt das Forum. Stempel.",
+  "[2 s Pause]",
+  "Also: Wie viele der fünf Neuheiten sind wirklich neu?",
+  "Colour Beast ist sehr wahrscheinlich die Weco Prisma von 2015. Golden Phoenix ist laut Forum nichts Neues. Power Circus ist ähnlich, mit anderen Daten.",
+  "Und das Etikett auf dem Karton von Plasma Pulse? Das Urteil zu Plasma Pulse und Wonderland bleibt offen, bis der Funktionstest durch ist.",
+  "[Blick in die Kamera]",
+  "Drei Stempel, zwei offene Kandidaten. Sieht nach viel Neuheit aus, ist es aber nicht."
+ ]
+}

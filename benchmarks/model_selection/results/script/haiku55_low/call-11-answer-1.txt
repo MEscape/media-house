@@ -1,0 +1,23 @@
+```json
+{
+  "scene_id": "S08",
+  "title": "Kaufen und Regeln",
+  "intent": "Wann und wo kann man die Artikel kaufen, und welche Regeln gelten dabei?",
+  "function": "Verkaufstermine, Ausverkaufsrisiko und Sicherheitsregeln klar nennen, bevor der Endstand kommt.",
+  "graphics": "Einblendung 1: Verkaufstermin {{fact:campaign_window}}. Einblendung 2: Hinweis 18+ und Jugendfeuerwerk F1 ab 12, Status offen. Einblendung 3: Regeln im Freien, Abstand, Böllerverbotszonen. Keine Vorschaubilder.",
+  "spoken": [
+    "Die Verkaufstage sind {{fact:campaign_window}}.",
+    "Am ersten Tag besteht Ausverkaufsrisiko.",
+    "Plasma Pulse, Wonderland, Power Circus, Golden Phoenix und Colour Beast.",
+    "Sind sie weg, sind sie weg.",
+    "Welche Filiale Ware hat, ist offen.",
+    "[ruhiger, sachlicher Ton]",
+    "Die Regel heißt: 18 plus. Wer jünger ist, kauft das nicht.",
+    "Jugendfeuerwerk F1 ab zwölf ist noch offen.",
+    "Zünden darfst du nur im Freien, mit Abstand zu anderen Menschen.",
+    "Böllerverbotszonen gelten. Vorher nachsehen, wo du stehst.",
+    "Ich kaufe die Artikel am Verkaufstag und teste sie unter diesen Regeln.",
+    "Jetzt kommt der Endstand aus der Vitrine. Mit dem Stempel vom Anfang."
+  ]
+}
+```

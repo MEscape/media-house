@@ -1,0 +1,29 @@
+{
+ "scene_id": "S07",
+ "title": "Die bekannten Klassiker",
+ "intent": "Die acht wiederkehrenden Klassiker im Schnelldurchlauf einordnen: wer zurück ist, wer schwächer wurde, wo Quellen offen bleiben.",
+ "function": "Vergleich: Klassiker gegen ihre Vorgänger bzw. Vorjahre, ein kurzes Urteil je Artikel.",
+ "graphics": "Vitrinen-Raster mit acht Kacheln. Je Kachel Name und Kurzurteil. Bei Poison, Camelot, Night Hawk und Ivanhoe der Vorjahrespreis, klar als Vorjahr beschriftet. Quellenzeile nur in der Grafik.",
+ "spoken": [
+  "[schneller]",
+  "Acht alte Bekannte stehen wieder in der Vitrine.",
+  "Und gleich mehrere sehen müde aus.",
+  "Poison ist zurück, eine Zerleger-Batterie mit rot-grünem Bukett.",
+  "Im Vorjahr hatte sie {{fact:effekt_poison}}. Der Vorjahrespreis lag bei ca. {{fact:historical_price_poison}}.",
+  "Hyperion steht in der Vitrine. Ein Forum-Nutzer kauft sie wieder.",
+  "Ein Käufer. Das ist kein Beweis.",
+  "Heavy Metal Reloaded schreckt mit dem Preis ab.",
+  "Bei Nord soll sie laut Forum gestrichen sein.",
+  "Hornito gilt als schwächer als die frühere Pegasus.",
+  "Eine Fontäne mit Karriereknick.",
+  "Schweizer Vulkane holen Nutzer, wenn Lidl ausverkauft ist.",
+  "Die genauen Namen sind offen. Raten bringt nichts.",
+  "Jetzt die Raketensets.",
+  "Camelot bringt jetzt 10 normale Raketen. Früher war es das Goliath-Set mit Doppel- und Dreischlagraketen. Der Vorjahrespreis: {{fact:historical_price_camelot}}.",
+  "Night Hawk hieß früher Lancelot, davor Indianapolis. Laut Forum wurde sie schwächer. Vorjahr: {{fact:historical_price_night-hawk}}.",
+  "Ivanhoe war einmal das Tanga-Set. Auch hier sagt das Forum: schwächer. Vorjahr: {{fact:historical_price_ivanhoe}}.",
+  "Drei Sets, drei neue Namen, weniger Wumms.",
+  "[MEME: skepsis | Drei Raketensets mit neuen Namen]",
+  "Wann das alles gezündet werden darf, kommt jetzt."
+ ]
+}

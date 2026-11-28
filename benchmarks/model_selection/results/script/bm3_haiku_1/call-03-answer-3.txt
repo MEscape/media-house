@@ -1,0 +1,16 @@
+{
+ "scene_id": "S01",
+ "title": "Ist der neue Plasma Pulse wirklich neu?",
+ "intent": "Der Einstieg setzt die größte Neuigkeit als harten Haken und öffnet die Schleife über die echte Herkunft.",
+ "function": "Einstieg",
+ "graphics": "Titel: Plasma Pulse im Test | Zähler: Platz 13",
+ "spoken": [
+  "Plasma Pulse druckt achtzig Meter auf den Karton.",
+  "Das ist höher als der Kölner Dom.",
+  "[MEME: ungläubig | Blick auf eine absurde Kartonangabe]",
+  "Ist das Ding wirklich neu?",
+  "Oder nur teuer lackiert?",
+  "Die Regeln klären wir jetzt.",
+  "Die Vitrine wartet."
+ ]
+}

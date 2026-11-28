@@ -1,0 +1,68 @@
+[
+  {
+    "concept_id": "llm-1",
+    "logline": "Wir prüfen, welche der als neu gezeigten ALDI-Süd-Artikel echte Neuheiten sind und wo nur der Name oder das Etikett Fragen aufwirft. Die Vitrine wurde am 10.11. in der Filiale Selfkant-Tüddern gezeigt. Sie ist der jährliche Termin Mitte November, kein Leak. Preise und ALDI Nord bleiben offen.",
+    "hook": "Beim Plasma Pulse steht auf dem Karton eine Längenangabe bei der Brenndauer – und genau das macht die angebliche Neuheit fraglich.",
+    "red_thread": "Eine Herkunftsleiter führt durch die fünf Neuheiten: bestätigt neu, ähnlich oder Herkunft offen. Bei jedem Artikel kommt ein Beleg hinzu. Plasma Pulse und Wonderland bleiben bis zum Funktionstest Kandidaten für echte Neuheiten. Bei Colour Beast prüfen wir die Ähnlichkeit zu Weco Prisma. Bei Golden Phoenix lösen wir die offene Herkunftsfrage erst in der zweiten Hälfte auf. Power Circus bekommt keinen Stempel „umgelabelt“, solange die Daten abweichen und keine Bestätigung vorliegt.",
+    "retention": [
+      "Der Herkunftszähler startet bei null und bekommt nach jedem Artikel einen neuen Zwischenstand.",
+      "Die Frage, was hinter Golden Phoenix steckt, bleibt bis zur zweiten Hälfte offen. Die Richtung einer möglichen Umlabelung behaupten wir nicht.",
+      "Am Ende steht eine vorläufige Einordnung. Ein endgültiges Urteil zu Plasma Pulse und Wonderland gibt es erst nach einem Funktionstest."
+    ],
+    "callback": "Am Schluss kehren wir zum Karton von Plasma Pulse zurück und sagen, was sich aus Verpackung und Quellen tatsächlich ableiten lässt – und was erst ein Test klärt.",
+    "why_you": "Das passt zu MEsc, weil Pyros hier kurze, direkte Einordnung bekommen statt eines vorschnellen Neuheitsversprechens. Die Unsicherheit bleibt sichtbar. Die Quelle ist klar benannt: die ALDI-Süd-Vitrine, gesehen am 10.11. in Selfkant-Tüddern; die gelesenen Verpackungsdaten stammen aus einem Forum und sind ungeprüft.",
+    "evidence": [
+      "rule:seed.hook.first_five_seconds",
+      "rule:seed.voice.spoken_short"
+    ],
+    "titles": [
+      "ALDI Feuerwerk: Neu oder nur umbenannt?",
+      "Plasma Pulse und Golden Phoenix: Was steckt dahinter?",
+      "Die ALDI-Neuheiten im Herkunftscheck"
+    ]
+  },
+  {
+    "concept_id": "llm-2",
+    "logline": "Ein Etiketten-Check trennt Aufdruck, Forum-Angabe und offene Messung. Im Mittelpunkt stehen Plasma Pulse und Golden Phoenix. Das Video verspricht keine Testergebnisse, bevor die Artikel am Verkaufstag gekauft und unter Einhaltung der Abstandsregeln getestet wurden.",
+    "hook": "Der Karton von Golden Phoenix nennt eine Brenndauer in Metern – aber kann eine Länge überhaupt die Laufzeit erklären?",
+    "red_thread": "Jeder Artikel durchläuft dieselbe Prüfung, aber mit einem anderen offenen Punkt: erst lesen wir den Aufdruck, dann vergleichen wir ihn mit der Forum-Auswertung, zuletzt markieren wir, was am Produkt oder im Funktionstest noch geprüft werden muss. Plasma Pulse bleibt dabei ein eigener Fall, weil der Karton „80m“ druckt, während die Auswertung Sekunden nennt. Golden Phoenix wird erst später mit der Weco-Neuheit von 2019 und Goldfinger abgeglichen; die Richtung einer Umlabelung bleibt offen.",
+    "retention": [
+      "Eine Prüfliste zählt sichtbare Angaben, Quellenbehauptungen und offene Fragen getrennt.",
+      "Bei jedem Etikett kommt eine neue Unsicherheit dazu: etwa eine fehlende NEM-Angabe oder eine nicht bestätigte Herkunft.",
+      "Der Zuschauer bekommt vor dem Schluss eine Zwischenbilanz: Was steht wirklich auf dem Karton, was stammt nur aus dem Forum, und was braucht einen Test?"
+    ],
+    "callback": "Zum Schluss zeigen wir noch einmal die beiden widersprüchlichen Zeitangaben und trennen klar zwischen Aufdruck, ungeprüfter Quelle und Messergebnis – falls ein Test vorliegt.",
+    "why_you": "MEsc spricht Feuerwerks-Fans und Silvester-Käufer direkt an: Was kann man aus den Angaben schon vergleichen, und was bleibt offen? Das Konzept liefert genau diesen Wirkungs- und Datencheck, ohne einen Test vorzutäuschen.",
+    "evidence": [
+      "rule:seed.voice.spoken_short",
+      "rule:seed.never.unsupported_superlatives"
+    ],
+    "titles": [
+      "ALDI-Etiketten im Check: Was stimmt wirklich?",
+      "Golden Phoenix: Brenndauer in Metern?",
+      "Plasma Pulse: Aufdruck gegen Quelle"
+    ]
+  },
+  {
+    "concept_id": "llm-3",
+    "logline": "Statt ein Ranking nach unbekannten Preisen zu spielen, verfolgen wir, was sich bei den Raketen im Sortiment verändert hat. Camelot, Night Hawk und Ivanhoe stehen im Zentrum. ALDI Nord bleibt bis zum Prospekt offen; ein Nord-Süd-Vergleich kommt nur dazu, wenn belastbare Angaben vorliegen.",
+    "hook": "Camelot ist jetzt ein Raketenset mit normalen Raketen – früher steckte hinter dem Namen ein anderes Set.",
+    "red_thread": "Ein Veränderungszähler begleitet die Recherche: zurück, verändert, gestrichen oder noch offen. Camelot, Night Hawk und Ivanhoe bekommen ihre eigene Einordnung anhand der Vorjahresbeschreibung und der Forum-Angaben. Danach prüfen wir, was sich zu den fehlenden Leuchtartikeln und zu ALDI Nord überhaupt belegen lässt. Ein leerer Platz im Zähler bedeutet ausdrücklich nicht, dass ein Artikel sicher gestrichen ist.",
+    "retention": [
+      "Der Zähler unterscheidet bestätigte Vitrinen-Beobachtungen von Forum-Aussagen und offenen Punkten.",
+      "Nach den drei Raketensets wechselt die Frage: Welche Änderungen sind belegt, und wo fehlt noch der Nord-Prospekt?",
+      "Am Ende gibt es eine kurze Einkaufshilfe ohne Preisversprechen: Preise fehlen in der Vitrine und werden erst nach Abgleich mit dem Prospekt ergänzt."
+    ],
+    "callback": "Am Schluss greifen wir Camelot wieder auf und fragen, ob die veränderte Beschreibung für Käufer schon ein klares Urteil erlaubt – oder ob dafür erst Prospekt und Ware geprüft werden müssen.",
+    "why_you": "Das passt zum Ranking- und Vergleichston von MEsc, bleibt aber ehrlich, solange Nord-Inhalt und aktuelle Preise fehlen. Für Silvester-Käufer ist die Trennung zwischen bestätigter Änderung, Forum-Behauptung und offenem Punkt direkt nützlich.",
+    "evidence": [
+      "video:9etWVDZnyOs",
+      "rule:seed.never.unsupported_superlatives"
+    ],
+    "titles": [
+      "Warum Camelot anders ist als früher",
+      "ALDI-Raketen: Was sich verändert hat",
+      "Camelot, Night Hawk und Ivanhoe im Check"
+    ]
+  }
+]

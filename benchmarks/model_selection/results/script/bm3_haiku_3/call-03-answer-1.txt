@@ -1,0 +1,138 @@
+{
+ "promise": "Ich zeige dir alle 13 Vitrinen-Artikel von ALDI Süd 2026/27 und sortiere sie: was ist belegt, was ist nur neu verpackt, was bleibt offen.",
+ "stakes": "Die Verkaufstage sind 29. bis 31.12.2026, und am ersten Tag kann Ware ausverkauft sein. Wer nach dem Karton kauft statt nach der Herkunft, kauft vielleicht einen Altartikel zum Neupreis. Ohne Prospekt gibt es noch keine Preise, also gibt es auch kein Urteil zum Preis.",
+ "central_question": "Was ist belegt, was bleibt offen?",
+ "mechanic": "Etiketten-Check: Jeder Artikel bekommt einen Platz im Zähler, von Platz 13 bis Platz 1. Jeder Artikel bekommt einen Stempel: BELEGT (Herkunft nachgewiesen), OFFEN (nicht belegt) oder UMGELABELT (nur wenn die Herkunft belegt ist). Die Leiter: Jeder Artikel legt eine Stufe drauf, bis Platz 1. Regel für die Auswahl: Was ich aus den Vorjahren kenne, überspringe ich, außer es gibt Neuigkeiten. Die Szenen folgen dem Prospekt, Highlights kommen früher.",
+ "payoff": "Die Frage vom Einstieg, ob Golden Phoenix auch neu am Himmel ist, wird in der zweiten Hälfte beantwortet: Es ist eine Weco-Neuheit von 2019, auch als Goldfinger verkauft. Die Richtung der Umlabelung bleibt offen. Am Ende kommt die Anfangsfrage zurück: Was ist belegt, was bleibt offen?",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Ist Plasma Pulse eine echte Neuheit oder nur ein neues Etikett?",
+   "reveal": "Neu laut Forum. Der Karton druckt '80m' statt Sekunden, und die Optik erinnert an Pyromould. Kaliber 15 mm, etwa so groß wie eine 1-Cent-Münze. Urteil erst nach Funktionstest. Platz 13 im Zähler, Stempel: OFFEN.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [
+    "L1: Frage Neu auf dem Karton, aber auch neu am Himmel?"
+   ],
+   "closes": [],
+   "bridge": "Wenn der Karton Ärger macht, lohnt der Blick auf den Rest der Vitrine. Was ist überhaupt drin, und was fehlt?"
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [],
+   "question": "Was ist die Vitrine, und was fehlt noch?",
+   "reveal": "Die ALDI-Süd-Vitrine 2026/27 ist seit dem 10.11. bekannt. Das ist der jährliche Termin Mitte November, kein Leak. Es gibt kaum Leuchtfeuerwerk und keine Preise. ALDI Nord fehlt komplett. Preise werden nachgetragen, sobald der Prospekt da ist. Im Vorjahr gab es falsche Preisschilder. Zum Vergleich nehme ich den Vorjahrespreis. Einmal vorab: Für Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk und Ivanhoe fehlen Daten zu Schuss und Kaliber.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [
+    "L2: Frage Was kostet das Ganze?",
+    "L3: Frage Warum fehlen die Raketen?"
+   ],
+   "closes": [],
+   "bridge": "Fangen wir mit den Artikeln an, die schon bekannt sind. Die sind schnell erledigt."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito"
+   ],
+   "question": "Was ist davon neu, was zurück, was fehlt?",
+   "reveal": "Poison ist zurück im Sortiment: tiefe Zerlegung, rot-grünes Bukett, Salut-Batterie, Vorjahrespreis ca. 3,99 €. Hyperion ist in der Vitrine, Forum-Nutzer würden sie wieder kaufen. Heavy Metal Reloaded ist in der Vitrine bei Süd, der Preis schreckt Nutzer ab, bei Nord laut Forum gestrichen. Hornito ist in der Vitrine, Nutzer halten sie für schwächer als die frühere Pegasus. Stempel: ZURÜCK oder OFFEN, Platz 12 bis 9.",
+   "emotion": "humor",
+   "intensity": 1,
+   "opens": [],
+   "closes": [],
+   "bridge": "Vier Artikel, vier Stufen. Jetzt die nächsten vier, die auch nur Altbekanntes zeigen."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Warum sind Raketen und Vulkane so wenig verändert?",
+   "reveal": "Schweizer Vulkane sind in der Vitrine. Nutzer holen sie, wenn Lidl ausverkauft ist, genaue Namen offen. Camelot hat jetzt 10 normale Raketen, früher das Goliath-Set mit Doppel- und Dreischlagraketen. Night Hawk kam früher als Lancelot, davor als Indianapolis, laut Forum schwächer geworden. Ivanhoe war früher das Tanga-Set, laut Forum auch schwächer. Platz 8 bis 5, Stempel: OFFEN oder ZURÜCK.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt wird es ernster. Der nächste Artikel hat echte Zahlen auf dem Karton, und die müssen wir prüfen."
+  },
+  {
+   "scene_id": "S05",
+   "function": "product",
+   "covers": [
+    "Wonderland"
+   ],
+   "question": "Ist Wonderland komplett neu?",
+   "reveal": "Feuertopf-Glitter-Batterie, komplett neu laut Forum. 89 Schuss, Kaliber 20 mm, Effektmasse 392 g, Brenndauer 40 s, Höhe 40 m. Preis offen. Das Urteil kommt erst nach dem Funktionstest. Platz 4, Stempel: OFFEN, Kandidat für eine echte Neuheit.",
+   "emotion": "überraschung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Ein Kandidat für eine echte Neuheit. Der nächste Artikel sieht aus wie ein anderer, und das kann ich belegen."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Power Circus"
+   ],
+   "question": "Ist Power Circus ein umgelabelter Starboy?",
+   "reveal": "XXL-Gold-Glitter-Batterie mit Crackling, Kaliber 20 mm, 80 Schuss, 488 g, ca. 40 s, 35 m. Der Karton sieht aus wie die Weco Starboy (50 s, 45 m, 464 g), die Daten weichen ab. Keine bestätigte Umlabelung. Die Herkunft 'exklusiv für ALDI Süd' ist unbelegt. Platz 3, Stempel: OFFEN.",
+   "emotion": "spannung",
+   "intensity": 4,
+   "opens": [
+    "L4: Frage Ist Power Circus ein umgelabelter Starboy?"
+   ],
+   "closes": [],
+   "bridge": "Eine Ähnlichkeit reicht nicht. Der nächste Artikel hat einen Namen, der mehr verrät, als er soll."
+  },
+  {
+   "scene_id": "S07",
+   "function": "product",
+   "covers": [
+    "Colour Beast"
+   ],
+   "question": "Ist Colour Beast ein Altartikel mit neuem Namen?",
+   "reveal": "Fontänen-Kombination, ca. 80 s, ca. 4 m. Sehr wahrscheinlich die Weco Prisma von 2015. Text und Maße passen. Ein Name, der sich bewegt, aber der Karton ist eindeutig. Platz 2, Stempel: UMGELABELT, weil die Herkunft fast belegt ist. Preis offen.",
+   "emotion": "humor",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt kommt der Artikel, für den die ganze Vitrine gedacht ist. Golden Phoenix ist der letzte im Zähler."
+  },
+  {
+   "scene_id": "S08",
+   "function": "pick",
+   "covers": [
+    "Golden Phoenix"
+   ],
+   "question": "Ist Golden Phoenix neu am Himmel?",
+   "reveal": "XXL-Gold-Glitter-Fächer-Batterie, 21 Schuss, Kaliber 30 mm, Brenndauer ca. 40 s. Kein neues Produkt: Weco-Neuheit von 2019, auch als Goldfinger verkauft. Der Karton druckt '40m Brenndauer'. Die Richtung der Umlabelung bleibt offen, solange sie nicht belegt ist. Platz 1, Stempel: BELEGT als Weco 2019. Zum Vergleich: 30 mm sind etwa so groß wie eine 2-Euro-Münze.",
+   "emotion": "überraschung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": "Die Frage vom Anfang ist beantwortet. Jetzt zum Rest: Preise, Termine, Sicherheit."
+  },
+  {
+   "scene_id": "S09",
+   "function": "callback",
+   "covers": [],
+   "question": "Was ist belegt, was bleibt offen?",
+   "reveal": "Belegt: Golden Phoenix ist eine Weco-Neuheit von 2019, Colour Beast sehr wahrscheinlich die Weco Prisma von 2015. Offen: Plasma Pulse und Wonderland, bis der Funktionstest durch ist. Power Circus, Schweizer Vulkane und die Raketen-Ursache sind nicht belegt. Preise fehlen, bis der Prospekt von ALDI Süd und Nord da ist. Verkauf 29. bis 31.12.2026, 18+, Jugendfeuerwerk F1 ab 12. Nur im Fre

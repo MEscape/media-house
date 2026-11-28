@@ -1,0 +1,25 @@
+{
+  "scene_id": "S07",
+  "title": "Übrige Artikel",
+  "intent": "Änderungen und offene Angaben bei vier weiteren Artikeln einordnen.",
+  "function": "Ergänzt die Herkunftsleiter, ohne Ähnlichkeit als Umlabelungsbeweis zu behandeln.",
+  "graphics": "Herkunftsleiter: Herkunft offen; Forumseinschätzungen als solche kennzeichnen.",
+  "spoken": [
+    "Camelot hat jetzt zehn normale Raketen statt Doppel- und Dreischlagraketen.",
+    "Das frühere Goliath-Set war also anders zusammengestellt.",
+    "Ein Umlabelungsstempel folgt daraus aber noch nicht.",
+    "Bei Schweizer Vulkane bleiben die genauen Namen offen.",
+    "Es sind {{fact:effekt_schweizer-vulkane}}; manche holen sie, wenn Lidl ausverkauft ist.",
+    "Mehr lässt sich aus den Angaben dazu nicht sicher sagen.",
+    "Night Hawk lief früher unter Lancelot, davor Indianapolis.",
+    "Laut Forum ist das Set schwächer geworden.",
+    "Das ist eine Forumseinschätzung, kein belegter Funktionstest.",
+    "Auch Ivanhoe hat eine ältere Set-Geschichte.",
+    "Früher war Ivanhoe das Tanga-Set; laut Forum ebenfalls schwächer.",
+    "Die Herkunftsleiter bleibt hier offen.",
+    "Weitere Artikeldaten fehlen, deshalb bleibt der Vergleich begrenzt.",
+    "Was davon bestätigt eine Umlabelung?",
+    "Noch nichts davon sicher.",
+    "Jetzt lässt sich die aufgeschobene Herkunftsfrage zu Golden Phoenix beantworten."
+  ]
+}

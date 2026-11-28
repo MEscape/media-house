@@ -1,0 +1,18 @@
+{
+  "scene_id": "S06",
+  "title": "Bekannte Artikel",
+  "intent": "Die bekannten Sortimentseinträge knapp einordnen.",
+  "function": "Wiederkehrende und kontrovers bewertete Artikel zeigen, ohne offene Daten zu ergänzen.",
+  "graphics": "Artikelnamen; Vorjahres-Schusszahlen nur als Vorjahresangabe.",
+  "spoken": [
+    "Poison ist wieder im Sortiment; im Vorjahr war es eine {{fact:effekt_poison}}.",
+    "Hyperion steht ebenfalls in der Vitrine, im Vorjahr mit {{fact:effekt_hyperion}}.",
+    "Ein Forumsnutzer würde sie wieder kaufen.",
+    "Heavy Metal Reloaded steht in der Süd-Vitrine.",
+    "Im Forum heißt es, Nord habe sie gestrichen; der Preis schreckt Nutzer ab.",
+    "Weitere Daten fehlen. Das bleibt offen.",
+    "Hornito ist eine Fontänen-Batterie; Nutzer finden sie schwächer als die frühere Pegasus.",
+    "Bei diesen Bekannten ist also nicht alles geklärt.",
+    "Die Raketen- und Vulkanartikel ergänzen das Bild, bevor Golden Phoenix dran ist."
+  ]
+}

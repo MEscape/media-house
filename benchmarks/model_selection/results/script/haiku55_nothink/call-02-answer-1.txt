@@ -1,0 +1,168 @@
+{
+ "promise": "Du erfährst, welche der fünf Vitrinen-Neuheiten von ALDI Süd wirklich neu sind und welche alte Bekannte im neuen Karton sind, mit Ampel pro Artikel.",
+ "stakes": "Wer geht, bevor der Herkunfts-Check läuft, kauft im Dezember blind: Umlabelungen zum alten Preis oder Pyros, die laut Forum schwächer geworden sind.",
+ "central_question": "Sind die fünf Neuheiten der ALDI-Süd-Vitrine wirklich neu, oder sind es umetikettierte Altartikel?",
+ "mechanic": "Jeder Artikel bekommt denselben Herkunfts-Check: Etikett lesen, mit dem vermuteten Original vergleichen, Ampel setzen (neu, ähnlich, umbenannt). Der Zähler läuft von eins bis fünf.",
+ "payoff": "Am Ende zählt der Hook noch einmal durch, wie viele davon wirklich neu sind, und die Community ruft die Ampelfarbe in die Kommentare.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "L1: Ist Plasma Pulse wirklich neu oder nur umbenannt?",
+   "reveal": "Der Karton druckt 80m statt Sekunden, und die Optik erinnert an Pyromould. Das Forum nennt sie neu, das ist aber nicht belegt.",
+   "emotion": "neugier",
+   "intensity": 5,
+   "opens": [
+    "L1: Frage ob Plasma Pulse wirklich neu ist"
+   ],
+   "closes": [],
+   "bridge": "Die Antwort steht im Funktionstest, den ich am Verkaufstag mache, bleib dran."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "L2: Welche der Altartikel sind zurück, welche gestrichen?",
+   "reveal": "Für diese Artikel fehlen noch Daten. Poison ist laut Vitrine wieder im Sortiment, Camelot jetzt nur noch mit 10 normalen Raketen statt Goliath-Set. Ausführlich wird später nichts behauptet.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [
+    "L2: Welche Altartikel sind zurück"
+   ],
+   "closes": [],
+   "bridge": "Jetzt zum ersten echten Check, Plasma Pulse wird gleich vermessen."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "L1 weiter: Was sagen Maße und Schusszahl?",
+   "reveal": "100 Schuss, 15 mm Kaliber, 25 m Höhe, 80 Sekunden laut Karton. 15 mm sind etwa so groß wie eine 1-Cent-Münze.",
+   "emotion": "überraschung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": "Plasma Pulse ist eine Frage, Wonderland ist die zweite, und die ist eindeutiger."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Wonderland"
+   ],
+   "question": "L3: Ist Wonderland komplett neu?",
+   "reveal": "89 Schuss, 20 mm Kaliber, 392 g Effektmasse, 40 Sekunden, 40 m Höhe. Das Forum sagt komplett neu. 392 g sind rund 6,5 Eier.",
+   "emotion": "humor",
+   "intensity": 3,
+   "opens": [
+    "L3: Ist Wonderland komplett neu"
+   ],
+   "closes": [],
+   "bridge": "Der nächste im Vergleich ist wieder schwieriger."
+  },
+  {
+   "scene_id": "S05",
+   "function": "comparison",
+   "covers": [
+    "Power Circus",
+    "Golden Phoenix"
+   ],
+   "question": "L4: Ist Power Circus eine Umlabelung von Starboy?",
+   "reveal": "Power Circus hat 80 Schuss, 20 mm, 488 g, 40 Sekunden, 35 m. Sieht aus wie Weco Starboy, Daten weichen ab, keine bestätigte Umlabelung.",
+   "emotion": "skepsis",
+   "intensity": 4,
+   "opens": [
+    "L4: Ist Power Circus eine Umlabelung"
+   ],
+   "closes": [],
+   "bridge": "Und Golden Phoenix ist schon halb aufgelöst, das Ergebnis gleich."
+  },
+  {
+   "scene_id": "S06",
+   "function": "pick",
+   "covers": [
+    "Golden Phoenix"
+   ],
+   "question": "L5: Wie ist Golden Phoenix einzuordnen?",
+   "reveal": "Kein neues Produkt: Weco-Neuheit von 2019, auch als Goldfinger verkauft. Karton druckt 40m Brenndauer, 70 m Höhe laut Vitrine.",
+   "emotion": "triumph",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L5"
+   ],
+   "bridge": "Zurück zu Plasma Pulse, denn L1 ist noch offen."
+  },
+  {
+   "scene_id": "S07",
+   "function": "callback",
+   "covers": [
+    "Colour Beast"
+   ],
+   "question": "L6: Ist Colour Beast das alte Weco Prisma?",
+   "reveal": "Sehr wahrscheinlich dasselbe Produkt, Weco Prisma von 2015, Text und Maße passen. 80 Sekunden, 4 m Höhe, etwa so groß wie ein Lkw.",
+   "emotion": "erleichterung",
+   "intensity": 4,
+   "opens": [
+    "L6: Ist Colour Beast das alte Prisma"
+   ],
+   "closes": [],
+   "bridge": "Jetzt die große Frage, Plasma Pulse im Test. Bleib dran."
+  },
+  {
+   "scene_id": "S08",
+   "function": "cta",
+   "covers": [
+    "Plasma Pulse",
+    "Wonderland",
+    "Power Circus",
+    "Golden Phoenix",
+    "Colour Beast"
+   ],
+   "question": "L1 und L3 offen: Bleibt von den Neuheiten etwas wirklich neu?",
+   "reveal": "Urteil erst nach Funktionstest am Verkaufstag. Preise sind offen, die Vitrine nennt keine, der Prospekt 2026/27 wird nachgetragen.",
+   "emotion": "spannung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1",
+    "L3"
+   ],
+   "bridge": "Zum Abschluss die Gesamtbewertung und die Frage an dich."
+  },
+  {
+   "scene_id": "S09",
+   "function": "outro",
+   "covers": [
+    "Plasma Pulse",
+    "Wonderland",
+    "Power Circus",
+    "Golden Phoenix",
+    "Colour Beast"
+   ],
+   "question": "Wie viele der fünf Neuheiten sind wirklich neu?",
+   "reveal": "Ich zähle noch einmal durch und nenne die Ampelfarben. Schreibt sie in die Kommentare.",
+   "emotion": "applaus",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Abonnieren, liken und Schwarzpulver inhalieren."
+  }
+ ]
+}

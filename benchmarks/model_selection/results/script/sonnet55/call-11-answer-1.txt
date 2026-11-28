@@ -1,0 +1,21 @@
+{
+ "scene_id": "S09",
+ "title": "Rückblick mit Ampel",
+ "intent": "Die Leitfrage vom Anfang beantworten: Welche der fünf ALDI-Süd-Neuheiten ist wirklich neu? Alle fünf Stempel zeigen, Plasma Pulse zuletzt, und den Zähler offen lassen.",
+ "function": "Rückblick und Auflösung der Leitfrage",
+ "graphics": "Ampel mit drei Stufen (neu, ähnlich, umbenannt) und Zähler oben im Bild: „Echt neu: null von fünf“. Stempel nacheinander auf Colour Beast, Golden Phoenix, Power Circus, Wonderland. Zum Schluss Nahaufnahme des Kartons von Plasma Pulse mit „80m“, Stempel „Kandidat“ und Zähler, der auf „Echt neu: null von fünf (vorläufig)“ stehen bleibt.",
+ "spoken": [
+  "Zurück zur Frage vom Anfang: Wer ist hier wirklich neu?",
+  "Colour Beast bekommt den Stempel „umbenannt“. Sehr wahrscheinlich die Weco Prisma von 2015.",
+  "Golden Phoenix: auch „umbenannt“. Eine Weco-Neuheit von 2019. Die Jahreszahl ist älter als manches Handy.",
+  "Power Circus landet bei „ähnlich“. Sieht aus wie die Weco Starboy, aber die Daten passen nicht. Bestätigt ist nichts.",
+  "Wonderland ist laut Forum komplett neu. Ein Kandidat.",
+  "[2 s Pause]",
+  "Bleibt Plasma Pulse. Hier ist der Karton mit „80m“ statt Sekunden.",
+  "Das Etikett kann rechnen, aber keine Zeit messen.",
+  "[MEME: skepsis | Karton mit 80m wird eingeblendet]",
+  "Plasma Pulse bekommt „Kandidat“, aber nur vorsichtig. Der Funktionstest fehlt noch.",
+  "Der Zähler steht deshalb auf null von fünf. Endgültig wird er erst nach dem Test.",
+  "Jetzt noch die Termine und was ihr beachten müsst."
+ ]
+}

@@ -1,0 +1,64 @@
+{"id": "f01", "sentence": "Plasma Pulse ist eine Blitzstern-Batterie mit Crackling und hundert Schuss.", "supported": true, "kind": "paraphrase"}
+{"id": "f02", "sentence": "Plasma Pulse schießt im Kaliber 15 Millimeter.", "supported": true, "kind": "paraphrase"}
+{"id": "f03", "sentence": "Auf dem Karton von Plasma Pulse steht 80 Meter, gemeint sind aber rund 80 Sekunden.", "supported": true, "kind": "paraphrase"}
+{"id": "f04", "sentence": "Plasma Pulse hat 120 Schuss.", "supported": false, "kind": "wrong_number"}
+{"id": "f05", "sentence": "Plasma Pulse steigt bis zu 80 Meter hoch.", "supported": false, "kind": "unit_confusion"}
+{"id": "f06", "sentence": "Plasma Pulse hat 392 Gramm NEM.", "supported": false, "kind": "detail_from_other_product"}
+{"id": "f07", "sentence": "Wonderland ist laut Forum komplett neu.", "supported": true, "kind": "paraphrase"}
+{"id": "f08", "sentence": "Wonderland bringt 392 Gramm Netto-Explosivmasse mit.", "supported": true, "kind": "paraphrase"}
+{"id": "f09", "sentence": "Wonderland ist eine Feuertopf-Glitter-Batterie mit 89 Schuss im Kaliber 20 Millimeter.", "supported": true, "kind": "paraphrase"}
+{"id": "f10", "sentence": "Wonderland ist eine umetikettierte Weco Starboy.", "supported": false, "kind": "detail_from_other_product"}
+{"id": "f11", "sentence": "Wonderland brennt rund 80 Sekunden.", "supported": false, "kind": "wrong_number"}
+{"id": "f12", "sentence": "Power Circus hat 488 Gramm NEM, die Weco Starboy 464 Gramm.", "supported": true, "kind": "paraphrase"}
+{"id": "f13", "sentence": "Power Circus sieht aus wie die Weco Starboy, aber die Daten weichen ab.", "supported": true, "kind": "paraphrase"}
+{"id": "f14", "sentence": "Eine Umlabelung von Power Circus ist nicht bestätigt.", "supported": true, "kind": "paraphrase"}
+{"id": "f15", "sentence": "Power Circus ist nachweislich die alte Weco Starboy mit neuem Etikett.", "supported": false, "kind": "overclaim"}
+{"id": "f16", "sentence": "Power Circus und Starboy haben genau dieselbe Brenndauer.", "supported": false, "kind": "contradiction"}
+{"id": "f17", "sentence": "Power Circus hat 80 Schuss im Kaliber 20 Millimeter.", "supported": true, "kind": "paraphrase"}
+{"id": "f18", "sentence": "Golden Phoenix ist kein neues Produkt, sondern eine Weco-Neuheit von 2019.", "supported": true, "kind": "paraphrase"}
+{"id": "f19", "sentence": "Golden Phoenix wurde auch als Goldfinger verkauft.", "supported": true, "kind": "paraphrase"}
+{"id": "f20", "sentence": "Golden Phoenix hat 21 Schuss im Kaliber 30 Millimeter.", "supported": true, "kind": "paraphrase"}
+{"id": "f21", "sentence": "Golden Phoenix ist eine Weco-Neuheit von 2015.", "supported": false, "kind": "wrong_number"}
+{"id": "f22", "sentence": "Golden Phoenix hat 30 Schuss.", "supported": false, "kind": "wrong_number"}
+{"id": "f23", "sentence": "Der Karton von Golden Phoenix verspricht 40 Meter Brenndauer.", "supported": true, "kind": "paraphrase"}
+{"id": "f24", "sentence": "Golden Phoenix bringt 488 Gramm NEM auf die Waage.", "supported": false, "kind": "detail_from_other_product"}
+{"id": "f25", "sentence": "Colour Beast ist sehr wahrscheinlich die Weco Prisma von 2015.", "supported": true, "kind": "paraphrase"}
+{"id": "f26", "sentence": "Bei Colour Beast passen Text und Maße zur Weco Prisma.", "supported": true, "kind": "paraphrase"}
+{"id": "f27", "sentence": "Colour Beast ist eine Fontänen-Kombination, die etwa 80 Sekunden brennt.", "supported": true, "kind": "paraphrase"}
+{"id": "f28", "sentence": "Colour Beast hat 36 Schuss im Kaliber 25 Millimeter.", "supported": false, "kind": "invented_value"}
+{"id": "f29", "sentence": "Colour Beast steigt etwa 40 Meter hoch.", "supported": false, "kind": "wrong_number"}
+{"id": "f30", "sentence": "ALDI hat bestätigt, dass Colour Beast die Weco Prisma ist.", "supported": false, "kind": "overclaim"}
+{"id": "f31", "sentence": "Poison ist wieder im Sortiment, eine Zerleger-Batterie mit rot-grünem Bukett.", "supported": true, "kind": "paraphrase"}
+{"id": "f32", "sentence": "Im Vorjahr kostete Poison um die vier Euro.", "supported": true, "kind": "paraphrase"}
+{"id": "f33", "sentence": "Poison kostet dieses Jahr 3,99 Euro.", "supported": false, "kind": "invented_value"}
+{"id": "f34", "sentence": "Poison hatte im Vorjahr 31 Schuss.", "supported": false, "kind": "detail_from_other_product"}
+{"id": "f35", "sentence": "Hyperion hatte im Vorjahr 31 Schuss.", "supported": true, "kind": "paraphrase"}
+{"id": "f36", "sentence": "Ein Forum-Nutzer würde Hyperion wieder kaufen.", "supported": true, "kind": "paraphrase"}
+{"id": "f37", "sentence": "Hyperion ist bei ALDI Nord gestrichen.", "supported": false, "kind": "detail_from_other_product"}
+{"id": "f38", "sentence": "Heavy Metal Reloaded steht bei Süd in der Vitrine, bei Nord ist sie laut Forum gestrichen.", "supported": true, "kind": "paraphrase"}
+{"id": "f39", "sentence": "Bei Heavy Metal Reloaded schreckt der Preis viele Nutzer ab.", "supported": true, "kind": "paraphrase"}
+{"id": "f40", "sentence": "Heavy Metal Reloaded hatte im Vorjahr 25 Schuss.", "supported": false, "kind": "wrong_number"}
+{"id": "f41", "sentence": "Hornito halten Nutzer für schwächer als die frühere Pegasus.", "supported": true, "kind": "paraphrase"}
+{"id": "f42", "sentence": "Für Hornito nennen die Quellen als Vorjahrespreis 2,99 oder 3,99 Euro.", "supported": true, "kind": "paraphrase"}
+{"id": "f43", "sentence": "Hornito ist stärker als die alte Pegasus.", "supported": false, "kind": "contradiction"}
+{"id": "f44", "sentence": "Camelot hat jetzt zehn normale Raketen.", "supported": true, "kind": "paraphrase"}
+{"id": "f45", "sentence": "Früher war Camelot das Goliath-Set mit Doppel- und Dreischlagraketen.", "supported": true, "kind": "paraphrase"}
+{"id": "f46", "sentence": "Camelot: zehn Schuss, Standardkaliber, jetzt mit Doppel- und Dreischlagraketen.", "supported": false, "kind": "real_model_error"}
+{"id": "f47", "sentence": "Camelot kostete im Vorjahr etwa 29,99 Euro.", "supported": false, "kind": "wrong_number"}
+{"id": "f48", "sentence": "Night Hawk hieß früher Lancelot und davor Indianapolis.", "supported": true, "kind": "paraphrase"}
+{"id": "f49", "sentence": "Night Hawk ist laut Forum schwächer geworden.", "supported": true, "kind": "paraphrase"}
+{"id": "f50", "sentence": "Night Hawk war früher das Tanga-Set.", "supported": false, "kind": "detail_from_other_product"}
+{"id": "f51", "sentence": "Ivanhoe war früher das Tanga-Set.", "supported": true, "kind": "paraphrase"}
+{"id": "f52", "sentence": "Ivanhoe ist laut Forum stärker geworden.", "supported": false, "kind": "contradiction"}
+{"id": "f53", "sentence": "Die Vitrine wurde am 10. November in der Filiale Selfkant-Tüddern gefilmt.", "supported": true, "kind": "paraphrase"}
+{"id": "f54", "sentence": "Die Vitrine ist kein Leak, sondern ein jährlicher Termin Mitte November.", "supported": true, "kind": "paraphrase"}
+{"id": "f55", "sentence": "Die Vitrine wurde am 12. November in Düsseldorf gezeigt.", "supported": false, "kind": "wrong_number"}
+{"id": "f56", "sentence": "Der Verkauf läuft laut monsterdealz vom 29. bis 31. Dezember.", "supported": true, "kind": "paraphrase"}
+{"id": "f57", "sentence": "ALDI hat den Verkaufsstart am 29. Dezember offiziell bestätigt.", "supported": false, "kind": "overclaim"}
+{"id": "f58", "sentence": "Die Vitrine zeigt noch keine Preise.", "supported": true, "kind": "paraphrase"}
+{"id": "f59", "sentence": "Plasma Pulse kostet in der Vitrine 24,99 Euro.", "supported": false, "kind": "invented_value"}
+{"id": "f60", "sentence": "Spin Master ist nach einem Jahr wieder raus.", "supported": true, "kind": "paraphrase"}
+{"id": "f61", "sentence": "Art of Light ist dieses Jahr wieder bei ALDI erhältlich.", "supported": false, "kind": "contradiction"}
+{"id": "f62", "sentence": "Plasma Pulse ist die stärkste Batterie im ganzen ALDI-Sortiment.", "supported": false, "kind": "unsupported_superlative"}
+{"id": "f63", "sentence": "Fünf Artikel werden in der Vitrine als Neuheit gezeigt.", "supported": true, "kind": "paraphrase"}
+{"id": "f64", "sentence": "Sieben Artikel zeigt ALDI dieses Jahr als Neuheit.", "supported": false, "kind": "wrong_number"}

@@ -1,0 +1,15 @@
+{
+ "concepts": [
+  {
+   "logline": "ALDI Süd zeigt in der Vitrine fünf Neuheiten. Ich lege jeden Artikel neben seine Etikettendaten und prüfe, welche davon wirklich neu sind und welche nur umbenannt wurden.",
+   "hook": "ALDI Süd zeigt fünf Neuheiten, aber auf einem Karton steht eine Länge, wo eine Zeit stehen müsste, und ich habe nachgeschaut, was wirklich neu ist.",
+   "red_thread": "Ein Ampel-Zähler: Jeder Artikel bekommt ein Urteil (neu, ähnlich oder umbenannt), und der Zähler steht nach jedem Artikel neu. Jeder Abschnitt bringt einen neuen Befund, und die offenen Fälle werden ausdrücklich offen genannt.",
+   "retention": [
+    "Zähler am Bildrand: Der Stand der Ampel läuft mit, Start bei null, nach jedem geprüften Artikel ein Schritt weiter.",
+    "Neugier-Lücke: Der Karton mit der Länge statt Sekunden steht am Anfang, aufgelöst wird er erst in der zweiten Hälfte, wenn die Herkunft von Golden Phoenix geklärt ist.",
+    "Leiter von klar nach offen: Erst der wahrscheinlichste Fall, {{fact:assessment_colour-beast}}, dann die Fälle mit Herkunftsfrage, zum Schluss die echten Kandidaten Plasma Pulse und Wonderland, deren Urteil erst nach dem Funktionstest fällt."
+   ],
+   "callback": "Im Schluss steht der Ampel-Zähler noch einmal mit dem Endstand da, danach kommt der Satz „abonnieren, liken und Schwarzpulver inhalieren“ vor dem Endscreen.",
+   "why_you": "Das Publikum vergleicht vor dem Kauf Verfügbarkeit und Effekt. Der Umlabelungs-Check liefert genau diesen Vergleich, bevor ein Preis feststeht, und trennt Belegtes von Vermutung, ohne Preisversprechen zu machen.",
+   "evidence": [
+    "rule:seed.hook

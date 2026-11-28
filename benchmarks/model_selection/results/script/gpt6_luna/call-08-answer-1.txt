@@ -1,0 +1,15 @@
+{
+  "scene_id": "S06",
+  "title": "Golden Phoenix",
+  "intent": "Klären, ob Golden Phoenix eine echte Neuheit ist.",
+  "function": "Zeigt die Ähnlichkeit zu bekannten Artikeln und lässt die Richtung der Umlabelung offen.",
+  "graphics": "Herkunftsstempel: ähnlich. Einblendung: Weco-Neuheit von 2019, auch als Goldfinger verkauft.",
+  "spoken": [
+    "Golden Phoenix wirkt neu, hat aber einen alten Doppelgänger.",
+    "Der Artikel war eine Weco-Neuheit von 2019 und wurde auch als Goldfinger verkauft.",
+    "Der Stempel lautet: ähnlich.",
+    "Ob hier umgelabelt wurde oder andersherum, bleibt offen.",
+    "Das ist der Haken.",
+    "Ein weiterer Klassiker wartet in der Vitrine."
+  ]
+}

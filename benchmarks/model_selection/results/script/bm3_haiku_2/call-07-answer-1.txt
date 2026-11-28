@@ -1,0 +1,26 @@
+{
+ "scene_id": "S03",
+ "title": "Raketen-Sets: Platz neun bis sechs",
+ "intent": "Zeigen, wie tief die Raketen-Sets gefallen sind, und ehrlich sagen, was noch offen ist.",
+ "function": "Vier Raketen-Sets einzeln prüfen: was sie früher waren, was sie heute sind, und was offen bleibt.",
+ "graphics": "Je Artikel eine Leiste mit Platz und Name (Platz neun, Platz acht, Platz sieben, Platz sechs). Bei Camelot ein Vermerk: zehn normale Raketen. Bei Night Hawk und Ivanhoe der Hinweis: Quelle Forum, Einschätzung schwächer. Preisfeld leer mit dem Vermerk: noch offen.",
+ "spoken": [
+  "Platz neun: Schweizer Vulkane.",
+  "Sie liegen in der Vitrine, und man holt sie raus.",
+  "Eine Lidl-Alternative, wenn Lidl ausverkauft ist.",
+  "Welche Namen genau drin sind? Offen. Ich rate nicht.",
+  "Platz acht: Camelot.",
+  "Früher das Goliath-Set, mit Doppel- und Dreischlagraketen.",
+  "Jetzt sind es zehn normale Raketen.",
+  "Goliath ist weg. Der Name war das Größte daran.",
+  "[MEME: skepsis | Großer Schriftzug, kleine Packung]",
+  "Platz sieben: Night Hawk.",
+  "Früher Lancelot, davor Indianapolis.",
+  "Laut Forum ist es schwächer geworden.",
+  "Drei Namen, und jeder ein bisschen leiser.",
+  "Platz sechs: Ivanhoe.",
+  "Früher das Tanga-Set. Laut Forum auch schwächer.",
+  "Vier Sets mit Vergangenheit. Die Preise fehlen noch.",
+  "Jetzt wird's interessant, meine Freunde: Platz fünf, eine Fontäne mit Geschichte."
+ ]
+}

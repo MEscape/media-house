@@ -1,0 +1,197 @@
+{
+  "promise": "Meine Freunde bekommen einen Herkunfts-Check der fünf Artikel, die ALDI Süd seit dem 10.11.2026 in der Vitrine als Neuheiten zeigt: Was ist als neu belegt, was ähnelt älteren Produkten und was bleibt offen?",
+  "stakes": "Wer vorher aussteigt, verpasst besonders die Klärung von Golden Phoenix und die Einordnung des auffälligen „80m“-Aufdrucks bei Plasma Pulse. Preise nennt die Vitrine nicht; Preisurteile und Kaufempfehlungen bleiben deshalb offen.",
+  "central_question": "Welche der fünf als Neuheiten gezeigten Artikel sind tatsächlich neu, welche haben belegte ältere Entsprechungen und wo reicht die Herkunftslage noch nicht für ein Urteil?",
+  "mechanic": "Prüfleiter mit drei Statusstempeln: bestätigt neu, ähnelt einem älteren Produkt, Herkunft noch offen. Zu Beginn erklären, dass sich ein Status nur mit einem Beleg ändert. Pro Artikel einen Zwischenstand nennen; Ähnlichkeit nicht als bestätigte Umlabelung ausgeben.",
+  "payoff": "Golden Phoenix ist laut den vorliegenden Angaben kein neues Produkt: Es war eine Weco-Neuheit von 2019 und wurde auch als Goldfinger verkauft. Die Richtung einer Umlabelung bleibt unbelegt. Colour Beast ist sehr wahrscheinlich Weco Prisma von 2015; Power Circus ähnelt Weco Starboy, eine Umlabelung ist nicht bestätigt. Plasma Pulse und Wonderland bleiben Kandidaten für echte Neuheiten, bis ein Funktionstest vorliegt. „80m“ bei Plasma Pulse wird als Verpackungsangabe eingeordnet, nicht als bestätigter Funktionstest. Preise, Nord-Sortiment und offene Artikeldaten werden nicht geraten.",
+  "beats": [
+    {
+      "scene_id": "S01",
+      "function": "hook",
+      "covers": [
+        "Plasma Pulse"
+      ],
+      "question": "Auf dem Karton von Plasma Pulse steht „80m“ – ist damit wirklich eine Länge gemeint?",
+      "reveal": "Das auffälligste Detail ist der Aufdruck „80m“, obwohl die gelistete Dauer circa 80 Sekunden beträgt. Ob die Verpackungsangabe einen Funktionstest bestätigt, ist offen.",
+      "emotion": "neugier",
+      "intensity": 5,
+      "opens": [
+        "L1: Was bedeutet der „80m“-Aufdruck bei Plasma Pulse tatsächlich?",
+        "L2: Was lässt sich bei Golden Phoenix über Weco und Goldfinger belegen?"
+      ],
+      "closes": [],
+      "bridge": "Erst die Prüfregeln machen klar, wann aus einer Ähnlichkeit ein belastbarer Herkunftshinweis wird."
+    },
+    {
+      "scene_id": "S02",
+      "function": "context",
+      "covers": [
+        "ALDI-Süd-Vitrine 2026/27",
+        "Prüfstatus",
+        "Preise und offene Daten"
+      ],
+      "question": "Was genau wird hier geprüft – und was kann die Vitrine nicht beantworten?",
+      "reveal": "Die ALDI-Süd-Vitrine ist seit dem 10.11.2026 bekannt und ein jährlicher Termin Mitte November, kein Leak. Sie zeigt fünf Artikel als Neuheiten. Alle Preise fehlen; offene Angaben müssen am Prospekt oder an der Ware geprüft werden. Herkunftsstatus ändern sich nur mit Belegen.",
+      "emotion": "skepsis",
+      "intensity": 2,
+      "opens": [
+        "L3: Welche Produkte bleiben trotz ähnlicher Optik ohne bestätigte Umlabelung?"
+      ],
+      "closes": [],
+      "bridge": "Mit der Skala steht fest, was Plasma Pulse schon verrät – und was nicht."
+    },
+    {
+      "scene_id": "S03",
+      "function": "product",
+      "covers": [
+        "Plasma Pulse"
+      ],
+      "question": "Welche technischen Angaben und welcher Herkunftsstatus sind für Plasma Pulse vorhanden?",
+      "reveal": "Plasma Pulse ist als Blitzstern-Batterie mit Crackling gelistet: 100 Schuss, 15 mm, circa 80 Sekunden und circa 25 m. NEM ist offen. Neu laut Forum; die Optik erinnert an Pyromould, aber ein Funktionstest fehlt. Status: Herkunft noch offen.",
+      "emotion": "überraschung",
+      "intensity": 4,
+      "opens": [],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Der nächste Artikel hat ebenfalls einen Neuheitsanspruch, aber andere belegte Eckdaten."
+    },
+    {
+      "scene_id": "S04",
+      "function": "product",
+      "covers": [
+        "Wonderland"
+      ],
+      "question": "Was ist bei Wonderland bekannt, und reicht das schon für „bestätigt neu“?",
+      "reveal": "Wonderland ist eine Feuertopf-Glitter-Batterie mit 89 Schuss, 20 mm, 392 g NEM, circa 40 Sekunden und circa 40 m. Laut Forum komplett neu; ohne Funktionstest bleibt es ein Kandidat für eine echte Neuheit, keine endgültige Bestätigung.",
+      "emotion": "neugier",
+      "intensity": 3,
+      "opens": [],
+      "closes": [],
+      "bridge": "Bei Power Circus liefert der Vergleich mit einem älteren Produkt einen konkreten Prüfstein."
+    },
+    {
+      "scene_id": "S05",
+      "function": "comparison",
+      "covers": [
+        "Power Circus",
+        "Weco Starboy"
+      ],
+      "question": "Belegt die Ähnlichkeit zu Weco Starboy eine Umlabelung?",
+      "reveal": "Power Circus ist eine XXL-Gold-Glitter-Batterie mit Crackling: 80 Schuss, 20 mm, 488 g NEM, circa 40 Sekunden und circa 35 m. Weco Starboy wird mit 50 Sekunden, 45 m und 464 g genannt. Die Daten weichen ab; eine Umlabelung ist nicht bestätigt. Status: Herkunft noch offen.",
+      "emotion": "skepsis",
+      "intensity": 4,
+      "opens": [],
+      "closes": [
+        "L3"
+      ],
+      "bridge": "Die übrigen acht Artikel bekommen einen schnellen Zwischenstand, bevor der offene Golden-Phoenix-Fall zurückkommt."
+    },
+    {
+      "scene_id": "S06",
+      "function": "comparison",
+      "covers": [
+        "Poison",
+        "Hyperion",
+        "Heavy Metal Reloaded",
+        "Hornito"
+      ],
+      "question": "Was lässt sich bei den bekannten Sortimentseinträgen sagen, ohne Herkunft dazuzuerfinden?",
+      "reveal": "Poison ist wieder im Sortiment und hatte im Vorjahr 16 Schuss; als Vorjahrespreis sind circa 3,99 € genannt. Hyperion hatte im Vorjahr 31 Schuss; ein Forum-Nutzer würde sie wieder kaufen. Heavy Metal Reloaded steht bei Süd in der Vitrine; laut Forum ist sie bei Nord gestrichen. Hornito steht in der Vitrine; Nutzer halten sie für schwächer als die frühere Pegasus. Für die Herkunftsprüfung fehlen weitere Daten.",
+      "emotion": "humor",
+      "intensity": 2,
+      "opens": [
+        "L4: Was zeigen die Raketen- und Vulkaneinträge über Rückkehr und Veränderung?"
+      ],
+      "closes": [],
+      "bridge": "Die zweite schnelle Gruppe ergänzt die Raketen-Sets und den Eintrag mit noch offenem Namen."
+    },
+    {
+      "scene_id": "S07",
+      "function": "comparison",
+      "covers": [
+        "Schweizer Vulkane",
+        "Camelot",
+        "Night Hawk",
+        "Ivanhoe"
+      ],
+      "question": "Welche Veränderungen oder offenen Angaben sind bei diesen vier Einträgen dokumentiert?",
+      "reveal": "Bei Schweizer Vulkane sind die genauen Namen offen. Camelot enthält jetzt zehn normale Raketen; früher war es das Goliath-Set mit Doppel- und Dreischlagraketen. Night Hawk hieß früher Lancelot, davor Indianapolis; laut Forum sei es schwächer geworden. Ivanhoe war früher das Tanga-Set; laut Forum sei es ebenfalls schwächer geworden.",
+      "emotion": "skepsis",
+      "intensity": 2,
+      "opens": [],
+      "closes": [
+        "L4"
+      ],
+      "bridge": "Jetzt zurück zum Fall, bei dem ein älterer Name und eine Jahreszahl den Status ändern."
+    },
+    {
+      "scene_id": "S08",
+      "function": "product",
+      "covers": [
+        "Golden Phoenix",
+        "Weco 2019",
+        "Goldfinger"
+      ],
+      "question": "Was lässt sich über die Verbindung von Golden Phoenix zu Weco und Goldfinger belegen – und was bleibt offen?",
+      "reveal": "Golden Phoenix ist eine XXL-Gold-Glitter-Fächer-Batterie mit 21 Schuss, 30 mm, circa 40 Sekunden und circa 70 m; NEM ist offen. Die vorliegenden Angaben führen sie als Weco-Neuheit von 2019 und nennen auch den Verkauf als Goldfinger. Damit ist das Produkt nicht neu; die Richtung einer Umlabelung bleibt offen. Der Karton druckt „40m Brenndauer“.",
+      "emotion": "erleichterung",
+      "intensity": 5,
+      "opens": [],
+      "closes": [
+        "L2"
+      ],
+      "bridge": "Ein weiterer älterer Vergleich ist stark, aber ausdrücklich noch keine sichere Identifikation."
+    },
+    {
+      "scene_id": "S09",
+      "function": "comparison",
+      "covers": [
+        "Colour Beast",
+        "Weco Prisma"
+      ],
+      "question": "Wie sicher ist die vermutete Verbindung von Colour Beast zu Weco Prisma?",
+      "reveal": "Colour Beast ist als Fontänen-Kombination gelistet, mit circa 80 Sekunden und circa 4 m; Stückzahl, Kaliber und NEM sind offen. Es ist sehr wahrscheinlich Weco Prisma von 2015, weil Text und Maße passen. Das bleibt eine wahrscheinliche Zuordnung, keine bestätigte Umlabelung.",
+      "emotion": "skepsis",
+      "intensity": 4,
+      "opens": [
+        "L5: Wie ist der „80m“-Aufdruck bei Plasma Pulse am Ende einzuordnen?"
+      ],
+      "closes": [],
+      "bridge": "Der Rückblick trennt jetzt die belastbaren Zuordnungen von den Kandidaten und offenen Fällen."
+    },
+    {
+      "scene_id": "S10",
+      "function": "callback",
+      "covers": [
+        "Prüfstatus der fünf Artikel",
+        "Plasma Pulse"
+      ],
+      "question": "Welche Status bleiben nach dem Herkunfts-Check – und was beweist „80m“?",
+      "reveal": "Golden Phoenix ist als nicht neu eingeordnet; Colour Beast ist sehr wahrscheinlich Weco Prisma von 2015. Power Circus bleibt wegen abweichender Daten und fehlender Bestätigung offen. Plasma Pulse und Wonderland bleiben Kandidaten für echte Neuheiten, bis ein Funktionstest vorliegt. „80m“ wird als Verpackungsangabe eingeordnet, nicht als bestätigter Funktionstest. Nord, Preise und offene Artikeldaten sind weiterhin nicht geklärt.",
+      "emotion": "stolz",
+      "intensity": 5,
+      "opens": [],
+      "closes": [
+        "L5"
+      ],
+      "bridge": "Vor dem Endscreen folgt die Frage an die Zuschauer und der Kanalabschluss."
+    },
+    {
+      "scene_id": "S11",
+      "function": "outro",
+      "covers": [
+        "Kommentar-Frage",
+        "Catchphrase",
+        "Endscreen"
+      ],
+      "question": "Welche Zuordnung würdet ihr nach diesen Belegen zuerst am Verkaufsartikel prüfen?",
+      "reveal": "Kommentar-Frage stellen, danach „abonnieren, liken und Schwarzpulver inhalieren“ und den Endscreen anschließen.",
+      "emotion": "neugier",
+      "intensity": 2,
+      "opens": [],
+      "closes": [],
+      "bridge": ""
+    }
+  ]
+}

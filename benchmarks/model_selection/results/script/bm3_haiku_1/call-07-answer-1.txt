@@ -1,0 +1,21 @@
+```json
+{
+ "scene_id": "S02",
+ "title": "Was ist die Vitrine?",
+ "intent": "Die Vitrine 2026/27 einordnen: bekannt seit dem 10.11., kein Leak, fünf Neuheiten, Umlabelungsverdacht, ALDI Nord fehlt.",
+ "function": "Erklären, was die Vitrine ist und was ihr fehlt. Die Lücken werden genannt, ohne Daten zu erfinden.",
+ "graphics": "Prüfstempel-Zeile unten: SKEPSIS 2/5. Liste der Artikel mit Lücke: Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe. Hinweis: ALDI Nord fehlt komplett. Quelle: ALDI Süd, Vitrine 2026/27, bekannt seit 10.11.",
+ "spoken": [
+  "Fünf neue Feuerwerke, und ALDI Nord hat gar nichts gezeigt.",
+  "Die Vitrine 2026/27 ist seit dem 10.11. bekannt.",
+  "Kein Leak. ALDI Süd zeigt sie jedes Jahr Mitte November.",
+  "Also kein Geheimnis, sondern ein Termin im Kalender.",
+  "Was ich dabei sehe: kaum Leuchtfeuerwerk, und keine Preise.",
+  "Mehrere Artikel sehen aus wie alte Bekannte im neuen Karton.",
+  "Vermutlich umetikettiert. Belegt ist das noch nicht.",
+  "Bei Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk und Ivanhoe fehlen mir Daten.",
+  "Ich rate da nicht. Die Lücke bleibt eine Lücke.",
+  "Wie prüfe ich das, meine Freunde? [2 s Pause] Mit drei Regeln, die für jeden Artikel gelten."
+ ]
+}
+```

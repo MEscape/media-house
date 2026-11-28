@@ -1,0 +1,20 @@
+{
+ "scene_id": "S02",
+ "title": "Colour Beast",
+ "intent": "Zeigen, dass Colour Beast laut Forum sehr wahrscheinlich die alte Weco Prisma von 2015 ist, und den ersten Stempel setzen.",
+ "function": "Artikel-Beweis mit Stempel: Etikettendaten neben dem vermuteten Original, dann Stempel umbenannt und Zähler auf eins.",
+ "graphics": "Beweisblatt: links Etikett Colour Beast mit Effekt, Dauer und Höhe, rechts die vermutete Weco Prisma von 2015. Stempel 'umbenannt'. Zähler: neu 0, ähnlich 0, umbenannt 1. Hinweis 'Forum-Daten, ungeprüft'. Preis: offen.",
+ "spoken": [
+  "Colour Beast ist eine {{fact:effekt_colour-beast}}.",
+  "Sie brennt {{fact:duration_colour-beast}} lang und wird {{fact:height_colour-beast}} hoch.",
+  "Das ist etwa ein Lkw im Hochformat.",
+  "Und genau diese Daten kennt das Forum schon.",
+  "Sehr wahrscheinlich ist es die Weco Prisma von 2015. Text und Maße passen.",
+  "Elf Jahre alt, neues Etikett.",
+  "[trocken]",
+  "Das Biest hat einfach den Namen gewechselt.",
+  "[MEME: ungläubig | Zwei fast gleiche Etiketten nebeneinander]",
+  "Stempel: umbenannt. Zähler: eins.",
+  "Der Preis steht noch offen."
+ ]
+}

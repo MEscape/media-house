@@ -1,0 +1,21 @@
+{
+ "scene_id": "text",
+ "title": "Colour Beast: neu oder umbenannt?",
+ "intent": "Zeigt per Beweisblatt, dass Colour Beast sehr wahrscheinlich die umbenannte Weco Prisma von 2015 ist, und setzt den ersten Stempel.",
+ "function": "Produkt-Szene mit Beweisblatt und Stempel: beantwortet, ob Colour Beast wirklich neu ist.",
+ "graphics": "Beweisblatt mit zwei Spalten: links Colour Beast mit Etikettendaten (Fontänen-Kombination, {{fact:duration_colour-beast}}, {{fact:height_colour-beast}}), rechts die vermutete Weco Prisma von 2015. Stempel-Zähler unten im Bild springt auf eins. Stempel: sehr wahrscheinlich dasselbe Produkt, umbenannt. Vergleichsgrafik: Lkw neben der Höhe von 4 m.",
+ "spoken": [
+  "Colour Beast ist eine Fontänen-Kombination.",
+  "Das Etikett nennt {{fact:duration_colour-beast}} Brenndauer und {{fact:height_colour-beast}} Höhe.",
+  "Vier Meter, das ist ein Lkw im Hochformat.",
+  "Und jetzt das Beweisblatt: die Weco Prisma von 2015.",
+  "Gleicher Text. Gleiche Maße.",
+  "Nur der Name ist neu.",
+  "[2 s Pause]",
+  "Sehr wahrscheinlich ist das dasselbe Produkt, nur umbenannt.",
+  "Sicher ist das nicht, ich habe nur das Etikett.",
+  "Stempel: umbenannt. Zähler: eins.",
+  "[MEME: skepsis | Neues Etikett auf altem Karton]",
+  "Der nächste Kandidat ist ebenfalls älter. Aber in welche Richtung?"
+ ]
+}

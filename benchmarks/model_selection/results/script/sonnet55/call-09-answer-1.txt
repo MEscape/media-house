@@ -1,0 +1,25 @@
+{
+ "scene_id": "S07",
+ "title": "Der Karton mit „80m“",
+ "intent": "Auflösen, was hinter dem „80m“ auf dem Karton von Plasma Pulse steckt, und die Frage vom Einstieg und die Leitfrage ausdrücklich beantworten.",
+ "function": "Auflösung: Der Karton verwechselt Meter und Zeit, wie schon bei Golden Phoenix. Plasma Pulse bekommt einen vorläufigen Stempel.",
+ "graphics": "Karton-Ausschnitt mit „80m“ markiert, daneben die Einblendung der Datenzeile von Plasma Pulse (Schuss, Kaliber, Dauer, Höhe). Prüfstempel „ähnlich (vorläufig)“, Zähler oben im Bild: „Echt neu: null von fünf (vorläufig)“. Eine Einblendung: Funktionstest steht aus.",
+ "spoken": [
+  "Da steht „80m“. Gemeint sind aber Sekunden.",
+  "[trocken]",
+  "Das kennst du schon von Golden Phoenix. Gleicher Fehler, anderer Karton.",
+  "Meter und Zeit sind hier offenbar dasselbe.",
+  "[MEME: facepalm | Karton mit „80m“ im Großbild]",
+  "Die Daten zu Plasma Pulse: {{fact:shots_plasma-pulse}}, Kaliber {{fact:kaliber_plasma-pulse}}.",
+  "Dazu rund {{fact:duration_plasma-pulse}} Brenndauer und {{fact:height_plasma-pulse}} Höhe.",
+  "Das sind etwa 8,5 Stockwerke.",
+  "Der Effekt: {{fact:effekt_plasma-pulse}}.",
+  "Die Optik erinnert an Pyromould. Neu laut Forum, mehr nicht.",
+  "Also: neu oder alter Bekannter?",
+  "Das weiß ich erst nach dem Funktionstest.",
+  "[2 s Pause]",
+  "Der Stempel für Plasma Pulse lautet deshalb: ähnlich. Vorläufig.",
+  "Der Zähler bleibt bei null von fünf.",
+  "Bevor er endgültig wird, kommen die acht Klassiker."
+ ]
+}

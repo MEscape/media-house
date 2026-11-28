@@ -1,0 +1,16 @@
+{
+ "scene_id": "S08",
+ "title": "Wann und wo kaufen",
+ "intent": "Verkaufstermine, Regeln und Ausverkaufsrisiko nennen.",
+ "function": "cta",
+ "graphics": "Einblendung der Verkaufstermine und Sicherheitsregeln",
+ "spoken": [
+  "Die Verkaufstermine {{fact:campaign_window}} bringen den Ansturm.",
+  "Am ersten Tag herrscht echtes Ausverkaufsrisiko.",
+  "Ab zwölf Jahren darfst du Jugendfeuerwerk zünden.",
+  "Die achtzehn plus Regel gilt für den Rest.",
+  "Bleib draußen und halte Abstand.",
+  "Beachte die Verbotszonen.",
+  "Hier kommt der Endstand aus der Vitrine, mit dem Stempel vom Anfang."
+ ]
+}

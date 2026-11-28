@@ -1,0 +1,27 @@
+{
+ "scene_id": "S02",
+ "title": "Welche Klassiker sind zurück und welche fehlen?",
+ "intent": "Die ALDI-Süd-Vitrine Mitte November zeigt bekannte Sortimente bei offenen Preisen.",
+ "function": "Vergleich",
+ "graphics": "Tabelle der Klassiker mit Status",
+ "spoken": [
+  "Welche Klassiker fliegen raus?",
+  "Gift für den Himmel ist die Poison als {{fact:effekt_poison}}.",
+  "{{fact:assessment_poison}}",
+  "Hyperion kommt als {{fact:effekt_hyperion}}.",
+  "{{fact:assessment_hyperion}}",
+  "Heavy Metal Reloaded steht als {{fact:effekt_heavy-metal-reloaded}} bereit.",
+  "{{fact:assessment_heavy-metal-reloaded}}",
+  "Hornito arbeitet als {{fact:effekt_hornito}}.",
+  "{{fact:assessment_hornito}}",
+  "Schweizer Vulkane bleiben als {{fact:effekt_schweizer-vulkane}} im Gestell.",
+  "{{fact:assessment_schweizer-vulkane}}",
+  "Camelot bietet ein {{fact:effekt_camelot}}.",
+  "{{fact:assessment_camelot}}",
+  "Night Hawk zeigt ein {{fact:effekt_night-hawk}}.",
+  "{{fact:assessment_night-hawk}}",
+  "Ivanhoe liefert ein {{fact:effekt_ivanhoe}}.",
+  "{{fact:assessment_ivanhoe}}",
+  "Schauen wir uns die fünf großen Kandidaten im Detail an."
+ ]
+}

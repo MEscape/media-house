@@ -1,0 +1,20 @@
+{
+ "scene_id": "S01",
+ "title": "Einstieg",
+ "intent": "Der Karton von Plasma Pulse zeigt eine Länge in Metern, obwohl eine Brenndauer gemeint ist. Der Zuschauer fragt sich, ob die ALDI-Neuheiten überhaupt neu sind.",
+ "function": "Hook: Den Widerspruch auf dem Karton zeigen, die Leitfrage stellen und die Brücke zur Vitrine bauen.",
+ "graphics": "Overlay 1: Ausschnitt Karton mit der Angabe 80m. Overlay 2: Gegenüberstellung 80m auf dem Karton und ca. 80 s als Brenndauer. Overlay 3: Kaliber 15 mm als Einblendung.",
+ "spoken": [
+  "Auf dem Karton von Plasma Pulse steht eine Länge in Metern.",
+  "Gemeint ist eine Brenndauer. Sekunden wären der richtige Begriff.",
+  "[2 s Pause]",
+  "Sind die vermeintlichen ALDI-Neuheiten echt neu oder alte Bekannte?",
+  "Plasma Pulse ist eine {{fact:effekt_plasma-pulse}}.",
+  "{{fact:shots_plasma-pulse}} stecken drin, das Kaliber liegt bei {{fact:kaliber_plasma-pulse}}.",
+  "Steigen soll die Batterie bis {{fact:height_plasma-pulse}}.",
+  "Das wären rund achteinhalb Stockwerke, nur aus Pappe.",
+  "Der Name klingt nach Raumschiff. Die Packung klingt nach Papier.",
+  "Das Forum sagt neu. Die Optik erinnert an Pyromould.",
+  "Was die ALDI-Vitrine uns zeigt und warum die Preise offen sind, folgt gleich."
+ ]
+}

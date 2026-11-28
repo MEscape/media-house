@@ -1,0 +1,19 @@
+{
+  "scene_id": "S01",
+  "title": "Einstieg",
+  "intent": "Hook und Loop-Öffnung",
+  "function": "Einstieg",
+  "graphics": "ALDI-Süd Vitrine, Label-Check Icon",
+  "spoken": [
+    "Kaum Raketen, fünf Neuheiten. Vitrine seit 10.11.",
+    "Was geht ab Pyros, meine Freunde.",
+    "Wir checken Etiketten, Platz 13 bis 1.",
+    "Was ist belegt, was bleibt offen?",
+    "Die Preise dazu sind noch völlig offen.",
+    "Warum so wenige Raketen im Karton?",
+    "[MEME: skepsis | Kaum Raketen, fünf Neuheiten]",
+    "Ist Golden Phoenix eine echte Neuheit?",
+    "Was bedeutet 80m hier bei Plasma Pulse?",
+    "Los geht's: Plätze 13 bis 10 im Schnellcheck."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+ "scene_id": "S02",
+ "title": "Prüfregeln und Vitrinen-Grenzen",
+ "intent": "Was genau wird hier geprüft und was kann die Vitrine nicht beantworten?",
+ "function": "Prüfung",
+ "graphics": "Tafel mit Prüfstatus und Vitrinen-Daten",
+ "spoken": [
+  "Die ALDI-Süd-Vitrine 2026/27 zeigt seit dem 10.11.2026 fünf neue Artikel.",
+  "Alle Preise und offene Daten fehlen in der Ausstellung.",
+  "Ein Prüfstatus ändert sich nur mit harten Belegen.",
+  "Das ist das Gesetz der Vitrine.",
+  "[MEME: skepsis | Schreibt jemand ohne Preis einen Zettel?]",
+  "Welche Produkte bleiben trotz ähnlicher Optik ohne bestätigte Umlabelung?",
+  "Mit der Skala steht fest, was Plasma Pulse schon verrät – und was nicht."
+ ]
+}

@@ -1,0 +1,27 @@
+```json
+{
+ "scene_id": "S08",
+ "title": "Was ist belegt?",
+ "intent": "Die offene Frage aus dem Einstieg auflösen: Welche Neuheiten sind belegt, welche nutzen alte Etiketten, und was bleibt offen.",
+ "function": "Auflösung der Leitfrage. Zeigt die zwei echten Kandidaten, benennt die übrigen elf Artikel als alte Etiketten und sagt klar, dass die Preise offen sind.",
+ "graphics": "Overlay 1: Liste mit allen 13 Namen. Plasma Pulse und Wonderland sind grün markiert, die übrigen elf grau mit dem Hinweis 'alte Etiketten'. Overlay 2: Zeitraum 29.12.2026 bis 31.12.2026 als Textzeile. Overlay 3: Hinweis 'Preise: offen' ohne Zahl.",
+ "spoken": [
+  "Die Frage von vorhin: Was ist an den Neuheiten wirklich neu, meine Freunde?",
+  "Die ehrliche Antwort ist kürzer als der Prospekt.",
+  "[ruhiger, sachlicher Ton]",
+  "Echte Kandidaten für Neuentwicklungen: Plasma Pulse und Wonderland.",
+  "Mehr bleibt nicht übrig.",
+  "[2 s Pause]",
+  "Die übrigen elf Artikel tragen alte Etiketten: Power Circus, Golden Phoenix, Colour Beast, Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk und Ivanhoe.",
+  "Die Preise fehlen im Prospekt.",
+  "Ich rate nicht, also bleiben sie offen.",
+  "Verkauft wird vom 29.12.2026 bis 31.12.2026.",
+  "Neuer Name, alter Karton.",
+  "Der Himmel merkt davon nichts. [Blick in die Kamera]",
+  "[MEME: erleichterung | Zuschauer sieht die zwei grün markierten Namen]",
+  "Wir wissen jetzt, welche Herkunft BELEGT ist.",
+  "Welche Fragen offen bleiben, wissen wir auch.",
+  "Was geht ab Pyros, nicht vergessen: abonnieren, liken und Schwarzpulver inhalieren!"
+ ]
+}
+```

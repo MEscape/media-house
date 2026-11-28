@@ -1,0 +1,22 @@
+{
+ "scene_id": "S07",
+ "title": "Auflösung und Kommentar-Frage",
+ "intent": "Den Stempel-Zähler auflösen, die offene Frage zu Power Circus an die Zuschauer geben, Catchphrase sprechen, dann Endscreen.",
+ "function": "Rückblick, Kommentar-Frage, Catchphrase, Endscreen",
+ "graphics": "Stempel-Zähler mit drei Feldern (neu, ähnlich, umbenannt): Colour Beast und Golden Phoenix im Feld umbenannt, Power Circus im Feld ähnlich, Plasma Pulse und Wonderland als offen markiert. Daneben das Beweisblatt Power Circus gegen Weco Starboy mit {{fact:duration_power-circus}}, {{fact:height_power-circus}} und {{fact:effektmasse_power-circus}}. Hinweis: alle Daten ungeprüft, Preise offen. Danach Endscreen.",
+ "spoken": [
+  "Zähler am Ende: zwei umbenannt, einer ähnlich, zwei offen.",
+  "Colour Beast und Golden Phoenix sind laut Forum olle Weco-Kamellen im neuen Kleid.",
+  "Plasma Pulse und Wonderland bleiben offen, bis ich sie gezündet habe.",
+  "Und Power Circus?",
+  "[2 s Pause]",
+  "Die Batterie sieht aus wie die Weco Starboy.",
+  "Aber die Daten passen nicht: {{fact:duration_power-circus}} statt 50 Sekunden, {{fact:height_power-circus}} statt 45 Metern.",
+  "Eine bestätigte Umlabelung gibt es nicht.",
+  "Das ist also kein Stempel für mich, sondern für euch.",
+  "[Blick in die Kamera]",
+  "Meine Freunde, welchen Stempel kriegt Power Circus: neu, ähnlich oder umbenannt?",
+  "Schreibt es in die Kommentare.",
+  "Und bis dahin: abonnieren, liken und Schwarzpulver inhalieren."
+ ]
+}

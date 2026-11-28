@@ -1,0 +1,22 @@
+{
+ "scene_id": "S04",
+ "title": "Golden Phoenix: Herkunft und Etikett",
+ "intent": "Zeigen, dass Golden Phoenix keine Neuheit ist, und den Fehler auf dem Karton ankündigen, der zwei Artikel betrifft und bei Plasma Pulse aufgelöst wird.",
+ "function": "Produktprüfung mit Stempel: Herkunft, Eckdaten, Etikettenfehler.",
+ "graphics": "Prüfstempel „ähnlich/umbenannt“ offen, Zähler „Echt neu: null von fünf“ bleibt sichtbar. Einblendung: Weco 2019, auch als Goldfinger verkauft. Einblendung der Eckdaten {{fact:shots_golden-phoenix}}, {{fact:kaliber_golden-phoenix}}. Nahaufnahme des Kartons mit der Zeile „40m Brenndauer“, Marker auf „m“.",
+ "spoken": [
+  "Golden Phoenix ist kein Neuling, meine Freunde.",
+  "Das Ding kam schon 2019 von Weco.",
+  "Verkauft wurde es auch als Goldfinger. Gleiche Batterie, anderer Goldschmuck.",
+  "[trocken]",
+  "Es ist eine XXL-Gold-Glitter-Fächer-Batterie mit {{fact:shots_golden-phoenix}} und {{fact:kaliber_golden-phoenix}}.",
+  "Die Effektdauer liegt bei {{fact:duration_golden-phoenix}}.",
+  "Und jetzt der Karton. Da steht „40m Brenndauer“.",
+  "Meter. Für eine Brenndauer.",
+  "[MEME: verwirrt | Karton mit Meter statt Sekunden]",
+  "In welche Richtung hier umetikettiert wurde, weiß ich nicht.",
+  "Der Fehler steckt übrigens in zwei Artikeln. Den zweiten kriegst du gleich.",
+  "Stempel: umbenannt, aber noch ohne Beweis.",
+  "Und der nächste Kandidat sieht aus wie ein alter Bekannter. Ist er aber nicht."
+ ]
+}

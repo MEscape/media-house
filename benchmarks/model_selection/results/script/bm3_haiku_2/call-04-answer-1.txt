@@ -1,0 +1,23 @@
+```json
+{
+ "scene_id": "S01",
+ "title": "Einstieg: Neu auf dem Karton",
+ "intent": "Die Frage beantworten, ob die neuen ALDI-Artikel 2026/27 wirklich neu sind, und den Zuschauer neugierig machen, was belegt ist und was offen bleibt.",
+ "function": "Hook und Einstieg mit der größten Neuigkeit: Die ALDI-Süd-Vitrine ist seit dem 10.11. bekannt, mit fünf Neuheiten, kaum Raketen, fehlendem Nord und offenen Preisen. Danach die offenen Fragen öffnen und die Prüfregel Platz 13 bis Platz 1 erklären.",
+ "graphics": "Overlay mit Zähler: Platz 13 bis Platz 1. Einblendung der offenen Punkte: Raketen, Nord, Preise. Kein Preis als Zahl, da keine Preise belegt sind.",
+ "spoken": [
+  "ALDI Süd hat seine Feuerwerks-Vitrine schon am 10.11. gezeigt. Neu auf dem Karton, meine Freunde.",
+  "Fünf echte Neuheiten. Kaum Raketen. Und Nord fehlt ganz.",
+  "Aber auch neu am Himmel? Das prüfen wir heute.",
+  "Die Regel ist einfach: Was ich kenne, überspringe ich.",
+  "Jeder Artikel bekommt einen Platz auf der Leiter, von Platz 13 bis Platz 1.",
+  "Dazu schaue ich auf Etikett, Herkunft und Datum.",
+  "[2 s Pause]",
+  "Was ist belegt? Was bleibt offen?",
+  "Der Preis fehlt bei allen noch. Das sage ich gleich nochmal, wenn es zählt.",
+  "Warum so wenige Raketen? Und ist Golden Phoenix wirklich neu?",
+  "Was bedeutet '80m' bei Plasma Pulse? Darauf komme ich zurück.",
+  "Los geht's, meine Freunde: Plätze 13 bis 10 – Altbekannte im Schnellcheck."
+ ]
+}
+```

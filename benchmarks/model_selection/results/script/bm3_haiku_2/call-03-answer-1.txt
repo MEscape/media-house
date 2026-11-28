@@ -1,0 +1,25 @@
+```json
+{
+ "scene_id": "S01",
+ "title": "Neu auf dem Karton",
+ "intent": "Die Zuschauer erfahren in den ersten Sekunden, dass der ALDI-Prospekt vieles Altbekannte enthält, und wollen wissen, welche Artikel wirklich neu sind.",
+ "function": "Einstieg mit der Nachricht, Spannung über den Etiketten-Check, offene Fragen für später, Übergang zu Platz 13.",
+ "graphics": "Einblendung 'Neu auf dem Karton?' bei der ersten Zeile. Leiste unten mit 'Zähler: Platz 13 bis Platz 1'. Anzeige 'Spannung 3/5' bei den Zeilen zu den offenen Fragen. Keine Vorschaubilder.",
+ "spoken": [
+  "Neu auf dem Karton, meine Freunde. Aber auch neu am Himmel?",
+  "Die ALDI-Süd-Vitrine ist seit dem 10.11. bekannt.",
+  "Fünf Neuheiten, kaum Raketen, und Nord fehlt komplett.",
+  "Die Preise? Die fehlen noch.",
+  "[2 s Pause]",
+  "Ich habe den Prospekt Seite für Seite durchgeschaut.",
+  "Was ich kenne, überspringe ich.",
+  "Der Rest läuft über den Etiketten-Check, Platz 13 bis Platz 1.",
+  "Jeder Artikel klettert eine Stufe, je nachdem, wie neu er ist.",
+  "{{fact:product_count}} Artikel stehen auf der Liste, und ich trenne, was belegt ist, von dem, was offen bleibt.",
+  "Warum so wenige Raketen im Regal liegen, erkläre ich gleich.",
+  "Golden Phoenix hat mich stutzig gemacht.",
+  "Und bei Plasma Pulse steht eine 80, die ich nicht einfach stehen lasse.",
+  "Los geht's, meine Freunde: Plätze 13 bis 10, Altbekannte im Schnellcheck."
+ ]
+}
+```

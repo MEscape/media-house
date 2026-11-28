@@ -1,0 +1,34 @@
+```json
+{
+  "promise": "Ich prüfe die fünf Neuheiten der ALDI-Süd-Vitrine 2026/27 Artikel für Artikel anhand von Etiketten und Verpackungen und sage bei jedem, ob er neu, alt oder noch offen ist.",
+  "stakes": "Wer am Verkaufstag vor dem Regal steht, bekommt sonst eine Umlabelung als Neuheit verkauft. Die Vitrine nennt keine Preise, deshalb gibt es nur den Vorjahresvergleich, und die Preise werden nachgetragen.",
+  "central_question": "Wie viele der fünf Vitrinen-Artikel sind wirklich neu?",
+  "mechanic": "Stempel-Zähler: Nach jedem Artikel landet ein Stempel neu, alt oder offen im Bild, und der Zwischenstand wird genannt. Die Regel wird in S03 erklärt, bevor sie in S04 zum ersten Mal benutzt wird. Bekannte Artikel werden übersprungen, pro Artikel gibt es ein Urteil.",
+  "payoff": "Am Ende steht der Endstand aus der Vitrine: Colour Beast wahrscheinlich alt, Golden Phoenix alt, Wonderland neu laut Forum, Power Circus offen, Plasma Pulse offen. Plasma Pulse und Wonderland hängen am Funktionstest, das Urteil kommt danach. L1 bleibt bis dahin offen und wird ehrlich benannt.",
+  "beats": [
+    {
+      "scene_id": "S01",
+      "function": "hook",
+      "covers": [
+        "Vitrine ALDI Süd 2026/27 (Überblick, kein einzelner Artikel)"
+      ],
+      "question": "Wie viele der fünf Neuheiten sind wirklich neu?",
+      "reveal": "ALDI Süd zeigt fünf Neuheiten. Der Stempel-Zähler startet bei 0 neu, 0 alt. Schon im Einstieg wird klar, dass das Urteil am Ende steht.",
+      "emotion": "neugier",
+      "intensity": 3,
+      "opens": [
+        "L1: Frage Ist Plasma Pulse wirklich neu, oder steht da nur ein Forums-Satz auf dem Karton?",
+        "L2: Frage Ist Power Circus ein Weco Starboy mit neuem Namen?",
+        "L3: Frage Wer hat Golden Phoenix zuerst gebaut?"
+      ],
+      "closes": [],
+      "bridge": "Warum der Karton von Plasma Pulse 80m druckt, wo Sekunden stehen müssten, kläre ich gleich als Erstes."
+    },
+    {
+      "scene_id": "S02",
+      "function": "context",
+      "covers": [
+        "Rahmen: Termin, Nord-Lücke, Lücken bei acht Artikeln"
+      ],
+      "question": "Was weiß man über die Vitrine überhaupt?",
+      "reveal": "Die Vitrine ist seit dem 10.11. bekannt, ein jährlicher Termin Mitte November und kein Leak. Sie zeigt kaum Leuchtfeuerwerk und keine Preise. ALDI Nord fehl

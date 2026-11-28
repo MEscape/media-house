@@ -1,0 +1,20 @@
+{
+ "scene_id": "S05",
+ "title": "Power Circus gegen Weco Starboy",
+ "intent": "Zeigen, dass Power Circus der Weco Starboy ähnelt, die Daten aber abweichen und keine Umlabelung bestätigt ist. Stempel: ähnlich.",
+ "function": "Vergleich",
+ "graphics": "Beweisblatt: links Power Circus mit 80 Schuss, 20 mm, 488 g, ca. 40 s, 35 m. Rechts Weco Starboy mit 50 s, 45 m, 464 g. Abweichende Werte markiert. Stempel „ähnlich“ fällt, Zähler springt auf drei. Skala Skepsis 3 von 5.",
+ "spoken": [
+  "Power Circus sieht aus wie die Weco Starboy.",
+  "Aber nur von außen.",
+  "Bei Power Circus stehen {{fact:shots_power-circus}} auf dem Karton, {{fact:kaliber_power-circus}} Kaliber, {{fact:duration_power-circus}} Brenndauer.",
+  "Die Starboy brennt 50 Sekunden. Das sind zehn mehr.",
+  "Dafür steigt sie höher: 45 Meter statt {{fact:height_power-circus}}.",
+  "Auch das Gewicht passt nicht. {{fact:effektmasse_power-circus}} hier, 464 Gramm dort.",
+  "Pro Schuss sind das {{fact:mass_per_shot_power-circus}}. Rund zwei Zuckerwürfel.",
+  "Gold-Glitter mit Crackling gibt es also für ein paar Würfel Zucker pro Rohr.",
+  "[MEME: skepsis | Zwei Etiketten, fast gleiche Batterie]",
+  "Ist das eine Umlabelung? Dafür gibt es keinen Beleg.",
+  "Stempel: ähnlich. Zähler: drei."
+ ]
+}

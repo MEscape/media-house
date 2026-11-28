@@ -1,0 +1,14 @@
+{
+  "scene_id": "S07",
+  "title": "Offener Artikel",
+  "intent": "Den Herkunftscheck zum Colour Beast einordnen und die offene Spur auflösen.",
+  "function": "Zeigt eine wahrscheinliche Ähnlichkeit, ohne sie als bewiesene Herkunft darzustellen.",
+  "graphics": "Prüfstatus: Ähnlichkeit. Preis und Verfügbarkeit offen.",
+  "spoken": [
+    "Welcher Artikel bleibt offen? Beim Colour Beast gibt es eine deutliche Spur.",
+    "Es ist {{fact:assessment_colour-beast}}",
+    "Der Status lautet: Ähnlichkeit, kein Beweis.",
+    "Preis und Verfügbarkeit bleiben offen.",
+    "Zum Abschluss bleibt noch der Plasma Pulse-Aufdruck."
+  ]
+}

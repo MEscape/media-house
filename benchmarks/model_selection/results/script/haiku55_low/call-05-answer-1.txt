@@ -1,0 +1,23 @@
+{
+ "scene_id": "S02",
+ "title": "Woher die Infos kommen",
+ "intent": "Klären, woher die Vitrinen-Informationen stammen und warum Preise fehlen.",
+ "function": "Quelle und Lücken offenlegen, damit die Zuschauer wissen, worauf sich das Urteil stützt.",
+ "graphics": "Datum 10.11. als Einblendung; Schriftzug „Vitrine ALDI Süd 2026/27“; Hinweis „Preise folgen mit dem Prospekt“.",
+ "spoken": [
+  "Der Preis fehlt, obwohl die Vitrine schon seit dem 10.11. bekannt ist.",
+  "Meine Freunde, das ist kein Leak.",
+  "Die Vitrine ALDI Süd 2026/27 ist die jährliche Ausstellung Mitte November.",
+  "Dort zeigt ALDI Süd, was zum Jahreswechsel im Angebot sein soll.",
+  "Namen und Bilder, aber keine Preise.",
+  "Der Preis steht erst im Prospekt, und den gibt es noch nicht.",
+  "Bis dahin können sich die Preisschilder noch ändern.",
+  "Das Forum nennt manche Artikel schon neu.",
+  "Ich habe bisher nur den Vorjahresvergleich.",
+  "Der Vorjahresvergleich ist der einzige Beleg, den ich heute habe.",
+  "Mein Gedächtnis aus dem Vorjahr ist also der Prüfstand.",
+  "[MEME: skepsis | Zuschauer blickt auf ein leeres Preisschild]",
+  "Was fehlt also noch? Der Prospekt, und die Frage, ob die Neuheiten wirklich neu sind.",
+  "Regel eins: Was ich aus dem Vorjahr kenne, stemple ich alt."
+ ]
+}

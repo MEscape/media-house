@@ -1,0 +1,20 @@
+{
+ "scene_id": "S06",
+ "title": "Bekannte Sortimentseinträge im Schnelllauf",
+ "intent": "Bekannte Einträge wie Poison und Hyperion mit genauen Daten prüfen",
+ "function": "Vergleich",
+ "graphics": "Tabelle mit Poison, Hyperion, Heavy Metal Reloaded und Hornito",
+ "spoken": [
+  "Was zeigen die Raketen- und Vulkaneinträge über Rückkehr und Veränderung?",
+  "Poison kehrt zurück ins Sortiment.",
+  "Sie bringt wie im Vorjahr 16 Schuss mit.",
+  "Der Preis lag damals bei circa 3,99 Euro.",
+  "Hyperion steht ebenfalls bereit.",
+  "Nutzer würden sie sofort wieder einpacken.",
+  "Heavy Metal Reloaded liegt bei Süd in der Auslage.",
+  "Bei Nord fehlt sie komplett.",
+  "Hornito wirkt laut Foren schwächer als die alte Pegasus.",
+  "Belege für exakte Vorläufer fehlen hier.",
+  "Die zweite schnelle Gruppe ergänzt die Raketen-Sets und den Eintrag mit noch offenem Namen."
+ ]
+}

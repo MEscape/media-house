@@ -1,0 +1,28 @@
+```json
+{
+ "scene_id": "S07",
+ "title": "Klassiker im restlichen Sortiment",
+ "intent": "Zeigen, welche bekannten Klassiker im restlichen ALDI-Süd-Sortiment zurückkommen und wo sie schwächer geworden sind.",
+ "function": "Vergleich mit früheren Modellen: Was kehrt zurück, was ist abgespeckt, und die offene Frage aus dem Einstieg wird aufgelöst.",
+ "graphics": "Einblendung mit den acht Namen in Reihenfolge: Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe. Bei Camelot, Night Hawk und Ivanhoe zusätzlich eine Zeile mit dem früheren Modell (Goliath-Set, Lancelot, Tanga-Set). Höchstens drei Overlays in dieser Szene.",
+ "spoken": [
+  "Poison ist zurück, mit tiefer Zerlegung und rot-grünem Bukett.",
+  "Vorhin fragten wir, was die Klassiker im restlichen Sortiment machen.",
+  "Hyperion steht in der Vitrine, und Nutzer würden sie wieder kaufen.",
+  "Heavy Metal Reloaded steht bei Süd in der Vitrine.",
+  "Der Preis schreckt viele ab.",
+  "Bei Nord ist sie laut Forum gestrichen.",
+  "Hornito wirkt schwächer als die frühere Pegasus, sagen Nutzer.",
+  "Schweizer Vulkane holen sich Nutzer, wenn Lidl ausverkauft ist.",
+  "Genaue Namen dafür sind noch offen.",
+  "Camelot hat heute zehn normale Raketen.",
+  "Früher war es das Goliath-Set mit Doppel- und Dreischlagraketen.",
+  "Night Hawk kam früher als Lancelot, davor als Indianapolis.",
+  "Laut Forum ist es seitdem schwächer geworden.",
+  "Ivanhoe war früher das Tanga-Set, und auch hier sagt das Forum: schwächer.",
+  "Also kommen die Klassiker zurück, aber nicht alle gleich gut.",
+  "Der Karton bleibt gleich, der Inhalt schrumpft.",
+  "Das führt uns zur Frage, was an den Neuheiten wirklich belegt ist."
+ ]
+}
+```

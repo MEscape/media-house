@@ -1,0 +1,157 @@
+{
+ "promise": "Du bekommst für jeden der fünf ALDI-Süd-Neuheiten aus der Vitrine ein klares Urteil: neu, alt oder noch offen, mit Beleg aus Etikett, Karton und Vorjahresvergleich.",
+ "stakes": "Wer geht, bevor der Stempel-Zähler am Ende steht, kauft zum Jahreswechsel vielleicht einen alten Artikel mit neuem Namen und zahlt dafür, ohne es zu wissen.",
+ "central_question": "Wie viele der fünf Vitrinen-Neuheiten sind wirklich neu, und wie viele tragen nur einen neuen Namen?",
+ "mechanic": "Bei jedem Artikel landet ein Stempel „neu“, „alt“ oder „offen“ im Bild, und der Zwischenstand wird genannt. Die Regel wird im Kontext erklärt, bevor der erste Stempel fällt: Was ich aus dem Vorjahr kenne, stemple ich als alt; was nur das Forum als neu bezeichnet, bekommt den Stempel neu mit Vorbehalt.",
+ "payoff": "Am Ende steht der Endstand aus der Vitrine: zwei neu laut Forum, zwei alt, einer offen. Plasma Pulse und Wonderland hängen noch am Funktionstest, und Power Circus bleibt offen, weil keine Umlabelung belegt ist. Die Schleifen L1 bis L3 werden dort ehrlich geschlossen.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Plasma Pulse",
+    "Power Circus"
+   ],
+   "question": "Ist die Neuheit Plasma Pulse wirklich neu, wenn der Karton 80m statt Sekunden druckt?",
+   "reveal": "ALDI zeigt fünf Neuheiten, und ich habe nachgeschaut, wie viele davon wirklich neu sind. Plasma Pulse ist laut Forum neu, aber der Karton druckt „80m“ statt Sekunden, und die Optik erinnert an Pyromould. Power Circus sieht aus wie Weco Starboy, die Daten passen aber nicht.",
+   "emotion": "überraschung",
+   "intensity": 4,
+   "opens": [
+    "L1: Frage: Ist Plasma Pulse wirklich neu, oder ist der Karton nur ein Trick?",
+    "L2: Frage: Ist Power Circus eine umetikettierte Weco Starboy, oder sind die Daten nur anders?",
+    "L3: Frage: Wie viele der fünf Vitrinen-Neuheiten sind wirklich neu?"
+   ],
+   "closes": [],
+   "bridge": "Bevor ich die Artikel durchgehe, muss ich dir zeigen, wie ich prüfe, und warum die Vitrine keine Preise hat."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Vitrine ALDI Süd 2026/27"
+   ],
+   "question": "Woher kommen die Infos, und was fehlt noch?",
+   "reveal": "Die Vitrine ist seit dem 10.11. bekannt, sie ist die jährliche Ausstellung Mitte November und kein Leak. Die Vitrine nennt keine Preise, deshalb gilt nur der Vorjahresvergleich. Preise werden nachgetragen, sobald der ALDI-Süd-Prospekt da ist, und Preisschilder können sich bis dahin ändern.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Die erste Regel ist simpel: Was ich aus dem Vorjahr kenne, überspringe ich, und ich stemple es als alt."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Wonderland"
+   ],
+   "question": "Ist Wonderland komplett neu, wie das Forum sagt?",
+   "reveal": "Wonderland ist eine Feuertopf-Glitter-Batterie mit 89 Schuss und Kaliber 20 mm, 392 g Effektmasse, rund 40 s Laufzeit und 40 m Höhe laut Karton. Das Forum nennt sie komplett neu. Der Stempel steht auf neu, aber erst nach dem Funktionstest gibt es das Urteil.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Bei Wonderland bleibt die Frage offen, bei Power Circus wird es noch komplizierter."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Power Circus"
+   ],
+   "question": "Ist Power Circus eine umgelabelte Weco Starboy?",
+   "reveal": "Power Circus ist eine XXL-Gold-Glitter-Batterie mit Crackling, 80 Schuss, 20 mm und 488 g Effektmasse, ca. 40 s und 35 m laut Vitrine. Die Weco Starboy hat 50 s, 45 m und 464 g. Die Daten weichen ab, und eine Umlabelung ist nicht belegt. Der Stempel bleibt offen. Das Gewicht liegt rund bei 2,5 Smartphones.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [
+    "L2"
+   ],
+   "bridge": "Bei Golden Phoenix ist die Herkunft dagegen fast klar, nur die Richtung noch nicht."
+  },
+  {
+   "scene_id": "S05",
+   "function": "product",
+   "covers": [
+    "Golden Phoenix"
+   ],
+   "question": "Ist Golden Phoenix überhaupt eine Neuheit?",
+   "reveal": "Nein. Golden Phoenix ist eine XXL-Gold-Glitter-Fächer-Batterie mit 21 Schuss und 30 mm, 70 m laut Vitrine. Die Herkunft ist eine Weco-Neuheit von 2019, auch als Goldfinger verkauft. Der Karton druckt „40m Brenndauer“. Stempel: alt. Welche Marke zuerst war, lasse ich offen, bis es belegt ist.",
+   "emotion": "überraschung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt kommt der Artikel, der aus der Reihe fällt, weil er den Namen am ehrlichsten trägt."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Colour Beast"
+   ],
+   "question": "Ist Colour Beast die Weco Prisma von 2015?",
+   "reveal": "Colour Beast ist eine Fontänen-Kombination mit ca. 80 s und ca. 4 m, laut Vitrine. Text und Maße passen sehr wahrscheinlich zur Weco Prisma von 2015. Vier Meter sind etwa so groß wie ein Lkw. Stempel: alt, mit dem Hinweis, dass ich es noch prüfe.",
+   "emotion": "humor",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Und jetzt zu den Artikeln, bei denen mir die Daten fehlen, die brauche ich aber trotzdem für die Summe."
+  },
+  {
+   "scene_id": "S07",
+   "function": "comparison",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Was kommt aus dem Sortiment zurück, und was ist nur eine Vitrinen-Pause?",
+   "reveal": "Für diese acht Artikel fehlen Daten, deshalb nur der Befund: Poison ist wieder im Sortiment, Hyperion und Hornito sind in der Vitrine, Heavy Metal Reloaded ist bei Süd in der Vitrine und bei Nord laut Forum gestrichen. Schweizer Vulkane holen Nutzer, wenn Lidl ausverkauft ist. Camelot hat jetzt 10 normale Raketen statt Goliath-Set. Night Hawk und Ivanhoe sind laut Forum schwächer geworden. Diese Artikel sind keine Neuheiten, deshalb zählen sie nicht in die Summe.",
+   "emotion": "humor",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Bevor es ans Fazit geht, musst du wissen, wann du überhaupt kaufen kannst und was du beachten musst."
+  },
+  {
+   "scene_id": "S08",
+   "function": "cta",
+   "covers": [
+    "Verkaufstermine 29.–31.12.2026"
+   ],
+   "question": "Wann und wo kannst du die Artikel kaufen, und was musst du beachten?",
+   "reveal": "Die Verkaufstermine sind der 29. bis 31.12.2026. Es gilt die 18+-Regel, Jugendfeuerwerk F1 ab 12 ist Status offen. Am ersten Tag besteht Ausverkaufsrisiko. Nur im Freien zünden, Abstand halten, Böllerverbotszonen beachten. Ich kaufe die Artikel am Verkaufstag und teste sie unter Einhaltung dieser Regeln.",
+   "emotion": "ernst",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Hier kommt der Endstand aus der Vitrine, mit dem Stempel vom Anfang."
+  },
+  {
+   "scene_id": "S09",
+   "function": "callback",
+   "covers": [
+    "Plasma Pulse",
+    "Wonderland",
+    "Power Circus",
+    "Golden Phoenix",
+    "Colour Beast"
+   ],
+   "question": "Wie steht der Stempel-Zähler am Ende?",
+   "reveal": "Endstand aus der Vitrine: zwei neu laut Forum, zwei alt, einer offen. Neu laut Forum sind Plasma Pulse und Wonderland, beide hängen noch am Funktionstest. Alt sind Golden Phoenix und Colour Beast. Power Circus bleibt offen, weil keine Umlabelung belegt ist. Preise trage ich nach, sobald der Prospekt da ist.",
+   "emotion": "erleichterung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1",
+    "L2",
+    "L3"
+   ],
+   "bridge": "Abonnieren, liken und Schwarzpulver inhalieren, meine Freunde."
+  }
+ ]
+}

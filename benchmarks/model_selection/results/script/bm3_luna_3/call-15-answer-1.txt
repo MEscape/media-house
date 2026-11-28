@@ -1,0 +1,18 @@
+{
+  "scene_id": "S10",
+  "title": "Prüfstatus",
+  "intent": "Die Herkunftsfrage auflösen und den Status der fünf Artikel festhalten.",
+  "function": "Rückblick auf die Belege und Einordnung des „80m“-Aufdrucks.",
+  "graphics": "Drei Statusstempel: bestätigt neu, ähnelt einem älteren Produkt, Herkunft noch offen. „80m“ als Verpackungsangabe markieren.",
+  "spoken": [
+    "Also: Was beweist der „80m“-Aufdruck bei Plasma Pulse?",
+    "Er beweist nur, was auf dem Karton steht.",
+    "Ein Funktionstest ist das nicht.",
+    "Plasma Pulse bleibt Kandidat für eine echte Neuheit.",
+    "Golden Phoenix ist nicht neu: Es gab ihn schon früher.",
+    "Colour Beast ist sehr wahrscheinlich Weco Prisma.",
+    "Power Circus bleibt wegen abweichender Daten offen.",
+    "Wonderland bleibt ebenfalls Kandidat für eine echte Neuheit.",
+    "Preise, Nord-Sortiment und offene Artikeldaten bleiben ungeklärt."
+  ]
+}

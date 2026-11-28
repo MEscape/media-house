@@ -1,0 +1,25 @@
+{
+ "scene_id": "S06",
+ "title": "Die zwei echten Kandidaten",
+ "intent": "Beantwortet, ob Plasma Pulse und Wonderland die echten Neuheiten sind. Zeigt je ein Beweisblatt mit Effekt, Schusszahl und Kaliber. Der Stempel bleibt offen, das Urteil folgt nach dem Funktionstest.",
+ "function": "Auswahl: Die zwei verbliebenen Neuheiten vorstellen, Forumsstand nennen, Stempel offen lassen.",
+ "graphics": "Stempel-Zähler unten im Bild bei: drei. Zwei Beweisblätter nebeneinander: Plasma Pulse mit {{fact:effekt_plasma-pulse}}, {{fact:shots_plasma-pulse}}, {{fact:kaliber_plasma-pulse}}; Wonderland mit {{fact:effekt_wonderland}}, {{fact:shots_wonderland}}, {{fact:kaliber_wonderland}}. Bei Wonderland Quellenvermerk Forum. Der Stempel liegt bei beiden als offenes Feld, nicht gestempelt. Maximal drei Overlays.",
+ "spoken": [
+  "Zwei Kandidaten sind übrig, und keiner trägt ein altes Etikett.",
+  "Plasma Pulse ist eine Blitzstern-Batterie mit Crackling.",
+  "{{fact:shots_plasma-pulse}}, Kaliber {{fact:kaliber_plasma-pulse}}.",
+  "Das Forum sagt: neu.",
+  "Nur die Optik erinnert an Pyromould.",
+  "[trocken]",
+  "Und der Karton druckt achtzig Meter statt Sekunden.",
+  "[MEME: verwirrt | Karton mit falscher Einheit im Bild]",
+  "Wonderland ist ein Feuertopf mit Glitter.",
+  "{{fact:shots_wonderland}} im Kaliber {{fact:kaliber_wonderland}}.",
+  "Das Forum sagt: komplett neu.",
+  "Das ist eine Quellenbehauptung, kein Beweis.",
+  "Also bleibt der Stempel bei beiden offen.",
+  "[2 s Pause]",
+  "Erst der Funktionstest entscheidet.",
+  "Bis dahin laufen die Klassiker."
+ ]
+}

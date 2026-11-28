@@ -1,0 +1,71 @@
+[
+  {
+    "concept_id": "llm-1",
+    "logline": "Fünf Neuheiten stehen in der ALDI-Süd-Vitrine, doch die Verpackungsdaten verraten, dass mehrere davon alte Bekannte sind – Umlabelung oder echte Neuheit?",
+    "hook": "Was geht ab Pyros, ALDI zeigt fünf Neuheiten, und ich habe nachgeschaut, wie viele davon wirklich neu sind.",
+    "red_thread": "Jeder Artikel bekommt einen Herkunfts-Check: Etikett lesen, mit dem vermuteten Original vergleichen, Ampel setzen. Der Zähler läuft von eins bis fünf, damit meine Freunde im Blick behalten, wo wir gerade stehen.",
+    "retention": [
+      "Zähler: Neuheit eins bis fünf, jeweils mit Ampelfarbe (neu, ähnlich, umbenannt).",
+      "Neugier-Lücke: Plasma Pulse – Karton druckt 80m statt Sekunden, die Auflösung kommt erst im Test.",
+      "Leiter: vom Beweisblatt zur Ampel zur Gesamtbewertung am Ende."
+    ],
+    "callback": "Der Hook mit den fünf Neuheiten kehrt am Ende zurück: Ich zähle noch einmal durch, wie viele davon wirklich neu sind, und die Community ruft die Ampelfarbe in die Kommentare.",
+    "why_you": "Der Kanal lebt vom Vergleich vor dem Kauf: klares Urteil, Preis, Wirkungsbeweis. Genau diesen Check macht MEsc mit den Verpackungsdaten, ohne dekorative Übergänge.",
+    "evidence": [
+      "video:t_BTkcPy5sw",
+      "rule:seed.hook.first_five_seconds",
+      "rule:seed.voice.spoken_short"
+    ],
+    "titles": [
+      "ALDI 2026: Neu oder nur umbenannt? Die Vitrine im Check",
+      "5 ALDI-Neuheiten 2026 – wie viele sind wirklich neu?",
+      "ALDI Feuerwerk 2026/27: Umlabelung oder echte Neuheit?"
+    ]
+  },
+  {
+    "concept_id": "llm-2",
+    "logline": "Eine Plasma-Pulse-Verpackung druckt 80 Meter Brenndauer statt Sekunden. Ich messe nach, was der Artikel wirklich leistet.",
+    "hook": "Auf diesem Karton steht 80 Meter Brenndauer, meine Freunde, das ist keine Zeit, das ist eine Länge.",
+    "red_thread": "Ein Messprotokoll mit Stoppuhr und Entfernungsmesser: Zeit und Höhe werden Schritt für Schritt geprüft, und jeder Abschnitt bringt einen neuen Messwert auf den Tisch.",
+    "retention": [
+      "Zähler: Messung eins bis drei (Zeit, Höhe, Vergleich mit der Angabe).",
+      "Neugier-Lücke: Die Forum-Lesart nennt 70 s und 40 m – welche Zahl stimmt?",
+      "Leiter: vom Etikettenfehler über den Abbrand bis zum Urteil über den Effekt."
+    ],
+    "callback": "Ich halte den 80-Meter-Karton am Ende noch einmal hoch und lege die gemessene Zahl daneben.",
+    "why_you": "Der Kanal will Wirkungsbeweis vor dem Kauf. Hier wird genau die Angabe gegen den echten Abbrand gestellt, ohne Superlative.",
+    "evidence": [
+      "video:9etWVDZnyOs",
+      "rule:seed.never.unsupported_superlatives",
+      "rule:seed.hook.first_five_seconds"
+    ],
+    "titles": [
+      "ALDI Plasma Pulse: 80 Meter oder 80 Sekunden? Ich messe nach",
+      "Etikettenfehler bei ALDI – was brennt Plasma Pulse wirklich?",
+      "Plasma Pulse im Test: Brenndauer und Höhe gegen die Angabe"
+    ]
+  },
+  {
+    "concept_id": "llm-3",
+    "logline": "Die ALDI-Vitrine zeigt kaum Raketen. Warum das so ist, erkläre ich mit der Produktionssperre in China nach der Explosion in Hunan.",
+    "hook": "Dieses Jahr gibt es bei ALDI deutlich weniger Raketen als sonst, und der Grund liegt 8.000 Kilometer entfernt.",
+    "red_thread": "Eine Ursachenkette, Schritt für Schritt: erst das Ereignis, dann das Verbot, dann die Folgen für die drei Raketensets bei ALDI. Jeder Abschnitt liefert eine neue Verbindung.",
+    "retention": [
+      "Zähler: die drei Raketensets Camelot, Night Hawk und Ivanhoe, jeweils mit Herkunft.",
+      "Neugier-Lücke: Warum sind alle drei Sets alte Bekannte mit neuem Namen?",
+      "Leiter: vom Ereignis in Hunan über die Preisaufschläge bis zum Ausblick auf den Verkaufstag."
+    ],
+    "callback": "Am Ende steht die Zählung der Raketensets noch einmal, dazu die Frage, ob die Lücke bis zum Prospekt bleibt.",
+    "why_you": "Der Kanal erklärt Sortiment und Preise vor dem Kauf. Hier wird die Lage sachlich eingeordnet, ohne Gags über Opfer.",
+    "evidence": [
+      "video:bw7fkdSK1Vk",
+      "rule:seed.never.unsupported_superlatives",
+      "rule:seed.voice.spoken_short"
+    ],
+    "titles": [
+      "Warum ALDI 2026 kaum Raketen hat – die China-Geschichte",
+      "Raketenverbot in China: Was heißt das für ALDI-Feuerwerk?",
+      "ALDI Raketen 2026: Camelot, Night Hawk, Ivanhoe im Check"
+    ]
+  }
+]

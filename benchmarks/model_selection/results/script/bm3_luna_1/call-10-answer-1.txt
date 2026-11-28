@@ -1,0 +1,17 @@
+{
+  "scene_id": "S08",
+  "title": "Der Aufdruck",
+  "intent": "Den Plasma Pulse-Aufdruck einordnen und die offene Schleife lösen.",
+  "function": "Trennt den Karton-Aufdruck von ungeprüften Angaben zu Brenndauer und Höhe.",
+  "graphics": "Prüfstand: Neu laut Forum. 80m auf dem Karton; Brenndauer und Höhe ungeprüft.",
+  "spoken": [
+    "Was bedeutet 80m wirklich? Beim Plasma Pulse ist das der Karton-Aufdruck.",
+    "Das ist keine Brenndauer. Klingt erst mal beruhigend.",
+    "Die angegebenen 80 Sekunden sind davon getrennt und ungeprüft.",
+    "Auch die 25 Meter Höhe sind noch nicht bestätigt.",
+    "Der Prüfstatus bleibt: Neu laut Forum.",
+    "Der Aufdruck belegt weder Brenndauer noch Höhe.",
+    "Preise bleiben offen, bis der ALDI-Süd-Prospekt geprüft ist.",
+    "Jetzt kommt das Fazit mit allen Status."
+  ]
+}

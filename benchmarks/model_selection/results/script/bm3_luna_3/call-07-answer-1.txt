@@ -1,0 +1,20 @@
+{
+  "scene_id": "S03",
+  "title": "Plasma Pulse",
+  "intent": "Die technischen Angaben nennen und den Herkunftsstatus einordnen.",
+  "function": "Erklärt, was zum Artikel belegt ist und was offenbleibt.",
+  "graphics": "Statusstempel: Herkunft noch offen. Aufdruck „80m“.",
+  "spoken": [
+    "Auf Plasma Pulse steht „80m“ – ist das wirklich eine Höhenangabe?",
+    "Nein: Der Kartonaufdruck ist kein bestätigter Funktionstest.",
+    "Gelistet ist Plasma Pulse als {{fact:effekt_plasma-pulse}}.",
+    "Die Batterie hat {{fact:shots_plasma-pulse}} und {{fact:kaliber_plasma-pulse}}.",
+    "Die Laufzeit liegt bei circa {{fact:duration_plasma-pulse}}.",
+    "Als Höhe sind circa {{fact:height_plasma-pulse}} angegeben.",
+    "Die NEM bleibt offen.",
+    "Neu ist Plasma Pulse laut Forum.",
+    "Die Optik erinnert an Pyromould, doch ein Funktionstest fehlt.",
+    "Damit bleibt der Herkunftsstempel offen.",
+    "Der nächste Artikel hat ebenfalls einen Neuheitsanspruch, aber andere belegte Eckdaten."
+  ]
+}

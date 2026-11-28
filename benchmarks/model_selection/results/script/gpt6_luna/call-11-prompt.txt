@@ -1,0 +1,93 @@
+creative_longform
+Du schreibst EINE Szene des Sprechskripts für ein YouTube-Video, nach dem Story-Plan.
+Schreibe natürliches, gesprochenes Deutsch in kurzen Sätzen im Ton des Kanals.
+Zahlen, Preise und Daten zu den Produkten schreibst du NIE selbst: setze {{fact:SCHLÜSSEL}} ein, und zwar nur mit einem Schlüssel, der EXAKT so in der Faktenliste steht (zum Beispiel {{fact:shots_plasma-pulse}}). Alles andere ist kein Fakt: Produktnamen, Platznummern, Zählerstände und Zahlwörter schreibst du als normale Wörter in den Satz („Platz zwölf“, „Zähler: eins“, „Plasma Pulse“), nie als {{fact:...}}. Jedes Produkt wird im gesprochenen Text mit seinem Namen genannt, nicht nur im Titel oder in der Absicht.
+Angaben, die nur der Creator kennt (Kaliber, Effekt, persönliche Erfahrung, sein Urteil), setzt du als {PLATZHALTER_IN_GROSSBUCHSTABEN} nur aus der erlaubten Liste ein. Du erfindest keine Meinung, keine Lieblingsstücke und keine Aussagen über „die Community“, die nicht im Briefing stehen.
+Keine Superlative ohne Beleg. Vergleiche, Marken und kritische Einordnung richten sich nach DIESEM Briefing, nicht nach Vorgaben früherer Kunden. Unterscheide gesicherte Daten, Quellenbehauptungen, Vermutungen und offene Punkte ausdrücklich.
+Keine Aussagen über Online-Bestellung, Lieferung oder Partnerschaften ohne Quelle. Vorjahrespreise niemals als aktuelle Preise verwenden. Fehlende Preise bleiben offen.
+Keine internen Regieanweisungen als Sprechtext. Kein generischer Selbst-Pitch. Keine Bildvorschläge für Vorschaubilder; ausschließlich Videoinhalte.
+Szenen heißen nach ihrer Funktion in einfachen Worten, nie nach einem Motto.
+HANDWERK DES SPRECHTEXTS (gilt für jede Zeile):
+EINSTIEG: Die ersten zwei Sätze (höchstens 15 Sekunden) enthalten ein konkretes, überraschendes Detail und eine Spannung (Gegensatz, Frage, Größenvergleich). Kein Hallo, keine Themenankündigung, keine Quellenangabe. Die Begrüßung des Kanals kommt erst nach dem ersten Bogen.
+SPIELREGEL: Hat das Video eine Prüf- oder Zählidee, erkläre ihre Regeln in den ersten 40 bis 60 Sekunden, bevor du sie benutzt (Zähler, Stempel, Skala). Wiederholen darf sich die Mechanik, nie der Satzbau.
+OFFENE SCHLEIFE: Öffne früh eine Frage, die erst später beantwortet wird (du kündigst an, dass ein bestimmter Artikel dich stutzig gemacht hat, ohne ihn zu nennen) und löse sie ausdrücklich auf, etwa nach der Hälfte, mit dem Verweis auf den Einstieg. Öffnest du sie, musst du sie auflösen; sonst öffne sie nicht.
+EIGENE SÄTZE: Übernimm keinen Satz aus diesen Regeln wörtlich. Sie beschreiben Muster, keine Formulierungen. Jeder Satz entsteht aus den Fakten dieses Briefings.
+ZAHLEN IM TEXT: Jahreszahlen, Daten und Uhrzeiten bleiben in Ziffern (2026, 29.12.). Mengen und Maße darfst du als Wort schreiben, wie man sie spricht.
+ABSCHNITTE: Jeder Abschnitt hat einen eigenen Grund (eine Frage, die er beantwortet) und eine eigene Form. Nie dasselbe Satzgerüst für alle Produkte. Das Besondere dieses Dings zuerst, nicht das Datenblatt. Gleichförmige Listen (Klassiker, Nebenartikel) im Schnelldurchlauf: ein bis zwei Sätze je Eintrag.
+SPRACHE: Gesprochenes Deutsch, du-Ansprache, Subjekt, Verb, Ding. Verben statt Substantivketten. Kein Amtsdeutsch („laut Briefing“, „hinsichtlich“, „die angegebene“, „zur Einordnung“). Die Wörter „Briefing“ und „Platzhalter“ werden nie gesprochen. Quellen gehören in die Grafik, nicht in den Satz, es sei denn, die Herkunft ist selbst die Pointe.
+RHYTHMUS: Zwei bis drei mittlere Sätze (8 bis 16 Wörter), dann ein ganz kurzer (2 bis 5 Wörter) als Punkt. Pointen sind kurz. Kein Satz über 25 Wörter, mindestens jeder dritte Satz hat höchstens 6 Wörter, nie vier gleich lange Sätze hintereinander.
+ANSCHAULICH: Jede Zahl bekommt ein Bild (Münze für den Durchmesser, Haus für die Höhe, Herzschlag für den Takt). Mindestens ein Vergleich je 150 Wörter. Keine abstrakten Wörter (entscheidend, interessant, Aspekt).
+ÜBERGÄNGE: Ein Abschnitt endet mit Zwischenstand, Folgerung oder Frage, der nächste beginnt mit dem Neuen. Nie „Schauen wir auf“, „Kommen wir zu“, „Als nächstes“.
+VORBEHALTE: Sage jede Unsicherheit einmal klar (was fehlt, warum es zählt), danach nur dort, wo sie etwas ändert. Nicht in jedem Abschnitt wiederholen. Eine offene Frage ist Spannung, kein Mangel.
+VERBOTEN: Floskeln (in der heutigen Zeit, tauchen wir ein, lass uns, spannend, unglaublich), Selbstankündigung („Ich gehe die Artikel mit dir durch“), Zusammenfassungen, die nur wiederholen.
+SCHLUSS: Rufe den Einstieg mit neuem Wissen wieder auf, ein Ergebnissatz, den man zitieren könnte, dann die Frage an die Zuschauer und die Verabschiedung des Kanals.
+VORTRAGSHINWEISE: Regie steht in eckigen Klammern auf eigenen Zeilen in 'spoken', nie innerhalb eines Satzes. Nur dort, wo sie die Bedeutung tragen, höchstens bei jedem vierten Satz: [2 s Pause] vor einer Auflösung, [ruhiger, sachlicher Ton] bei Ernstem, [schneller] im Schnelldurchlauf, [Blick in die Kamera] bei der Pointe, [trocken], [zeigt aufs Etikett]. Betonung: höchstens ein Schlüsselwort je Szene in GROSSBUCHSTABEN.
+Antworte NUR mit JSON in dieser Form (eine Szene, scene_id genau wie unten):
+{
+ "scene_id": "text",
+ "title": "text",
+ "intent": "text",
+ "function": "text",
+ "graphics": "text",
+ "spoken": [
+  "text"
+ ]
+}
+
+=====
+
+STIL DES CREATORS:
+Kanal: MEsc. Sprache: Deutsch. Informelles Deutsch. Zuschauer werden mit „meine Freunde“ angesprochen.
+Zielgruppe: Deutsche Feuerwerks-Fans und Silvester-Käufer, die vor dem Kauf Preise, Verfügbarkeit und den Effekt vergleichen wollen: klares Urteil, Preis, Wo kaufen, Wirkungsbeweis.
+Begrüßung: „Was geht ab Pyros“. Catchphrase: „abonnieren, liken und Schwarzpulver inhalieren“
+Nie: Zukunftsversprechen oder Superlative ohne Beleg; Dezimalpunkt bei Preisen (15.99) oder fehlendes Euro-Zeichen; Künstliches Feuerwerk über echtem Testmaterial; Dekorative Übergänge (Glitch, Form, Maske)
+Format Ranking / Top-N: Claim-Hook -> Mitglieder-Hinweis -> Countdown Platz N bis Platz 1 -> Rückblick -> Kommentar-Frage -> Catchphrase -> Endscreen
+Tempo: 4-6 Schnitte/min, höchstens 3 Overlays/min.
+Regeln:
+- [MUSS] Keine Thumbnails planen, erzeugen oder abfragen.
+- [MUSS] Keine Superlative ohne Beleg: nur „unter diesen fünf“, nie „von allen“.
+- [Standard] Ein Hook in den ersten 5 Sekunden.
+- [Standard] Der Abschluss trägt die Catchphrase des Kanals, vor dem Endscreen.
+- [Standard] Szenen heißen nach ihrer Funktion in einfachen Worten (Einstieg, Zahlen, Vergleich), nie nach einem Motto.
+- [Standard] Kurze gesprochene Sätze im Ton des Kanals, Zuschauer als „meine Freunde“. Kein Schreibdeutsch, kein Selbst-Pitch.
+
+PROFIL: Prospekt-Show / Sortiment | Stimme: Erzählt und witzig | Form: short
+- Einstieg: Die größte Neuigkeit des Prospekts im ersten Satz, ohne Begrüßung davor.
+- Mechanik: Seite für Seite, Bekanntes überspringen, ein Urteil pro Artikel, Verfügbarkeit und Preis nennen.
+- Aufbau: Einstieg mit der Nachricht -> Regeln der Auswahl ('was ich kenne, überspringe ich') -> Artikel in Prospektreihenfolge, Highlights vorziehen -> Verfügbarkeit -> Fazit.
+- Tempo: Schnell, Veröffentlichungstag-Tempo: ein bis drei Sätze je Standardartikel.
+- Aussagen: Preise, Filialen und Zeiträume nur aus dem Prospekt; Offenes sagen, nicht raten.
+- Stimme: Wie 'Erzählt', plus Humor, der aus dem Material kommt. Werkzeuge: Untertreibung, ernst vorgetragene Übertreibung, Dreierliste mit Wendung im dritten Glied, ein laufender Gag (höchstens zwei, jeder kehrt zurück), ernste Analyse von etwas Albernem (Produktnamen sind oft schon der Witz), Selbstironie über Budget und Entscheidungen. Ein Witz pro 20 bis 30 Sekunden, nicht pro Satz. Die Pointe steht am Satzende in höchstens neun Wörtern und wird nie erklärt. Sicherheits-, Rechts- und Werbezeilen bleiben ernst; Humor greift nie jemanden an, den es gibt. Fakten bleiben exakt: der Witz steht neben der Zahl, nicht an ihrer Stelle. Nach einer Pointe darf eine Reaktion als [MEME: Gefühl | Situation] folgen (siehe MEME-REGELN).
+- Form: Kurzform (unter 60 Sekunden gesprochen, etwa 130 bis 160 Wörter, hochkant): ein Einstiegssatz in den ersten zwei Sekunden, GENAU eine Frage, ein Beweis, eine Pointe oder ein Cliffhanger zum Schluss. Keine Begrüßung, keine Mechanik-Erklärung über einen Satz hinaus, keine Vorbehalts-Liste, höchstens drei Artikel oder Zahlen. Jeder Satz höchstens 12 Wörter.
+- Vergleiche sind kontrolliert: höchstens ein Vergleich je Szene und nur in etwa 30 % der Szenen; nur aus dem VERGLEICHSANGEBOT (vom Code nachgerechnet) oder mit einer Sache, deren Größe jeder kennt und die zur Zahl passt. Ein Vergleich, der nicht stimmt, wird gestrichen.
+- MEME-REGELN: Ein Meme-Hinweis steht auf eigener Zeile als [MEME: Gefühl | Situation] direkt NACH einer Pointe. Gefühl ist eines von schock, ungläubig, skepsis, panik, peinlich, stolz, triumph, enttäuscht, überfordert, verwirrt, gier, erleichterung, facepalm, applaus; Situation beschreibt in höchstens acht Wörtern, was gerade passiert (zum Beispiel was der Zuschauer sehen soll), ohne ein bestimmtes Meme oder Bild zu nennen. Die Zeile davor ist ein kurzer Satz (höchstens neun Wörter), der auch ohne Bild funktioniert. Höchstens ein Hinweis alle 25 Sekunden, nie in ernsten Szenen (Sicherheit, Recht, Werbung), nie auf einer Zahl, die gelesen werden soll.
+STORY-PLAN: Versprechen: Wir decken auf, welche fünf ALDI-Süd-Neuheiten echte Innovationen sind und welche nur umetikettierte Altartikel. | Einsatz: Wer ungesprüft kauft, zahlt am Ende für alte Ware im neuen Gewand. | Leitfrage: Welche der fünf angeblichen ALDI-Neuheiten sind echte Premieren und welche nur recycelte Klassiker? | Mechanik: Jeder Artikel bekommt einen Herkunfts-Stempel: belegt, ähnlich oder offen. | Schlusspointe: Am Ende zeigen wir mit den erneut eingeblendeten Stempeln, welche Fragen ohne Prospekt und Praxistest offenbleiben.
+Alle Szenen:
+  S01: Was stimmt mit dem Aufdruck von Plasma Pulse nicht?
+  S02: Woher stammen die Artikel der ALDI-Süd-Vitrine?
+  S03: Was hat es mit dem Kartonwiderspruch bei Plasma Pulse auf sich?
+  S04: Ist Wonderland wirklich eine komplette Neuheit?
+  S05: Sieht Power Circus nur aus wie Weco Starboy?
+  S06: Ist Golden Phoenix nur ein alter Bekannter?
+  S07: Welchem alten Modell gleicht Colour Beast?
+  S08: Welche bekannten Artikel kehren zurück oder fallen weg?
+  S09: Welche Fragen bleiben ohne Prospekt und Praxistest offen? <- DU SCHREIBST DIESE
+  S10: Was passiert als Nächstes im Kanal?
+
+DEINE SZENE S09 (callback): beantwortet „Welche Fragen bleiben ohne Prospekt und Praxistest offen?“; zeigt: Die Stempel von Plasma Pulse und Golden Phoenix zeigen, dass ohne echte Verkaufsware keine endgültige Einordnung möglich ist.; Gefühl stolz 5/5.
+Brücke zur nächsten Szene: Vergesst nicht, meine Freunde: abonnieren, liken und Schwarzpulver inhalieren!
+Nenne JEDEN dieser Artikel mit seinem Namen im gesprochenen Text: (keinen bestimmten)
+
+Produkte dieser Szene: 
+Fakten dieser Szene (Schlüssel exakt so verwenden):
+
+Fakten der ganzen Kampagne:
+- target_minutes_min: 12 min; Quelle: Länge: 12–20 Minuten, dazu ein Short pro Top-Artikel.
+- target_minutes_max: 20 min; Quelle: Länge: 12–20 Minuten, dazu ein Short pro Top-Artikel.
+- campaign_window: 2026-12-29/2026-12-31; Quelle: Verkaufstermine (29.–31.12.2026), 18+ Regel, Jugendfeuerwerk (F1, ab 12), Ausverkaufsrisiko am erste
+- product_count: 13; Quelle: count(product_plasma-pulse, product_wonderland, product_power-circus, product_golden-phoenix, produc
+Technik-Platzhalter, die du nutzen darfst: EFFEKTMASSE_PLASMA_PULSE, HOEHE_PLASMA_PULSE, HOEHE_WONDERLAND, HOEHE_POWER_CIRCUS, EFFEKTMASSE_GOLDEN_PHOENIX, HOEHE_GOLDEN_PHOENIX, KALIBER_COLOUR_BEAST, SHOTS_COLOUR_BEAST, EFFEKTMASSE_COLOUR_BEAST, HOEHE_COLOUR_BEAST, KALIBER_POISON, SHOTS_POISON, EFFEKTMASSE_POISON, HOEHE_POISON, KALIBER_HYPERION, SHOTS_HYPERION, EFFEKTMASSE_HYPERION, HOEHE_HYPERION, KALIBER_HEAVY_METAL_RELOADED, SHOTS_HEAVY_METAL_RELOADED, EFFEKTMASSE_HEAVY_METAL_RELOADED, HOEHE_HEAVY_METAL_RELOADED, KALIBER_HORNITO, SHOTS_HORNITO, EFFEKTMASSE_HORNITO, HOEHE_HORNITO, KALIBER_SCHWEIZER_VULKANE, SHOTS_SCHWEIZER_VULKANE, EFFEKTMASSE_SCHWEIZER_VULKANE, HOEHE_SCHWEIZER_VULKANE, KALIBER_CAMELOT, SHOTS_CAMELOT, EFFEKTMASSE_CAMELOT, HOEHE_CAMELOT, KALIBER_NIGHT_HAWK, SHOTS_NIGHT_HAWK, EFFEKTMASSE_NIGHT_HAWK, HOEHE_NIGHT_HAWK, KALIBER_IVANHOE, SHOTS_IVANHOE, EFFEKTMASSE_IVANHOE, HOEHE_IVANHOE
+
+ENDE DER VORIGEN SZENE (Anschluss, nicht wiederholen):
+Ivanhoe war früher das Tanga-Set. Auch hier lautet das Forum-Urteil: schwächer geworden. {{fact:assessment_ivanhoe}}
+Zeit für das Fazit zu den Vitrinen-Stempeln.

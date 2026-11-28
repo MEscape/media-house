@@ -1,0 +1,21 @@
+{
+ "scene_id": "S02",
+ "title": "Regeln und bekannte Artikel",
+ "intent": "Erklärt die Prüfregeln des Vitrinen-Checks, überspringt Bekanntes im Schnelldurchlauf und öffnet die Frage nach echten Neuheiten.",
+ "function": "Regeln",
+ "graphics": "Overlay mit den 3 Stempeln (Echte Neuheit, Verdachtsfall, Mogelpackung) und schneller Vitrinen-Scan über die 8 bekannten Artikel.",
+ "spoken": [
+  "Für unseren Vitrinen-Check gelten drei Stempel: Echte Neuheit, Verdachtsfall oder Mogelpackung.",
+  "Schafft überhaupt ein einziger Artikel den Stempel Echte Neuheit?",
+  "Bekanntes überspringen wir direkt im Eiltempo, meine Freunde.",
+  "[schneller]",
+  "Poison, Hyperion und Heavy Metal Reloaded stehen wieder drin.",
+  "Ebenso die Fontäne Hornito und die Schweizer Vulkane.",
+  "Dazu die drei Raketensets Camelot, Night Hawk und Ivanhoe.",
+  "[trocken]",
+  "Zu allen acht fehlen im Schaufenster verlässliche Daten.",
+  "Die lassen wir links liegen.",
+  "[MEME: skepsis | Schaut zweifelnd auf die Vitrine]",
+  "Prüfen wir die erste Batterie mit dem bizarren Längen-Druckfehler."
+ ]
+}

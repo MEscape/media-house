@@ -1,0 +1,17 @@
+{
+  "scene_id": "S09",
+  "title": "Schlussprüfung",
+  "intent": "Auflösen, was der Karton von Plasma Pulse belegt.",
+  "function": "Den auffälligen Aufdruck einordnen und die offenen Punkte benennen.",
+  "graphics": "Herkunftsleiter: Stempel bleibt offen. Preise und ALDI Nord ungeklärt.",
+  "spoken": [
+    "Die Frage war: Was beweist der Karton von Plasma Pulse?",
+    "Er druckt „{{fact:assessment_plasma-pulse}}“; die Vitrine nennt rund {{fact:duration_plasma-pulse}} Brenndauer und rund {{fact:height_plasma-pulse}} Höhe.",
+    "Das ist kein Herkunftsnachweis.",
+    "Auch die ähnliche Optik reicht nicht.",
+    "Plasma Pulse und Wonderland bleiben Kandidaten bis zum Funktionstest.",
+    "Preise und ALDI Nord bleiben offen.",
+    "Die Preise müssen wir am Prospekt prüfen.",
+    "Der Karton zeigt einen Druckfehler, keine Herkunft."
+  ]
+}

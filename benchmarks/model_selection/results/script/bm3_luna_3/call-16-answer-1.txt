@@ -1,0 +1,13 @@
+{
+  "scene_id": "S11",
+  "title": "Abschluss",
+  "intent": "Die Zuschauer nach ihrer ersten Prüfentscheidung fragen und verabschieden.",
+  "function": "Kommentarfrage, Catchphrase und Übergang zum Endscreen.",
+  "graphics": "Endscreen",
+  "spoken": [
+    "Meine Freunde, welche Zuordnung würdet ihr zuerst prüfen: Golden Phoenix, Colour Beast, Power Circus, Wonderland oder Plasma Pulse?",
+    "Schreibt’s in die Kommentare.",
+    "Abonnieren, liken und Schwarzpulver inhalieren.",
+    "Der Endscreen wartet."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+ "scene_id": "S08",
+ "title": "Gesamtfazit der Vitrinen-Neuheiten",
+ "intent": "Das Gesamtergebnis zur Echtheit der fünf Neuheiten auflösen.",
+ "function": "callback",
+ "graphics": "Tabelle mit allen 5 Artikeln und ihren finalen Stempeln: Plasma Pulse (Echte Neuheit), Wonderland (Echte Neuheit), Power Circus (Verdachtsfall), Golden Phoenix (Mogelpackung), Colour Beast (Mogelpackung). Zähler: 2/5 echt.",
+ "spoken": [
+  "Wie viele der fünf Vitrinen-Neuheiten sind wirklich neu?",
+  "Hier ist die Abrechnung, meine Freunde.",
+  "[ruhiger, sachlicher Ton]",
+  "Genau zwei Artikel holen sich den Stempel ECHTE Neuheit:",
+  "Die Batterie Plasma Pulse und die Wonderland.",
+  "Ein Artikel bleibt Verdachtsfall.",
+  "Das betrifft die Power Circus.",
+  "Und gleich zwei Vitrinen-Hits entpuppen sich als alte Bekannte.",
+  "Golden Phoenix und die Fontäne Colour Beast sind Mogelpackungen.",
+  "Nur zwei von fünf Versprechen halten stand.",
+  "Schreibt mir eure Meinung zu den Umlabelungen in die Kommentare."
+ ]
+}

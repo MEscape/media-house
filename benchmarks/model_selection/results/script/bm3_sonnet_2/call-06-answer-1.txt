@@ -1,0 +1,24 @@
+{
+ "scene_id": "S04",
+ "title": "Golden Phoenix: Neu oder umgelabelt?",
+ "intent": "Klären, was hinter der Golden Phoenix Fächer-Batterie steckt: eine Weco-Neuheit von 2019, auch als Goldfinger verkauft. Stempel auf dem Beweisblatt und Zwischenstand weiterführen.",
+ "function": "Produktprüfung mit Stempel: Etikettendaten links, Original rechts.",
+ "graphics": "Beweisblatt: links Etikett Golden Phoenix mit Daten (21 Schuss, 30 mm, 40 s, 70 m), rechts Weco-Neuheit 2019 und Goldfinger. Roter Stempel Umlabel. Zähler: zwei sicher alt, null sicher neu.",
+ "spoken": [
+  "Golden Phoenix klingt nach Neuanfang.",
+  "Ein Vogel, der aus der Asche steigt.",
+  "Hier steigt eher ein alter Bekannter aus dem Lager.",
+  "Es ist eine {{fact:effekt_golden-phoenix}}.",
+  "Dazu kommen {{fact:shots_golden-phoenix}} im Kaliber {{fact:kaliber_golden-phoenix}}.",
+  "Der Effekt läuft rund {{fact:duration_golden-phoenix}}.",
+  "Die Höhe liegt bei {{fact:height_golden-phoenix}}.",
+  "Das sind rund 23,5 Stockwerke.",
+  "Und jetzt der Haken.",
+  "[2 s Pause]",
+  "Das Ding ist {{fact:assessment_golden-phoenix}}",
+  "Der Phönix ist also ein Goldfinger im neuen Federkleid.",
+  "[MEME: ungläubig | Etikett und altes Original nebeneinander]",
+  "Stempel rot: Umlabel.",
+  "Zwischenstand: zwei sicher alt, null sicher neu."
+ ]
+}

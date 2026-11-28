@@ -1,0 +1,28 @@
+```json
+{
+  "scene_id": "S04",
+  "title": "Power Circus im Check",
+  "intent": "Klären, ob Power Circus eine echte Neuheit ist oder nur ein Klon, und Skepsis mit den geprüften Daten begründen.",
+  "function": "Produktprüfung: Name, Schusszahl, Kaliber, Effektmasse und Herkunft werden geprüft. Am Ende steht das Urteil mit Skepsis-Stufe.",
+  "graphics": "Etikett von Power Circus mit Schusszahl, Kaliber und Effektmasse. Daneben die Angabe zur Herkunft als Einblendung: Sieht aus wie Weco Starboy, keine bestätigte Umlabelung. Skepsis-Stufe als Zähler: drei von fünf.",
+  "spoken": [
+    "Power Circus sieht aus wie ein alter Bekannter.",
+    "Ist sie wirklich neu, oder nur ein Klon?",
+    "Fangen wir mit dem Karton an, meine Freunde.",
+    "{{fact:shots_power-circus}} Schuss im Kaliber {{fact:kaliber_power-circus}}.",
+    "Dazu {{fact:effektmasse_power-circus}} Effektmasse. Das ist viel Glitter für eine Batterie.",
+    "Pro Schuss sind das {{fact:mass_per_shot_power-circus}}.",
+    "Rund zwei Zuckerwürfel pro Schuss.",
+    "Oben geht sie auf {{fact:height_power-circus}}, und sie brennt {{fact:duration_power-circus}}.",
+    "Jetzt wird es spannend: Die Daten passen nicht zusammen.",
+    "{{fact:assessment_power-circus}}",
+    "Also: Die Herkunft ist nicht belegt, und das bleibt offen.",
+    "Skepsis-Stufe: drei von fünf.",
+    "Exklusiv klingt nach Zirkus, aber der Karton ist Papier.",
+    "[MEME: skepsis | Kamera hält aufs Etikett, Gesicht skeptisch]",
+    "Ich habe eine Vermutung, welche alte Batterie darunter steckt.",
+    "Die verrate ich euch später, meine Freunde.",
+    "Ob sich hinter Power Circus noch mehr verbirgt, zeige ich am nächsten Kandidaten."
+  ]
+}
+```

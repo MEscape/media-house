@@ -1,0 +1,14 @@
+{
+  "scene_id": "S01",
+  "title": "Einstieg",
+  "intent": "Neugier auf den widersprüchlichen Karton von Plasma Pulse wecken.",
+  "function": "Den Einheiten-Widerspruch zeigen und die Herkunftsfrage öffnen.",
+  "graphics": "Vitrine: ca. 80 s Brenndauer, ca. 25 m Höhe. Karton: „80m“.",
+  "spoken": [
+    "Plasma Pulse soll {{fact:duration_plasma-pulse}} laufen, doch der Karton druckt „80m“.",
+    "Die Vitrine nennt außerdem {{fact:height_plasma-pulse}} Höhe.",
+    "Was beweist diese Angabe wirklich?",
+    "Die Optik erinnert an Pyromould, bestätigt aber keine Herkunft.",
+    "Bevor wir den Widerspruch einordnen, klären wir, was diese Vitrine belegt."
+  ]
+}

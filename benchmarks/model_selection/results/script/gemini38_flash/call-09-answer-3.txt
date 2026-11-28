@@ -1,0 +1,19 @@
+{
+ "scene_id": "S07",
+ "title": "Colour Beast",
+ "intent": "Welches alte Relikt steckt hinter der Fontäne Colour Beast?",
+ "function": "product",
+ "graphics": "Colour Beast | Fontänen-Kombination | {{fact:duration_colour-beast}} | {{fact:height_colour-beast}} | Stempel: Mogelpackung",
+ "spoken": [
+  "Das Colour Beast bietet eine Fontänen-Kombination.",
+  "Die Brenndauer beträgt {{fact:duration_colour-beast}}.",
+  "Hier spuckt der Pappkarton Feuer.",
+  "[2 s Pause]",
+  "Die Höhe erreicht {{fact:height_colour-beast}}.",
+  "Etwa so groß wie ein Lkw.",
+  "[MEME: ungläubig | staunt über den Lkw-Vergleich]",
+  "{{fact:assessment_colour-beast}}.",
+  "Der Stempel lautet Mogelpackung.",
+  "Zählen wir zusammen, was der achtzig-Meter-Druckfehler für die Vitrine bedeutet."
+ ]
+}

@@ -1,0 +1,21 @@
+{
+  "scene_id": "S03",
+  "title": "Plasma Pulse",
+  "intent": "Plasma Pulse anhand der Kartondaten einordnen, ohne Neuheit als bewiesen darzustellen.",
+  "function": "Daten nennen und den Herkunftsstand auf der Herkunftsleiter festhalten.",
+  "graphics": "Herkunftsleiter: Zähler null. Stufe: Herkunft offen. Einblendung: NEM offen.",
+  "spoken": [
+    "Auf dem Plasma Pulse stehen 100 Schuss, aber die NEM bleibt offen.",
+    "Ist das schon der Beweis für eine echte Neuheit? Nein.",
+    "Was geht ab Pyros, meine Freunde.",
+    "Die Herkunftsleiter startet bei null. Ähnlichkeit allein gibt keinen Stempel.",
+    "Plasma Pulse ist eine Blitzstern-Batterie mit Crackling.",
+    "Das Kaliber beträgt 15 mm, die Brenndauer ungefähr 80 Sekunden.",
+    "Die angegebene Höhe liegt bei ungefähr 25 Metern.",
+    "Der Karton druckt „80m“, doch das wirkt wie eine Verwechslung.",
+    "Im Forum gilt Plasma Pulse als neu, bestätigt ist das nicht.",
+    "Darum bleibt er Kandidat für eine echte Neuheit.",
+    "Noch kein endgültiges Urteil ohne Funktionstest.",
+    "Der Zwischenstand bleibt offen. Der zweite Kandidat liefert mehr Daten, aber noch keinen Funktionstest."
+  ]
+}

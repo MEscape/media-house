@@ -1,0 +1,160 @@
+{
+ "promise": "Wir decken auf, welche vermeintlichen ALDI-Feuerwerksneuheiten in Wahrheit alte Bekannte sind.",
+ "stakes": "Wer jetzt nicht genau hinschaut, kauft alte Ware zum Neuheiten-Preis.",
+ "central_question": "Was ist an den ALDI-Neuheiten wirklich neu und was ist nur umetikettiert?",
+ "mechanic": "Wir prüfen jedes Etikett einzeln nach Herkunft, Schusszahl und Preis von Platz 13 bis Platz 1.",
+ "payoff": "Am Ende zeigt sich, dass kaum eine angebliche Neuheit wirklich neu ist.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Neu auf dem Karton. Aber auch neu am Himmel?",
+   "reveal": "Plasma Pulse zeigt auf dem Karton 80m statt Sekunden.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [
+    "L1: Was steckt hinter den neuen Namen?"
+   ],
+   "closes": [],
+   "bridge": "Bleibt dran, meine Freunde, wir gehen die Etiketten durch."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Welche Klassiker sind zurück und welche fehlen?",
+   "reveal": "Die ALDI-Süd-Vitrine Mitte November zeigt bekannte Sortimente bei offenen Preisen.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [
+    "L2: Welche Klassiker fliegen raus?"
+   ],
+   "closes": [],
+   "bridge": "Schauen wir uns die fünf großen Kandidaten im Detail an."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Was liefert die Plasma Pulse Batterie?",
+   "reveal": "100 Schuss im Kaliber 15 mm mit Blitzstern und Crackling.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Kommen wir zur nächsten Batterie im Prospekt."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Wonderland"
+   ],
+   "question": "Ist Wonderland komplett neu?",
+   "reveal": "89 Schuss als Feuertopf-Glitter-Batterie mit 392 Gramm Effektmasse.",
+   "emotion": "überraschung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Weiter geht es mit dem nächsten dicken Karton."
+  },
+  {
+   "scene_id": "S05",
+   "function": "product",
+   "covers": [
+    "Power Circus"
+   ],
+   "question": "Ist Power Circus nur ein Klon?",
+   "reveal": "80 Schuss Gold-Glitter mit 488 Gramm, sieht aus wie Weco Starboy.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Schauen wir auf den nächsten Fächer."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Golden Phoenix"
+   ],
+   "question": "Woher kennen wir Golden Phoenix wirklich?",
+   "reveal": "Kein neues Produkt, sondern Weco-Neuheit von 2019 als Goldfinger.",
+   "emotion": "ernst",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Zum Schluss noch der Blick auf das Fontänen-Kombinat."
+  },
+  {
+   "scene_id": "S07",
+   "function": "product",
+   "covers": [
+    "Colour Beast"
+   ],
+   "question": "Was verbirgt sich hinter Colour Beast?",
+   "reveal": "Sehr wahrscheinlich die Weco Prisma von 2015 nach Maßen und Text.",
+   "emotion": "skepsis",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Zeit für das Fazit, meine Freunde."
+  },
+  {
+   "scene_id": "S08",
+   "function": "callback",
+   "covers": [
+    "Plasma Pulse",
+    "Golden Phoenix"
+   ],
+   "question": "Was ist am Ende belegt und was bleibt offen?",
+   "reveal": "Die Etiketten täuschen oft, echte Neuheiten sind extrem selten.",
+   "emotion": "erleichterung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1",
+    "L2"
+   ],
+   "bridge": "Abonnieren, liken und Schwarzpulver inhalieren!"
+  },
+  {
+   "scene_id": "S09",
+   "function": "cta",
+   "covers": [],
+   "question": "Wie lautet die Catchphrase zum Schluss?",
+   "reveal": "Abonnieren, liken und Schwarzpulver inhalieren.",
+   "emotion": "stolz",
+   "intensity": 5,
+   "opens": [],
+   "closes": [],
+   "bridge": "Bis zum nächsten Mal."
+  },
+  {
+   "scene_id": "S10",
+   "function": "outro",
+   "covers": [],
+   "question": "Was kommt in den Endscreen?",
+   "reveal": "Der Endscreen startet jetzt.",
+   "emotion": "erleichterung",
+   "intensity": 1,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}

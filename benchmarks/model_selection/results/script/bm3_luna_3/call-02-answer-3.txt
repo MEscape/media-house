@@ -1,0 +1,156 @@
+{
+ "promise": "Die fünf neuen ALDI-Süd-Pyroteile aus der November-Vitrine im Herkunfts-Check: Wir trennen echte Innovationen von alten Bekannten.",
+ "stakes": "Wer unbesehen kauft, zahlt am Ende für alte Umlabelungen statt echter Neuheiten.",
+ "central_question": "Welche der fünf vermeintlichen ALDI-Neuheiten sind wirklich neu und welche nur alte Bekannte im neuen Gewand?",
+ "mechanic": "Jeder Artikel durchläuft eine Prüfleiter mit festem Status: bestätigt neu, ähnelt einem älteren Produkt oder Herkunft noch offen.",
+ "payoff": "Am Ende schließt sich die Frage zum mysteriösen '80m'-Aufdruck von Plasma Pulse.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Steht die Angabe auf dem Karton von Plasma Pulse wirklich für eine Länge?",
+   "reveal": "Auf dem Karton von Plasma Pulse steht 80m statt Sekunden, und die Optik erinnert stark an Pyromould.",
+   "emotion": "neugier",
+   "intensity": 5,
+   "opens": [
+    "L1: Was verbirgt sich hinter dem mysteriösen 80m-Aufdruck bei Plasma Pulse?"
+   ],
+   "closes": [],
+   "bridge": "Was es mit dieser Angabe auf sich hat, klären wir jetzt bei unserem Gang durch die ALDI-Vitrine."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Welche Klassiker und Lücken bringt die November-Vitrine mit sich?",
+   "reveal": "Bekannte Artikel wie Poison, Hyperion oder Camelot sind wieder da, während genaue Daten bei einigen Posten noch offen bleiben.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [
+    "L2: Welche Klassiker fliegen aus dem Sortiment und welche kehren zurück?"
+   ],
+   "closes": [],
+   "bridge": "Schauen wir uns nun die fünf großen Kandidaten im Detail an."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Was leistet die Plasma Pulse Blitzstern-Batterie im Teststatus?",
+    "reveal": "Plasma Pulse bietet 100 Schuss im Kaliber 15 mm mit Crackling bei einer Dauer von ca. 80 Sekunden und einer Wuchthöhe von ca. 25 m.",
+   "emotion": "spannung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Von dieser ungetesteten Neuheit springen wir direkt zum nächsten Kandidaten."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Wonderland"
+   ],
+   "question": "Ist Wonderland eine komplett neue Feuertopf-Glitter-Batterie?",
+   "reveal": "Wonderland kommt mit 89 Schuss, 20 mm Kaliber, 392 g Effektmasse und einer Steighöhe von ca. 40 m als komplette Neuheit in die Vitrine.",
+   "emotion": "überraschung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Ob der nächste Artikel ähnlich innovativ ist, zeigt der direkte Blick auf die Daten."
+  },
+  {
+   "scene_id": "S05",
+   "function": "product",
+   "covers": [
+    "Power Circus"
+   ],
+   "question": "Handelt es sich bei Power Circus um eine echte Neuheit oder eine Umlabelung?",
+   "reveal": "Power Circus bietet 80 Schuss im Kaliber 20 mm mit 488 g Effektmasse; die Ähnlichkeit zum Weco Starboy ist auffällig, aber nicht offiziell bestätigt.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Kommen wir nun zu dem Artikel, bei dem die Herkunft besonders lange offen blieb."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Golden Phoenix"
+   ],
+   "question": "Woher stammt die Fächer-Batterie Golden Phoenix wirklich?",
+   "reveal": "Golden Phoenix ist kein neues Produkt, sondern eine Weco-Neuheit von 2019, die auch als Goldfinger verkauft wurde, mit 21 Schuss im Kaliber 30 mm.",
+   "emotion": "ernst",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Zum Abschluss unserer fünf Top-Artikel werfen wir noch einen Blick auf den Fontänen-Kandidaten."
+  },
+  {
+   "scene_id": "S07",
+   "function": "product",
+   "covers": [
+    "Colour Beast"
+   ],
+   "question": "Welcher alte Bekannte steckt hinter der Colour Beast Fontänen-Kombination?",
+   "reveal": "Colour Beast ist sehr wahrscheinlich die Weco Prisma von 2015, da Text und Maße exakt übereinstimmen.",
+   "emotion": "erleichterung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Damit schließt sich unser Check der fünf Vitrinen-Neuheiten."
+  },
+  {
+   "scene_id": "S08",
+   "function": "callback",
+   "covers": [],
+   "question": "Wie löst sich das Rätsel um die Aufdrucke am Ende auf?",
+   "reveal": "Der Aufdruck von Plasma Pulse war schlicht eine Verpackungsangabe und kein bestätigter Funktionstest.",
+   "emotion": "stolz",
+   "intensity": 4,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": "Das war der Herkunfts-Check für eure Planung."
+  },
+  {
+   "scene_id": "S09",
+   "function": "cta",
+   "covers": [],
+   "question": "Wie lautet die finale Handlungsaufforderung für alle Pyros?",
+   "reveal": "Jetzt abonnieren, liken und Schwarzpulver inhalieren für kommende Updates.",
+   "emotion": "triumph",
+   "intensity": 5,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  },
+  {
+   "scene_id": "S10",
+   "function": "outro",
+   "covers": [],
+   "question": "Welche Einblendungen markieren das Videoende?",
+   "reveal": "Der Endscreen wird ohne weitere Übergänge eingeblendet.",
+   "emotion": "erleichterung",
+   "intensity": 1,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}

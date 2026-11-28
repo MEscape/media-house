@@ -1,0 +1,21 @@
+{
+ "scene_id": "S02",
+ "title": "Regeln und bekannte Artikel",
+ "intent": "Erklärt die Regeln des Vitrinen-Checks und sortiert die bekannten Artikel aus",
+ "function": "Regeln",
+ "graphics": "Zähl-Stempel und Artikelliste",
+ "spoken": [
+  "Schafft ein Artikel den Stempel 'Echte Neuheit'?",
+  "[skepsis, Augenbraue hoch] Bekanntes überspringen wir gnadenlos.",
+  "Poison {{fact:effekt_poison}}, Hyperion {{fact:effekt_hyperion}}.",
+  "Heavy Metal Reloaded {{fact:effekt_heavy-metal-reloaded}}.",
+  "Hornito {{fact:effekt_hornito}}.",
+  "Schweizer Vulkane {{fact:effekt_schweizer-vulkane}}.",
+  "Camelot {{fact:effekt_camelot}}.",
+  "Night Hawk {{fact:effekt_night-hawk}}.",
+  "Ivanhoe {{fact:effekt_ivanhoe}}.",
+  "[MEME: skepsis | Liste alter Bekannter im Prospekt]",
+  "Keine neuen Daten.",
+  "Prüfen wir die erste Batterie mit dem bizarren Längen-Druckfehler."
+ ]
+}

@@ -1,0 +1,26 @@
+```json
+{
+  "scene_id": "S08",
+  "title": "Plasma Pulse: Höhe oder Sekunden",
+  "intent": "Klärt, ob die 80 auf dem Karton Meter oder Sekunden meint, und zeigt die belegten Werte von Plasma Pulse.",
+  "function": "Zahlen gegen Karton prüfen, offene Frage auflösen, Übergang zum Fazit",
+  "graphics": "Einblendung Karton-Ausschnitt mit '80m' und daneben die Werte: {{fact:shots_plasma-pulse}} Schuss, Kaliber {{fact:kaliber_plasma-pulse}}, Brenndauer {{fact:duration_plasma-pulse}}, Höhe {{fact:height_plasma-pulse}}. Ein Overlay-Hinweis: 'Neu laut Forum, Funktionstest offen'.",
+  "spoken": [
+    "Achtzig Meter Höhe steht auf dem Karton von Plasma Pulse.",
+    "Ein Druckfehler wäre die harmlose Erklärung.",
+    "Ich lege die Zahl gegen die Fakten. Hier ist, was stimmt.",
+    "[ruhiger, sachlicher Ton]",
+    "{{fact:shots_plasma-pulse}} Schuss. Kaliber {{fact:kaliber_plasma-pulse}}.",
+    "Die Brenndauer liegt bei {{fact:duration_plasma-pulse}}, also rund achtzig Sekunden.",
+    "Die Höhe liegt bei {{fact:height_plasma-pulse}}. Das sind rund 8,5 Stockwerke.",
+    "Hoch, ja. Aber nicht achtzig Meter.",
+    "[2 s Pause]",
+    "Die Frage aus dem Einstieg: achtzig Meter oder achtzig Sekunden?",
+    "Vermutlich meint der Druck die Sekunden.",
+    "Die Optik erinnert an Pyromould. Das ist mein Eindruck.",
+    "Neu laut Forum. Ob die Rakete hält, was der Karton verspricht, ist offen.",
+    "Fazit, meine Freunde: Was bleibt hängen, was fehlt noch?",
+    "Der Karton lügt nicht. Er vertippt sich nur."
+  ]
+}
+```

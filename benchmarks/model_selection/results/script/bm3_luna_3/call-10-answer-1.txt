@@ -1,0 +1,18 @@
+{
+  "scene_id": "S06",
+  "title": "Rückkehr und Veränderung",
+  "intent": "Bekannte Sortimentseinträge einordnen, ohne ihre Herkunft zu behaupten.",
+  "function": "Zwischenstand zu Poison, Hyperion, Heavy Metal Reloaded und Hornito; die Frage nach Rückkehr und Veränderung öffnen.",
+  "graphics": "Prüfleiter: Herkunft noch offen. Preise und Verfügbarkeit nur als Prospekt- beziehungsweise Forumsangaben kennzeichnen.",
+  "spoken": [
+    "Poison ist wieder im Sortiment: Im Vorjahr hatte die Batterie {{fact:effekt_poison}}.",
+    "Der genannte Preis stammt ebenfalls aus dem Vorjahr, nicht aus der Vitrine: {{fact:assessment_poison}}.",
+    "Bei Hyperion nennt ein Forum-Nutzer einen klaren Grund fürs Wiederkaufen: {{fact:effekt_hyperion}}; er würde sie wieder kaufen.",
+    "Das ist eine Einschätzung, kein Herkunftsbeleg.",
+    "Heavy Metal Reloaded steht bei Süd in der Vitrine: {{fact:effekt_heavy-metal-reloaded}}.",
+    "Laut Forum ist sie bei Nord gestrichen; ein Preis bleibt offen.",
+    "Hornito ist eine Fontänen-Batterie, die Nutzer schwächer als die frühere Pegasus finden: {{fact:assessment_hornito}}.",
+    "Was zeigen Raketen- und Vulkaneinträge über Rückkehr und Veränderung?",
+    "Für die Herkunft dieser vier Artikel fehlen weitere Belege."
+  ]
+}

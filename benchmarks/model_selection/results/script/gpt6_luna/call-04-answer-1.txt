@@ -1,0 +1,24 @@
+{
+  "scene_id": "S02",
+  "title": "Herkunft der Vitrine",
+  "intent": "Die November-Vitrine als jährliche Ausstellung statt als Leak einordnen und fehlende Preise benennen.",
+  "function": "Erklärt, was die Vitrine belegt und was noch offen ist.",
+  "graphics": "ALDI-Süd-Vitrine im November; Herkunftsstempel: belegt, ähnlich, offen; Preise fehlen",
+  "spoken": [
+    "Die ALDI-Süd-Vitrine im November ist kein Leak, sondern eine jährliche Ausstellung.",
+    "Das klingt nach Neuheiten, beweist aber noch keine Premiere.",
+    "Genau da wird’s knifflig.",
+    "Was geht ab Pyros, meine Freunde.",
+    "Für jeden Artikel gibt’s einen Herkunftsstempel: belegt, ähnlich oder offen.",
+    "Belegt heißt: Dafür haben wir einen konkreten Herkunftshinweis.",
+    "Ähnlich heißt: Ein älteres Produkt passt, aber die Umlabelung ist unbestätigt.",
+    "Offen heißt: Die Herkunft lässt sich damit noch nicht festnageln.",
+    "Und Preise? In dieser Vitrine fehlen sie komplett.",
+    "Also bitte nicht aus der Ausstellung einen Kaufpreis herauslesen.",
+    "Plasma Pulse, Wonderland und Power Circus stehen darin.",
+    "Dazu kommen Golden Phoenix und Colour Beast.",
+    "Die fünf Namen sind Kandidaten, keine fünf bewiesenen Premieren.",
+    "Meine Freunde, genau diese Stempel trennen Hinweis von Beweis.",
+    "Jetzt prüfen wir die fünf Kandidaten der Vitrine im Detail."
+  ]
+}

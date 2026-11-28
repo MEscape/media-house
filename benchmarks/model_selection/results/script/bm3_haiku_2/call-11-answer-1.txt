@@ -1,0 +1,23 @@
+```json
+{
+ "scene_id": "S07",
+ "title": "Wonderland: Komplett neu oder doch bekannt?",
+ "intent": "Klären, ob Wonderland eine echte Neuheit ist, und zeigen, was die Angaben belegen.",
+ "function": "Produkt-Urteil: Wonderland als erster Kandidat für echte Neuheit, mit Belegen und offener Behauptung.",
+ "graphics": "Einblendung Platz zwei: Wonderland. Datenkarte mit 89 Schuss, 20 mm, 392 g, 40 s, 40 m. Gekennzeichnet als Quelle: Wonderland-Karton. Die Zeile 'Komplett neu laut Forum' steht separat als Behauptung, nicht als Beleg.",
+ "spoken": [
+  "Wonderland klingt nach Märchen. Das Forum sagt: komplett neu.",
+  "Ich glaube dem Forum erst, wenn der Karton es zeigt.",
+  "Der Karton sagt: {{fact:shots_wonderland}} Schuss, Kaliber {{fact:kaliber_wonderland}}.",
+  "Dazu {{fact:effektmasse_wonderland}} Effektmasse. Pro Schuss sind das {{fact:mass_per_shot_wonderland}}.",
+  "Brenndauer: {{fact:duration_wonderland}}. Höhe: {{fact:height_wonderland}}.",
+  "Das sind gut dreizehneinhalb Stockwerke. Vierzig Sekunden Glitzer, ganz oben.",
+  "Feuertopf-Glitter heißt die Wirkung. Das ist im Karton belegt.",
+  "[2 s Pause]",
+  "Komplett neu? Belegt ist das nicht. Das ist eine Forumsbehauptung.",
+  "Den Preis kenne ich noch nicht, meine Freunde. Der fehlt noch.",
+  "Erster Kandidat für echte Neuheit. Mehr sage ich noch nicht.",
+  "Und Platz eins: Plasma Pulse. Der Karton lügt?"
+ ]
+}
+```

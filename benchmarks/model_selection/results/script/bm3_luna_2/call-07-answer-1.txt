@@ -1,0 +1,17 @@
+{
+  "scene_id": "S04",
+  "title": "Wonderland",
+  "intent": "Einordnen, was zu Wonderland belegt ist und was bis zum Funktionstest offenbleibt.",
+  "function": "Die Produktangaben nennen und den Herkunftsstand als vorläufig markieren.",
+  "graphics": "Wonderland: Feuertopf-Glitter-Batterie. Herkunftsleiter: null bestätigt neu, null ähnlich, eins offen.",
+  "spoken": [
+    "Wonderland bündelt {{fact:shots_wonderland}} in einer Feuertopf-Glitter-Batterie.",
+    "Angegeben sind {{fact:kaliber_wonderland}}, {{fact:effektmasse_wonderland}} und etwa {{fact:duration_wonderland}} Brenndauer.",
+    "Dazu kommen rund {{fact:height_wonderland}} Steighöhe.",
+    "Das Forum nennt Wonderland komplett neu.",
+    "Aber ein Funktionstest fehlt noch.",
+    "Darum bleibt die Herkunftsleiter vorläufig bei null bestätigt neu, null ähnlich und eins offen.",
+    "Ist Wonderland also sicher eine echte Neuheit? Noch nicht.",
+    "Beim nächsten Artikel sprechen die ähnlichen Daten für einen Vergleich, nicht für ein Urteil."
+  ]
+}

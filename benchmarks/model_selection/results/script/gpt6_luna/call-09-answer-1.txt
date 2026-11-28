@@ -1,0 +1,15 @@
+{
+  "scene_id": "S07",
+  "title": "Colour Beast",
+  "intent": "Die Ähnlichkeit zu einem früheren Modell einordnen.",
+  "function": "Die Frage nach dem alten Modell beantworten und zur Rückkehrer-Szene überleiten.",
+  "graphics": "Herkunfts-Stempel: ähnlich",
+  "spoken": [
+    "Welchem alten Modell gleicht Colour Beast?",
+    "Sehr wahrscheinlich der Weco Prisma von 2015.",
+    "Text und Maße passen exakt.",
+    "Die Fontänen-Kombination läuft {{fact:duration_colour-beast}} und erreicht {{fact:height_colour-beast}}.",
+    "Der Stempel lautet: ähnlich.",
+    "Nach den Top-Artikeln kommen Rückkehrer und offene Fälle."
+  ]
+}

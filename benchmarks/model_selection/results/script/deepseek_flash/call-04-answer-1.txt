@@ -1,0 +1,3 @@
+{
+  "promise": "Ich prüfe die fünf ALDI-Süd-Neuheiten 2026/27 auf Name, Marke, Daten und Herkunft. Du bekommst pro Artikel einen Stempel und am Ende die Trennung: echt neu, wahrscheinlich umetikettiert, offen.",
+  "stakes": "Wenn du „neu auf dem Karton“ für „neu am

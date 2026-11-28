@@ -1,0 +1,17 @@
+{
+  "scene_id": "S08",
+  "title": "Herkunft Golden Phoenix",
+  "intent": "Die belegte ältere Herkunft von Golden Phoenix benennen und offene Punkte klar lassen.",
+  "function": "Die Herkunftsfrage auflösen und zur abschließenden Prüfung des Plasma-Pulse-Kartons überleiten.",
+  "graphics": "Herkunftsleiter: ähnlich, Herkunft offen. NEM: offen.",
+  "spoken": [
+    "Welche ältere Herkunft ist für Golden Phoenix genannt?",
+    "Golden Phoenix ist eine XXL-Gold-Glitter-Fächer-Batterie.",
+    "Angegeben sind {{fact:shots_golden-phoenix}}, {{fact:kaliber_golden-phoenix}}, rund {{fact:duration_golden-phoenix}} und rund {{fact:height_golden-phoenix}}.",
+    "Die NEM bleibt offen.",
+    "Golden Phoenix ist {{fact:assessment_golden-phoenix}}.",
+    "Doch die Richtung einer möglichen Umlabelung ist nicht belegt.",
+    "Ähnlichkeit allein reicht nicht für einen Stempel.",
+    "Damit bleibt als Schlussprüfung der Karton, mit dem die Einordnung begann."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "scene_id": "S02",
+  "title": "Was sagt die Quelle wirklich?",
+  "intent": "Die Forumsaussagen von bestätigten Herkunftsnachweisen trennen.",
+  "function": "Den Prüfstatus der Artikel festlegen und offene Widersprüche zeigen.",
+  "graphics": "Prüfstatus: Neu laut Forum / Ähnlichkeit / Herkunft offen",
+  "spoken": [
+    "Bei Golden Phoenix widersprechen sich sogar Karton und Produktangabe.",
+    "Und Wonderland gilt im Forum als komplett neu. Ungeprüft bleibt es trotzdem.",
+    "Was ist also belegt?",
+    "Wonderland: Neu laut Forum, aber noch ohne unabhängigen Vergleich.",
+    "Power Circus sieht aus wie Weco Starboy, doch die Daten weichen ab.",
+    "Eine bestätigte Umlabelung gibt es nicht.",
+    "Golden Phoenix ist laut Quelle kein neues Produkt.",
+    "Colour Beast ist sehr wahrscheinlich Weco Prisma; Text und Maße passen.",
+    "Der Prüfstand trennt Belege von Vermutungen.",
+    "Jetzt wird der eine Artikel konkret."
+  ]
+}

@@ -1,0 +1,164 @@
+{
+ "promise": "Wir decken auf, welche fünf ALDI-Süd-Neuheiten echte Innovationen sind und welche nur umetikettierte Altartikel.",
+ "stakes": "Wer ungesprüft kauft, zahlt am Ende für alte Ware im neuen Gewand.",
+ "central_question": "Welche der fünf angeblichen ALDI-Neuheiten sind echte Premieren und welche nur recycelte Klassiker?",
+ "mechanic": "Jeder Artikel bekommt einen Herkunfts-Stempel: belegt, ähnlich oder offen.",
+ "payoff": "Am Ende zeigen wir mit den erneut eingeblendeten Stempeln, welche Fragen ohne Prospekt und Praxistest offenbleiben.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Was stimmt mit dem Aufdruck von Plasma Pulse nicht?",
+   "reveal": "Auf dem Karton von Plasma Pulse steht eine Längenangabe statt einer Zeitangabe.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [
+    "L1: Ist Plasma Pulse eine echte Neuheit?"
+   ],
+   "closes": [],
+   "bridge": "Was es mit dem Stempel auf sich hat, zeigt der Blick in die ALDI-Süd-Vitrine vom November."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Plasma Pulse",
+    "Wonderland",
+    "Power Circus",
+    "Golden Phoenix",
+    "Colour Beast"
+   ],
+   "question": "Woher stammen die Artikel der ALDI-Süd-Vitrine?",
+   "reveal": "Die Vitrine im November ist eine jährliche Ausstellung und kein Leak, Preise fehlen komplett.",
+   "emotion": "ernst",
+   "intensity": 3,
+   "opens": [
+    "L2: Welche Artikel tragen den Stempel 'offen'?"
+   ],
+   "closes": [],
+   "bridge": "Jetzt prüfen wir die fünf Kandidaten der Vitrine im Detail."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Was hat es mit dem Kartonwiderspruch bei Plasma Pulse auf sich?",
+   "reveal": "Plasma Pulse zeigt 100 Schuss im Kaliber 15 mm mit 80 Sekunden Laufzeit und einem Stempel auf 'offen'.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Weiter geht es mit dem nächsten Vitrinen-Kandidaten."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Wonderland"
+   ],
+   "question": "Ist Wonderland wirklich eine komplette Neuheit?",
+   "reveal": "Wonderland bietet 89 Schuss im Kaliber 20 mm mit 392 g NEM, bleibt aber vor dem Test ebenfalls auf 'offen'.",
+   "emotion": "überraschung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Schauen wir auf den nächsten Artikel aus der Ausstellung."
+  },
+  {
+   "scene_id": "S05",
+   "function": "product",
+   "covers": [
+    "Power Circus"
+   ],
+   "question": "Sieht Power Circus nur aus wie Weco Starboy?",
+   "reveal": "Power Circus bringt 80 Schuss im Kaliber 20 mm mit 488 g NEM, aber die Daten weichen ab.",
+   "emotion": "spannung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt wird es spannend bei der vermeintlichen Fächer-Batterie."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Golden Phoenix"
+   ],
+   "question": "Ist Golden Phoenix nur ein alter Bekannter?",
+   "reveal": "Golden Phoenix gleicht der Weco-Neuheit von 2019 und Goldfinger, während die Richtung der Umlabelung offen bleibt.",
+   "emotion": "skepsis",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Ein weiterer Klassiker wartet in der Vitrine."
+  },
+  {
+   "scene_id": "S07",
+   "function": "product",
+   "covers": [
+    "Colour Beast"
+   ],
+   "question": "Welchem alten Modell gleicht Colour Beast?",
+   "reveal": "Colour Beast ist sehr wahrscheinlich die Weco Prisma von 2015, da Text und Maße exakt passen.",
+   "emotion": "erleichterung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": "Nach den Top-Artikeln werfen wir einen Blick auf die Rückkehrer und offenen Fälle."
+  },
+  {
+   "scene_id": "S08",
+   "function": "comparison",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Welche bekannten Artikel kehren zurück oder fallen weg?",
+   "reveal": "Poison und Hyperion sind wieder da, Heavy Metal Reloaded fliegt bei Nord raus, und die Raketensets Camelot, Night Hawk und Ivanhoe gelten laut Forum als schwächer.",
+   "emotion": "ernst",
+   "intensity": 4,
+   "opens": [],
+   "closes": [
+    "L2"
+   ],
+   "bridge": "Zeit für das Fazit zu den Vitrinen-Stempeln."
+  },
+  {
+   "scene_id": "S09",
+   "function": "callback",
+   "covers": [],
+   "question": "Welche Fragen bleiben ohne Prospekt und Praxistest offen?",
+   "reveal": "Die Stempel von Plasma Pulse und Golden Phoenix zeigen, dass ohne echte Verkaufsware keine endgültige Einordnung möglich ist.",
+   "emotion": "stolz",
+   "intensity": 5,
+   "opens": [],
+   "closes": [],
+   "bridge": "Vergesst nicht, meine Freunde: abonnieren, liken und Schwarzpulver inhalieren!"
+  },
+  {
+   "scene_id": "S10",
+   "function": "outro",
+   "covers": [],
+   "question": "Was passiert als Nächstes im Kanal?",
+   "reveal": "Der Endscreen startet.",
+   "emotion": "erleichterung",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}

@@ -1,0 +1,156 @@
+{
+ "promise": "Du erfährst, welche der fünf ALDI-Süd-Neuheiten wirklich neu sind und wo du nur altes Feuerwerk im neuen Karton kaufst.",
+ "stakes": "Wer ohne diesen Check einkauft, verpasst echte Innovationen und gibt Geld für umetikettierte Ladenhüter aus dem Jahr 2015 aus.",
+ "central_question": "Wie viele der fünf beworbenen ALDI-Neuheiten sind tatsächlich echte Produkt-Innovationen für Silvester 2026?",
+ "mechanic": "Die Pyro-Ampel bewertet jeden der fünf Artikel (Grün: Neu, Gelb: Ähnlich, Rot: Umbenannt) während der Zähler von eins bis fünf läuft.",
+ "payoff": "Nur zwei der fünf Artikel halten dem Herkunfts-Check stand, während der Rest aus alten Weco-Beständen neu verpackt wurde.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Plasma Pulse",
+    "Wonderland",
+    "Power Circus",
+    "Golden Phoenix",
+    "Colour Beast"
+   ],
+   "question": "Sind die ALDI-Neuheiten wirklich neu?",
+   "reveal": "Fünf Artikel glänzen in der Vitrine, doch viele sind alte Bekannte.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [
+    "L1: Wie viele der fünf Artikel sind wirklich neu?"
+   ],
+   "closes": [],
+   "bridge": "Zuerst müssen wir die Regeln für diesen Check klären."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Verkaufstermine",
+    "Altersregeln"
+   ],
+   "question": "Wann und wie wird geprüft?",
+   "reveal": "Die Vitrine vom zehnten November zeigt alles ohne Preise.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [
+    "L2: Was verrät uns die Pyro-Ampel bei den Details?"
+   ],
+   "closes": [],
+   "bridge": "Starten wir den Zähler mit dem seltsamsten Karton der Vitrine."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Was stimmt mit der Plasma Pulse nicht?",
+   "reveal": "Der Karton druckt achtzig Meter statt Sekunden Brenndauer.",
+   "emotion": "überraschung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Die Ampel steht auf Grün, aber was ist mit dem Rest?"
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Wonderland"
+   ],
+   "question": "Ist Wonderland der wahre Star?",
+   "reveal": "Wonderland ist laut Forum komplett neu mit achtzig Schuss.",
+   "emotion": "stolz",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Bei Nummer drei wird es schon deutlich kniffliger."
+  },
+  {
+   "scene_id": "S05",
+   "function": "comparison",
+   "covers": [
+    "Power Circus"
+   ],
+   "question": "Ist Power Circus nur eine Kopie?",
+   "reveal": "Sie ähnelt der Weco Starboy, aber die Daten weichen ab.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt wird die Ampel aber knallrot."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Golden Phoenix"
+   ],
+   "question": "Wie alt ist der goldene Phönix wirklich?",
+   "reveal": "Das ist die Goldfinger von zweitausendneunzehn im neuen Gewand.",
+   "emotion": "enttäuscht",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Es geht noch weiter zurück in die Vergangenheit."
+  },
+  {
+   "scene_id": "S07",
+   "function": "product",
+   "covers": [
+    "Colour Beast"
+   ],
+   "question": "Was versteckt sich hinter dem Colour Beast?",
+   "reveal": "Sehr wahrscheinlich ist das die Weco Prisma von zweitausendfünfzehn.",
+   "emotion": "überraschung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [],
+   "bridge": "Was ist mit den Klassikern, die wir jedes Jahr sehen?"
+  },
+  {
+   "scene_id": "S08",
+   "function": "product",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Welche Bekannten kehren zurück?",
+   "reveal": "Poison, Hyperion und die Schweizer Vulkane sind wieder dabei.",
+   "emotion": "erleichterung",
+   "intensity": 2,
+   "opens": [],
+   "closes": [
+    "L2"
+   ],
+   "bridge": "Zeit für das finale Urteil meiner Freunde."
+  },
+  {
+   "scene_id": "S09",
+   "function": "cta",
+   "covers": [
+    "Abonnieren",
+    "Liken"
+   ],
+   "question": "Wie viele echte Neuheiten zählt ihr?",
+   "reveal": "Zwei von fünf sind neu, der Rest ist Retro-Marketing.",
+   "emotion": "stolz",
+   "intensity": 3,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": ""
+  }
+ ]
+}

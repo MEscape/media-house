@@ -1,0 +1,21 @@
+{
+ "scene_id": "S06",
+ "title": "Die Klassiker im Schnelldurchlauf",
+ "intent": "Acht bekannte Artikel in einem Schnelldurchlauf einordnen: nur Forum-Stimmen, keine geprüften Daten. Danach zurück zum Stempel von Power Circus.",
+ "function": "Schnelldurchlauf der Klassiker ohne Stempel, mit klarem Hinweis, dass dafür Daten fehlen.",
+ "graphics": "Zwei Zeilen als Textkarten: Vitrine (Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane) und Raketensets (Camelot, Night Hawk, Ivanhoe). Einblendung 'Nur Forum-Stimmen, ungeprüft'. Vorjahrespreis Camelot {{fact:historical_price_camelot}} klar als Vorjahr beschriftet. Höchstens drei Overlays.",
+ "spoken": [
+  "[schneller]",
+  "Für die Klassiker fehlen mir Daten. Das sind nur Forum-Stimmen, meine Freunde.",
+  "In der Vitrine stehen Poison, Hyperion, Heavy Metal Reloaded, Hornito und die Schweizer Vulkane.",
+  "Poison ist wieder da, tiefe Zerlegung, rot-grünes Bukett.",
+  "Hyperion kaufen Forum-Nutzer wieder. Heavy Metal Reloaded schreckt mit dem Preis ab.",
+  "Hornito gilt als schwächer als die frühere Pegasus. Die Schweizer Vulkane holt man, wenn Lidl leer ist.",
+  "Das ist Zweite-Reihe-Charme.",
+  "[MEME: skepsis | Vulkane als Lidl-Ersatz]",
+  "Und die Raketensets? Camelot sind jetzt zehn normale Raketen. Früher war es das Goliath-Set, mit Doppel- und Dreischlagraketen.",
+  "Night Hawk hieß mal Lancelot. Ivanhoe war das Tanga-Set. Beide sind laut Forum schwächer geworden.",
+  "Neuer Name, weniger Rakete.",
+  "Und jetzt zurück zum Stempel von Power Circus."
+ ]
+}

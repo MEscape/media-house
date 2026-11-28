@@ -1,0 +1,18 @@
+{
+  "scene_id": "S03",
+  "title": "Der Kartonwiderspruch",
+  "intent": "Den widersprüchlichen Aufdruck bei Plasma Pulse zeigen und den Herkunfts-Stempel auf offen setzen.",
+  "function": "Erklärt, dass der Karton Meter statt Sekunden nennt, während die Laufzeit in Sekunden angegeben ist.",
+  "graphics": "Plasma Pulse; Kartonaufdruck laut Einordnung: „80m“ statt Sekunden; Laufzeit: {{fact:duration_plasma-pulse}}; Herkunfts-Stempel: offen.",
+  "spoken": [
+    "Auf dem Plasma Pulse steht „80m“ – doch die Laufzeit zählt Sekunden.",
+    "Was soll diese Angabe bedeuten?",
+    "Der Karton druckt „80m“ statt Sekunden.",
+    "Für die Laufzeit sind {{fact:duration_plasma-pulse}} angegeben.",
+    "Plasma Pulse hat {{fact:shots_plasma-pulse}} im Kaliber {{fact:kaliber_plasma-pulse}}.",
+    "Die Batterie ist als {{fact:effekt_plasma-pulse}} beschrieben.",
+    "Als Neuheit gilt sie laut Forum; belegt ist das hier nicht.",
+    "Der Herkunfts-Stempel bleibt deshalb offen.",
+    "Weiter geht es mit dem nächsten Vitrinen-Kandidaten."
+  ]
+}

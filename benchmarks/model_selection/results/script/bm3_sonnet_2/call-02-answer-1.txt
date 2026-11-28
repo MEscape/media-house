@@ -1,0 +1,141 @@
+{
+ "promise": "Meine Freunde, ihr seht Artikel für Artikel, welche der fünf ALDI-Süd-Neuheiten aus der Vitrine vom 10.11.2026 vermutlich neu sind und welche vermutlich nur umetikettiert wurden. Pro Artikel gibt es ein Beweisblatt und einen Stempel. Dazu gibt es einen Schnelldurchlauf der acht Klassiker, den Termin, 18+ und Sicherheit.",
+ "stakes": "Wer vorzeitig geht, verpasst den Stempelstand und das Urteil zu Plasma Pulse und Wonderland, die einzigen beiden Kandidaten für echte Neuheiten. Er verpasst auch die Antwort, was der Karton mit „40m Brenndauer“ bei Golden Phoenix meint. Preise gibt es noch keine, also bleibt offen, was man am 29.12. kaufen sollte.",
+ "central_question": "Welche der fünf ALDI-Süd-Neuheiten ist wirklich neu, und welche ist vermutlich nur umetikettiert?",
+ "mechanic": "Stempel-Zähler: Jede Neuheit bekommt ein Beweisblatt. Links stehen die Etikettendaten, rechts das vermutete Original. Danach folgt ein Stempel: „neu“, „ähnlich“ oder „wahrscheinlich alt“. Der Zwischenstand steht immer eingeblendet. Die Beweise werden schwächer bis offen: erst „sehr wahrscheinlich“, dann „ähnlich, aber andere Daten“, zuletzt „offen bis zum Test“.",
+ "payoff": "Alle fünf Stempel stehen nebeneinander. Die Frage zum Karton mit „40m Brenndauer“ ist beantwortet: Zeit oder Länge. Das Urteil zu Plasma Pulse und Wonderland steht nach dem Funktionstest. Dazu kommen Termin 29.–31.12.2026, 18+ und Sicherheit.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": ["Golden Phoenix"],
+   "question": "Was steht da auf dem Karton, und stimmt das?",
+   "reveal": "ALDI zeigt fünf Neuheiten, und bei Golden Phoenix steht auf dem Karton „40m Brenndauer“. Ohne Begrüßung gleich der Widerspruch: Brenndauer in Metern? Am Ende klärt sich, was gemeint ist.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": ["L1: Meint „40m Brenndauer“ auf dem Karton eine Zeit oder eine Länge?"],
+   "closes": [],
+   "bridge": "Ob das nur ein Druckfehler ist oder ein Hinweis auf mehr, prüfe ich mit einem Stempel."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": ["Poison", "Hyperion", "Heavy Metal Reloaded", "Hornito", "Schweizer Vulkane", "Camelot", "Night Hawk", "Ivanhoe", "Plasma Pulse", "Wonderland"],
+   "question": "Was ist das für eine Vitrine, und wie prüfe ich?",
+   "reveal": "Begrüßung „Was geht ab Pyros“, Mitglieder-Hinweis. Quelle und Datum: ALDI-Süd-Vitrine vom 10.11.2026, ein jährlicher Termin und kein Leak. Preise gibt es noch keine, Nord fehlt noch. Regeln des Stempels erklären. Einmal sagen: Für die acht Klassiker fehlen noch Daten. Früh sagen: Plasma Pulse und Wonderland sind die zwei Kandidaten für echte Neuheiten, das Urteil kommt erst nach dem Funktionstest.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": ["L2: Sind Plasma Pulse und Wonderland wirklich neu? Urteil erst nach dem Funktionstest."],
+   "closes": [],
+   "bridge": "Zuerst der Fall mit den stärksten Beweisen: Colour Beast."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": ["Colour Beast"],
+   "question": "Ist Colour Beast die Weco Prisma von 2015?",
+   "reveal": "Fontänen-Kombination, ca. 80 s, ca. 4 m (so groß wie ein Lkw). Text und Maße passen. Stempel: sehr wahrscheinlich die Weco Prisma von 2015, also „wahrscheinlich alt“. Zwischenstand: eins wahrscheinlich alt, null sicher neu. Anzahl der Schüsse, Kaliber und Preis sind offen.",
+   "emotion": "überraschung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Der nächste Karton ist der aus dem Einstieg: Golden Phoenix."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": ["Golden Phoenix"],
+   "question": "Ist Golden Phoenix ein neues Produkt, und was heißt „40m Brenndauer“?",
+   "reveal": "XXL-Gold-Glitter-Fächer-Batterie, 21 Schuss, 30 mm (so groß wie eine 2-Euro-Münze), ca. 40 s, ca. 70 m. Kein neues Produkt: Weco-Neuheit von 2019, auch als Goldfinger verkauft. Die Richtung der Umlabelung bleibt offen, solange es keinen Beleg gibt. Der Karton druckt „40m Brenndauer“, die Angabe passt zu ca. 40 s. Die Auflösung folgt am Ende.",
+   "emotion": "humor",
+   "intensity": 3,
+   "opens": ["L3: Wer hat wen umetikettiert, Golden Phoenix oder Goldfinger?"],
+   "closes": [],
+   "bridge": "Jetzt einer, der dem Original ähnlich sieht, aber die Daten passen nicht."
+  },
+  {
+   "scene_id": "S05",
+   "function": "comparison",
+   "covers": ["Power Circus"],
+   "question": "Ist Power Circus die Weco Starboy mit neuem Namen?",
+   "reveal": "XXL-Gold-Glitter-Batterie mit Crackling, 80 Schuss, 20 mm (so groß wie eine 10-Cent-Münze), 488 g, ca. 40 s, ca. 35 m. Starboy hat 50 s, 45 m, 464 g. Die Daten weichen ab, also keine bestätigte Umlabelung. Stempel: ähnlich. „Exklusiv für ALDI Süd“ ist unbelegt.",
+   "emotion": "spannung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Drei Stempel sind vergeben, aber die beiden spannenden Kandidaten sind noch offen."
+  },
+  {
+   "scene_id": "S06",
+   "function": "pick",
+   "covers": ["Plasma Pulse", "Wonderland"],
+   "question": "Sind Plasma Pulse und Wonderland echte Neuheiten?",
+   "reveal": "Plasma Pulse: Blitzstern-Batterie mit Crackling, 100 Schuss, 15 mm (so groß wie eine 1-Cent-Münze), ca. 80 s, ca. 25 m. Neu laut Forum, der Karton druckt „80m“ statt Sekunden, die Optik erinnert an Pyromould. Wonderland: Feuertopf-Glitter-Batterie, 89 Schuss, 20 mm, 392 g, ca. 40 s, ca. 40 m, komplett neu laut Forum. Stempel: offen bis zum Test. Beides ist ungeprüft.",
+   "emotion": "spannung",
+   "intensity": 5,
+   "opens": [],
+   "closes": ["L2"],
+   "bridge": "Bevor es zum Termin geht, der Schnelldurchlauf der Klassiker."
+  },
+  {
+   "scene_id": "S07",
+   "function": "context",
+   "covers": ["Poison", "Hyperion", "Heavy Metal Reloaded", "Hornito"],
+   "question": "Was ist von den ersten vier Klassikern zu halten?",
+   "reveal": "Schnelldurchlauf, ein bis zwei Sätze je Artikel. Poison: wieder im Sortiment, Zerleger-Batterie, Vorjahr 16 Schuss, Vorjahrespreis ca. 3,99 €. Hyperion: Forum-Nutzer würde sie wieder kaufen. Heavy Metal Reloaded: bei Süd, der Preis schreckt Nutzer ab, bei Nord laut Forum gestrichen. Hornito: Nutzer halten sie für schwächer als die frühere Pegasus.",
+   "emotion": "humor",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Bei den Raketensets fällt auf, dass die Namen wechseln."
+  },
+  {
+   "scene_id": "S08",
+   "function": "context",
+   "covers": ["Schweizer Vulkane", "Camelot", "Night Hawk", "Ivanhoe"],
+   "question": "Was ist mit den Vulkanen und Raketensets?",
+   "reveal": "Schweizer Vulkane: Nutzer holen sie, wenn Lidl ausverkauft ist, genaue Namen offen. Camelot: jetzt 10 normale Raketen, früher das Goliath-Set mit Doppel- und Dreischlagraketen. Night Hawk: früher Lancelot, davor Indianapolis, laut Forum schwächer geworden. Ivanhoe: früher das Tanga-Set, laut Forum schwächer geworden.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt die Auflösung zum Karton und die fünf Stempel nebeneinander."
+  },
+  {
+   "scene_id": "S09",
+   "function": "callback",
+   "covers": ["Colour Beast", "Golden Phoenix", "Power Circus", "Plasma Pulse", "Wonderland"],
+   "question": "Welche Stempel stehen, und was heißt „40m Brenndauer“?",
+   "reveal": "Fünf Stempel nebeneinander: Colour Beast wahrscheinlich alt, Golden Phoenix wahrscheinlich alt (Richtung offen), Power Circus ähnlich, Plasma Pulse und Wonderland offen bis zum Test. Der Karton mit „40m Brenndauer“: Zeit oder Länge, ca. 40 s Brenndauer, ca. 70 m Höhe. Es bleibt offen, wer bei Golden Phoenix und Goldfinger wen umetikettiert hat. Funktionstest nur, wenn ich die Artikel am Verkaufstag kaufe und teste, Abstand eingehalten.",
+   "emotion": "erleichterung",
+   "intensity": 4,
+   "opens": [],
+   "closes": ["L1"],
+   "bridge": "Noch die Fakten für den Verkauf, damit ihr am Tag vorbereitet seid."
+  },
+  {
+   "scene_id": "S10",
+   "function": "cta",
+   "covers": ["Plasma Pulse", "Wonderland"],
+   "question": "Wann, wer und wie sicher?",
+   "reveal": "Verkaufstermine 29.–31.12.2026, 18+, Jugendfeuerwerk F1 ab 12, Ausverkaufsrisiko am ersten Tag. Preise offen, ändern sich bis zum Prospekt, im Vorjahr gab es falsche Preisschilder. Sicherheit ernst: Böllerverbotszonen, nur im Freien, Abstand. Kommentar-Frage: Welche der fünf ist für euch neu?",
+   "emotion": "ernst",
+   "intensity": 3,
+   "opens": [],
+   "closes": ["L3"],
+   "bridge": "Zum Schluss die Catchphrase."
+  },
+  {
+   "scene_id": "S11",
+   "function": "outro",
+   "covers": [],
+   "question": "Wie endet es?",
+   "reveal": "Catchphrase „abonnieren, liken und Schwarzpulver inhalieren“, dann Endscreen.",
+   "emotion": "stolz",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}

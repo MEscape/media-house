@@ -1,0 +1,23 @@
+{
+  "scene_id": "S08",
+  "title": "Golden Phoenix",
+  "intent": "Die Verbindung zu Weco und Goldfinger belegen und die offene Umlabelungsrichtung benennen.",
+  "function": "Den Herkunftsstatus von Golden Phoenix klären und die Frage aus dem Einstieg ausdrücklich beantworten.",
+  "graphics": "Statusstempel: ähnelt einem älteren Produkt. Einblendung: Weco-Neuheit 2019; auch als Goldfinger verkauft. NEM offen.",
+  "spoken": [
+    "Was lässt sich über Golden Phoenix, Weco und Goldfinger belegen?",
+    "Golden Phoenix ist eine XXL-Gold-Glitter-Fächer-Batterie.",
+    "Sie hat {{fact:shots_golden-phoenix}} und {{fact:kaliber_golden-phoenix}}.",
+    "Die Brenndauer liegt bei etwa {{fact:duration_golden-phoenix}}.",
+    "Die angegebene Höhe beträgt ungefähr {{fact:height_golden-phoenix}}.",
+    "Die NEM bleibt offen.",
+    "Die vorliegenden Angaben führen Golden Phoenix als Weco-Neuheit von 2019.",
+    "Auch als Goldfinger wurde das Produkt verkauft.",
+    "Damit ist Golden Phoenix kein neues Produkt.",
+    "Doch die Richtung einer Umlabelung bleibt unbelegt.",
+    "Auf dem Karton steht außerdem eine Brenndauer-Angabe in Metern.",
+    "Das klingt nach einer Höhe, ist aber keine bestätigte Höhenangabe.",
+    "Die Herkunft ist also teilweise geklärt.",
+    "Ein weiterer älterer Vergleich ist stark, aber noch keine sichere Identifikation."
+  ]
+}

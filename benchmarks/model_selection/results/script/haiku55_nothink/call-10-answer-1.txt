@@ -1,0 +1,25 @@
+```json
+{
+ "scene_id": "S07",
+ "title": "Was fehlt noch",
+ "intent": "Beantwortet die Frage, was vor dem Kauf noch offen ist: Preise, Nord-Daten und Verkaufszeitraum.",
+ "function": "cta",
+ "graphics": "Liste mit drei offenen Punkten: Preise offen, ALDI Nord fehlt, Verkauf 29. bis 31.12.2026, 18+ Regel.",
+ "spoken": [
+  "Also, was fehlt noch, bevor du kaufst?",
+  "Erstens: die Preise. Die stehen noch nicht fest.",
+  "Ich nenne dir keinen Preis, den ich nicht schwarz auf weiß habe, meine Freunde.",
+  "Zweitens: ALDI Nord. Die fehlen komplett.",
+  "Wer im Norden wohnt, muss also noch warten.",
+  "Drittens: der Zeitraum. Verkauft wird am 29., 30. und 31.12.2026.",
+  "[ruhiger, sachlicher Ton]",
+  "Und die 18+ Regel gilt, wie immer.",
+  "Kein Preis, kein Nord-Prospekt, nur drei Verkaufstage.",
+  "Ich prüfe weiter, sobald die Zahlen da sind.",
+  "[Blick in die Kamera]",
+  "Bis dahin: nicht blind kaufen.",
+  "[MEME: erleichterung | Zuschauer atmet auf, weil er nichts überstürzen muss]",
+  "Ich zähle jetzt noch einmal durch, wie viele davon wirklich neu sind."
+ ]
+}
+```

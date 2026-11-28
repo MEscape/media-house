@@ -1,0 +1,14 @@
+{
+  "scene_id": "S01",
+  "title": "Einstieg",
+  "intent": "Die auffällige Verpackungsangabe einordnen und die offene Frage zum Funktionstest setzen.",
+  "function": "Hook",
+  "graphics": "Plasma Pulse: Kartonaufdruck „80m“; gelistete Dauer: {{fact:duration_plasma-pulse}}",
+  "spoken": [
+    "Auf Plasma Pulse steht „80m“ – die gelistete Dauer beträgt aber rund {{fact:duration_plasma-pulse}}.",
+    "Ist das eine Länge oder nur ein Aufdruck?",
+    "Als neu gilt Plasma Pulse im Forum.",
+    "Ein Funktionstest bestätigt die „80m“ bislang nicht.",
+    "Die Herkunft bleibt also offen."
+  ]
+}

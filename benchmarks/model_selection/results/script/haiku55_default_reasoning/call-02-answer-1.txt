@@ -1,0 +1,64 @@
+{
+ "promise": "Ich zeige euch, welche ALDI-Neuheiten echte Kracher oder nur umetikettierte Blender sind.",
+ "stakes": "Wer blind kauft, zahlt für alte Kamellen den vollen Preis.",
+ "central_question": "Welche der fünf ALDI-Süd-Neuheiten sind wirklich neu?",
+ "mechanic": "Umlabelungs-Detektiv mit dem Echt-oder-Fake-Stempel.",
+ "payoff": "Plasma Pulse ist die einzige echte Überraschung in der Vitrine.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Warum fehlen dieses Jahr so viele Raketen?",
+   "reveal": "Dieses Jahr gibt es bei ALDI deutlich weniger Raketen als sonst.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [
+    "L1: Sind die Neuheiten in der Vitrine wirklich neu?",
+    "L2: Was ist mit den Raketen-Sets passiert?"
+   ],
+   "closes": [],
+   "bridge": "Aber was ist mit den fünf Neuheiten in der Vitrine?"
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Wonderland",
+    "Power Circus"
+   ],
+   "question": "Was zeigt uns die Vitrine von Mitte November?",
+   "reveal": "Die Vitrine zeigt einige Neuheiten bei ALDI Süd.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Ich schaue für euch als Umlabelungs-Detektiv ganz genau hin."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Golden Phoenix",
+    "Colour Beast"
+   ],
+   "question": "Ist Golden Phoenix ein echtes neues Highlight?",
+   "reveal": "Golden Phoenix ist nur eine alte Weco-Neuheit unter anderem Namen.",
+   "emotion": "überraschung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Dieser Name ist neu, aber der Inhalt ist uralt."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Gibt es überhaupt einen Artikel, der wirklich neu ist?",
+   "reveal": "Plasma Pulse hat 15 Mill

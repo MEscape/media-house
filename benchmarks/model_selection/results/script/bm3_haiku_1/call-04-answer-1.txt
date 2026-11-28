@@ -1,0 +1,19 @@
+{
+ "scene_id": "S01",
+ "title": "Einstieg: Ist Plasma Pulse neu?",
+ "intent": "Die Frage öffnen, ob Plasma Pulse wirklich neu ist, und zwei auffällige Hinweise nennen, ohne sie als Beweis zu verkaufen.",
+ "function": "Einstieg: Die größte Neuigkeit der Vitrine zuerst, dann die offene Frage und die Brücke zu den Prüfregeln.",
+ "graphics": "Prüfstempel NEU (noch nicht belegt) neben dem Namen Plasma Pulse einblenden. Ausschnitt der Kartonangabe zeigen, in der die Länge in Metern statt Sekunden steht. Keine Vorschaubilder, nur Videoinhalte.",
+ "spoken": [
+  "Plasma Pulse steht groß in der neuen ALDI-Vitrine, und dort steht NEU.",
+  "Ist Plasma Pulse wirklich neu, oder steht nur neu auf dem Karton?",
+  "Ich habe den Karton genau gelesen. Und da stimmt etwas nicht.",
+  "Wo Sekunden stehen sollten, steht eine Länge in Metern.",
+  "Ein Feuerwerk mit Maßband.",
+  "[MEME: ungläubig | Karton zeigt Metermaß, Zuschauer hebt die Augenbrauen]",
+  "Dazu kommt ein Forum. Dort heißt es, die Optik erinnert an Pyromould.",
+  "[2 s Pause]",
+  "Das ist ein HINWEIS. Kein Beweis.",
+  "Wie prüft man so etwas am Verkaufstag? Dafür gibt es Regeln, und die kommen gleich."
+ ]
+}

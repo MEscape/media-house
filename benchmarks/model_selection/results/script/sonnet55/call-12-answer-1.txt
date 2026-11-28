@@ -1,0 +1,19 @@
+{
+ "scene_id": "S10",
+ "title": "Termine und Regeln",
+ "intent": "Zuschauer erfahren, wann die Neuheiten voraussichtlich zu kaufen sind, welche Altersregeln und Sicherheitsregeln gelten, und dass Preise erst nach dem Prospekt folgen. Dazu die Kommentar-Frage.",
+ "function": "Termine, Regeln und Kommentar-Frage vor der Catchphrase",
+ "graphics": "Einblendung der Termine 29.12. bis 31.12.2026 mit dem Zusatz „erwartet“. Dann Tafel mit drei Regeln: ab 18, F1 ab 12, nur im Freien mit Abstand. Zuletzt Zeile „Preise: folgen nach dem Prospekt“ und die Kommentar-Frage. Die fünf Namen laufen als kleine Liste mit: Plasma Pulse, Wonderland, Power Circus, Golden Phoenix, Colour Beast.",
+ "spoken": [
+  "Verkauf ist vom 29. bis 31.12.2026, so wird es erwartet.",
+  "Bestätigt ist das noch nicht.",
+  "[ruhiger, sachlicher Ton]",
+  "Pyrotechnik gibt es ab 18. Jugendfeuerwerk der Klasse F1 ab 12.",
+  "Gezündet wird nur im Freien, mit Abstand. Böllerverbotszonen beachtest du.",
+  "Preise für Plasma Pulse, Wonderland, Power Circus, Golden Phoenix und Colour Beast gibt es noch nicht.",
+  "Die kommen nach dem Prospekt.",
+  "[trocken]",
+  "Bis dahin kostet jede Neuheit exakt null Euro. Ich rechne eisern damit.",
+  "Meine Freunde, welche Neuheit ist für euch wirklich neu?"
+ ]
+}

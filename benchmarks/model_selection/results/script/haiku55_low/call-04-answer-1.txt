@@ -1,0 +1,26 @@
+```json
+{
+  "scene_id": "S01",
+  "title": "Einstieg: Plasma Pulse und Power Circus",
+  "intent": "Zeigt, dass von den fünf Vitrinen-Neuheiten nicht alle neu sind, und stellt die Frage nach Plasma Pulse und Power Circus.",
+  "function": "Hook: Nachricht im ersten Satz, eine Frage, zwei Verdachtsfälle, dann die Ankündigung der Prüfung.",
+  "graphics": "Karton-Ausschnitt mit der Zeile „80m“ als Einblendung; Stempel-Zähler startet bei null. Maximal ein Overlay.",
+  "spoken": [
+    "Fünf Neuheiten in der ALDI-Vitrine, und keine hat ein Preisschild.",
+    "Meine Freunde, ich hab nachgeschaut, was davon wirklich neu ist.",
+    "Plasma Pulse gilt im Forum als neu.",
+    "Aber der Karton druckt eine Länge, wo eine Zeit stehen müsste.",
+    "Die Optik erinnert an Pyromould.",
+    "Ist Plasma Pulse wirklich neu, oder ist der Karton nur ein Trick?",
+    "Angegeben sind {{fact:shots_plasma-pulse}}, Kaliber {{fact:kaliber_plasma-pulse}}.",
+    "Power Circus sieht aus wie Weco Starboy.",
+    "Die Daten passen aber nicht.",
+    "Power Circus brennt {{fact:duration_power-circus}} und steigt {{fact:height_power-circus}}.",
+    "Der Name ist schon die halbe Analyse.",
+    "[MEME: ungläubig | Zuschauer schaut zweimal auf den Karton]",
+    "Ich zähle nach, wie viele der fünf wirklich neu sind.",
+    "Bevor ich die Artikel durchgehe, zeige ich dir meine Prüfung.",
+    "Und warum die Vitrine keine Preise hat."
+  ]
+}
+```

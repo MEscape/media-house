@@ -1,0 +1,189 @@
+{
+  "promise": "Meine Freunde, ich zeig euch, wie viele der fünf ALDI-Süd-Neuheiten wirklich neu sind – mit Herkunfts-Check, Preis und Wirkungsbeweis.",
+  "stakes": "Wenn ihr nicht wisst, ob die Artikel neu sind, verpasst ihr den echten Test – und den Preis, wo ihr sie kauft.",
+  "central_question": "Wie viele der fünf ALDI-Süd-Neuheiten sind wirklich neu?",
+  "mechanic": "Seite für Seite, Herkunfts-Check mit Ampelfarbe (neu, ähnlich, umbenannt), Zähler läuft von eins bis fünf.",
+  "payoff": "Am Ende zählt man noch einmal durch, wie viele wirklich neu sind, und die Community gibt die Ampelfarbe in den Kommentaren.",
+  "beats": [
+    {
+      "scene_id": "S01",
+      "function": "hook",
+      "covers": [
+        "Plasma Pulse Blitzstern-Batterie 100 15 mm offen ca. 80 s / ca. Neu laut Forum; Karton mit Crackling 25 m druckt \"80m\" statt Sekunden. Optik erinnert an Pyromould."
+      ],
+      "question": "Was geht ab Pyros, ALDI zeigt fünf Neuheiten, und ich habe nachgeschaut, wie viele davon wirklich neu sind.",
+      "reveal": "Plasma Pulse: Karton druckt \"80m\" statt Sekunden – also nicht neu.",
+      "emotion": "neugier",
+      "intensity": 5,
+      "opens": [
+        "L1: Was geht ab Pyros"
+      ],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Weil die größte Neuheit im ersten Satz steht, bleibt ihr, um zu sehen, ob es echte Neuerungen gibt."
+    },
+    {
+      "scene_id": "S02",
+      "function": "context",
+      "covers": [
+        "Vitrine 2026/27, ALDI-Süd, 10.11. bekannt, 5 Neuheiten, Preise offen, Verkaufstermine 29.–31.12.2026, 18+ Regel"
+      ],
+      "question": "Woher weiß ich, ob die Artikel neu sind?",
+      "reveal": "Ich prüfe Herkunfts-Check: Etikett lesen, mit vermutetem Original vergleichen, Ampel setzen.",
+      "emotion": "neugier",
+      "intensity": 3,
+      "opens": [
+        "L1"
+      ],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Denn ohne Herkunfts-Check kann ich nicht sagen, ob es neue Produkte sind oder Umlabelungen."
+    },
+    {
+      "scene_id": "S03",
+      "function": "product",
+      "covers": [
+        "Plasma Pulse Blitzstern-Batterie 100 15 mm offen ca. 80 s / ca. Neu laut Forum; Karton mit Crackling 25 m druckt \"80m\" statt Sekunden. Optik erinnert an Pyromould."
+      ],
+      "question": "Ist Plasma Pulse wirklich neu?",
+      "reveal": "Nein – Forum sagt Neu, aber Karton druckt \"80m\" statt Sekunden, also nicht neu.",
+      "emotion": "überraschung",
+      "intensity": 4,
+      "opens": [
+        "L1"
+      ],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Weil Plasma Pulse als Kandidat für echte Neuheit gilt, bleibt ihr, um zu sehen, ob es andere wirklich neue Produkte gibt."
+    },
+    {
+      "scene_id": "S04",
+      "function": "product",
+      "covers": [
+        "Wonderland Feuertopf-Glitter-Batterie 89 20 mm 392 g ca. 40 s / ca. Komplett neu laut Forum."
+      ],
+      "question": "Ist Wonderland wirklich neu?",
+      "reveal": "Ja – Forum sagt Komplett neu, und es gibt keine Daten, die das widerlegen.",
+      "emotion": "triumph",
+      "intensity": 4,
+      "opens": [
+        "L1"
+      ],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Weil Wonderland als Kandidat für echte Neuheit gilt, bleibt ihr, um weiter zu prüfen, ob es noch mehr echte Neuerungen gibt."
+    },
+    {
+      "scene_id": "S05",
+      "function": "product",
+      "covers": [
+        "Power Circus XXL-Gold-Glitter-Batterie 80 20 mm 488 g ca. 40 s / ca. Sieht aus wie Weco Starboy (50 s, 45 m, 464 g), Daten weichen ab. Keine bestätigte Umlabelung."
+      ],
+      "question": "Ist Power Circus wirklich neu?",
+      "reveal": "Nein – sieht aus wie Weco Starboy, Daten weichen ab, keine bestätigte Umlabelung.",
+      "emotion": "skepsis",
+      "intensity": 3,
+      "opens": [
+        "L1"
+      ],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Weil Power Circus als Kandidat für echte Neuheit gilt, bleibt ihr, um weiter zu prüfen, ob es noch mehr echte Neuerungen gibt."
+    },
+    {
+      "scene_id": "S06",
+      "function": "product",
+      "covers": [
+        "Golden Phoenix XXL-Gold-Glitter-Fächer-Batterie 21 30 mm offen ca. 40 s / ca. Kein neues Produkt: Weco-Neuheit von 2019, auch als Goldfinger verkauft. Karton druckt \"40m Brenndauer\"."
+      ],
+      "question": "Ist Golden Phoenix wirklich neu?",
+      "reveal": "Nein – kein neues Produkt, Weco-Neuheit von 2019, auch als Goldfinger verkauft.",
+      "emotion": "serious",
+      "intensity": 4,
+      "opens": [
+        "L1"
+      ],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Weil Golden Phoenix als Kandidat für echte Neuheit gilt, bleibt ihr, um weiter zu prüfen, ob es noch mehr echte Neuerungen gibt."
+    },
+    {
+      "scene_id": "S07",
+      "function": "product",
+      "covers": [
+        "Colour Beast Fontänen-Kombination offen offen offen ca. 80 s / ca. Sehr wahrscheinlich die Weco Prisma von 2015; Text und Maße passen."
+      ],
+      "question": "Ist Colour Beast wirklich neu?",
+      "reveal": "Nein – sehr wahrscheinlich die Weco Prisma von 2015, Text und Maße passen.",
+      "emotion": "serious",
+      "intensity": 3,
+      "opens": [
+        "L1"
+      ],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Weil Colour Beast als Kandidat für echte Neuheit gilt, bleibt ihr, um weiter zu prüfen, ob es noch mehr echte Neuerungen gibt."
+    },
+    {
+      "scene_id": "S08",
+      "function": "callback",
+      "covers": [
+        "Plasma Pulse Blitzstern-Batterie 100 15 mm offen ca. 80 s / ca. Neu laut Forum; Karton mit Crackling 25 m druckt \"80m\" statt Sekunden. Optik erinnert an Pyromould."
+      ],
+      "question": "Wie viele der fünf ALDI-Süd-Neuheiten sind wirklich neu?",
+      "reveal": "Zwei – Wonderland und Plasma Pulse sind nicht neu, Golden Phoenix, Power Circus und Colour Beast sind Umlabelungen.",
+      "emotion": "triumph",
+      "intensity": 5,
+      "opens": [
+        "L1"
+      ],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Weil die Community die Ampelfarbe in den Kommentaren gibt, bleibt ihr, um die Antwort zu sehen."
+    },
+    {
+      "scene_id": "S09",
+      "function": "cta",
+      "covers": [
+        "abonnieren, liken und Schwarzpulver inhalieren"
+      ],
+      "question": "Abonnieren, liken und Schwarzpulver inhalieren",
+      "reveal": "Abonnieren, liken und Schwarzpulver inhalieren",
+      "emotion": "stolz",
+      "intensity": 5,
+      "opens": [
+        "L1"
+      ],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Weil die Antwort in den Kommentaren steht, bleibt ihr, um die Community zu hören."
+    },
+    {
+      "scene_id": "S10",
+      "function": "outro",
+      "covers": [
+        "Endscreen"
+      ],
+      "question": "Endscreen",
+      "reveal": "Endscreen",
+      "emotion": "erleichterung",
+      "intensity": 1,
+      "opens": [
+        "L1"
+      ],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Weil die Antwort in den Kommentaren steht, bleibt ihr, um die Community zu hören."
+    }
+  ]
+}

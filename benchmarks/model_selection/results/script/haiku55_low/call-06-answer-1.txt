@@ -1,0 +1,21 @@
+{
+ "scene_id": "S03",
+ "title": "Wonderland: neu oder nicht?",
+ "intent": "Klären, ob Wonderland komplett neu ist, wie das Forum behauptet, und den Stempel setzen, ohne das Urteil vorwegzunehmen.",
+ "function": "Artikel prüfen: Karton-Daten nennen, Stempel neu mit Vorbehalt setzen, Urteil bis zum Funktionstest offen lassen.",
+ "graphics": "Stempel „NEU“ mit Zusatz „Vorbehalt“ über dem Wonderland-Bild. Textkarte mit Schuss, Kaliber, Effektmasse, Laufzeit und Höhe laut Karton. Hinweis: „Funktionstest ausstehend“.",
+ "spoken": [
+  "Das Forum sagt: Wonderland ist komplett neu.",
+  "[zeigt aufs Etikett]",
+  "Auf dem Karton steht: {{fact:shots_wonderland}}.",
+  "Kaliber {{fact:kaliber_wonderland}}, Effektmasse {{fact:effektmasse_wonderland}}.",
+  "Das sind {{fact:mass_per_shot_wonderland}} pro Schuss. Das habe ich nachgerechnet.",
+  "Laufzeit: {{fact:duration_wonderland}}. Höhe laut Karton: {{fact:height_wonderland}}.",
+  "Der Name klingt nach Freizeitpark. Der Karton auch.",
+  "[MEME: ungläubig | Karton mit der Höhenangabe im Bild]",
+  "Der Stempel steht auf NEU. Aber nur mit Vorbehalt.",
+  "Das Urteil kommt erst nach dem Funktionstest.",
+  "Ist Wonderland wirklich neu, meine Freunde?",
+  "Die Antwort kommt nach dem Test. Bei Power Circus wird es noch komplizierter."
+ ]
+}

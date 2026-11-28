@@ -1,0 +1,21 @@
+{
+  "scene_id": "S05",
+  "title": "Vergleich",
+  "intent": "Power Circus und Colour Beast anhand ihrer Daten einordnen, ohne Ähnlichkeit als Beweis für eine Umlabelung zu behandeln.",
+  "function": "Vergleicht die beiden Artikel mit älteren Weco-Produkten und aktualisiert die Herkunftsleiter.",
+  "graphics": "Herkunftsleiter: Ähnlichkeiten belegt, Umlabelung nicht pauschal bestätigt.",
+  "spoken": [
+    "Power Circus bringt {fact:shots_power-circus} Schuss im Kaliber {fact:kaliber_power-circus}.",
+    "Dazu kommen {fact:effektmasse_power-circus}, ungefähr {fact:duration_power-circus} und rund {fact:height_power-circus}.",
+    "Eine volle Ladung Gold und Crackling.",
+    "Doch die Daten passen nicht zu Weco Starboy: {fact:assessment_power-circus}",
+    "Darum bleibt der Umlabelungsstempel aus.",
+    "Bei Colour Beast sieht der Vergleich anders aus.",
+    "Die Fontänen-Kombination läuft ungefähr {fact:duration_colour-beast} und erreicht etwa {fact:height_colour-beast}.",
+    "Das ist ungefähr so hoch wie ein Lkw.",
+    "Text und Maße passen sehr wahrscheinlich zur Weco Prisma von 2015: {fact:assessment_colour-beast}",
+    "Die Leiter zeigt Ähnlichkeiten, keinen pauschalen Umlabelungsbeweis.",
+    "Eine Herkunftsfrage bleibt offen, bis ältere Produkte sie später klären.",
+    "Welche Ähnlichkeit überzeugt dich, und welche braucht erst den Funktionstest?"
+  ]
+}

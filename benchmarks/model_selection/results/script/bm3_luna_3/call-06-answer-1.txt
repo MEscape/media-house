@@ -1,0 +1,19 @@
+{
+  "scene_id": "S02",
+  "title": "Was wird geprüft?",
+  "intent": "Die Prüfmethode und ihre Grenzen erklären.",
+  "function": "Die drei Herkunftsstatus einführen und fehlende Preise sowie offene Daten benennen.",
+  "graphics": "ALDI-Süd-Vitrine 2026/27; drei Statusstempel: bestätigt neu, ähnelt einem älteren Produkt, Herkunft noch offen; Preise nicht angegeben",
+  "spoken": [
+    "Die ALDI-Süd-Vitrine 2026/27 zeigt fünf Artikel als Neuheiten.",
+    "Sie ist seit dem 10.11.2026 bekannt, kein Leak.",
+    "Jeder Statuswechsel braucht einen Beleg.",
+    "Drei Stempel reichen: bestätigt neu, ähnelt älterem Produkt, Herkunft offen.",
+    "Was Preise und offene Daten angeht, schweigt die Vitrine.",
+    "Die Preise fehlen komplett.",
+    "Auch offene Angaben prüfen wir erst am Prospekt oder an der Ware.",
+    "Ähnliche Optik allein beweist keine Umlabelung.",
+    "Genau da wird es knifflig.",
+    "Mit der Skala steht fest, was Plasma Pulse schon verrät – und was nicht."
+  ]
+}

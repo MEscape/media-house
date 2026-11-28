@@ -1,0 +1,106 @@
+{"scene": "Einstieg", "sentence": "Nord fehlt, Preise fehlen – Etiketten-Check Platz 13 bis 1.", "supported": false, "why": "Brief has no 13-place Etiketten-Check ranking; it plans a tier list and five-Neuheiten check.", "cost_usd": 0.00055251, "status": 200}
+{"scene": "Einstieg", "sentence": "Was ist belegt, was bleibt offen?", "supported": true, "why": null, "cost_usd": 0.00014261, "status": 200}
+{"scene": "Einstieg", "sentence": "Ein Artikel stutzt mich – welcher, verrate ich später.", "supported": true, "why": null, "cost_usd": 0.00012111, "status": 200}
+{"scene": "Einstieg", "sentence": "Meine Freunde, los: Plätze 13 bis 10 – Altbekannte im Schnellcheck.", "supported": false, "why": "Nennt Ranglistenplätze 13 bis 10, die das Briefing nicht enthält", "cost_usd": 0.00041531, "status": 200}
+{"scene": "Billig-Plätze 13 bis 10", "sentence": "Vier Billig-Plätze, vier Altbekannte, meine Freunde.", "supported": false, "why": "Calling the items 'Billig' asserts prices, which the brief leaves open for 2026/27.", "cost_usd": 0.00035891, "status": 200}
+{"scene": "Billig-Plätze 13 bis 10", "sentence": "Nutzer würden wieder kaufen.", "supported": true, "why": null, "cost_usd": 0.00017041, "status": 200}
+{"scene": "Billig-Plätze 13 bis 10", "sentence": "Heavy Metal Reloaded NUR im Süden.", "supported": true, "why": null, "cost_usd": 0.00022251, "status": 200}
+{"scene": "Billig-Plätze 13 bis 10", "sentence": "Nord hat ihn gestrichen.", "supported": false, "why": "Brief says Nord dropped it only 'laut Forum'; the sentence drops that hedge.", "cost_usd": 0.00023871, "status": 200}
+{"scene": "Billig-Plätze 13 bis 10", "sentence": "Hornito Fontäne schwächer als Pegasus.", "supported": false, "why": "Brief attributes weaker rating to users ('Nutzer halten'); sentence states it as fact.", "cost_usd": 0.00024241, "status": 200}
+{"scene": "Billig-Plätze 13 bis 10", "sentence": "Nutzer enttäuscht von Leistung.", "supported": true, "why": null, "cost_usd": 0.00024121, "status": 200}
+{"scene": "Billig-Plätze 13 bis 10", "sentence": "Welcher Artikel stutzt mich noch?", "supported": true, "why": null, "cost_usd": 0.00012141, "status": 200}
+{"scene": "Billig-Plätze 13 bis 10", "sentence": "Weiter mit Raketen auf Platz neun.", "supported": false, "why": "Ranking position 'Platz neun' for rockets is not in the brief.", "cost_usd": 0.00025851, "status": 200}
+{"scene": "Billig-Plätze 13 bis 10", "sentence": "Billig kann auch zünden.", "supported": true, "why": null, "cost_usd": 0.00017041, "status": 200}
+{"scene": "Raketen-Sets im Absturz", "sentence": "Camelot war mal das GOLIATH-Set mit Doppel- und Dreischlagraketen.", "supported": true, "why": null, "cost_usd": 0.00017391, "status": 200}
+{"scene": "Raketen-Sets im Absturz", "sentence": "Heute sind es nur noch zehn normale Raketen im Karton.", "supported": true, "why": null, "cost_usd": 0.00018471, "status": 200}
+{"scene": "Raketen-Sets im Absturz", "sentence": "Night Hawk hieß früher Lancelot und davor Indianapolis.", "supported": true, "why": null, "cost_usd": 0.00012121, "status": 200}
+{"scene": "Raketen-Sets im Absturz", "sentence": "Foren berichten, die Wirkung sei schwächer geworden.", "supported": true, "why": null, "cost_usd": 0.00019621, "status": 200}
+{"scene": "Raketen-Sets im Absturz", "sentence": "Ivanhoe war mal das Tanga-Set, auch da: Abwärts.", "supported": true, "why": null, "cost_usd": 0.00018081, "status": 200}
+{"scene": "Raketen-Sets im Absturz", "sentence": "Schweizer Vulkane bleiben die Notlösung, wenn Lidl leer ist.", "supported": true, "why": null, "cost_usd": 0.00026951, "status": 200}
+{"scene": "Raketen-Sets im Absturz", "sentence": "Jetzt wird's interessant, meine Freunde: Platz 5, eine Fontäne mit Geschichte.", "supported": false, "why": "Brief has no ranking placing a fountain at Platz 5; ranking is unset.", "cost_usd": 0.00031741, "status": 200}
+{"scene": "Colour Beast", "sentence": "Colour Beast sieht auf dem Karton aus wie eine Neuheit.", "supported": true, "why": null, "cost_usd": 0.00032001, "status": 200}
+{"scene": "Colour Beast", "sentence": "Der Inhalt erzählt eine andere Geschichte, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.00032021, "status": 200}
+{"scene": "Colour Beast", "sentence": "Ungefähr so groß wie ein Lkw.", "supported": true, "why": null, "cost_usd": 0.00037261, "status": 200}
+{"scene": "Colour Beast", "sentence": "Neu ist hier nur der Karton.", "supported": false, "why": "Drops the hedge: brief says only 'sehr wahrscheinlich' the Weco Prisma, not certain.", "cost_usd": 0.00030141, "status": 200}
+{"scene": "Colour Beast", "sentence": "Platz vier: Der Goldene Phönix.", "supported": false, "why": "Brief gives no ranking; 'Platz vier' is an invented value, placed in the Colour Beast scene", "cost_usd": 0.00025471, "status": 200}
+{"scene": "Colour Beast", "sentence": "Der hat auch schon einen Verdacht.", "supported": true, "why": null, "cost_usd": 0.00024441, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Der Karton sagt Meter.", "supported": true, "why": null, "cost_usd": 0.00017931, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Gemeint ist Zeit.", "supported": true, "why": null, "cost_usd": 0.00046741, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Golden Phoenix, Platz vier.", "supported": false, "why": "Brief has no ranking; claims Golden Phoenix is place four.", "cost_usd": 0.00022671, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Die Frage: Weco 2019 oder Goldfinger?", "supported": true, "why": null, "cost_usd": 0.00014921, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Die Antwort, meine Freunde: Weco 2019.", "supported": false, "why": "Brief leaves the relabeling direction open; asserting 'Weco 2019' as the answer overstates it.", "cost_usd": 0.00040531, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Kein neues Produkt.", "supported": true, "why": null, "cost_usd": 0.00012211, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Eine Neuheit von 2019, nur anders verkauft.", "supported": true, "why": null, "cost_usd": 0.00030021, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Goldfinger ist der neue Name auf dem Karton.", "supported": false, "why": "Brief leaves relabeling direction open; sentence asserts Goldfinger is the new name.", "cost_usd": 0.00030181, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Das sind rund 23,5 Stockwerke.", "supported": false, "why": "Brief gives 70 m height; floor conversion to 23.5 Stockwerke is not in brief.", "cost_usd": 0.00027021, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Und auf dem Karton steht Meter statt Sekunden.", "supported": true, "why": null, "cost_usd": 0.00027551, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Das ist kein Tippfehler, den man überliest.", "supported": true, "why": null, "cost_usd": 0.00027161, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Die Frage von vorhin ist damit beantwortet: Weco 2019, nicht Goldfinger.", "supported": false, "why": "Brief leaves the Umlabelungsrichtung open; 'nicht Goldfinger' resolves it.", "cost_usd": 0.00026161, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Der Preis fehlt noch, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.00016661, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Offen bleibt er.", "supported": true, "why": null, "cost_usd": 0.00018131, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Platz drei: Power Circus.", "supported": false, "why": "Ranks Power Circus third; the brief contains no ranking or placement.", "cost_usd": 0.00023761, "status": 200}
+{"scene": "Golden Phoenix: Weco 2019 oder Goldfinger?", "sentence": "Der sieht aus wie der Starboy.", "supported": true, "why": null, "cost_usd": 0.00035821, "status": 200}
+{"scene": "Power Circus: Neu oder Starboy?", "sentence": "Das ist ein ganzer Zirkus in einer Batterie.", "supported": true, "why": null, "cost_usd": 0.00015281, "status": 200}
+{"scene": "Power Circus: Neu oder Starboy?", "sentence": "Das sind rund zwei Zuckerwürfel pro Schuss.", "supported": false, "why": "Brief gives no per-shot mass or sugar-cube comparison for Power Circus", "cost_usd": 0.00033811, "status": 200}
+{"scene": "Power Circus: Neu oder Starboy?", "sentence": "Und hier wird's interessant.", "supported": true, "why": null, "cost_usd": 0.00012141, "status": 200}
+{"scene": "Power Circus: Neu oder Starboy?", "sentence": "Der Karton sieht aus wie der Starboy von Weco.", "supported": true, "why": null, "cost_usd": 0.00017091, "status": 200}
+{"scene": "Power Circus: Neu oder Starboy?", "sentence": "Die Daten passen nicht ganz.", "supported": true, "why": null, "cost_usd": 0.00017741, "status": 200}
+{"scene": "Power Circus: Neu oder Starboy?", "sentence": "Der Starboy brennt länger und fliegt höher.", "supported": true, "why": null, "cost_usd": 0.00018641, "status": 200}
+{"scene": "Power Circus: Neu oder Starboy?", "sentence": "Eine bestätigte Umlabelung gibt es nicht.", "supported": true, "why": null, "cost_usd": 0.00023121, "status": 200}
+{"scene": "Power Circus: Neu oder Starboy?", "sentence": "Exklusiv für ALDI Süd?", "supported": true, "why": null, "cost_usd": 0.00019731, "status": 200}
+{"scene": "Power Circus: Neu oder Starboy?", "sentence": "Auch nicht belegt.", "supported": true, "why": null, "cost_usd": 0.00019161, "status": 200}
+{"scene": "Power Circus: Neu oder Starboy?", "sentence": "Der Name ist lauter als die Papiere.", "supported": true, "why": null, "cost_usd": 0.00018321, "status": 200}
+{"scene": "Power Circus: Neu oder Starboy?", "sentence": "Platz zwei: Wonderland.", "supported": false, "why": "Brief contains no ranking; 'Platz zwei' for Wonderland is invented.", "cost_usd": 0.00026051, "status": 200}
+{"scene": "Power Circus: Neu oder Starboy?", "sentence": "Der erste echte Neuheits-Kandidat.", "supported": false, "why": "Brief names Plasma Pulse and Wonderland as real-new candidates, not Power Circus.", "cost_usd": 0.00033721, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Wonderland klingt nach Märchen.", "supported": true, "why": null, "cost_usd": 0.00014371, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Das Forum sagt: komplett neu.", "supported": true, "why": null, "cost_usd": 0.00015161, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Ich glaube dem Forum erst, wenn der Karton es zeigt.", "supported": true, "why": null, "cost_usd": 0.00017781, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Das sind gut dreizehneinhalb Stockwerke.", "supported": true, "why": null, "cost_usd": 0.00032821, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Vierzig Sekunden Glitzer, ganz oben.", "supported": true, "why": null, "cost_usd": 0.00036051, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Feuertopf-Glitter heißt die Wirkung.", "supported": true, "why": null, "cost_usd": 0.00021491, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Das ist im Karton belegt.", "supported": false, "why": "Brief says 'Komplett neu laut Forum', not confirmed by packaging; 'belegt' overstates it.", "cost_usd": 0.00034941, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Belegt ist das nicht.", "supported": true, "why": null, "cost_usd": 0.00021191, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Das ist eine Forumsbehauptung.", "supported": true, "why": null, "cost_usd": 0.00017381, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Den Preis kenne ich noch nicht, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.00016651, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Der fehlt noch.", "supported": true, "why": null, "cost_usd": 0.00015231, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Erster Kandidat für echte Neuheit.", "supported": true, "why": null, "cost_usd": 0.00030021, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Mehr sage ich noch nicht.", "supported": true, "why": null, "cost_usd": 0.00017521, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Und Platz eins: Plasma Pulse.", "supported": false, "why": "Brief gives no ranking; Plasma Pulse's first place is an open, unsupported claim.", "cost_usd": 0.00021671, "status": 200}
+{"scene": "Wonderland: Komplett neu oder doch bekannt?", "sentence": "Der Karton lügt?", "supported": true, "why": null, "cost_usd": 0.00018771, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Achtzig Meter Höhe steht auf dem Karton von Plasma Pulse.", "supported": false, "why": "Brief says the carton's '80m' sits in the Brenndauer field, not height; height is ca. 25 m.", "cost_usd": 0.00041721, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Ein Druckfehler wäre die harmlose Erklärung.", "supported": true, "why": null, "cost_usd": 0.00027241, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Ich lege die Zahl gegen die Fakten.", "supported": true, "why": null, "cost_usd": 0.00012271, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Hier ist, was stimmt.", "supported": true, "why": null, "cost_usd": 0.00012161, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Das sind rund 8,5 Stockwerke.", "supported": false, "why": "Brief leaves Plasma Pulse height open: 25 m (Vitrine) vs 40 m (Forum)", "cost_usd": 0.00038711, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Aber nicht achtzig Meter.", "supported": true, "why": null, "cost_usd": 0.00026921, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Die Frage aus dem Einstieg: achtzig Meter oder achtzig Sekunden?", "supported": true, "why": null, "cost_usd": 0.00018631, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Vermutlich meint der Druck die Sekunden.", "supported": true, "why": null, "cost_usd": 0.00032081, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Die Optik erinnert an Pyromould.", "supported": true, "why": null, "cost_usd": 0.00015051, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Das ist mein Eindruck.", "supported": true, "why": null, "cost_usd": 0.00012131, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Neu laut Forum.", "supported": true, "why": null, "cost_usd": 0.00015811, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Ob die Rakete hält, was der Karton verspricht, ist offen.", "supported": false, "why": "Plasma Pulse is a Blitzstern-Batterie, not a Rakete (rocket).", "cost_usd": 0.00025001, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Fazit, meine Freunde: Was bleibt hängen, was fehlt noch?", "supported": true, "why": null, "cost_usd": 0.00012411, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Der Karton lügt nicht.", "supported": false, "why": "Brief says the Plasma Pulse carton misprints '80m' instead of seconds; claiming it doesn't lie contradicts that.", "cost_usd": 0.00024571, "status": 200}
+{"scene": "Plasma Pulse: Höhe oder Sekunden", "sentence": "Er vertippt sich nur.", "supported": false, "why": "Brief leaves the Plasma Pulse data discrepancy open; 'nur ein Tippfehler' is unverified.", "cost_usd": 0.00031731, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Wir hatten gefragt: Was ist belegt, was offen.", "supported": true, "why": null, "cost_usd": 0.00014701, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Belegt sind drei Umlabelungen, meine Freunde.", "supported": false, "why": "Brief says no relabeling is confirmed; Colour Beast only 'sehr wahrscheinlich'.", "cost_usd": 0.00021871, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Colour Beast ist Weco Prisma 2015.", "supported": false, "why": "Brief says only 'sehr wahrscheinlich' the same product; hedge dropped.", "cost_usd": 0.00021081, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Gleicher Kern, neues Etikett.", "supported": false, "why": "Brief says 'sehr wahrscheinlich' for Colour Beast; sentence states it as certain.", "cost_usd": 0.00024511, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Golden Phoenix ist Goldfinger 2019.", "supported": false, "why": "Brief says Golden Phoenix is also sold as Goldfinger; relabeling direction is open.", "cost_usd": 0.00030321, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Power Circus ist vermutlich Starboy.", "supported": false, "why": "Brief says Power Circus only looks like Starboy; data differ, no confirmed relabeling.", "cost_usd": 0.00030081, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Vermutlich, nicht belegt.", "supported": true, "why": null, "cost_usd": 0.00021721, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Zwei Kandidaten für echte Neuheiten: Wonderland und Plasma Pulse.", "supported": true, "why": null, "cost_usd": 0.00020801, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Acht Altbekannte bleiben.", "supported": true, "why": null, "cost_usd": 0.00040251, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Die Raketen-Sets rutschen nach unten.", "supported": true, "why": null, "cost_usd": 0.00039891, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Vom Podest gefallen.", "supported": true, "why": null, "cost_usd": 0.00022611, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Das Podest war eh nur Karton.", "supported": false, "why": "Brief mentions no podium or its material; this adds a new factual claim.", "cost_usd": 0.00020061, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Offen bleiben die Preise.", "supported": true, "why": null, "cost_usd": 0.00012021, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Offen bleibt auch Nord.", "supported": true, "why": null, "cost_usd": 0.00016061, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Erst den Prospekt abwarten, dann rechnen.", "supported": true, "why": null, "cost_usd": 0.00014701, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Gekauft wird vom 29.12. bis 31.12., nur ab 18.", "supported": false, "why": "Brief says 29.–31.12. is expected, not ALDI-confirmed; sentence drops that hedge", "cost_usd": 0.00025201, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Und in Böllerverbotszonen bleibt das Zeug im Karton.", "supported": false, "why": "Brief names Böllerverbotszonen but gives no rule that fireworks must stay boxed there.", "cost_usd": 0.00041561, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Die Links stehen in der Beschreibung.", "supported": false, "why": "Brief only says affiliate note if links are used; asserts links exist in description", "cost_usd": 0.00028841, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Affiliate, ich sag's ehrlich.", "supported": true, "why": null, "cost_usd": 0.00039091, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Welchen Artikel testen wir?", "supported": true, "why": null, "cost_usd": 0.00012061, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Schreibt's in die Kommentare.", "supported": true, "why": null, "cost_usd": 0.00014431, "status": 200}
+{"scene": "Was ist belegt, was offen", "sentence": "Abonnieren, liken und Schwarzpulver inhalieren.", "supported": true, "why": null, "cost_usd": 0.00020191, "status": 200}

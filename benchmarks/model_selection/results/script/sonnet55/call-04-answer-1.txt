@@ -1,0 +1,22 @@
+{
+ "scene_id": "S02",
+ "title": "Regeln der Prüfung",
+ "intent": "Die Regeln des Prüfstempels erklären: Quelle, Datenlage, drei Stufen, Zählerstand null von fünf. Die Lücke bei den acht Klassikern einmal nennen.",
+ "function": "Regeln der Auswahl und einmaliger Vorbehalt, bevor die Stempel fallen.",
+ "graphics": "Quellenzeile: ALDI-Süd-Vitrine vom 10.11.2026, Forum-Daten, ungeprüft, keine Preise. Stempelleiste mit drei Stufen: neu, ähnlich, umbenannt. Zähler oben im Bild: „Echt neu: null von fünf“. Kurze Namensleiste mit den acht Klassikern: Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe.",
+ "spoken": [
+  "Die Quelle ist die ALDI-Süd-Vitrine vom 10.11.2026.",
+  "Kein Leak, nur der übliche Termin.",
+  "Forum-Nutzer haben die Daten von den Kartons gelesen.",
+  "Alles ungeprüft. Preise gibt es keine.",
+  "Der Stempel hat drei Stufen: neu, ähnlich, umbenannt.",
+  "Zähler: null von fünf.",
+  "[trocken]",
+  "Für acht Klassiker fehlen mir Daten.",
+  "Poison, Hyperion, Heavy Metal Reloaded, Hornito.",
+  "Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe.",
+  "Das sage ich nur einmal.",
+  "[MEME: skepsis | Zähler steht auf null]",
+  "Der erste Stempel fällt bei dem Artikel, der am wenigsten Zweifel lässt: Colour Beast."
+ ]
+}

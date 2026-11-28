@@ -1,0 +1,21 @@
+{
+ "scene_id": "S06",
+ "title": "Wonderland",
+ "intent": "Beantwortet, ob Wonderland ein echter Neuling ist: Forum sagt komplett neu, das Urteil und der Zähler bleiben bis zum Funktionstest vorläufig.",
+ "function": "Produktszene im Schnelldurchlauf: Daten, Forum-Aussage, vorläufiger Stempel.",
+ "graphics": "Produktname Wonderland, Einblendung der Daten: {{fact:shots_wonderland}}, {{fact:kaliber_wonderland}}, {{fact:effektmasse_wonderland}}, {{fact:duration_wonderland}}, {{fact:height_wonderland}}. Stempel „neu (vorläufig)“ blass, Zähler oben im Bild bleibt auf „Echt neu: null von fünf“ mit Vermerk „vorläufig“. Quellenhinweis: Forum-Nutzer, ungeprüft. Keine Preise.",
+ "spoken": [
+  "Wonderland ist eine Feuertopf-Glitter-Batterie mit {{fact:shots_wonderland}}.",
+  "Das sind 89 Chancen, dass irgendwas glitzert.",
+  "{{fact:kaliber_wonderland}} Kaliber, {{fact:effektmasse_wonderland}} Effektmasse.",
+  "Macht rund {{fact:mass_per_shot_wonderland}} pro Schuss. Nicht viel, aber es ist ja auch Glitter.",
+  "Dauer: {{fact:duration_wonderland}}. Höhe: {{fact:height_wonderland}}.",
+  "Das sind rund dreizehneinhalb Stockwerke.",
+  "Und die Frage, meine Freunde: neu oder nur umgelabelt?",
+  "Das Forum sagt: komplett neu. Ich habe nichts dagegen gefunden.",
+  "[2 s Pause]",
+  "Der Stempel kommt trotzdem nur in Bleistift.",
+  "Ohne Funktionstest bleibt der Zähler, wo er ist.",
+  "Jetzt fehlt nur noch der Karton mit „80m“."
+ ]
+}

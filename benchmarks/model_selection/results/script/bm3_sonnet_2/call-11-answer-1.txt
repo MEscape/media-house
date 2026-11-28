@@ -1,0 +1,21 @@
+{
+ "scene_id": "text",
+ "title": "Verkaufstermin und Regeln",
+ "intent": "Verkaufstermin, Altersgrenzen und Verbotszonen klar nennen und die offenen Fragen L1, L2 und L3 wieder aufgreifen.",
+ "function": "outro",
+ "graphics": "Kalenderleiste 29.–31.12.2026 mit zwei Altersschildern (ab 18 für F2, ab 12 für Jugendfeuerwerk) und einem Hinweis auf Verbotszonen. Stempel-Zähler als kleine Einblendung am Rand.",
+ "spoken": [
+  "Jetzt der ernste Teil, meine Freunde.",
+  "[ruhiger, sachlicher Ton]",
+  "Verkauft wird vom 29. bis 31.12.2026.",
+  "F2 gibt es ab 18 Jahren.",
+  "Jugendfeuerwerk ab 12.",
+  "Gezündet wird nur außerhalb der Verbotszonen. Die gelten für alle.",
+  "Zurück zu unseren drei offenen Fragen vom Anfang.",
+  "Welche Neuheit ist wirklich neu? Welche trägt nur ein neues Etikett? Und was steht hinter dem Namen?",
+  "Die Stempel haben wir fast zusammen.",
+  "Nur eine Sache fehlt noch.",
+  "[2 s Pause]",
+  "Die 40 Meter beim Golden Phoenix."
+ ]
+}

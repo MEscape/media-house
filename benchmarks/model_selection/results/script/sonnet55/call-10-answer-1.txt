@@ -1,0 +1,19 @@
+{
+ "scene_id": "S08",
+ "title": "Klassiker: neu, zurück, gestrichen",
+ "intent": "Zeigt im Schnelldurchlauf, was bei den acht Klassikern gegenüber 2025/26 zurückkommt, gestrichen wurde oder nur anders heißt.",
+ "function": "Vergleich mit dem Vorjahr, schnell und mit trockenem Humor. Jeder Artikel bekommt ein bis zwei Sätze, Quelle ist das Forum.",
+ "graphics": "Dreispaltige Tafel mit den Spalten zurück, geändert und gestrichen. Die Namen rutschen beim Nennen in die passende Spalte. Bei Camelot, Night Hawk und Ivanhoe steht jeweils alter Name und neuer Name nebeneinander. Bei den Schweizer Vulkanen steht ein Fragezeichen. Der Zähler oben im Bild bleibt sichtbar bei null von fünf. Höchstens drei Overlays.",
+ "spoken": [
+  "[schneller]",
+  "Drei Bekannte sind zurück: Poison, Hyperion und Hornito.",
+  "Poison ist wieder im Regal. Das ist die Zerleger-Batterie mit {{fact:effekt_poison}}.",
+  "Hyperion steht in der Vitrine. Ein Forum-Nutzer würde sie wieder kaufen. Ein Nutzer, immerhin.",
+  "Hornito ist eine Fontänen-Batterie. Nutzer halten sie für schwächer als die frühere Pegasus.",
+  "Heavy Metal Reloaded gibt es bei Süd. Bei Nord ist sie laut Forum gestrichen. Der Preis schreckt Nutzer ab.",
+  "Camelot ist jetzt ein Set mit zehn normalen Raketen. Früher war es das Goliath-Set mit Doppel- und Dreischlagraketen. Das ist eher eine Diät.",
+  "Night Hawk hieß früher Lancelot, davor Indianapolis. Ivanhoe war das Tanga-Set. Beide sind laut Forum schwächer geworden. Neuer Name, weniger Wumms.",
+  "Bei den Schweizer Vulkanen sind die Namen noch offen. Nutzer holen sie, wenn Lidl ausverkauft ist.",
+  "Zeit für den Rückblick und die Termine."
+ ]
+}

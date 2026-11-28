@@ -1,0 +1,13 @@
+{"scene_id":"S03","title":"Ist Power Circus eine Umlabelung?","intent":"Prüfen, ob Power Circus eine umetikettierte Weco Starboy ist, und das Ergebnis ehrlich einordnen","function":"product","graphics":"Zähler: drei von fünf. Ampel gelb. Links das Etikett Power Circus, rechts das Vergleichsfoto Weco Starboy. Datenzeile: 40 s, 35 m, 488 g.","spoken":[
+"Platz drei. Power Circus. Die Optik? Die erinnert mich sofort an die Weco Starboy.",
+"Gleiche Ecken, gleicher Glitzer, gleicher Karton. Ich habe beide nebeneinander gelegt.",
+"Und dann die Daten.",
+"[2 s Pause]",
+"Power Circus: {{fact:duration_power-circus}} Brenndauer, {{fact:height_power-circus}} Höhe, {{fact:effektmasse_power-circus}} Effektmasse.",
+"Die Starboy hat fünfzig Sekunden, fünfundvierzig Meter und vierhundertvierundsechzig Gramm.",
+"Das passt nicht zusammen, meine Freunde.",
+"[ruhiger, sachlicher Ton] Eine Umlabelung kann ich damit nicht bestätigen. Die Ähnlichkeit ist da, die Zahlen weichen aber ab.",
+"Also: gelb. Verwandt, aber nicht bewiesen.",
+"[MEME: skepsis | Zwei Kartons nebeneinander, einer hält den Zahlenzettel hoch]",
+"Die Daten passen nicht ganz, und genau deshalb schauen wir als Nächstes auf den Vergleich."
+]}

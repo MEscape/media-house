@@ -1,0 +1,15 @@
+{
+  "scene_id": "S01",
+  "title": "Einstieg",
+  "intent": "Die widersprüchliche Aufschrift von Plasma Pulse zeigen und die Neuheitsfrage öffnen.",
+  "function": "Hook zur Herkunftsprüfung",
+  "graphics": "Aufdruck „80m“; Herkunftsstempel: offen",
+  "spoken": [
+    "Auf dem Karton von Plasma Pulse steht eine Länge statt einer Laufzeit.",
+    "Die angegebene Laufzeit beträgt etwa {{fact:duration_plasma-pulse}}.",
+    "Meter und Sekunden passen hier nicht zusammen.",
+    "Ist Plasma Pulse trotzdem eine echte Neuheit?",
+    "Wir stempeln Herkunft als belegt, ähnlich oder offen.",
+    "Was der Stempel bedeutet, zeigt die ALDI-Süd-Vitrine vom November."
+  ]
+}

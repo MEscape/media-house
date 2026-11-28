@@ -1,0 +1,31 @@
+```json
+{
+ "scene_id": "S07",
+ "title": "Was kommt zurück, was steht nur in der Vitrine",
+ "intent": "Zeigen, welche der acht Artikel wieder im Sortiment sind und welche nur in der Vitrine stehen, ohne sie in die Summe zu zählen.",
+ "function": "Befund ohne Stempel: Wiedergekehrt, Vitrinen-Pause und Streichung nennen, fehlende Daten offen benennen, dann zur Kaufzeit überleiten.",
+ "graphics": "Liste der acht Artikel mit Statusangabe: Sortiment, Vitrine, bei Nord gestrichen. Keine Stempel, keine Summe, keine Preise.",
+ "spoken": [
+  "Poison ist wieder im Sortiment, meine Freunde.",
+  "Der Rest ist eher Vitrinen-Pause als Comeback.",
+  "Hyperion und Hornito stehen in der Vitrine.",
+  "Hyperion würden Nutzer wieder kaufen. Hornito halten sie für schwächer als früher.",
+  "[ruhiger, sachlicher Ton]",
+  "Heavy Metal Reloaded steht bei Süd in der Vitrine.",
+  "Der Preis schreckt Nutzer ab.",
+  "Bei Nord ist es laut Forum gestrichen.",
+  "Schweizer Vulkane holen Nutzer, wenn Lidl ausverkauft ist.",
+  "Genaue Namen? Offen.",
+  "Camelot hat jetzt zehn normale Raketen.",
+  "Früher war es das Goliath-Set.",
+  "Night Hawk und Ivanhoe sind laut Forum schwächer geworden.",
+  "Diese acht sind keine Neuheiten. Sie zählen nicht in die Summe.",
+  "Für die fehlenden Daten fehlt mir die Quelle.",
+  "Reloaded heißt nachladen.",
+  "[Blick in die Kamera]",
+  "Gekauft wird es gerade nicht.",
+  "Bevor es ans Fazit geht, musst du wissen:",
+  "Wann kannst du überhaupt kaufen?"
+ ]
+}
+```

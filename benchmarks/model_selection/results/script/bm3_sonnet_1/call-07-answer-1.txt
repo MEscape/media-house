@@ -1,0 +1,20 @@
+{
+ "scene_id": "S05",
+ "title": "Plasma Pulse und Wonderland",
+ "intent": "Zeigen, dass Plasma Pulse und Wonderland laut Forum neu aussehen, aber noch keinen Stempel bekommen, weil der Funktionstest fehlt.",
+ "function": "Zwei Artikel ohne Stempel vorstellen, ein Urteil pro Artikel, offenes Urteil bis zum Funktionstest.",
+ "graphics": "Beweisblatt Plasma Pulse: Etikettendaten, Karton mit '80m' markiert. Beweisblatt Wonderland: Etikettendaten. Stempel-Zähler bleibt bei beiden Feldern leer, Feld 'offen' leuchtet auf.",
+ "spoken": [
+  "Plasma Pulse ist eine Blitzstern-Batterie mit Crackling.",
+  "{{fact:shots_plasma-pulse}} im Kaliber {{fact:kaliber_plasma-pulse}}, rund {{fact:duration_plasma-pulse}} Brenndauer.",
+  "Auf dem Karton steht aber \"80m\". Sekunden wären ehrlicher gewesen.",
+  "[trocken]",
+  "Die Optik erinnert an Pyromould. Laut Forum ist sie trotzdem neu.",
+  "Ein Stempel? Noch nicht.",
+  "Wonderland ist ein Feuertopf mit Glitter, {{fact:shots_wonderland}} im Kaliber {{fact:kaliber_wonderland}}.",
+  "Das Ganze wiegt {{fact:effektmasse_wonderland}} und brennt etwa {{fact:duration_wonderland}}.",
+  "Laut Forum komplett neu. Mehr kann ich gerade nicht beweisen.",
+  "Also bleiben beide ohne Stempel, bis der Funktionstest da ist.",
+  "Kurz noch der Rest der Vitrine, dann löse ich den Zähler auf."
+ ]
+}

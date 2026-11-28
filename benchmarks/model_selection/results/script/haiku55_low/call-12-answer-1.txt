@@ -1,0 +1,22 @@
+```json
+{
+ "scene_id": "S08",
+ "title": "Verkauf und Regeln",
+ "intent": "Klärt, wann und wo die Artikel verkauft werden und welche Regeln vor dem Kauf und vor dem Zünden gelten.",
+ "function": "Gibt Termine, Altersregel und Sicherheitshinweise, bevor der Endstand aus der Vitrine kommt.",
+ "graphics": "Einblendung Verkaufszeitraum: {{fact:campaign_window}}. Einblendung Regeln: 18+, Jugendfeuerwerk F1 ab 12 (Status offen), nur im Freien, Abstand halten, Böllerverbotszonen beachten.",
+ "spoken": [
+  "Die Verkaufstermine 29.–31.12.2026 sind kurz. Drei Tage, mehr gibt es nicht.",
+  "Am ersten Tag besteht Ausverkaufsrisiko. Wer zu spät kommt, steht vor leeren Regalen.",
+  "Es gilt die 18+-Regel.",
+  "Ob es das Jugendfeuerwerk F1 ab 12 gibt, ist noch offen.",
+  "[ruhiger, sachlicher Ton]",
+  "Zünden darfst du nur im Freien. Halte Abstand zu anderen Menschen.",
+  "Und beachte die Böllerverbotszonen in deiner Stadt.",
+  "Sicherheit geht vor jedem Knall, meine Freunde.",
+  "Ich kaufe Plasma Pulse, Wonderland, Power Circus, Golden Phoenix und Colour Beast am Verkaufstag.",
+  "Und ich teste sie nur unter genau diesen Regeln.",
+  "Jetzt kommt der Endstand aus der Vitrine. Mit dem Stempel vom Anfang."
+ ]
+}
+```

@@ -1,0 +1,82 @@
+```json
+{
+ "concepts": [
+  {
+   "logline": "Die ALDI-Süd-Vitrine zeigt fünf Neuheiten. Ich prüfe jeden Artikel über seine Etikettendaten und finde heraus, welche wirklich neu sind und welche nur einen neuen Namen tragen.",
+   "hook": "ALDI Süd zeigt in der Vitrine fünf Neuheiten, meine Freunde, und bei Plasma Pulse steht auf dem Karton 80 Meter statt 80 Sekunden.",
+   "red_thread": "Zähler Neu oder alt: Der Zähler startet bei null neu und null alt. Bei jedem Artikel kommt ein Stempel dazu, und der Zwischenstand wird laut gesagt. Am Ende steht das Ergebnis unter den fünf Artikeln.",
+   "retention": [
+    "Nach dem Einstieg sagen: Vitrine gesehen am 10.11.2026, Süd, Prospekt noch offen, Preise fehlen. Danach nicht mehr wiederholen.",
+    "Bei Plasma Pulse den Widerspruch auf dem Karton zeigen: Schusszahl {{fact:shots_plasma-pulse}}, Kaliber {{fact:kaliber_plasma-pulse}}, Brenndauer laut Etikett {{fact:duration_plasma-pulse}}, Höhe {{fact:height_plasma-pulse}}. Die Frage bleibt offen, bis der Test kommt.",
+    "Bei Golden Phoenix die Gegenprobe: Der Artikel ist keine Neuheit, sondern eine Weco-Neuheit von 2019, die auch als Goldfinger verkauft wurde. Die Richtung der Umlabelung bleibt offen, bis sie belegt ist.",
+    "Power Circus neben den Weco Starboy legen und ehrlich sagen: ähnliche Optik, aber andere Daten. Keine bestätigte Gleichheit.",
+    "Colour Beast mit dem Weco Prisma von 2015 vergleichen: sehr wahrscheinlich dasselbe Produkt, Text und Maße passen.",
+    "Wonderland als zweiten möglichen echten Neuheit-Kandidaten zeigen, ebenfalls ohne Urteil vor dem Funktionstest.",
+    "Ampel am Schluss: neu, ähnlich, umbenannt. Jede Einordnung mit dem Stand der Quelle benennen."
+   ],
+   "callback": "Der Stempel „neu“ oder „alt“ kommt im Schlussbild wieder. Der Zähler wird am Ende noch einmal vorgelesen, damit meine Freunde das Ergebnis mitzählen können.",
+   "why_you": "Die Idee passt zu einem Kanal, der Pyros Schusszahlen und Etiketten genau liest. Der Vergleich mit dem Original verlangt genau den Blick aufs Detail, den deine Zuschauer vor dem Kauf wollen.",
+   "evidence": [
+    "video:9etWVDZnyOs",
+    "rule:seed.hook.first_five_seconds",
+    "rule:seed.voice.spoken_short"
+   ],
+   "titles": [
+    "ALDI Süd 2026: Neu oder nur umbenannt?",
+    "Fünf ALDI-Neuheiten geprüft: Was ist wirklich neu?",
+    "ALDI Vitrine 26/27: Welche Pyros sind alt mit neuem Namen?"
+   ]
+  },
+  {
+   "logline": "Ich messe die Angaben auf den Kartons nach. Stoppuhr und Entfernungsmesser zeigen, ob Plasma Pulse und Golden Phoenix wirklich so lange und so hoch brennen, wie es auf der Verpackung steht.",
+   "hook": "Auf diesem Karton steht 80 Meter Brenndauer, meine Freunde, und das ist keine Zeit, das ist eine Länge.",
+   "red_thread": "Prüfleiter: Jede Stufe ist eine Messung. Stufe eins ist die Angabe auf dem Etikett, Stufe zwei die Stoppuhr, Stufe drei die Höhe. Nach jeder Stufe wird gesagt, ob die Angabe hält oder nicht.",
+   "retention": [
+    "Die Regeln früh erklären: Was auf dem Karton steht, was die Vitrine sagt und was wir messen. Nur Messungen zählen.",
+    "Plasma Pulse: Etikett druckt {{fact:duration_plasma-pulse}} und {{fact:height_plasma-pulse}}. Die Vitrine nennt ca. 80 s und ca. 25 m. Das ist die Stelle, an der wir die Stoppuhr zum ersten Mal drücken.",
+    "Golden Phoenix: Karton druckt 40m Brenndauer, die Angabe bei der Höhe liegt bei {{fact:height_golden-phoenix}}. Hier die Leiter erneut anwenden und den Unterschied laut nennen.",
+    "Wonderland im Vergleich: Angabe {{fact:duration_wonderland}} und {{fact:height_wonderland}}. Für diesen Artikel gilt dieselbe Stoppuhr.",
+    "Power Circus mit {{fact:duration_power-circus}} und {{fact:height_power-circus}} als Kontrollfall, ehrlich mit den Daten des Weco Starboy verglichen.",
+    "Vor dem Test klar sagen: Die Messung braucht den Artikel am Verkaufstag und Abstand zu den Zuschauern. Ohne diesen Schritt bleibt die Prüfung offen."
+   ],
+   "callback": "Die Stoppuhr aus dem ersten Abschnitt kommt am Ende wieder, und die letzte Messung wird mit dem Satz vom Karton verglichen.",
+   "why_you": "Dein Kanal lebt davon, Angaben gegen den echten Effekt zu halten. Eine Messung mit Stoppuhr und Entfernungsmesser passt genau zu dieser Haltung und zu den Fragen deiner Zuschauer.",
+   "evidence": [
+    "video:bw7fkdSK1Vk",
+    "rule:seed.structure.outro_catchphrase",
+    "rule:seed.voice.scene_names_plain"
+   ],
+   "titles": [
+    "80 Meter Brenndauer auf dem Karton: Stimmt das?",
+    "ALDI Plasma Pulse Test: Stoppuhr gegen Etikett",
+    "Etikettenfehler bei ALDI? Ich habe nachgemessen"
+   ]
+  },
+  {
+   "logline": "Die Vitrine zeigt nur drei Raketensets, und alle drei sind alte Artikel. Ich erkläre, warum das Fehlen der Raketen mit dem Produktionsverbot in China zusammenhängt, ohne Gags über ein Unglück.",
+   "hook": "Drei Raketensets in der ALDI-Vitrine, alle drei alt, und der Grund dafür liegt ganz weit weg in China.",
+   "red_thread": "Ursachenkette: Jede Folge ist ein Glied. Zuerst der Auslöser, dann das Verbot, dann die Preisfrage, dann die Folge für die drei Sets. Am Ende steht die offene Frage, was ALDI Nord macht.",
+   "retention": [
+    "Die Lücke früh benennen: Preise fehlen, Prospekt fehlt, ALDI Nord ist offen. Diese Lücke einmal sagen und danach nicht mehr in jedem Abschnitt wiederholen.",
+    "Auslöser: Explosion in der Provinz Hunan am 4. Mai 2026. Sachlich bleiben, 37 Tote und 51 Verletzte in Liuyang nennen, ohne Gags.",
+    "Verbot: In China gilt ein Produktionsverbot für Raketen. Dazu sagen, dass Pyroland von Aufschlägen von bis zu 25 % berichtet, aber ALDI selbst noch keine Preise genannt hat.",
+    "Die drei Sets: Camelot {{fact:effekt_camelot}}, Night Hawk {{fact:effekt_night-hawk}}, Ivanhoe {{fact:effekt_ivanhoe}}. Hier die Vorjahresbezüge aus der Vitrine nennen, ohne Preise zu versprechen.",
+    "Gegenfrage: Ist das wirklich weniger als sonst? Der Vorjahresvergleich zeigt, dass sich nur deutlich weniger Raketen belegen lassen. Die Formulierung „so wenige wie nie“ bleibt ungeprüft und wird nicht gesagt.",
+    "Zum Schluss offen sagen, was bis zum Prospekt geklärt werden muss, und den Zuschauern die Frage zurückgeben."
+   ],
+   "callback": "Der Satz über die 8.000 Kilometer aus dem Hook kommt am Ende zurück, dieses Mal mit der Antwort, die bis dahin erklärt wurde.",
+   "why_you": "Du erklärst gern, warum ein Artikel fehlt oder anders aussieht. Die Ursachenkette verlangt genau diesen Stil, und sie bleibt bei belegten Fakten statt bei Vermutungen.",
+   "evidence": [
+    "video:d2ChnPz3FRg",
+    "rule:seed.hook.first_five_seconds",
+    "rule:seed.voice.spoken_short"
+   ],
+   "titles": [
+    "Warum fehlen bei ALDI die Raketen? Die China-Geschichte",
+    "Drei Raketensets, alle alt: Das steckt dahinter",
+    "ALDI Vitrine 26/27: Raketen weg, was steckt dahinter?"
+   ]
+  }
+ ]
+}
+```

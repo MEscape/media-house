@@ -1,0 +1,134 @@
+{
+  "promise": "Ich entlarve, welche der fünf ALDI-Süd-Neuheiten wirklich neu sind und welche nur alte Bekannte im neuen Kostüm.",
+  "stakes": "Wer blind kauft, zahlt für 'Neuheiten', die er vielleicht schon vor zehn Jahren gezündet hat.",
+  "central_question": "Wie viele der fünf ausgestellten Artikel in der ALDI-Vitrine sind echte 2026er-Innovationen?",
+  "mechanic": "Ein visueller Stempel-Zähler: Bei jedem Artikel erscheint ein Stempel 'NEU' oder 'ALT' im Bild, inklusive eines laufenden Zählers am unteren Rand.",
+  "payoff": "Die finale Abrechnung der Vitrine zeigt, dass nur zwei von fünf Artikeln das Potenzial für echte Neuheiten haben.",
+  "beats": [
+    {
+      "scene_id": "S01",
+      "function": "hook",
+      "covers": [
+        "Plasma Pulse"
+      ],
+      "question": "L1: Warum druckt ALDI 80 Meter Brenndauer auf eine Batterie?",
+      "reveal": "Die Plasma Pulse hat einen Druckfehler auf dem Karton, der 80 Meter statt Sekunden angibt.",
+      "emotion": "überraschung",
+      "intensity": 5,
+      "opens": [
+        "L1: Warum steht 80m auf dem Karton?",
+        "L2: Wie viele der 5 Artikel sind wirklich neu?"
+      ],
+      "closes": [],
+      "bridge": "Aber die Plasma Pulse ist nicht das einzige Rätsel in der Vitrine."
+    },
+    {
+      "scene_id": "S02",
+      "function": "context",
+      "covers": [
+        "ALDI Süd Vitrine 2026/27"
+      ],
+      "question": "Was ist die ALDI-Vitrine?",
+      "reveal": "Es ist die jährliche Vorab-Ausstellung Mitte November ohne Preise.",
+      "emotion": "neugier",
+      "intensity": 2,
+      "opens": [],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Schauen wir uns das erste 'neue' Biest mal genauer an."
+    },
+    {
+      "scene_id": "S03",
+      "function": "product",
+      "covers": [
+        "Colour Beast"
+      ],
+      "question": "Ist das Colour Beast wirklich eine Neuheit?",
+      "reveal": "Nein, Text und Maße passen exakt zur Weco Prisma von 2015.",
+      "emotion": "skepsis",
+      "intensity": 3,
+      "opens": [],
+      "closes": [],
+      "bridge": "Stempel: ALT. Aber es wird noch offensichtlicher."
+    },
+    {
+      "scene_id": "S04",
+      "function": "product",
+      "covers": [
+        "Golden Phoenix"
+      ],
+      "question": "Was steckt hinter der Golden Phoenix?",
+      "reveal": "Das ist die Weco-Neuheit von 2019, bekannt als Goldfinger.",
+      "emotion": "ernst",
+      "intensity": 3,
+      "opens": [],
+      "closes": [],
+      "bridge": "Stempel: ALT. Nummer drei sieht aus wie ein alter Bekannter."
+    },
+    {
+      "scene_id": "S05",
+      "function": "product",
+      "covers": [
+        "Power Circus"
+      ],
+      "question": "Ist Power Circus die Weco Starboy?",
+      "reveal": "Die Optik passt, aber die Daten bei NEM und Dauer weichen ab.",
+      "emotion": "spannung",
+      "intensity": 4,
+      "opens": [],
+      "closes": [],
+      "bridge": "Hier bleibt der Stempel auf 'OFFEN'. Jetzt zu den echten Kandidaten."
+    },
+    {
+      "scene_id": "S06",
+      "function": "product",
+      "covers": [
+        "Wonderland",
+        "Plasma Pulse"
+      ],
+      "question": "Gibt es überhaupt echte Neuheiten?",
+      "reveal": "Wonderland und Plasma Pulse sind laut Forum-Recherche tatsächlich komplett neu.",
+      "emotion": "erleichterung",
+      "intensity": 4,
+      "opens": [],
+      "closes": [
+        "L2"
+      ],
+      "bridge": "Zwei von fünf sind neu – was ist mit dem Rest vom Fest?"
+    },
+    {
+      "scene_id": "S07",
+      "function": "comparison",
+      "covers": [
+        "Poison",
+        "Hyperion",
+        "Heavy Metal Reloaded",
+        "Hornito",
+        "Schweizer Vulkane",
+        "Camelot",
+        "Night Hawk",
+        "Ivanhoe"
+      ],
+      "question": "Was kehrt dieses Jahr zurück?",
+      "reveal": "Klassiker wie Poison und Heavy Metal Reloaded sind wieder in der Vitrine.",
+      "emotion": "humor",
+      "intensity": 3,
+      "opens": [],
+      "closes": [],
+      "bridge": "Denkt dran: Verkauf ist erst ab dem 29. Dezember."
+    },
+    {
+      "scene_id": "S08",
+      "function": "outro",
+      "covers": [],
+      "question": "Wie lautet das Fazit?",
+      "reveal": "Zwei echte Neuheiten, zwei Umlabelungen und ein Wackelkandidat.",
+      "emotion": "stolz",
+      "intensity": 2,
+      "opens": [],
+      "closes": [],
+      "bridge": ""
+    }
+  ]
+}

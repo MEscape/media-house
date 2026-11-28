@@ -1,0 +1,109 @@
+{"scene": "Einstieg", "sentence": "Auf dem Karton von Plasma Pulse steht eine Länge in Metern.", "supported": true, "why": null, "cost_usd": 0.00017401, "status": 200}
+{"scene": "Einstieg", "sentence": "Gemeint ist eine Brenndauer.", "supported": true, "why": null, "cost_usd": 0.00024851, "status": 200}
+{"scene": "Einstieg", "sentence": "Sekunden wären der richtige Begriff.", "supported": true, "why": null, "cost_usd": 0.00019771, "status": 200}
+{"scene": "Einstieg", "sentence": "Sind die vermeintlichen ALDI-Neuheiten echt neu oder alte Bekannte?", "supported": true, "why": null, "cost_usd": 0.00014921, "status": 200}
+{"scene": "Einstieg", "sentence": "Das wären rund achteinhalb Stockwerke, nur aus Pappe.", "supported": false, "why": "Implies 25 m height, but brief lists conflicting 25 m and 40 m values, unresolved.", "cost_usd": 0.00034431, "status": 200}
+{"scene": "Einstieg", "sentence": "Der Name klingt nach Raumschiff.", "supported": true, "why": null, "cost_usd": 0.00014341, "status": 200}
+{"scene": "Einstieg", "sentence": "Die Packung klingt nach Papier.", "supported": true, "why": null, "cost_usd": 0.00017751, "status": 200}
+{"scene": "Einstieg", "sentence": "Das Forum sagt neu.", "supported": true, "why": null, "cost_usd": 0.00034801, "status": 200}
+{"scene": "Einstieg", "sentence": "Die Optik erinnert an Pyromould.", "supported": true, "why": null, "cost_usd": 0.00014721, "status": 200}
+{"scene": "Einstieg", "sentence": "Was die ALDI-Vitrine uns zeigt und warum die Preise offen sind, folgt gleich.", "supported": true, "why": null, "cost_usd": 0.00016191, "status": 200}
+{"scene": "Aldi Vitrine", "sentence": "Fünf Neuheiten in der Vitrine, null Preise dran.", "supported": true, "why": null, "cost_usd": 0.00015851, "status": 200}
+{"scene": "Aldi Vitrine", "sentence": "ALDI Süd schweigt, der Prospekt lügt nicht.", "supported": false, "why": "Brief says prospectus prices can change and last year had wrong price tags", "cost_usd": 0.00023641, "status": 200}
+{"scene": "Aldi Vitrine", "sentence": "Meine Freunde, was geht ab Pyros.", "supported": true, "why": null, "cost_usd": 0.00012171, "status": 200}
+{"scene": "Aldi Vitrine", "sentence": "Wir prüfen Etiketten von Platz dreizehn bis eins.", "supported": false, "why": "Claims a 13-place ranking; the brief sets no article count or positions.", "cost_usd": 0.00035531, "status": 200}
+{"scene": "Aldi Vitrine", "sentence": "Name, Schusszahl, Kaliber.", "supported": true, "why": null, "cost_usd": 0.00015961, "status": 200}
+{"scene": "Aldi Vitrine", "sentence": "Herkunft und NEM entscheiden über echt oder Fake.", "supported": false, "why": "Brief treats NEM as data only; it never says NEM decides real versus fake.", "cost_usd": 0.00029481, "status": 200}
+{"scene": "Aldi Vitrine", "sentence": "Fünf Kandidaten, alle Preise offen.", "supported": true, "why": null, "cost_usd": 0.00018661, "status": 200}
+{"scene": "Aldi Vitrine", "sentence": "Welche Artikel entpuppen sich als faule Eier?", "supported": true, "why": null, "cost_usd": 0.00015241, "status": 200}
+{"scene": "Aldi Vitrine", "sentence": "Vitrine verspricht Neuheit, Karton zeigt oft Altbekanntes.", "supported": true, "why": null, "cost_usd": 0.00040771, "status": 200}
+{"scene": "Aldi Vitrine", "sentence": "Der Zähler startet jetzt, bleibt dran.", "supported": true, "why": null, "cost_usd": 0.00012261, "status": 200}
+{"scene": "Aldi Vitrine", "sentence": "Wir starten unseren Zähler und gehen die Artikel der Reihe nach durch.", "supported": true, "why": null, "cost_usd": 0.00012251, "status": 200}
+{"scene": "Wonderland: Zahlen und Behauptung", "sentence": "Laut Forum soll Wonderland komplett neu sein.", "supported": true, "why": null, "cost_usd": 0.00015991, "status": 200}
+{"scene": "Wonderland: Zahlen und Behauptung", "sentence": "Ich glaube kein Wort, bevor ich nachgezählt habe, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.00018361, "status": 200}
+{"scene": "Wonderland: Zahlen und Behauptung", "sentence": "Das sind rund 13,5 Stockwerke.", "supported": true, "why": null, "cost_usd": 0.00045661, "status": 200}
+{"scene": "Wonderland: Zahlen und Behauptung", "sentence": "Der Name ist bestimmt neu.", "supported": false, "why": "Brief says 'komplett neu laut Forum' and a verdict awaits testing; 'bestimmt' drops that hedge", "cost_usd": 0.00029181, "status": 200}
+{"scene": "Wonderland: Zahlen und Behauptung", "sentence": "Neu ist also zunächst nur die Behauptung.", "supported": true, "why": null, "cost_usd": 0.00023201, "status": 200}
+{"scene": "Wonderland: Zahlen und Behauptung", "sentence": "Ob hinter Wonderland eine echte Neuentwicklung steckt, prüfen wir gleich.", "supported": true, "why": null, "cost_usd": 0.00019981, "status": 200}
+{"scene": "Wonderland: Zahlen und Behauptung", "sentence": "Weiter geht es mit dem nächsten Kandidaten auf unserer Liste.", "supported": true, "why": null, "cost_usd": 0.00012491, "status": 200}
+{"scene": "Power Circus im Check", "sentence": "Power Circus sieht aus wie ein alter Bekannter.", "supported": true, "why": null, "cost_usd": 0.00020961, "status": 200}
+{"scene": "Power Circus im Check", "sentence": "Ist sie wirklich neu, oder nur ein Klon?", "supported": true, "why": null, "cost_usd": 0.00013721, "status": 200}
+{"scene": "Power Circus im Check", "sentence": "Fangen wir mit dem Karton an, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.00012171, "status": 200}
+{"scene": "Power Circus im Check", "sentence": "Das ist viel Glitter für eine Batterie.", "supported": true, "why": null, "cost_usd": 0.00019241, "status": 200}
+{"scene": "Power Circus im Check", "sentence": "Rund zwei Zuckerwürfel pro Schuss.", "supported": false, "why": "Zuckerwürfel-Vergleich ist nicht im Briefing; Brief nennt nur 488 g NEM und 80 Schuss.", "cost_usd": 0.00033201, "status": 200}
+{"scene": "Power Circus im Check", "sentence": "Jetzt wird es spannend: Die Daten passen nicht zusammen.", "supported": true, "why": null, "cost_usd": 0.00022291, "status": 200}
+{"scene": "Power Circus im Check", "sentence": "Also: Die Herkunft ist nicht belegt, und das bleibt offen.", "supported": true, "why": null, "cost_usd": 0.00017761, "status": 200}
+{"scene": "Power Circus im Check", "sentence": "Skepsis-Stufe: drei von fünf.", "supported": true, "why": null, "cost_usd": 0.00031291, "status": 200}
+{"scene": "Power Circus im Check", "sentence": "Exklusiv klingt nach Zirkus, aber der Karton ist Papier.", "supported": true, "why": null, "cost_usd": 0.00038451, "status": 200}
+{"scene": "Power Circus im Check", "sentence": "Ich habe eine Vermutung, welche alte Batterie darunter steckt.", "supported": true, "why": null, "cost_usd": 0.00027251, "status": 200}
+{"scene": "Power Circus im Check", "sentence": "Die verrate ich euch später, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.00014491, "status": 200}
+{"scene": "Power Circus im Check", "sentence": "Ob sich hinter Power Circus noch mehr verbirgt, zeige ich am nächsten Kandidaten.", "supported": true, "why": null, "cost_usd": 0.00023671, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Golden Phoenix sieht nach Neuheit aus.", "supported": false, "why": "Brief says Golden Phoenix is not new: a 2019 Weco product, also sold as Goldfinger.", "cost_usd": 0.00031711, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Ist sie aber nicht.", "supported": true, "why": null, "cost_usd": 0.00018311, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Die Antwort steht auf dem Karton, wenn man genau liest.", "supported": false, "why": "Brief says origin is unproven; carton text doesn't settle new vs. old.", "cost_usd": 0.00029301, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Ich hatte gefragt: Was ist wirklich neu?", "supported": true, "why": null, "cost_usd": 0.00015761, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Und was ist nur ein alter Karton mit neuem Namen?", "supported": true, "why": null, "cost_usd": 0.00016891, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Golden Phoenix ist eine Weco-Neuheit von 2019.", "supported": true, "why": null, "cost_usd": 0.00019781, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Verkauft wurde sie auch als Goldfinger.", "supported": true, "why": null, "cost_usd": 0.00018051, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Kein neues Produkt.", "supported": true, "why": null, "cost_usd": 0.00015791, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Ein alter Bekannter im goldenen Kleid.", "supported": true, "why": null, "cost_usd": 0.00019691, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Das sind rund dreiundzwanzigeinhalb Stockwerke.", "supported": true, "why": null, "cost_usd": 0.00039771, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Der Karton druckt 40m Brenndauer.", "supported": true, "why": null, "cost_usd": 0.00016891, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Die Daten sagen: ca.", "supported": true, "why": null, "cost_usd": 0.00019041, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Die Einheit auf dem Karton stimmt also nicht.", "supported": true, "why": null, "cost_usd": 0.00036241, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Einen Preis für Golden Phoenix nenne ich nicht.", "supported": true, "why": null, "cost_usd": 0.00017351, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Der fehlt mir.", "supported": true, "why": null, "cost_usd": 0.00012171, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Die Frage von vorhin beantwortet der Karton: Der Name ist neu.", "supported": false, "why": "Brief says Golden Phoenix is not new and relabeling direction is unresolved", "cost_usd": 0.00031321, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Der Rest ist alt.", "supported": false, "why": "Brief leaves the relabeling direction open; it doesn't confirm the name is new.", "cost_usd": 0.00044781, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Warum so ein alter Bekannter überhaupt unter neuem Namen in der Vitrine liegt, meine Freunde, ist die nächste Frage.", "supported": true, "why": null, "cost_usd": 0.00028681, "status": 200}
+{"scene": "Golden Phoenix: neu oder alter Karton?", "sentence": "Auch unser letzter Top-Artikel bringt eine historische Spur mit.", "supported": true, "why": null, "cost_usd": 0.00019761, "status": 200}
+{"scene": "Altes Modell hinter Colour Beast", "sentence": "Colour Beast klingt nach Monster, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.00014631, "status": 200}
+{"scene": "Altes Modell hinter Colour Beast", "sentence": "Die Wahrheit ist ruhiger: ein Veteran mit neuem Etikett.", "supported": false, "why": "Drops the brief's hedge: Colour Beast is only 'sehr wahrscheinlich' the 2015 Prisma.", "cost_usd": 0.00024141, "status": 200}
+{"scene": "Altes Modell hinter Colour Beast", "sentence": "Welches alte Modell versteckt sich hinter Colour Beast?", "supported": true, "why": null, "cost_usd": 0.00015611, "status": 200}
+{"scene": "Altes Modell hinter Colour Beast", "sentence": "Meine Antwort: sehr wahrscheinlich die Weco Prisma von 2015.", "supported": true, "why": null, "cost_usd": 0.00016761, "status": 200}
+{"scene": "Altes Modell hinter Colour Beast", "sentence": "Vier Meter sind etwa so groß wie ein Lkw.", "supported": false, "why": "Lkw-Vergleich ist eine neue Sachaussage, die das Briefing nicht enthält.", "cost_usd": 0.00042431, "status": 200}
+{"scene": "Altes Modell hinter Colour Beast", "sentence": "Ein Lkw am Himmel, und der Karton sagt: neu.", "supported": true, "why": null, "cost_usd": 0.00038981, "status": 200}
+{"scene": "Altes Modell hinter Colour Beast", "sentence": "Ein Oldie im neuen Karton.", "supported": false, "why": "Brief hedges Colour Beast as 'sehr wahrscheinlich' Weco Prisma; sentence states it as fact", "cost_usd": 0.00026801, "status": 200}
+{"scene": "Altes Modell hinter Colour Beast", "sentence": "Den Rest schauen wir im Schnelldurchlauf an.", "supported": true, "why": null, "cost_usd": 0.00016881, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Poison ist zurück, mit tiefer Zerlegung und rot-grünem Bukett.", "supported": true, "why": null, "cost_usd": 0.00016941, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Vorhin fragten wir, was die Klassiker im restlichen Sortiment machen.", "supported": true, "why": null, "cost_usd": 0.00012441, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Hyperion steht in der Vitrine, und Nutzer würden sie wieder kaufen.", "supported": true, "why": null, "cost_usd": 0.00018541, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Heavy Metal Reloaded steht bei Süd in der Vitrine.", "supported": true, "why": null, "cost_usd": 0.00015051, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Der Preis schreckt viele ab.", "supported": true, "why": null, "cost_usd": 0.00035261, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Bei Nord ist sie laut Forum gestrichen.", "supported": true, "why": null, "cost_usd": 0.00018651, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Hornito wirkt schwächer als die frühere Pegasus, sagen Nutzer.", "supported": true, "why": null, "cost_usd": 0.00017631, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Schweizer Vulkane holen sich Nutzer, wenn Lidl ausverkauft ist.", "supported": true, "why": null, "cost_usd": 0.00019131, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Genaue Namen dafür sind noch offen.", "supported": true, "why": null, "cost_usd": 0.00012331, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Camelot hat heute zehn normale Raketen.", "supported": true, "why": null, "cost_usd": 0.00016901, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Früher war es das Goliath-Set mit Doppel- und Dreischlagraketen.", "supported": true, "why": null, "cost_usd": 0.00017091, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Night Hawk kam früher als Lancelot, davor als Indianapolis.", "supported": true, "why": null, "cost_usd": 0.00015131, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Laut Forum ist es seitdem schwächer geworden.", "supported": true, "why": null, "cost_usd": 0.00027981, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Ivanhoe war früher das Tanga-Set, und auch hier sagt das Forum: schwächer.", "supported": true, "why": null, "cost_usd": 0.00014631, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Also kommen die Klassiker zurück, aber nicht alle gleich gut.", "supported": true, "why": null, "cost_usd": 0.00030901, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Der Karton bleibt gleich, der Inhalt schrumpft.", "supported": false, "why": "Brief says nothing about packaging staying the same; only contents weakened.", "cost_usd": 0.00028631, "status": 200}
+{"scene": "Klassiker im restlichen Sortiment", "sentence": "Das führt uns zur Frage, was an den Neuheiten wirklich belegt ist.", "supported": true, "why": null, "cost_usd": 0.00012361, "status": 200}
+{"scene": "Was ist belegt?", "sentence": "Die Frage von vorhin: Was ist an den Neuheiten wirklich neu, meine Freunde?", "supported": true, "why": null, "cost_usd": 0.00017211, "status": 200}
+{"scene": "Was ist belegt?", "sentence": "Die ehrliche Antwort ist kürzer als der Prospekt.", "supported": true, "why": null, "cost_usd": 0.00021951, "status": 200}
+{"scene": "Was ist belegt?", "sentence": "Echte Kandidaten für Neuentwicklungen: Plasma Pulse und Wonderland.", "supported": true, "why": null, "cost_usd": 0.00018881, "status": 200}
+{"scene": "Was ist belegt?", "sentence": "Mehr bleibt nicht übrig.", "supported": false, "why": "Brief calls them candidates pending a function test; 'nothing else remains' overstates and ignores Power Circus.", "cost_usd": 0.00040681, "status": 200}
+{"scene": "Was ist belegt?", "sentence": "Die übrigen elf Artikel tragen alte Etiketten: Power Circus, Golden Phoenix, Colour Beast, Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk und Ivanhoe.", "supported": false, "why": "Brief says Power Circus has no confirmed relabel; Colour Beast is only 'sehr wahrscheinlich'; the rest are returnees, not relabels.", "cost_usd": 0.00043871, "status": 200}
+{"scene": "Was ist belegt?", "sentence": "Die Preise fehlen im Prospekt.", "supported": true, "why": null, "cost_usd": 0.00031731, "status": 200}
+{"scene": "Was ist belegt?", "sentence": "Ich rate nicht, also bleiben sie offen.", "supported": true, "why": null, "cost_usd": 0.00018081, "status": 200}
+{"scene": "Was ist belegt?", "sentence": "Verkauft wird vom 29.12.2026 bis 31.12.2026.", "supported": false, "why": "Brief marks the 29.–31.12 dates as expected, not ALDI-confirmed; the sentence drops that hedge.", "cost_usd": 0.00021491, "status": 200}
+{"scene": "Was ist belegt?", "sentence": "Neuer Name, alter Karton.", "supported": false, "why": "States as fact that all products are relabeled old stock; brief hedges this as probable or unconfirmed.", "cost_usd": 0.00028731, "status": 200}
+{"scene": "Was ist belegt?", "sentence": "Der Himmel merkt davon nichts.", "supported": true, "why": null, "cost_usd": 0.00015961, "status": 200}
+{"scene": "Was ist belegt?", "sentence": "Wir wissen jetzt, welche Herkunft BELEGT ist.", "supported": false, "why": "Implies verified origins; brief says most origins are unproven or only probable.", "cost_usd": 0.00037441, "status": 200}
+{"scene": "Was ist belegt?", "sentence": "Welche Fragen offen bleiben, wissen wir auch.", "supported": true, "why": null, "cost_usd": 0.00021511, "status": 200}
+{"scene": "Was ist belegt?", "sentence": "Was geht ab Pyros, nicht vergessen: abonnieren, liken und Schwarzpulver inhalieren!", "supported": false, "why": "Calls to inhale black powder contradicts the brief's safety requirements.", "cost_usd": 0.00034421, "status": 200}
+{"scene": "Abschluss und Catchphrase", "sentence": "Vorhin fragten wir: Neu auf dem Karton, aber auch neu am Himmel?", "supported": true, "why": null, "cost_usd": 0.00017421, "status": 200}
+{"scene": "Abschluss und Catchphrase", "sentence": "Die Antwort steht jetzt fest.", "supported": false, "why": "Claims a settled answer; brief says verdicts on newness remain open or unverified.", "cost_usd": 0.00021911, "status": 200}
+{"scene": "Abschluss und Catchphrase", "sentence": "Manches ist neu.", "supported": true, "why": null, "cost_usd": 0.00020701, "status": 200}
+{"scene": "Abschluss und Catchphrase", "sentence": "Manches ist nur neu beklebt.", "supported": false, "why": "Brief hedges relabeling as 'vermutlich'; sentence states it as fact", "cost_usd": 0.00033291, "status": 200}
+{"scene": "Abschluss und Catchphrase", "sentence": "Was BELEGT ist, wissen wir.", "supported": true, "why": null, "cost_usd": 0.00025771, "status": 200}
+{"scene": "Abschluss und Catchphrase", "sentence": "Was offen bleibt, sagen wir euch ehrlich.", "supported": true, "why": null, "cost_usd": 0.00012151, "status": 200}
+{"scene": "Abschluss und Catchphrase", "sentence": "Ein Etikett glaube ich erst, wenn ich die Herkunft gesehen habe.", "supported": true, "why": null, "cost_usd": 0.00015671, "status": 200}
+{"scene": "Abschluss und Catchphrase", "sentence": "Ich lese Etiketten inzwischen lieber als Prospekte.", "supported": true, "why": null, "cost_usd": 0.00015951, "status": 200}
+{"scene": "Abschluss und Catchphrase", "sentence": "Welches Etikett hat euch überrascht, meine Freunde?", "supported": true, "why": null, "cost_usd": 0.00012251, "status": 200}
+{"scene": "Abschluss und Catchphrase", "sentence": "Schreibt es unten rein.", "supported": true, "why": null, "cost_usd": 0.00012111, "status": 200}
+{"scene": "Abschluss und Catchphrase", "sentence": "Abonnieren, liken und Schwarzpulver inhalieren!", "supported": true, "why": null, "cost_usd": 0.00017721, "status": 200}
+{"scene": "Abschluss und Catchphrase", "sentence": "Bis zum nächsten Mal, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.00012211, "status": 200}

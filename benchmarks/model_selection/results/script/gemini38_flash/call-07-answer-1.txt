@@ -1,0 +1,25 @@
+{
+ "scene_id": "S05",
+ "title": "Verdachtsfall Power Circus",
+ "intent": "Prüfen, ob Power Circus eine echte Neuheit oder eine umgelabelte Starboy ist.",
+ "function": "comparison",
+ "graphics": "Split-Screen Power Circus vs. Weco Starboy. Datenvergleich NEM und Brenndauer. Stempel-Overlay: VERDACHTSFALL.",
+ "spoken": [
+  "Ihr wolltet wissen: Ist das die bekannte Starboy?",
+  "Genau dieses Rätsel lösen wir jetzt auf.",
+  "Hier kommt Power Circus mit {{fact:shots_power-circus}}.",
+  "Die Kiste feuert ein Kaliber von {{fact:kaliber_power-circus}}.",
+  "Optisch riecht das gewaltig nach der alten Weco Starboy.",
+  "Aber Moment, meine Freunde, schaut genau auf die Daten.",
+  "Power Circus packt {{fact:effektmasse_power-circus}} Satzmenge ein.",
+  "Pro Schuss sind {{fact:mass_per_shot_power-circus}} rund 2 Zuckerwürfel.",
+  "Starboy hatte aber weniger Pulver und brannte länger.",
+  "Die Werte weichen einfach ab.",
+  "[zeigt aufs Etikett]",
+  "Keine bestätigte Umlabelung, aber extrem nah dran.",
+  "Darum kriegt Power Circus den Stempel VERDACHTSFALL.",
+  "[MEME: skepsis | Zweifler mustert das Etikett ganz genau]",
+  "Warum druckt Weco bei der nächsten Batterie alte Fächer-Effekte ab?",
+  "Bei der nächsten Batterie wird es richtig dreist mit alten Bekannten."
+ ]
+}

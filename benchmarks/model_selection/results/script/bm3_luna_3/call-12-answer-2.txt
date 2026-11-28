@@ -1,0 +1,19 @@
+{
+ "scene_id": "S08",
+ "title": "Golden Phoenix",
+ "intent": "Was lässt sich über die Verbindung von Golden Phoenix zu Weco und Goldfinger belegen – und was bleibt offen?",
+ "function": "product",
+ "graphics": "Golden Phoenix | XXL-Gold-Glitter | 21 Schuss | 30 mm | 70 m",
+ "spoken": [
+  "Erinnerst du dich an den Artikel aus dem Einstieg, der euch so stutzig gemacht hat?",
+  "Das ist Golden Phoenix.",
+  "Die Batterie schießt {{fact:shots_golden-phoenix}} im Kaliber {{fact:kaliber_golden-phoenix}}.",
+  "Die Höhe liegt bei {{fact:height_golden-phoenix}}.",
+  "Das sind rund 23,5 Stockwerke.",
+  "Die Brenndauer beträgt {{fact:duration_golden-phoenix}}.",
+  "Es ist eine {{fact:effect_golden-phoenix}}.",
+  "{{fact:assessment_golden-phoenix}}",
+  "[MEME: erleichterung | Zuschauer atmet nach harter Recherche tief aus]",
+  "Ein weiterer älterer Vergleich ist stark, aber ausdrücklich noch keine sichere Identifikation."
+ ]
+}

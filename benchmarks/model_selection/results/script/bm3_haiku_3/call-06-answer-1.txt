@@ -1,0 +1,23 @@
+{
+ "scene_id": "S03",
+ "title": "Wonderland: Zahlen und Behauptung",
+ "intent": "Zeigen, was in der Wonderland-Batterie steckt, und die Forum-Behauptung „komplett neu“ als offene Frage stellen.",
+ "function": "Ersten Artikel vorstellen: Zahlen nennen, Behauptung als Quellenaussage kennzeichnen, Frage offen lassen.",
+ "graphics": "Datenkarte Wonderland: Name, Schuss, Kaliber, Effektmasse, Höhe, Laufzeit. Quellenkarte: Herkunft Wonderland-Angabe. Behauptung „komplett neu“ als Forum-Zitat markiert, nicht als Fakt.",
+ "spoken": [
+  "Laut Forum soll Wonderland komplett neu sein.",
+  "Ich glaube kein Wort, bevor ich nachgezählt habe, meine Freunde.",
+  "Wonderland hat {{fact:shots_wonderland}}.",
+  "Kaliber {{fact:kaliber_wonderland}}, Effektmasse {{fact:effektmasse_wonderland}}.",
+  "Das sind {{fact:mass_per_shot_wonderland}} Effektmasse pro Schuss.",
+  "Die Fontäne reicht bis {{fact:height_wonderland}}.",
+  "Das sind rund 13,5 Stockwerke.",
+  "Laufzeit: {{fact:duration_wonderland}}.",
+  "[trocken]",
+  "Der Name ist bestimmt neu.",
+  "[MEME: skepsis | Zeile auf dem Karton, Kamera bleibt drauf]",
+  "Neu ist also zunächst nur die Behauptung.",
+  "Ob hinter Wonderland eine echte Neuentwicklung steckt, prüfen wir gleich.",
+  "Weiter geht es mit dem nächsten Kandidaten auf unserer Liste."
+ ]
+}

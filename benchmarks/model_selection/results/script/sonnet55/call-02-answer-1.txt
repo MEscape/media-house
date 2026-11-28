@@ -1,0 +1,141 @@
+{
+ "promise": "In unter einer Minute zeigt das Video, welche der fünf ALDI-Süd-Neuheiten laut Forum-Daten nur ein neues Etikett tragen und wo auf dem Karton von Plasma Pulse „80m“ statt Sekunden steht.",
+ "stakes": "Wer nach dem Hook geht, verpasst den Stempel für Plasma Pulse und erfährt nicht, ob er für eine Neuheit am Verkaufstag ansteht oder für einen alten Bekannten mit neuem Etikett.",
+ "central_question": "Welche der fünf ALDI-Süd-Neuheiten ist wirklich neu, und welche trägt nur ein neues Etikett?",
+ "mechanic": "Ein Prüfstempel mit drei Stufen (neu, ähnlich, umbenannt) und ein Zähler oben im Bild: „Echt neu: null von fünf“. Der Satz dazu wird einmal gesagt: Quelle ist die ALDI-Süd-Vitrine vom 10.11.2026, die Daten stammen von Forum-Nutzern, alles ist ungeprüft, Preise gibt es keine.",
+ "payoff": "Der Karton mit „80m“ kommt zurück, Plasma Pulse bekommt als Letztes seinen Stempel. Er fällt vorsichtig aus, weil der Funktionstest noch fehlt. Zum Schluss stehen die Termine als erwartet, die Sicherheitsregeln und die Pointe, dass Preise nach dem Prospekt folgen.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": ["Plasma Pulse"],
+   "question": "Was ist an dem Karton von Plasma Pulse faul?",
+   "reveal": "Auf dem Karton steht „80m“ statt Sekunden. ALDI Süd zeigt fünf Neuheiten, und das ist nicht der einzige Haken. Ein Fehler, der gleich zwei Artikel betrifft, wird später aufgelöst.",
+   "emotion": "überraschung",
+   "intensity": 4,
+   "opens": ["L1: Welche der fünf Neuheiten ist wirklich neu?", "L2: Wie fällt der Stempel für Plasma Pulse aus?", "L3: Welche zwei Artikel tragen denselben Druckfehler?"],
+   "closes": [],
+   "bridge": "Um das zu klären, brauche ich einen Stempel mit festen Regeln."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": ["Poison", "Hyperion", "Heavy Metal Reloaded", "Hornito", "Schweizer Vulkane", "Camelot", "Night Hawk", "Ivanhoe"],
+   "question": "Nach welchen Regeln wird geprüft, und was fehlt noch?",
+   "reveal": "Quelle ist die ALDI-Süd-Vitrine vom 10.11.2026, kein Leak, sondern der übliche Termin. Die Daten haben Forum-Nutzer von den Kartons gelesen, alles ist ungeprüft, Preise gibt es keine. Der Stempel hat drei Stufen: neu, ähnlich, umbenannt. Der Zähler steht auf null von fünf. Für acht Klassiker fehlen Daten, das sage ich nur einmal.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Der erste Stempel fällt bei dem Artikel, der am wenigsten Zweifel lässt: Colour Beast."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": ["Colour Beast"],
+   "question": "Ist Colour Beast das, was draufsteht?",
+   "reveal": "Text und Maße passen zur Weco Prisma von 2015, 80 s und 4 m. Der Stempel lautet: sehr wahrscheinlich umbenannt. Zähler: null von fünf.",
+   "emotion": "humor",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Beim nächsten Etikett steht ein Fehler auf dem Karton, und der taucht noch einmal auf."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": ["Golden Phoenix"],
+   "question": "Woher kommt Golden Phoenix, und was stimmt am Etikett nicht?",
+   "reveal": "Weco-Neuheit von 2019, auch als Goldfinger verkauft, 21 Schuss, 30 mm. Der Karton druckt „40m Brenndauer“. In welche Richtung umetikettiert wurde, bleibt offen. Ich sage jetzt schon, dass der Fehler zwei Artikel betrifft, und löse ihn bei Plasma Pulse auf.",
+   "emotion": "überraschung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Danach kommt ein Artikel, der aussieht wie ein alter Bekannter, aber nicht gleich ist."
+  },
+  {
+   "scene_id": "S05",
+   "function": "comparison",
+   "covers": ["Power Circus"],
+   "question": "Ist Power Circus eine Umlabelung?",
+   "reveal": "Die Optik erinnert an Weco Starboy (50 s, 45 m, 464 g). Power Circus hat 80 Schuss, 488 g, 40 s und 35 m. Die Daten weichen ab, also keine bestätigte Umlabelung. Der Stempel ist ähnlich, ehrlich keine Gleichheit.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Bleiben zwei Kandidaten für echte Neuheiten. Zuerst Wonderland."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": ["Wonderland"],
+   "question": "Ist Wonderland ein echter Neuling?",
+   "reveal": "Feuertopf-Glitter-Batterie, 89 Schuss, 20 mm, 392 g, rund 40 s und 40 m. Laut Forum komplett neu. Das Urteil kommt erst nach dem Funktionstest, der Zähler bleibt vorläufig.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt fehlt nur noch der Karton mit „80m“."
+  },
+  {
+   "scene_id": "S07",
+   "function": "pick",
+   "covers": ["Plasma Pulse"],
+   "question": "Was steckt hinter dem „80m“ auf dem Karton?",
+   "reveal": "Der Fehler kam bei Golden Phoenix und kommt hier wieder: Beide Kartons verwechseln Meter und Zeit. Plasma Pulse hat 100 Schuss, 15 mm, rund 80 s und 25 m, Crackling, Optik wie Pyromould. Der Stempel bleibt vorläufig, Zähler vorläufig, Funktionstest steht aus.",
+   "emotion": "spannung",
+   "intensity": 5,
+   "opens": [],
+   "closes": ["L2", "L3"],
+   "bridge": "Bevor der Zähler endgültig wird, kommen die acht Klassiker im Schnelldurchlauf."
+  },
+  {
+   "scene_id": "S08",
+   "function": "comparison",
+   "covers": ["Poison", "Hyperion", "Heavy Metal Reloaded", "Hornito", "Schweizer Vulkane", "Camelot", "Night Hawk", "Ivanhoe"],
+   "question": "Was ist bei den Klassikern neu, zurück oder gestrichen gegenüber 2025/26?",
+   "reveal": "Zurück sind Poison, Hyperion und Hornito. Heavy Metal Reloaded ist bei Süd da, bei Nord laut Forum gestrichen. Camelot ist jetzt ein Set mit 10 normalen Raketen. Night Hawk hieß früher Lancelot, Ivanhoe war das Tanga-Set, beide laut Forum schwächer. Schweizer Vulkane: Namen offen.",
+   "emotion": "humor",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Zeit für den Rückblick und die Termine."
+  },
+  {
+   "scene_id": "S09",
+   "function": "callback",
+   "covers": ["Plasma Pulse", "Wonderland", "Power Circus", "Golden Phoenix", "Colour Beast"],
+   "question": "Wie fällt die Ampel für alle fünf Neuheiten aus?",
+   "reveal": "Rückblick mit Ampel: Colour Beast sehr wahrscheinlich umbenannt, Golden Phoenix Weco 2019, Power Circus ähnlich, Wonderland und Plasma Pulse Kandidaten für echte Neuheiten. Der Karton mit „80m“ wird noch einmal gezeigt, Plasma Pulse bekommt als Letztes den Stempel. Der Zähler wird erst nach dem Funktionstest endgültig.",
+   "emotion": "erleichterung",
+   "intensity": 5,
+   "opens": [],
+   "closes": ["L1"],
+   "bridge": "Jetzt noch die Termine und was ihr beachten müsst."
+  },
+  {
+   "scene_id": "S10",
+   "function": "cta",
+   "covers": ["Plasma Pulse", "Wonderland", "Power Circus", "Golden Phoenix", "Colour Beast"],
+   "question": "Wann kann man kaufen, und was gilt dabei?",
+   "reveal": "Termine 29. bis 31.12.2026 als erwartet, ab 18, F1 ab 12, nur im Freien, Abstand, Böllerverbotszonen beachten. Preise folgen nach dem Prospekt. Kommentar-Frage: Welche Neuheit ist für euch wirklich neu?",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Zum Schluss die Catchphrase."
+  },
+  {
+   "scene_id": "S11",
+   "function": "outro",
+   "covers": [],
+   "question": "Wie verabschiedet sich der Kanal?",
+   "reveal": "Catchphrase: abonnieren, liken und Schwarzpulver inhalieren, dann der Endscreen.",
+   "emotion": "stolz",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+```json
+{
+ "scene_id": "S01",
+ "title": "Einstieg: Ist Plasma Pulse neu?",
+ "intent": "Die größte Neuigkeit des Prospekts im ersten Satz nennen und die Frage öffnen, ob Plasma Pulse wirklich neu ist.",
+ "function": "Einstieg. Die Szene öffnet die Frage, die die Vitrine beantworten soll, und zeigt den ersten Hinweis, aber noch keinen Beweis.",
+ "graphics": "Einblendung: Plasma Pulse mit Stempel-Vorschau NEU, darunter 'noch nicht belegt'. Danach eine Einblendung 'Hinweis, kein Beweis' zu den Forumsangaben. Insgesamt nicht mehr als zwei Overlays in dieser Szene.",
+ "spoken": [
+  "Die größte Neuigkeit im Prospekt: Plasma Pulse soll neu sein.",
+  "Ist Plasma Pulse wirklich neu, oder steht nur neu auf dem Karton?",
+  "Der Karton druckt eine Länge statt einer Brenndauer.",
+  "Im Forum heißt es, die Optik sieht nach Pyromould aus.",
+  "Ein Hinweis, kein Beweis.",
+  "Belegt ist das noch nicht.",
+  "Neu steht drauf. Belegt ist nichts.",
+  "[MEME: ungläubig | Zuschauer schaut zweimal auf den Karton]",
+  "Wie soll man das prüfen, bevor man zahlt?",
+  "Die Regeln kommen gleich, meine Freunde. Und die Vitrine ist der Ausgangspunkt."
+ ]
+}
+```

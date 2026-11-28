@@ -1,0 +1,204 @@
+{
+  "promise": "Meine Freunde bekommen einen Herkunfts-Check für die fünf als neu gezeigten Artikel der ALDI-Süd-Vitrine: Was ist belegt, was ähnelt älteren Produkten und was bleibt offen? Danach kommen Rückkehrer und die in der Vitrine fehlenden Artikel dazu.",
+  "stakes": "Wer jetzt geht, verpasst die Einordnung der widersprüchlichen Kartonangaben und die klare Trennung zwischen belegter Herkunft und bloßer Ähnlichkeit. Preise nennt die Vitrine nicht; sie werden erst nach Abgleich mit dem Prospekt ergänzt.",
+  "central_question": "Welche der fünf als neu gezeigten Artikel sind tatsächlich neu, welche lassen sich älteren Produkten zuordnen und welche Herkunftsfragen bleiben ohne Prospekt oder Ware offen?",
+  "mechanic": "Jeder Artikel erhält sichtbar einen Herkunfts-Stempel: „belegt“, „ähnlich“ oder „offen“. Die Stempel-Regel wird vor dem ersten Urteil erklärt; danach wird der Stand pro Artikel aktualisiert. „Belegt“ gilt nur für die belegten Herkunftsangaben, nicht als Funktionstest. Preise bleiben bis zum Prospektabgleich offen.",
+  "payoff": "Colour Beast ist sehr wahrscheinlich Weco Prisma von 2015; Power Circus ähnelt Weco Starboy, ist aber nicht als Umlabelung bestätigt. Golden Phoenix lässt sich mit Weco von 2019 und Goldfinger vergleichen, doch die Richtung einer möglichen Umlabelung bleibt offen. Plasma Pulse und Wonderland bleiben Kandidaten für echte Neuheiten, bis Ware und Funktionstest geprüft sind. Zum Schluss stehen die offenen Stempel und die nötigen Prüfungen erneut im Bild.",
+  "beats": [
+    {
+      "scene_id": "S01",
+      "function": "hook",
+      "covers": [
+        "Plasma Pulse",
+        "Golden Phoenix"
+      ],
+      "question": "Warum steht auf Plasma Pulse „80m“, wo eine Zeitangabe erwartet wird, und was widerspricht bei Golden Phoenix dem Etikett?",
+      "reveal": "Das auffälligste Detail zuerst: Plasma Pulse druckt „80m“ statt Sekunden; Golden Phoenix druckt „40m Brenndauer“. Beide Widersprüche werden als offene Prüffragen markiert, nicht als Beweis für eine Herkunft ausgegeben.",
+      "emotion": "neugier",
+      "intensity": 5,
+      "opens": [
+        "L1: Was erklärt der spätere Vergleich bei Golden Phoenix?",
+        "L2: Was lässt sich bei Plasma Pulse ohne Ware tatsächlich belegen?"
+      ],
+      "closes": [],
+      "bridge": "Bevor die Stempel zählen, muss klar sein, was diese Vitrine überhaupt aussagt."
+    },
+    {
+      "scene_id": "S02",
+      "function": "context",
+      "covers": [
+        "ALDI-Süd-Vitrine, gesehen im November",
+        "Preise und offene Artikeldaten"
+      ],
+      "question": "Ist die Vitrine ein Leak, und welche Angaben fehlen noch?",
+      "reveal": "Die ALDI-Süd-Vitrine ist die jährliche Ausstellung zur Mitte November, kein Leak. Sie wurde im November gesehen; Preise fehlen und werden erst nach Abgleich mit dem Prospekt ergänzt. Die offenen Daten zu den Artikeln werden gesammelt einmal benannt und nicht bei jedem späteren Artikel erneut als Liste wiederholt.",
+      "emotion": "skepsis",
+      "intensity": 2,
+      "opens": [
+        "L3: Welche Prüfregel entscheidet über den Herkunfts-Stempel?"
+      ],
+      "closes": [],
+      "bridge": "Mit der Herkunfts-Regel lässt sich aus einer Ähnlichkeit noch keine Umlabelung machen."
+    },
+    {
+      "scene_id": "S03",
+      "function": "comparison",
+      "covers": [
+        "Herkunfts-Stempel: belegt, ähnlich, offen"
+      ],
+      "question": "Woran erkennt man, welcher Stempel für einen Artikel gerechtfertigt ist?",
+      "reveal": "„Belegt“ setzt eine belegte Herkunft voraus, „ähnlich“ kennzeichnet einen Vergleich ohne bestätigte Umlabelung, und „offen“ bleibt bis zur Prüfung am Prospekt oder an der Ware. Auch ein Funktionstest ist nötig, bevor Plasma Pulse oder Wonderland als echte Neuheit eingeordnet werden.",
+      "emotion": "klarheit",
+      "intensity": 2,
+      "opens": [],
+      "closes": [
+        "L3"
+      ],
+      "bridge": "Der erste Stempel trifft Plasma Pulse: Aufdruck und Herkunft sind zwei verschiedene Prüfungen."
+    },
+    {
+      "scene_id": "S04",
+      "function": "product",
+      "covers": [
+        "Plasma Pulse"
+      ],
+      "question": "Was ist über Plasma Pulse belegt, und was bleibt trotz der Angaben ungeprüft?",
+      "reveal": "Plasma Pulse ist als Blitzstern-Batterie mit Crackling aufgeführt: 100 Schuss, 15 mm, etwa 80 Sekunden und etwa 25 m. Die Herkunft ist laut Forum neu, die Optik erinnert an Pyromould; beides ist hier ungeprüft. Der Aufdruck „80m“ bleibt ein Widerspruch, kein Herkunftsnachweis. Stempel: offen.",
+      "emotion": "überraschung",
+      "intensity": 4,
+      "opens": [],
+      "closes": [],
+      "bridge": "Bei Wonderland führt die Neuheitsbehauptung nicht weiter als bis zum Forum."
+    },
+    {
+      "scene_id": "S05",
+      "function": "product",
+      "covers": [
+        "Wonderland"
+      ],
+      "question": "Ist Wonderland tatsächlich komplett neu, oder ist das vorerst nur eine Behauptung?",
+      "reveal": "Wonderland ist eine Feuertopf-Glitter-Batterie mit 89 Schuss, 20 mm, 392 g NEM, etwa 40 Sekunden und etwa 40 m. „Komplett neu“ stammt aus dem Forum und ist ungeprüft; ein Funktionstest steht aus. Stempel: offen.",
+      "emotion": "neugier",
+      "intensity": 3,
+      "opens": [
+        "L4: Bestätigt ein Funktionstest bei Wonderland die Neuheit?"
+      ],
+      "closes": [],
+      "bridge": "Der nächste Vergleich sieht vertraut aus, aber seine Daten passen nicht einfach dazu."
+    },
+    {
+      "scene_id": "S06",
+      "function": "product",
+      "covers": [
+        "Power Circus"
+      ],
+      "question": "Ist Power Circus Weco Starboy unter anderem Namen?",
+      "reveal": "Power Circus ist eine XXL-Gold-Glitter-Batterie mit Crackling: 80 Schuss, 20 mm, 488 g NEM, etwa 40 Sekunden und etwa 35 m. Sie ähnelt Weco Starboy, doch dessen angegebene Werte weichen ab: 50 Sekunden, 45 m und 464 g. Eine Umlabelung ist nicht bestätigt. Stempel: ähnlich.",
+      "emotion": "skepsis",
+      "intensity": 3,
+      "opens": [
+        "L1: Klärt der Vergleich mit Weco von 2019 und Goldfinger die Herkunft von Golden Phoenix?"
+      ],
+      "closes": [],
+      "bridge": "Golden Phoenix bekommt erst später seinen Vergleich mit Weco von 2019 und Goldfinger."
+    },
+    {
+      "scene_id": "S07",
+      "function": "product",
+      "covers": [
+        "Colour Beast"
+      ],
+      "question": "Wie belastbar ist die Ähnlichkeit von Colour Beast mit einem älteren Produkt?",
+      "reveal": "Colour Beast ist eine Fontänen-Kombination mit etwa 80 Sekunden Laufzeit und etwa 4 m Höhe. Text und Maße passen sehr wahrscheinlich zu Weco Prisma von 2015. Stempel: belegt für die starke Zuordnung laut Briefing, die genaue Produktidentität bleibt als sehr wahrscheinlich gekennzeichnet.",
+      "emotion": "überraschung",
+      "intensity": 4,
+      "opens": [],
+      "closes": [],
+      "bridge": "Jetzt folgt der Vergleich, der Golden Phoenix einordnet, aber nicht jede Frage schließt."
+    },
+    {
+      "scene_id": "S08",
+      "function": "comparison",
+      "covers": [
+        "Golden Phoenix"
+      ],
+      "question": "Was beweist der Vergleich mit Weco von 2019 und Goldfinger – und was beweist er nicht?",
+      "reveal": "Golden Phoenix ist eine XXL-Gold-Glitter-Fächer-Batterie mit 21 Schuss, 30 mm, etwa 40 Sekunden und etwa 70 m. Die Herkunft wird mit der Weco-Neuheit von 2019 und Goldfinger verglichen. Der Karton druckt „40m Brenndauer“. Der Vergleich klärt die Ähnlichkeit, nicht die Richtung einer möglichen Umlabelung. Stempel: ähnlich; Richtung offen.",
+      "emotion": "spannung",
+      "intensity": 5,
+      "opens": [],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Die fünf Neuheitskandidaten sind geprüft; nun zählt, was aus dem Sortiment zurückkehrt."
+    },
+    {
+      "scene_id": "S09",
+      "function": "product",
+      "covers": [
+        "Poison",
+        "Hyperion",
+        "Heavy Metal Reloaded",
+        "Hornito"
+      ],
+      "question": "Welche Rückkehrer lassen sich einordnen, ohne fehlende Daten zu ergänzen?",
+      "reveal": "Poison ist wieder im Sortiment; im Vorjahr hatte die Zerleger-Batterie 16 Schuss. Hyperion stand im Vorjahr mit 31 Schuss in der Vitrine. Heavy Metal Reloaded ist bei Süd in der Vitrine; laut Forum bei Nord gestrichen. Hornito ist eine Fontänen-Batterie; Nutzer halten sie für schwächer als die frühere Pegasus. Stempel: Rückkehrer beziehungsweise Status laut Vitrine und Briefing, keine neue Herkunftsbehauptung.",
+      "emotion": "humor",
+      "intensity": 2,
+      "opens": [],
+      "closes": [],
+      "bridge": "Bei den nächsten vier verändert sich die Frage: Hier geht es um Sets, Namen und offene genaue Bezeichnungen."
+    },
+    {
+      "scene_id": "S10",
+      "function": "product",
+      "covers": [
+        "Schweizer Vulkane",
+        "Camelot",
+        "Night Hawk",
+        "Ivanhoe"
+      ],
+      "question": "Was ist bei diesen Rückkehrern bekannt, und wo endet die verfügbare Einordnung?",
+      "reveal": "Bei Schweizer Vulkane sind die genauen Namen offen. Camelot enthält jetzt 10 normale Raketen; früher war es das Goliath-Set mit Doppel- und Dreischlagraketen. Night Hawk hieß früher Lancelot, davor Indianapolis; laut Forum sei es schwächer geworden. Ivanhoe war früher das Tanga-Set; laut Forum sei es schwächer geworden. Stempel: bekannte Namens- oder Sortimentsänderung, Nutzerurteile als solche gekennzeichnet.",
+      "emotion": "skepsis",
+      "intensity": 3,
+      "opens": [],
+      "closes": [],
+      "bridge": "Auch ein Sortiments-Check muss zeigen, welche Artikel in der Vitrine gerade fehlen."
+    },
+    {
+      "scene_id": "S11",
+      "function": "comparison",
+      "covers": [
+        "Spin Master",
+        "Art of Light"
+      ],
+      "question": "Welche genannten Artikel fehlen in der Vitrine?",
+      "reveal": "Spin Master und Art of Light kommen als in der Vitrine fehlende Artikel auf die Liste. Weitere Produktdaten, Preise oder Gründe für das Fehlen sind im Briefing nicht angegeben und werden nicht ergänzt.",
+      "emotion": "überraschung",
+      "intensity": 2,
+      "opens": [],
+      "closes": [],
+      "bridge": "Zum Schluss stehen die offenen Stempel wieder nebeneinander – samt den Prüfungen, die sie ändern könnten."
+    },
+    {
+      "scene_id": "S12",
+      "function": "callback",
+      "covers": [
+        "Plasma Pulse",
+        "Golden Phoenix",
+        "Wonderland"
+      ],
+      "question": "Welche Herkunftsfragen können Prospekt und Funktionstest noch beantworten?",
+      "reveal": "Plasma Pulse und Golden Phoenix erscheinen erneut mit ihren Stempeln: Der widersprüchliche Aufdruck bei Plasma Pulse ersetzt keinen Funktionstest; bei Golden Phoenix bleibt die Richtung der möglichen Umlabelung offen. Wonderland bleibt bis zum Funktionstest eine Neuheitsbehauptung aus dem Forum. Preise werden erst nach Prospektabgleich ergänzt. Hier endet die zentrale Einordnung, ohne offene Punkte als geklärt auszugeben.",
+      "emotion": "erleichterung",
+      "intensity": 5,
+      "opens": [],
+      "closes": [
+        "L2",
+        "L4"
+      ],
+      "bridge": ""
+    }
+  ]
+}

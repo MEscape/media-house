@@ -1,0 +1,23 @@
+{
+ "scene_id": "S01",
+ "title": "Einstieg: Neu auf dem Karton",
+ "intent": "Zeigen, dass die ALDI-Süd-Vitrine fünf Neuheiten, kaum Raketen, offenes Nord und offene Preise hat, und die Zuschauer mit den offenen Fragen festhalten.",
+ "function": "Einstieg mit der Nachricht, offene Schleifen öffnen, Zähler Platz dreizehn bis Platz eins einführen, Brücke zu Platz dreizehn bis zehn.",
+ "graphics": "Vitrinen-Screenshot mit Datum 10.11. im Bild. Zählerleiste Platz 13 bis Platz 1 einblenden. Offen-Stempel auf dem Preisfeld. Insgesamt höchstens zwei Overlays in dieser Szene.",
+ "spoken": [
+  "Neu auf dem Karton. Aber auch neu am Himmel?",
+  "Die ALDI-Süd-Vitrine ist seit dem 10.11. bekannt.",
+  "Fünf Neuheiten stehen drauf. Raketen? Kaum welche.",
+  "[MEME: skepsis | Zuschauer sieht ein fast leeres Raketenregal]",
+  "Bei Nord ist noch alles offen.",
+  "Die Preise fehlen komplett. Ich rate nicht, meine Freunde.",
+  "Ich zeige euch, was belegt ist und was offen bleibt.",
+  "Warum es so wenige Raketen gibt, sage ich später.",
+  "Golden Phoenix wirkt neu. Ob sie wirklich neu ist, prüfen wir.",
+  "Bei Plasma Pulse stehen 80 Meter auf der Packung.",
+  "Oder doch 80 Sekunden? [2 s Pause]",
+  "Ich habe mein Raketen-Budget durchgerechnet. Es reicht für Wunderkerzen.",
+  "Wir checken jedes Etikett, von Platz dreizehn bis Platz eins.",
+  "Los geht's, meine Freunde: Plätze dreizehn bis zehn, Altbekannte im Schnellcheck."
+ ]
+}

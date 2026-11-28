@@ -1,0 +1,210 @@
+```json
+{
+ "promise": "Ich zeige dir die ALDI-Vitrine 2026/27 Artikel für Artikel: was neu ist, was zurück ist, was nur umetikettiert wurde, und was du am Verkaufstag selbst prüfen musst.",
+ "stakes": "Wer geht, weiß nicht, ob Plasma Pulse und Wonderland echte Neuheiten sind. Er weiß nicht, dass Golden Phoenix seit 2019 bekannt ist und unter Goldfinger verkauft wurde. Und er kauft vielleicht Ware mit Angaben, die auf dem Karton nicht stimmen.",
+ "central_question": "Was ist belegt, was bleibt offen?",
+ "mechanic": "Jeder Artikel bekommt einen Prüfstempel: NEU (noch nicht belegt), ZURÜCK (gegenüber 2025/26), UMETIKETTIERT (Herkunft belegt oder sehr wahrscheinlich) oder OFFEN (Daten fehlen oder widersprechen sich). Bekannte Artikel überspringe ich. Bei jedem Artikel nenne ich Marke, Nord/Süd, Schuss oder Stück, Kaliber, Effektmasse, Effekt und das Urteil. Preise nenne ich erst, wenn der Prospekt sie zeigt. Der Zähler läuft von Platz 13 bis Platz 1.",
+ "payoff": "Am Ende steht ein belegtes Urteil für jeden Artikel: was gesichert ist (Golden Phoenix ist kein neues Produkt), was nur Test klärt (Plasma Pulse, Wonderland) und was offen bleibt (Preise, Nord, Umlabelungsrichtung).",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Einstieg ohne eigenen Artikel"
+   ],
+   "question": "Ist der neue Plasma Pulse wirklich neu?",
+   "reveal": "Der Karton druckt '80m' statt Sekunden, und laut Forum sieht die Optik nach Pyromould aus. Ein Hinweis, kein Beweis. Erster Satz: die größte Neuigkeit des Prospekts, ohne Begrüßung.",
+   "emotion": "überraschung",
+   "intensity": 4,
+   "opens": [
+    "L1: Ist Plasma Pulse wirklich neu, oder steht nur neu auf dem Karton?"
+   ],
+   "closes": [],
+   "bridge": "Wie soll ich das prüfen? Die Regeln kommen gleich, und die Vitrine ist der Ausgangspunkt."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Vitrine 2026/27, Quellen, Lücken"
+   ],
+   "question": "Was ist die Vitrine, und was fehlt noch?",
+   "reveal": "Die ALDI-Süd-Vitrine ist seit dem 10.11. bekannt, ein jährlicher Termin Mitte November, kein Leak. Fünf Artikel werden als Neuheit gezeigt, mehrere sind vermutlich umetikettierte Altartikel. Kaum Leuchtfeuerwerk, keine Preise. ALDI Nord fehlt komplett. Einmal und klar: Zu Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk und Ivanhoe fehlen mir Daten. Sie kommen nur kurz vor, ohne Rateversuch.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Wie prüfe ich das? Mit drei Regeln, die für jeden Artikel gelten."
+  },
+  {
+   "scene_id": "S03",
+   "function": "context",
+   "covers": [
+    "Prüfregeln"
+   ],
+   "question": "Nach welchen Regeln ich jeden Artikel einordne?",
+   "reveal": "Drei Regeln: Was ich kenne, überspringe ich. Jeder Artikel bekommt genau einen Stempel: NEU, ZURÜCK, UMETIKETTIERT oder OFFEN. Preis und Verfügbarkeit nenne ich nur aus dem Prospekt, Preise ändern sich bis dahin, und im Vorjahr gab es falsche Preisschilder.",
+   "emotion": "humor",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Fangen wir mit dem Auffälligsten an: Plasma Pulse, Platz 13 bis Platz 1 läuft schon."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Was steckt im Plasma Pulse, und stimmt der Karton?",
+   "reveal": "Blitzstern-Batterie mit Crackling, 100 Schuss, 15 mm Kaliber, ca. 80 s laut Karton, 25 m Höhe. Stempel: NEU, aber nicht belegt. Der Karton druckt '80m' statt Sekunden. Urteil erst nach Funktionstest am Verkaufstag mit Abstand. Vergleich: 15 mm sind etwa so groß wie eine 1-Cent-Münze.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [
+    "L2: Stimmen die Angaben auf dem Karton von Wonderland auch?"
+   ],
+   "closes": [],
+   "bridge": "Plasma Pulse ist nicht der einzige Kandidat. Wonderland kommt als Nächstes, und das Forum sagt: komplett neu."
+  },
+  {
+   "scene_id": "S05",
+   "function": "product",
+   "covers": [
+    "Wonderland"
+   ],
+   "question": "Ist Wonderland komplett neu?",
+   "reveal": "Feuertopf-Glitter-Batterie, 89 Schuss, 20 mm Kaliber, 392 g Effektmasse, ca. 40 s, 40 m Höhe. Laut Forum komplett neu. Stempel: NEU, ungeprüft. Urteil erst nach Funktionstest. Die Quelle ist das Forum, nicht ALDI.",
+   "emotion": "spannung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt die Gruppe, die ich nur kurz prüfe: Vier Artikel, die kaum neu sind."
+  },
+  {
+   "scene_id": "S06",
+   "function": "pick",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito"
+   ],
+   "question": "Was ist bei den bekannten Artikeln zurück, was gestrichen?",
+   "reveal": "Poison ist wieder im Sortiment, Zerleger-Batterie mit rot-grünem Bukett, Vorjahrespreis ca. 3,99 €. Hyperion ist in der Vitrine, Forum-Nutzer würden sie wieder kaufen. Heavy Metal Reloaded ist bei Süd in der Vitrine, der Preis schreckt Nutzer ab, bei Nord laut Forum gestrichen. Hornito ist in der Vitrine, Nutzer halten sie für schwächer als die frühere Pegasus. Stempel: ZURÜCK bei Poison und Hyperion, OFFEN bei Heavy Metal Reloaded und Hornito.",
+   "emotion": "erleichterung",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Schneller geht es nicht. Die nächste Gruppe ist die mit den Raketen, und da lohnt der genaue Blick."
+  },
+  {
+   "scene_id": "S07",
+   "function": "pick",
+   "covers": [
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Warum fehlen die Raketen?",
+   "reveal": "Camelot hat jetzt 10 normale Raketen, früher das Goliath-Set mit Doppel- und Dreischlagraketen. Night Hawk kam früher als Lancelot, davor Indianapolis, laut Forum ist es schwächer geworden. Ivanhoe war früher das Tanga-Set, laut Forum auch schwächer. Schweizer Vulkane sind in der Vitrine, Nutzer holen sie, wenn Lidl ausverkauft ist, genaue Namen offen. Die Hook-Zeile 'so wenige Raketen wie nie' sage ich nur, wenn der Prospekt es belegt. Sonst: deutlich weniger als sonst.",
+   "emotion": "humor",
+   "intensity": 3,
+   "opens": [
+    "L3: Warum sind die Raketen schwächer geworden, und wer ist schuld?"
+   ],
+   "closes": [],
+   "bridge": "Jetzt Power Circus. Der sieht aus wie ein bekannter Artikel von Weco, und das muss ich ernst prüfen."
+  },
+  {
+   "scene_id": "S08",
+   "function": "product",
+   "covers": [
+    "Power Circus"
+   ],
+   "question": "Ist Power Circus eine Umlabelung von Weco Starboy?",
+   "reveal": "XXL-Gold-Glitter-Batterie mit Crackling, 80 Schuss, 20 mm, 488 g, ca. 40 s, 35 m. Die Optik erinnert an Weco Starboy (50 s, 45 m, 464 g), aber die Daten weichen ab. Keine bestätigte Umlabelung. 'Exklusiv für ALDI Süd' ist unbelegt. Stempel: OFFEN. Vergleich: 488 g sind rund 2,5 Smartphones.",
+   "emotion": "spannung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Colour Beast hat dagegen eine klare Spur. Ein Maß passt zu einem bekannten Artikel."
+  },
+  {
+   "scene_id": "S09",
+   "function": "product",
+   "covers": [
+    "Colour Beast"
+   ],
+   "question": "Ist Colour Beast ein altes Produkt?",
+   "reveal": "Fontänen-Kombination, ca. 80 s, ca. 4 m Höhe. Sehr wahrscheinlich die Weco Prisma von 2015, Text und Maße passen. Stempel: UMETIKETTIERT, sehr wahrscheinlich, nicht belegt. Vergleich: 4 m sind etwa so groß wie ein Lkw. Kaliber, Schuss und Preis sind offen.",
+   "emotion": "humor",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Und jetzt die Auflösung zu Golden Phoenix. Sie beantwortet die Frage vom Einstieg, aber nicht ganz."
+  },
+  {
+   "scene_id": "S10",
+   "function": "product",
+   "covers": [
+    "Golden Phoenix"
+   ],
+   "question": "Ist Golden Phoenix neu?",
+   "reveal": "Kein neues Produkt: Weco-Neuheit von 2019, auch als Goldfinger verkauft. Der Karton druckt '40m Brenndauer', die Höhe ist 70 m. Schuss 21, Kaliber 30 mm. Stempel: UMETIKETTIERT, belegt. Ob ALDI es umgelabelt hat oder Weco es zuerst hatte, lasse ich offen, bis die Herkunft nachgewiesen ist.",
+   "emotion": "überraschung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L2"
+   ],
+   "bridge": "Bleibt die Frage, was ich kaufen kann und wann. Dazu die Termine und die Regeln."
+  },
+  {
+   "scene_id": "S11",
+   "function": "context",
+   "covers": [
+    "Verkaufstermine, Altersregeln, Sicherheit"
+   ],
+   "question": "Wann und wo kann ich kaufen, und was gilt?",
+   "reveal": "Verkaufstermine sind der 29. bis 31.12.2026. Die 18+ Regel gilt, Jugendfeuerwerk F1 ist ab 12. Am ersten Tag besteht Ausverkaufsrisiko. Feuerwerk nur im Freien, Abstand halten, Böllerverbotszonen beachten. Preise fehlen noch, ALDI Nord fehlt ganz. Ich trage die Preise nach dem Prospekt nach. Die Termine und Altersregeln prüfe ich vor Veröffentlichung gegen beide Prospekte und die Sprengstoffverordnung.",
+   "emotion": "ernst",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt die Antwort auf die Frage vom Anfang."
+  },
+  {
+   "scene_id": "S12",
+   "function": "callback",
+   "covers": [
+    "Fazit ohne neue Artikel"
+   ],
+   "question": "Was ist belegt, was bleibt offen?",
+   "reveal": "Belegt: Golden Phoenix ist kein neues Produkt, Weco 2019. Colour Beast ist sehr wahrscheinlich Weco Prisma 2015. Offen: Plasma Pulse und Wonderland, Urteil erst nach Funktionstest, und L1 bleibt damit ungeklärt. Power Circus ohne bestätigte Umlabelung. Nord fehlt, Preise fehlen. Die Raketen sind laut Forum schwächer, der Grund bleibt offen.",
+   "emotion": "erleichterung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1",
+    "L3"
+   ],
+   "bridge": "Wer mehr Belege will, schreibt mir. Ich nenne den Test-Stand, sobald er da ist."
+  },
+  {
+   "scene_id": "S13",
+   "function": "cta",
+   "covers": [
+    "Abschluss"
+   ],
+   "question": "Was denkt ihr, belegt oder offen?",
+   "reveal": "Kommentar-Frage an meine Freunde: Was haltet ihr für belegt, und was für offen? Dann die Catchphrase des Kanals: abonnieren, liken und Schwarzpulver inhalieren. Affiliate-Hinweis, falls Links genutzt werden. Danach der Endscreen.",
+   "emotion": "stolz",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}
+```

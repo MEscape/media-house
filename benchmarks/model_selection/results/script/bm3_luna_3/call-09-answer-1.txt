@@ -1,0 +1,17 @@
+{
+  "scene_id": "S05",
+  "title": "Vergleich",
+  "intent": "Prüfen, ob Power Circus eine bestätigte Umlabelung von Weco Starboy ist.",
+  "function": "Die abweichenden Daten zeigen Ähnlichkeit, aber belegen keine Umlabelung.",
+  "graphics": "Statusstempel: Herkunft noch offen. Vergleich: Power Circus und Weco Starboy.",
+  "spoken": [
+    "Power Circus wirft Gold-Glitter und Crackling, aber die Daten weichen ab.",
+    "Die Frage war: Belegt die Ähnlichkeit zu Weco Starboy eine Umlabelung?",
+    "Power Circus hat {{fact:shots_power-circus}} Schuss, {{fact:kaliber_power-circus}} und {{fact:effektmasse_power-circus}} NEM.",
+    "Dazu kommen etwa {{fact:duration_power-circus}} Laufzeit und {{fact:height_power-circus}} Höhe.",
+    "Weco Starboy wird mit {{fact:assessment_power-circus}} beschrieben.",
+    "Ähnlich, aber nicht bestätigt.",
+    "Power Circus bleibt bei Herkunft noch offen.",
+    "Die übrigen acht Artikel bekommen jetzt einen schnellen Zwischenstand."
+  ]
+}

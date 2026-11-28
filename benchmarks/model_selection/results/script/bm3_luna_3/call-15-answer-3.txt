@@ -1,0 +1,28 @@
+{
+ "scene_id": "S10",
+ "title": "Ergebnis",
+ "intent": "Abschluss des Herkunfts-Checks und Auflösung des 80m-Rätsels.",
+ "function": "Abschluss",
+ "graphics": "Einblendung der Statusliste: Golden Phoenix (Alt), Colour Beast (Wahrscheinlich Prisma), Power Circus (Offen), Wonderland & Plasma Pulse (Kandidaten). Grafik zeigt Plasma Pulse mit dem 80m-Aufdruck.",
+ "spoken": [
+  "[trocken]",
+  "Die „80m“ auf der Plasma Pulse sind nur ein Aufdruck.",
+  "[2 s Pause]",
+  "Kein echter Test belegt diese krasse Höhe bisher.",
+  "Meine Freunde, hier ist das Endergebnis unserer Prüfung.",
+  "Golden Phoenix ist ein alter Bekannter von 2019.",
+  "Colour Beast riecht stark nach der Prisma von 2015.",
+  "Bei Power Circus fehlen uns noch eindeutige Belege.",
+  "Nur Wonderland und Plasma Pulse bleiben echte Neuheiten-Kandidaten.",
+  "[schneller]",
+  "Die Plasma Pulse liefert {{fact:shots_plasma-pulse}} Schuss aus {{fact:kaliber_plasma-pulse}} Millimetern.",
+  "Das Ganze dauert {{fact:duration_plasma-pulse}} Sekunden bei {{fact:height_plasma-pulse}} Metern Steighöhe.",
+  "Das sind rund acht Stockwerke pure Action.",
+  "Preise und das Nord-Sortiment bleiben leider ein Rätsel.",
+  "[Blick in die Kamera]",
+  "Wir haben die Vitrine also fast komplett geknackt.",
+  "[MEME: stolz | Der Prüfleiter zeigt auf seine fertige Liste]",
+  "Was meint ihr zu den Umlabelungen?",
+  "Abonnieren, liken und Schwarzpulver inhalieren."
+ ]
+}

@@ -1,0 +1,25 @@
+```json
+{
+ "scene_id": "S06",
+ "title": "Colour Beast",
+ "intent": "Klärt, ob Colour Beast eine echte Neuheit ist, und gibt das Urteil alt mit Vorbehalt.",
+ "function": "Produkt-Urteil: Vitrine, Maße und Vorjahresvergleich nebeneinander legen, Stempel setzen, Zwischenstand nennen.",
+ "graphics": "Vitrinenschild Colour Beast groß im Bild. Die Daten erscheinen als Einblendung: Effekt, Dauer, Höhe. Danach ein roter Stempel ALT mit dem Zusatz 'noch prüfen'. Zum Schluss der Zähler: 1 von 5.",
+ "spoken": [
+  "Colour Beast klingt nach einem Neuling. Ist es aber nicht.",
+  "Die Vitrine sagt: {{fact:effekt_colour-beast}}, {{fact:duration_colour-beast}} lang.",
+  "{{fact:height_colour-beast}} hoch, etwa so groß wie ein Lkw.",
+  "Groß, ja. Neu? Das prüfe ich jetzt.",
+  "Ich lege Vitrine, Etikett und Vorjahresvergleich nebeneinander.",
+  "Drei Dinge passen. Das ist kein Beweis, aber ein deutlicher Hinweis.",
+  "Das Urteil lautet: {{fact:assessment_colour-beast}}.",
+  "Stempel: alt. Mit Vorbehalt, meine Freunde. Ich prüfe es noch.",
+  "Ein neuer Name auf einem alten Körper, das kennen wir schon.",
+  "Der Name ist das Neueste daran.",
+  "Genau so zahlt man zu viel, ohne es zu merken.",
+  "Zwischenstand: Zähler eins, alt.",
+  "Und jetzt zu den Artikeln, bei denen mir die Daten fehlen.",
+  "Die brauche ich trotzdem für die Summe."
+ ]
+}
+```

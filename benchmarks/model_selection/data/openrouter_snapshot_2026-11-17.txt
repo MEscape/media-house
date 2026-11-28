@@ -1,0 +1,200 @@
+bytedance/seedance-2.5-flash | 0.0 | 0.0 | 0 | text+image+video+audio>video | 2026-11-17 |  | 
+liquid/d1.2-ultra | 0.042 | 0.0 | 65536 | text+image>decisions | 2026-11-16 |  | 
+liquid/d1.2 | 0.02 | 0.0 | 65536 | text+image>decisions | 2026-11-16 |  | 
+bytedance-seed/seedream-5-5 | 0.0 | 0.0 | 0 | text+image>image | 2026-11-12 |  | 
+perplexity/pplx-decider-flash-v1.3:free | 0.0 | 0.0 | 262144 | text+image>decisions | 2026-11-12 |  | 
+perplexity/pplx-decider-v1.3:free | 0.0 | 0.0 | 262144 | text+image>decisions | 2026-11-12 |  | 
+google/gemini-4-hydrogen | 1.5 | 7.5 | 1048576 | audio+file+image+text+video>text | 2026-11-12 | so | 
+google/gemini-4-hydrogen:batch | 0.75 | 3.75 | 1048576 | audio+file+image+text+video>text | 2026-11-12 | so | 
+google/gemini-decision-1 | 0.1 | 0.0 | 262144 | text+image+audio+video+file>decisions | 2026-11-11 |  | 
+minimax/minimax-h3-image-highspeed | 2.3 | 0.0 | 4096 | text+image>image | 2026-11-11 |  | 
+minimax/minimax-h3-image | 2.3 | 0.0 | 4096 | text+image>image | 2026-11-10 |  | 
+x-ai/grok-stt-2.0 | 27.778 | 0.0 | 0 | audio>transcription | 2026-11-10 |  | 
+google/gemini-4-carbon | 2.0 | 10.0 | 1048576 | audio+file+image+text+video>text | 2026-11-10 | so | 
+google/gemini-4-carbon:batch | 1.0 | 5.0 | 1048576 | audio+file+image+text+video>text | 2026-11-10 | so | 
+anthropic/claude-fable-5.2 | 8.0 | 40.0 | 1000000 | text+image+file>text | 2026-11-09 | so | 
+anthropic/claude-fable-5.2:batch | 4.0 | 20.0 | 1000000 | text+image+file>text | 2026-11-09 | so | 
+liquid/lfm-3-1.7b | 0.08 | 0.2 | 262144 | text>text | 2026-11-07 | so | 
+liquid/lfm-3-1.7b:free | 0.0 | 0.0 | 262144 | text>text | 2026-11-07 | so | 
+google/gemini-omni-1.2-flash | 1.5 | 9.0 | 131072 | text+image+video>text+video | 2026-11-05 |  | 
+openai/gpt-image-2.6-sunburst | 8.0 | 8.0 | 400000 | text+image>image | 2026-11-05 | so | 
+openai/gpt-image-2.6-flare | 8.0 | 8.0 | 400000 | text+image>image | 2026-11-05 | so | 
+openrouter/auto | -1000000.0 | -1000000.0 | 2000000 | text+image+audio+file+video>text+image | 2026-11-05 | so | 
+openrouter/auto-code | -1000000.0 | -1000000.0 | 2000000 | text+image+audio+file+video>text+image | 2026-11-05 | so | 
+google/gemini-omni-1.1-flash | 1.5 | 9.0 | 131072 | text+image+video>text+video | 2026-11-04 |  | 
+z-ai/glm-5.3-flashx-legal | 0.37 | 1.25 | 1048576 | text+image+video>text | 2026-11-02 | so | 
+nvidia/nemotron-3.5-transcribe | 16.667 | 0.0 | 0 | audio>transcription | 2026-10-29 |  | 
+liquid/d1.1 | 0.02 | 0.0 | 65536 | text+image>decisions | 2026-10-27 |  | 
+~liquid/d1-ultra-latest | 0.042 | 0.0 | 65536 | text+image>decisions | 2026-10-27 |  | 
+~liquid/d1-latest | 0.02 | 0.0 | 65536 | text+image>decisions | 2026-10-27 |  | 
+openai/gpt-6.1-terra-pro | 1.0 | 5.0 | 1050000 | file+image+text>text | 2026-10-26 | so | 
+openai/gpt-6.1-terra-pro:batch | 0.5 | 2.5 | 1050000 | file+image+text>text | 2026-10-26 | so | 
+openai/gpt-6.1-terra | 1.0 | 5.0 | 1050000 | file+image+text>text | 2026-10-26 | so | 
+openai/gpt-6.1-terra:batch | 0.5 | 2.5 | 1050000 | file+image+text>text | 2026-10-26 | so | 
+moonshotai/kimi-k3.1-pro | 0.24 | 8.402 | 1048576 | text+image+video>text | 2026-10-23 | so | 
+moonshotai/kimi-k3.1-pro:batch | 0.372 | 5.583 | 1048576 | text+image+video>text | 2026-10-23 |  | 
+nvidia/nemotron-3.5-embed-1b:free | 0.0 | 0.0 | 32768 | text+image>embeddings | 2026-10-21 |  | 
+nvidia/nemotron-3.5-embed-8b:free | 0.0 | 0.0 | 32768 | text+image>embeddings | 2026-10-21 |  | 
+nvidia/nemotron-3.5-rerank-8b:free | 0.0 | 0.0 | 32768 | text+image>rerank | 2026-10-21 |  | 
+mistralai/voxtral-mini-tts-3-0 | 13.0 | 0.0 | 4096 | text>speech | 2026-10-20 |  | 
+mistralai/voxtral-small-transcribe-3-0 | 66.667 | 0.0 | 65536 | audio>transcription | 2026-10-20 |  | 
+mistralai/voxtral-mini-transcribe-3-0 | 58.333 | 0.0 | 65536 | audio>transcription | 2026-10-20 |  | 
+minimax/minimax-m3.1-flash | 0.075 | 0.3 | 1048576 | text+image+video>text | 2026-10-19 | so | 
+deepseek/deepseek-v4.1-flash-1017 | 0.036 | 0.5 | 1048576 | text+image>text | 2026-10-17 | so | 
+deepseek/deepseek-v4.1-flash-1017:batch | 0.036 | 0.15 | 1048576 | text+image>text | 2026-10-17 | so | 
+perplexity/pplx-decider-flash-v1.2 | 0.01 | 0.0 | 262144 | text+image>decisions | 2026-10-16 |  | 
+perplexity/pplx-decider-v1.2 | 0.02 | 0.0 | 262144 | text+image>decisions | 2026-10-16 |  | 
+~perplexity/pplx-decider-flash-latest | 0.01 | 0.0 | 262144 | text+image>decisions | 2026-10-16 |  | 
+liquid/d1-ultra | 0.042 | 0.0 | 32768 | text+image>decisions | 2026-10-16 |  | 
+black-forest-labs/flux-3-image-klein | 0.0 | 0.0 | 46864 | text+image>image | 2026-10-15 |  | 
+nvidia/nemotron-3.5-super-vl | 0.15 | 0.5 | 1048576 | text+image+video>text | 2026-10-15 | so | 
+nvidia/nemotron-3.5-super-vl:free | 0.0 | 0.0 | 1000000 | text+image+video>text | 2026-10-15 | so | 
+typesafe/jev-1.14 | 0.042 | 0.0 | 262144 | text+image>decisions | 2026-10-15 |  | 
+~perplexity/pplx-decider-latest | 0.02 | 0.0 | 262144 | text+image>decisions | 2026-10-14 |  | 
+~unbiased/pareto-latest | 0.8 | 3.2 | 1048576 | text+image>text | 2026-10-14 |  | 
+liquid/lfm-2.5-24b-a2b | 0.05 | 0.7 | 128000 | text>text | 2026-10-13 | so | 
+google/gemini-4-argon | 2.0 | 10.0 | 1048576 | audio+file+image+text+video>text | 2026-10-13 | so | 
+google/gemini-4-argon:batch | 1.0 | 5.0 | 1048576 | audio+file+image+text+video>text | 2026-10-13 | so | 
+anthropic/claude-haiku-5.5 | 0.1 | 0.5 | 1000000 | text+image+file>text | 2026-10-07 | so | 
+anthropic/claude-haiku-5.5:batch | 0.05 | 0.25 | 1000000 | text+image+file>text | 2026-10-07 | so | 
+openai/gpt-6-luna-decisions | 0.1 | 0.0 | 1050000 | text+image>decisions | 2026-10-06 |  | 
+x-ai/grok-imagine-video-1.5-lite | 0.0 | 0.0 | 0 | text+image>video | 2026-10-06 |  | 
+google/gemini-nano-banana-2.1 | 1.5 | 7.5 | 65536 | image+text>image+text | 2026-10-06 | so | 
+mistralai/mistral-large-4-0 | 0.7 | 2.1 | 1048576 | text+image>text | 2026-10-06 | so | 
+bytedance-seed/seedream-5-0-flash | 0.0 | 0.0 | 0 | text+image>image | 2026-10-01 |  | 
+black-forest-labs/flux-3-image | 0.0 | 0.0 | 46864 | text+image>image | 2026-10-01 |  | 
+liquid/d1 | 0.02 | 0.0 | 65536 | text+image>decisions | 2026-10-01 |  | 2026-11-20
+openai/gpt-6.1-sol-pro | 2.0 | 10.0 | 1050000 | file+image+text>text | 2026-09-29 | so | 
+openai/gpt-6.1-sol-pro:batch | 1.0 | 5.0 | 1050000 | file+image+text>text | 2026-09-29 | so | 
+openai/gpt-6.1-sol | 2.0 | 10.0 | 1050000 | file+image+text>text | 2026-09-29 | so | 
+openai/gpt-6.1-sol:batch | 1.0 | 5.0 | 1050000 | file+image+text>text | 2026-09-29 | so | 
+anthropic/claude-sonnet-5.5 | 2.0 | 10.0 | 1000000 | text+image+file>text | 2026-09-28 | so | 
+anthropic/claude-sonnet-5.5:batch | 1.0 | 5.0 | 1000000 | text+image+file>text | 2026-09-28 | so | 
+bytedance-seed/seed-audio-1-0 | 0.0 | 2500.0 | 0 | text>speech | 2026-09-25 |  | 
+google/gemini-3.5-transcribe | 2.0 | 12.0 | 98304 | audio>transcription | 2026-09-25 |  | 
+typesafe/jev-router | -1000000.0 | -1000000.0 | 1000000 | audio+file+image+text+video>text | 2026-09-25 | so | 
+google/gemini-3.8-flash-lite-tts | 0.5 | 6.0 | 32768 | text>speech | 2026-09-23 |  | 
+google/gemini-3.8-flash-tts | 0.5 | 9.0 | 32768 | text>speech | 2026-09-23 |  | 
+z-ai/glm-5.3-prime | 1.68 | 5.28 | 1000000 | text>text | 2026-09-23 |  | 
+qwen/qwen3.8-max-prime | 4.0 | 12.0 | 1000000 | text+image+video>text | 2026-09-23 | so | 
+openai/gpt-6-luna-pro | 0.1 | 0.5 | 1050000 | file+image+text>text | 2026-09-22 | so | 
+openai/gpt-6-luna-pro:batch | 0.05 | 0.25 | 1050000 | file+image+text>text | 2026-09-22 | so | 
+openai/gpt-6-luna | 0.1 | 0.5 | 1050000 | file+image+text>text | 2026-09-22 | so | 
+openai/gpt-6-luna:batch | 0.05 | 0.25 | 1050000 | file+image+text>text | 2026-09-22 | so | 
+openai/gpt-6-sol-pro | 2.0 | 10.0 | 1050000 | file+image+text>text | 2026-09-22 | so | 
+openai/gpt-6-sol-pro:batch | 1.0 | 5.0 | 1050000 | file+image+text>text | 2026-09-22 | so | 
+openai/gpt-6-sol | 2.0 | 10.0 | 1050000 | file+image+text>text | 2026-09-22 | so | 
+openai/gpt-6-sol:batch | 1.0 | 5.0 | 1050000 | file+image+text>text | 2026-09-22 | so | 
+anthropic/claude-opus-5.5 | 4.0 | 20.0 | 1000000 | text+image+file>text | 2026-09-22 | so | 
+anthropic/claude-opus-5.5:batch | 2.0 | 10.0 | 1000000 | text+image+file>text | 2026-09-22 | so | 
+x-ai/grok-4.7 | 2.0 | 6.0 | 500000 | text+image+file>text | 2026-09-21 | so | 
+x-ai/grok-4.7:batch | 1.6 | 4.8 | 500000 | text+image+file>text | 2026-09-21 | so | 
+qwen/qwen3.8-omni-flash | 0.15 | 0.47 | 1000000 | text+image+audio+video>text | 2026-09-21 | so | 
+nvidia/switchyard | -1000000.0 | -1000000.0 | 1000000 | text>text | 2026-09-21 |  | 
+z-ai/glm-5.3-flashx | 0.37 | 1.25 | 1048576 | text+image+video>text | 2026-09-18 | so | 
+~typesafe/jev-latest | 0.042 | 0.0 | 262144 | text+image>decisions | 2026-09-18 |  | 
+typesafe/jev-1.13 | 0.042 | 0.0 | 262144 | text+image>decisions | 2026-09-18 |  | 
+~deepseek/deepseek-pro-latest | 0.1 | 8.0 | 1048576 | text>text | 2026-09-14 | so | 
+~deepseek/deepseek-flash-latest | 0.036 | 0.5 | 1048576 | text+image>text | 2026-09-14 | so | 
+~openai/gpt-astra-latest | 10.0 | 50.0 | 1050000 | file+image+text>text | 2026-09-11 | so | 
+~openai/gpt-sol-latest | 2.0 | 10.0 | 1050000 | file+image+text>text | 2026-09-11 | so | 
+~openai/gpt-terra-latest | 1.0 | 5.0 | 1050000 | file+image+text>text | 2026-09-11 | so | 
+~openai/gpt-luna-latest | 0.1 | 0.5 | 1050000 | file+image+text>text | 2026-09-11 | so | 
+black-forest-labs/flux-video-edit | 0.0 | 0.0 | 0 | text+video>video | 2026-09-10 |  | 
+deepseek/deepseek-v4.1-flash | 0.3 | 1.2 | 1048576 | text+image>text | 2026-09-10 | so | 
+deepseek/deepseek-v4.1-flash:batch | 0.112 | 0.336 | 1048576 | text+image>text | 2026-09-10 | so | 
+openai/gpt-image-2.5-sunburst | 8.0 | 8.0 | 400000 | text+image>image | 2026-09-09 | so | 
+openai/gpt-image-2.5-flare | 8.0 | 8.0 | 400000 | text+image>image | 2026-09-09 | so | 
+openai/gpt-6-astra | 10.0 | 50.0 | 1050000 | file+image+text>text | 2026-09-04 | so | 
+openai/gpt-6-astra:batch | 5.0 | 25.0 | 1050000 | file+image+text>text | 2026-09-04 | so | 
+openai/gpt-6-astra-pro | 10.0 | 50.0 | 1050000 | file+image+text>text | 2026-09-04 | so | 
+openai/gpt-6-astra-pro:batch | 5.0 | 25.0 | 1050000 | file+image+text>text | 2026-09-04 | so | 
+qwen/qwen3.8-max-0902 | 2.0 | 6.0 | 1000000 | text+image+video>text | 2026-09-03 | so | 
+qwen/qwen3.8-max-0902:batch | 1.15 | 3.45 | 262144 | text+image+video>text | 2026-09-03 | so | 
+google/gemini-3.8-flash | 0.825 | 4.125 | 1048576 | text+image+video+file+audio>text | 2026-09-02 | so | 
+google/gemini-3.8-flash:batch | 0.375 | 1.875 | 1048576 | text+image+video+file+audio>text | 2026-09-02 | so | 
+minimax/hailuo-3-max | 0.0 | 0.0 | 0 | text+image>video | 2026-09-02 |  | 
+anthropic/claude-fable-5.1 | 10.0 | 50.0 | 1000000 | text+image+file>text | 2026-09-01 | so | 
+anthropic/claude-fable-5.1:batch | 5.0 | 25.0 | 1000000 | text+image+file>text | 2026-09-01 | so | 
+~z-ai/glm-flash-latest | 0.04 | 0.078 | 1048576 | text+image+video>text | 2026-08-27 | so | 
+qwen/qwen3.8-flash | 0.15 | 0.47 | 1000000 | text+image+video>text | 2026-08-26 | so | 
+z-ai/glm-5.3-flash | 0.15 | 0.5 | 1048576 | text+image+video>text | 2026-08-26 | so | 
+z-ai/glm-5.3-flash:batch | 0.024 | 0.069 | 1048576 | text+image+video>text | 2026-08-26 | so | 
+qwen/qwen3-reranker-0.6b | 0.0 | 0.0 | 32768 | text>rerank | 2026-08-26 |  | 
+deepseek/deepseek-v4-flash-vision-exp | 0.44 | 1.32 | 1048576 | text+image>text | 2026-08-21 | so | 
+black-forest-labs/flux-video-upscale | 0.0 | 0.0 | 0 | text+video>video | 2026-08-19 |  | 
+~z-ai/glm-latest | 0.07 | 1.4 | 1048576 | text>text | 2026-08-19 | so | 
+z-ai/glm-5.3 | 0.07 | 1.4 | 1048576 | text>text | 2026-08-18 | so | 
+z-ai/glm-5.3:batch | 0.281 | 1.25 | 1048576 | text>text | 2026-08-18 | so | 
+qwen/qwen3.8-27b | 0.15 | 1.875 | 1024000 | text+image+video>text | 2026-08-14 | so | 
+qwen/qwen3.8-27b:batch | 0.16 | 2.0 | 262144 | text+image+video>text | 2026-08-14 | so | 
+nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b | 3.33 | 0.0 | 0 | audio>transcription | 2026-08-13 |  | 
+mistralai/voxtral-small-24b-2507-stt | 50.0 | 0.0 | 0 | audio>transcription | 2026-08-13 |  | 
+mistralai/voxtral-mini-3b-2507 | 16.667 | 0.0 | 0 | audio>transcription | 2026-08-13 |  | 
+bytedance-seed/seedream-5-0-lite | 0.0 | 0.0 | 0 | text+image>image | 2026-08-13 |  | 
+google/gemini-3.7-flash | 0.75 | 3.75 | 1048576 | text+image+video+file+audio>text | 2026-08-13 | so | 
+google/gemini-3.7-flash:batch | 0.375 | 1.875 | 1048576 | text+image+video+file+audio>text | 2026-08-13 | so | 
+qwen/qwen3-reranker-8b | 0.0 | 0.0 | 40960 | text>rerank | 2026-08-13 |  | 
+qwen/qwen3-asr-1.7b | 7.5 | 0.0 | 0 | audio>transcription | 2026-08-13 |  | 
+qwen/qwen3-asr-0.6b | 3.33 | 0.0 | 0 | audio>transcription | 2026-08-13 |  | 
+bytedance-seed/seedream-5-0-pro | 0.0 | 0.0 | 0 | text+image>image | 2026-08-13 |  | 
+bytedance/seedance-2.0-mini | 0.0 | 0.0 | 0 | text+image+video+audio>video | 2026-08-12 |  | 
+bytedance-seed/seed-2-1-turbo | 0.5 | 2.5 | 262144 | text+image+video>text | 2026-08-12 | so | 
+qwen/qwen3.8-2.4t-a95b | 2.0 | 6.0 | 1048576 | text>text | 2026-08-12 | so | 
+deepseek/deepseek-v4-pro-0813 | 0.111 | 4.44 | 1048576 | text>text | 2026-08-12 | so | 
+x-ai/grok-4.6 | 2.0 | 6.0 | 500000 | text+image+file>text | 2026-08-12 | so | 
+x-ai/grok-4.6:batch | 1.6 | 4.8 | 500000 | text+image+file>text | 2026-08-12 | so | 
+x-ai/grok-imagine-image-2.0 | 0.0 | 0.0 | 65536 | text+image>image | 2026-08-12 |  | 
+nvidia/nemotron-3.5-lightning | 0.07 | 0.2 | 1048576 | text>text | 2026-08-11 | so | 
+nvidia/nemotron-3.5-lightning:free | 0.0 | 0.0 | 1000000 | text>text | 2026-08-11 |  | 
+bytedance/seedance-2.5 | 0.0 | 0.0 | 0 | text+image+video+audio>video | 2026-08-08 |  | 
+openai/gpt-transcribe | 75.0 | 0.0 | 0 | audio>transcription | 2026-08-06 |  | 
+black-forest-labs/flux-3-video | 0.0 | 0.0 | 0 | text+image+video>video | 2026-08-04 |  | 
+~deepseek/deepseek-v4-flash-latest | 0.043 | 0.3 | 1048576 | text>text | 2026-08-01 | so | 
+deepseek/deepseek-v4-flash-0731 | 0.06 | 0.18 | 1048576 | text>text | 2026-07-31 | so | 
+deepseek/deepseek-v4-flash-0731:batch | 0.048 | 0.144 | 1048576 | text>text | 2026-07-31 | so | 
+minimax/hailuo-3 | 0.0 | 0.0 | 0 | text+image+video+audio>video | 2026-07-30 |  | 
+qwen/qwen3.7-flash | 0.03 | 0.13 | 1000000 | text+image+video>text | 2026-07-28 |  | 
+anthropic/claude-opus-5 | 5.0 | 25.0 | 1000000 | text+image+file>text | 2026-07-24 | so | 
+anthropic/claude-opus-5:batch | 2.5 | 12.5 | 1000000 | text+image+file>text | 2026-07-24 | so | 
+google/gemini-3.6-flash | 0.75 | 3.75 | 1048576 | text+image+video+file+audio>text | 2026-07-21 | so | 
+google/gemini-3.6-flash:batch | 0.375 | 1.875 | 1048576 | text+image+video+file+audio>text | 2026-07-21 | so | 
+google/gemini-3.5-flash-lite | 0.3 | 2.5 | 1048576 | text+image+video+file+audio>text | 2026-07-21 | so | 
+google/gemini-3.5-flash-lite:batch | 0.15 | 1.25 | 1048576 | text+image+video+file+audio>text | 2026-07-21 | so | 
+x-ai/grok-imagine-video-1.5 | 0.0 | 0.0 | 0 | text+image>video | 2026-07-20 |  | 
+openrouter/auto-beta | -1000000.0 | -1000000.0 | 2000000 | text+image+audio+file+video>text+image | 2026-07-17 | so | 
+moonshotai/kimi-k3 | 0.192 | 16.0 | 1048576 | text+image+video>text | 2026-07-16 | so | 
+moonshotai/kimi-k3:batch | 2.28 | 11.4 | 1048576 | text+image+video>text | 2026-07-16 | so | 
+nvidia/nemotron-3-embed-1b:free | 0.0 | 0.0 | 4096 | text>embeddings | 2026-07-16 |  | 
+minimax/speech-2.8-hd | 100.0 | 0.0 | 0 | text>speech | 2026-07-16 |  | 
+minimax/speech-2.8-turbo | 60.0 | 0.0 | 0 | text>speech | 2026-07-16 |  | 
+openai/gpt-5.6-luna-pro | 0.2 | 1.2 | 1050000 | file+image+text>text | 2026-07-09 | so | 
+openai/gpt-5.6-luna-pro:batch | 0.1 | 0.6 | 1050000 | file+image+text>text | 2026-07-09 | so | 
+openai/gpt-5.6-luna | 0.2 | 1.2 | 1050000 | file+image+text>text | 2026-07-09 | so | 
+openai/gpt-5.6-luna:batch | 0.1 | 0.6 | 1050000 | file+image+text>text | 2026-07-09 | so | 
+openai/gpt-5.6-terra-pro | 2.0 | 12.0 | 1050000 | file+image+text>text | 2026-07-09 | so | 
+openai/gpt-5.6-terra-pro:batch | 1.0 | 6.0 | 1050000 | file+image+text>text | 2026-07-09 | so | 
+openai/gpt-5.6-terra | 2.0 | 12.0 | 1050000 | file+image+text>text | 2026-07-09 | so | 
+openai/gpt-5.6-terra:batch | 1.0 | 6.0 | 1050000 | file+image+text>text | 2026-07-09 | so | 
+openai/gpt-5.6-sol-pro | 4.0 | 20.0 | 1050000 | file+image+text>text | 2026-07-09 | so | 
+openai/gpt-5.6-sol-pro:batch | 2.0 | 10.0 | 1050000 | file+image+text>text | 2026-07-09 | so | 
+openai/gpt-5.6-sol | 4.0 | 20.0 | 1050000 | file+image+text>text | 2026-07-09 | so | 
+openai/gpt-5.6-sol:batch | 2.0 | 10.0 | 1050000 | file+image+text>text | 2026-07-09 | so | 
+x-ai/grok-4.5 | 2.0 | 6.0 | 500000 | text+image+file>text | 2026-07-08 | so | 
+~x-ai/grok-latest | 2.0 | 6.0 | 500000 | text+image+file>text | 2026-07-08 | so | 
+anthropic/claude-sonnet-5 | 2.0 | 10.0 | 1000000 | text+image+file>text | 2026-06-30 | so | 
+anthropic/claude-sonnet-5:batch | 1.0 | 5.0 | 1000000 | text+image+file>text | 2026-06-30 | so | 
+google/gemini-3.1-flash-lite-image | 0.25 | 1.5 | 65536 | image+text>image+text | 2026-06-30 |  | 
+openai/gpt-image-2 | 8.0 | 8.0 | 400000 | text+image>image | 2026-06-24 | so | 2027-02-10
+openai/gpt-image-1 | 10.0 | 10.0 | 400000 | text+image>image | 2026-06-24 | so | 
+openai/gpt-image-1-mini | 2.5 | 2.5 | 400000 | text+image>image | 2026-06-24 | so | 2026-12-01
+google/gemini-3.1-flash-image | 0.5 | 3.0 | 131072 | image+text>image+text | 2026-06-18 | so | 
+google/gemini-3-pro-image | 2.0 | 12.0 | 131072 | image+text>image+text | 2026-06-18 | so | 
+z-ai/glm-5.2 | 0.007 | 6.8 | 1048576 | text>text | 2026-06-16 | so | 
+z-ai/glm-5.2:batch | 0.322 | 0.989 | 1048576 | text>text | 2026-06-16 | so | 
+openrouter/fusion | -1000000.0 | -1000000.0 | 1000000 | text>text | 2026-06-13 |  | 
+moonshotai/kimi-k2.7-code | 0.7 | 3.75 | 262144 | text+image>text | 2026-06-12 | so | 
+~anthropic/claude-fable-latest | 8.0 | 40.0 | 1000000 | text+image+file>text | 2026-06-09 | so | 
+anthropic/claude-fable-5 | 10.0 | 50.0 | 1000000 | text+image+file>text | 2026-06-09 | so | 
+anthropic/claude-fable-5:batch | 5.0 | 25.0 | 1000000 | text+image+file>text | 2026-06-09 | so | 
+nvidia/nemotron-3.5-content-safety | 0.2 | 0.2 | 131072 | text+image>text | 2026-06-04 |  | 

@@ -1,0 +1,22 @@
+{
+  "scene_id": "S02",
+  "title": "Prüfregeln",
+  "intent": "Die Herkunftsprüfung und ihre Grenzen erklären.",
+  "function": "Den drei Prüfstatus eine klare Belegregel geben und offene Daten benennen.",
+  "graphics": "Drei Statusstempel: bestätigt neu | ähnelt einem älteren Produkt | Herkunft noch offen. Preise: nicht angegeben.",
+  "spoken": [
+    "Fünf Artikel stehen in der ALDI-Süd-Vitrine 2026/27 als Neuheiten.",
+    "Doch Neuheit auf dem Schild ist noch kein Herkunftsbeleg.",
+    "Was geht ab Pyros, meine Freunde.",
+    "Die Vitrine ist seit dem 10.11.2026 bekannt, kein Leak.",
+    "Mitte November gehört dieser Termin jedes Jahr dazu.",
+    "Für jeden Artikel gibt’s einen Prüfstatus.",
+    "Bestätigt neu, ähnlich zu älter, oder Herkunft noch offen.",
+    "Ein Stempel wechselt nur, wenn ein Beleg dafür auftaucht.",
+    "Die Preise fehlen komplett.",
+    "Auch offene Daten bleiben offen, bis Prospekt oder Ware sie klären.",
+    "Welche Artikel ähneln älteren Produkten, ohne bestätigte Umlabelung?",
+    "Das klärt sich später.",
+    "Mit der Skala steht fest, was Plasma Pulse schon verrät – und was nicht."
+  ]
+}

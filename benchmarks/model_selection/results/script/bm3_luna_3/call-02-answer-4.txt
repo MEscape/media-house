@@ -1,0 +1,153 @@
+{
+  "promise": "You’ll know exactly which of the five ALDI Süd ‘novelties’ are real new products and which are rebrands, with each item’s status confirmed, disputed, or open.",
+  "stakes": "Missing out means buying a product that isn’t new, wasting money or missing out on genuine novelty.",
+  "central_question": "Which of the five items in the ALDI Süd vitrine are truly new, and which are just old products under new names?",
+  "mechanic": "A verification ladder: each item gets a status (confirmed new, likely rebrand, open question) that updates only when proof is found.",
+  "payoff": "By the end you’ll have a clear checklist to decide what to buy and what to avoid, and the mystery of the ‘80m’ label is solved.",
+  "beats": [
+    {
+      "scene_id": "S01",
+      "function": "hook",
+      "covers": ["Plasma Pulse"],
+      "question": "Is the ‘80m’ label on Plasma Pulse true?",
+      "reveal": "The label is a packaging error; the real range is 25 m.",
+      "emotion": "neugier",
+      "intensity": 5,
+      "opens": ["L1: Is Plasma Pulse really new?"],
+      "closes": [],
+      "bridge": "The verification ladder starts with Plasma Pulse – see how we confirm its status."
+    },
+    {
+      "scene_id": "S02",
+      "function": "context",
+      "covers": [],
+      "question": "What determines if an item counts as a novelty?",
+      "reveal": "We check forum reports, packaging claims, and physical tests; status updates only with proof.",
+      "emotion": "überraschung",
+      "intensity": 4,
+      "opens": ["L2: Is Wonderland a rebrand?"],
+      "closes": [],
+      "bridge": "Next we examine Wonderland, the first ‘completely new’ claim."
+    },
+    {
+      "scene_id": "S03",
+      "function": "product",
+      "covers": ["Plasma Pulse"],
+      "question": "Is Plasma Pulse confirmed new?",
+      "reveal": "Status: Likely rebrand – forum says ‘new’ but data matches older 25 m model; label ‘80m’ is packaging error.",
+      "emotion": "ernst",
+      "intensity": 4,
+      "opens": [],
+      "closes": ["L1"],
+      "bridge": "Wonderland’s claim of being completely new sets a higher bar."
+    },
+    {
+      "scene_id": "S04",
+      "function": "product",
+      "covers": ["Wonderland"],
+      "question": "Is Wonderland truly new?",
+      "reveal": "Status: Confirmed new – forum reports it as completely new, no known rebrand.",
+      "emotion": "neugier",
+      "intensity": 4,
+      "opens": ["L2: Is Wonderland a rebrand?"],
+      "closes": [],
+      "bridge": "Power Circus looks similar to a known Weco model, so we test it next."
+    },
+    {
+      "scene_id": "S05",
+      "function": "product",
+      "covers": ["Power Circus"],
+      "question": "Is Power Circus a rebrand of Weco Starboy?",
+      "reveal": "Status: Likely rebrand – visual match to Starboy, but no official confirmation; data differs, so open question.",
+      "emotion": "ernst",
+      "intensity": 4,
+      "opens": ["L3: Is Power Circus the same as Weco Starboy?"],
+      "closes": [],
+      "bridge": "Golden Phoenix’s link to Weco and Goldfinger could finally solve the mystery."
+    },
+    {
+      "scene_id": "S06",
+      "function": "product",
+      "covers": ["Golden Phoenix"],
+      "question": "Is Golden Phoenix a rebrand of Weco/Goldfinger?",
+      "reveal": "Status: Confirmed rebrand – it’s the 2019 Weco novelty also sold as Goldfinger; packaging says ‘40m’ but actual is 70 m.",
+      "emotion": "überraschung",
+      "intensity": 5,
+      "opens": ["L4: Is Golden Phoenix linked to Weco/Goldfinger?"],
+      "closes": [],
+      "bridge": "Colour Beast appears identical to the 2015 Weco Prisma, closing the loop on the five novelties."
+    },
+    {
+      "scene_id": "S07",
+      "function": "product",
+      "covers": ["Colour Beast"],
+      "question": "Is Colour Beast the same as Weco Prisma?",
+      "reveal": "Status: Confirmed rebrand – matches Weco Prisma 2015 specs; no new novelty.",
+      "emotion": "ernst",
+      "intensity": 4,
+      "opens": ["L5: Is Colour Beast the same as Weco Prisma?"],
+      "closes": [],
+      "bridge": "Now we see what the remaining eight items bring to the lineup – are they returns or new faces?"
+    },
+    {
+      "scene_id": "S08",
+      "function": "comparison",
+      "covers": ["Plasma Pulse","Wonderland","Power Circus","Golden Phoenix","Colour Beast"],
+      "question": "What’s the overall pattern of new vs rebrand among the five novelties?",
+      "reveal": "Four are rebrands, only Wonderland is truly new – a stark contrast to the hype.",
+      "emotion": "neugier",
+      "intensity": 4,
+      "opens": ["L6: Are the fast‑forward items returning or new?"],
+      "closes": [],
+      "bridge": "The fast‑forward group includes Poison, Hyperion, Heavy Metal Reloaded, Hornito – we check each."
+    },
+    {
+      "scene_id": "S09",
+      "function": "pick",
+      "covers": ["Poison","Hyperion","Heavy Metal Reloaded","Hornito"],
+      "question": "Which of the fast‑forward items are returning classics?",
+      "reveal": "Poison returns as a deep‑cut Salut, Hyperion and Heavy Metal Reloaded are old batteries, Hornito is a weaker Fontänen version – all open questions remain.",
+      "emotion": "stolz",
+      "intensity": 3,
+      "opens": [],
+      "closes": ["L6"],
+      "bridge": "The remaining four items – Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe – round out the lineup."
+    },
+    {
+      "scene_id": "S10",
+      "function": "callback",
+      "covers": ["Plasma Pulse"],
+      "question": "Does the ‘80m’ label finally make sense?",
+      "reveal": "The label is a packaging mistake; we now know the true range is 25 m, confirming the rebrand story.",
+      "emotion": "überraschung",
+      "intensity": 5,
+      "opens": [],
+      "closes": [],
+      "bridge": "Support the channel and keep the firework knowledge coming."
+    },
+    {
+      "scene_id": "S11",
+      "function": "cta",
+      "covers": [],
+      "question": "Ready to upgrade your fireworks?",
+      "reveal": "Subscribe, like, and inhale the powder to stay updated on the next ALDI reveal.",
+      "emotion": "spannung",
+      "intensity": 5,
+      "opens": [],
+      "closes": [],
+      "bridge": "Now the outro wraps everything up."
+    },
+    {
+      "scene_id": "S12",
+      "function": "outro",
+      "covers": [],
+      "question": "What’s your next firework decision?",
+      "reveal": "You now have a checklist: buy only Wonderland for genuine novelty, treat the rest as rebrands, and verify prices before the 29‑31 Dec sale.",
+      "emotion": "erleichterung",
+      "intensity": 4,
+      "opens": [],
+      "closes": [],
+      "bridge": ""
+    }
+  ]
+}

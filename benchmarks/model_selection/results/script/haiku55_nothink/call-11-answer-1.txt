@@ -1,0 +1,24 @@
+{
+ "scene_id": "text",
+ "title": "Zahlen-Auflösung und Callback",
+ "intent": "Die Frage beantworten, wie viele der fünf Vitrinen-Neuheiten wirklich neu sind, mit einem Rückblick auf die Ampeln und dem Callback an die Community.",
+ "function": "Schlussabschnitt: Zählt die Ampeln einmal durch, gibt das Ergebnis als Satz zum Zitieren, und leitet über die Catchphrase zum Endscreen.",
+ "graphics": "Fünf Ampeln nebeneinander, Zähler eins bis fünf, jede Ampel mit Artikelname. Die Ampel-Farbe jedes Artikels bleibt sichtbar, bis der Zähler bei fünf steht.",
+ "spoken": [
+  "Okay, meine Freunde, Zähler: fünf.",
+  "Ich zähle die Ampeln ein letztes Mal durch.",
+  "Plasma Pulse: Ampel steht auf Neu.",
+  "Wonderland: Ampel steht auf Ähnlich.",
+  "Power Circus: Ampel steht auf Umbenannt.",
+  "Golden Phoenix: Ampel steht auf Umbenannt.",
+  "Und die fünfte Vitrinen-Neuheit: Ampel steht auf Ähnlich.",
+  "[2 s Pause]",
+  "Also: Eine echte Neuheit. Zwei alte Bekannte im neuen Karton. Zwei, die wir als Ähnlich einstufen.",
+  "[MEME: stolz | Ein Finger zeigt auf eine einzelne grüne Ampel]",
+  "Und jetzt seid ihr dran.",
+  "Schreibt in die Kommentare eure Ampelfarbe, für jeden Artikel, den ihr geprüft habt.",
+  "Ich bin gespannt, ob ihr mehr Neuheit seht als ich.",
+  "Bis dahin: nicht blind kaufen.",
+  "Abonnieren, liken und Schwarzpulver inhalieren."
+ ]
+}

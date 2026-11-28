@@ -1,0 +1,68 @@
+[
+  {
+    "concept_id": "llm-1",
+    "logline": "Ein Herkunfts-Check sortiert die fünf als neu gezeigten Artikel der ALDI-Süd-Vitrine in echte Neuheiten, wahrscheinliche Umlabelungen und offene Fälle. Danach kommen auch die Rückkehrer und die fehlenden Artikel auf den Tisch.",
+    "hook": "Auf dem Karton von Plasma Pulse steht eine Längenangabe, wo eine Zeitangabe stehen müsste – und bei Golden Phoenix gibt es gleich den nächsten Etiketten-Widerspruch.",
+    "red_thread": "Jeder Artikel bekommt einen Herkunfts-Stempel: „belegt“, „ähnlich“ oder „offen“. Bei Plasma Pulse prüfen wir den Aufdruck, bei Wonderland bleibt „komplett neu“ zunächst eine Behauptung aus dem Forum. Power Circus sieht Weco Starboy ähnlich, aber die Daten weichen ab. Golden Phoenix wird mit der Weco-Neuheit von 2019 und Goldfinger verglichen; die Richtung einer möglichen Umlabelung bleibt offen. Colour Beast ist sehr wahrscheinlich Weco Prisma von 2015. Erst nach einem Funktionstest lässt sich bei Plasma Pulse und Wonderland mehr sagen. Danach ordnen wir Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk und Ivanhoe als Rückkehrer oder offene Fälle ein. Auch Spin Master und Art of Light kommen als in der Vitrine fehlende Artikel vor. Quelle ist die ALDI-Süd-Vitrine, gesehen im November; sie ist die jährliche Ausstellung, kein Leak. Preise fehlen und werden erst nach Abgleich mit dem Prospekt nachgetragen.",
+    "retention": [
+      "Der Herkunfts-Stempel läuft als sichtbarer Zähler mit: Nach jedem Artikel steht fest, was belegt ist und was noch offen bleibt.",
+      "Die Auflösung zu Golden Phoenix kommt erst in der zweiten Hälfte: Der Vergleich mit Weco von 2019 und Goldfinger klärt die Ähnlichkeit, aber nicht die Richtung der Umlabelung.",
+      "Am Ende kommt die offene Liste zurück: Welche Stempel könnten sich nach Prospekt und Funktionstest noch ändern?"
+    ],
+    "callback": "Zum Schluss blenden wir die Stempel von Plasma Pulse und Golden Phoenix erneut ein und sagen klar, welche Fragen ohne Ware oder Prospekt offenbleiben.",
+    "why_you": "Das passt zum direkten MEsc-Ton: Verpackungen und Angaben werden verglichen, Vermutungen als Vermutungen markiert und aus einer Neuheiten-Behauptung wird keine sichere Kaufempfehlung gemacht.",
+    "evidence": [
+      "video:9etWVDZnyOs",
+      "rule:seed.never.unsupported_superlatives"
+    ],
+    "titles": [
+      "ALDI Feuerwerk: Neu oder nur umbenannt?",
+      "Plasma Pulse und Golden Phoenix: Was stimmt auf dem Karton?",
+      "Die Neuheiten der ALDI-Süd-Vitrine im Herkunfts-Check"
+    ]
+  },
+  {
+    "concept_id": "llm-2",
+    "logline": "Ein Etiketten-Prüflauf stellt Verpackungsangaben gegen Messungen am echten Artikel. Das Konzept funktioniert erst, wenn die Artikel gekauft und unter sicheren Bedingungen getestet werden können.",
+    "hook": "Plasma Pulse trägt einen Aufdruck, der Meter und Sekunden verwechselt – aber was zeigt der echte Funktionstest?",
+    "red_thread": "Wir führen eine Prüfkarte mit drei Feldern: Aufdruck, Messung, Ergebnis. Plasma Pulse ist der erste Test. Laut Forum stehen {{fact:duration_plasma-pulse}} und {{fact:height_plasma-pulse}} in der Beschreibung, während der Karton laut Einordnung „80m“ druckt; diese Angaben sind ungeprüft. Danach prüfen wir Wonderland mit {{fact:shots_wonderland}}, {{fact:kaliber_wonderland}} und {{fact:effektmasse_wonderland}} sowie Power Circus mit {{fact:shots_power_circus}}, {{fact:kaliber_power_circus}} und {{fact:effektmasse_power_circus}}. Golden Phoenix kommt mit dem Aufdruck „40m Brenndauer“ auf die Karte; die behauptete Herkunft bleibt davon getrennt. Colour Beast bleibt ein Vergleichsfall mit Weco Prisma. Für jeden Test gilt: echte Ware, eigene Messung und Abstand; ohne Test bleibt das Ergebnis offen. Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk und Ivanhoe werden als Vitrinen- oder Forumseinträge genannt, nicht als selbst getestete Produkte. Die Vitrine stammt von ALDI Süd und wurde im November gesehen. Preise fehlen; Nord ist noch offen.",
+    "retention": [
+      "Die Prüfkarte füllt sich live: Erst der Verpackungsaufdruck, dann die Messung, dann ein vorsichtiges Urteil.",
+      "Ein Neugier-Feld bleibt bis zum Test verdeckt: Stimmen bei Plasma Pulse die Angaben zur Laufzeit und Höhe mit der eigenen Messung überein?",
+      "Ein zweiter Prüfstrang hält Herkunft und Funktion auseinander: Ähnlichkeit mit Starboy oder Prisma beweist nicht automatisch eine Umlabelung."
+    ],
+    "callback": "Am Ende zeigen wir die erste Prüfkarte von Plasma Pulse noch einmal und lassen jedes Feld offen, für das kein eigener Test oder belastbarer Nachweis vorliegt.",
+    "why_you": "MEsc spricht Feuerwerks-Fans direkt an und kann hier einen klaren Wirkungsbeweis liefern, ohne Forum-Angaben mit einem eigenen Test zu verwechseln.",
+    "evidence": [
+      "rule:seed.voice.spoken_short",
+      "rule:seed.never.unsupported_superlatives"
+    ],
+    "titles": [
+      "Der Etiketten-Test: Was hält ALDI-Feuerwerk wirklich ein?",
+      "Plasma Pulse: Karton gegen Funktionstest",
+      "ALDI-Vitrine geprüft: Aufdruck, Messung, Ergebnis"
+    ]
+  },
+  {
+    "concept_id": "llm-3",
+    "logline": "Eine offene-Fragen-Leiter zeigt, was sich aus der ALDI-Süd-Vitrine schon sagen lässt und was erst Prospekt oder Ware klären. Der Schwerpunkt liegt auf den fehlenden Preisen, dem noch unbekannten Nord-Sortiment und der dünnen Raketen-Auswahl in der gezeigten Vitrine.",
+    "hook": "In der ALDI-Süd-Vitrine stehen Camelot, Night Hawk und Ivanhoe – doch ob der Nord-Prospekt ein anderes Bild zeigt, ist noch offen.",
+    "red_thread": "Die Leiter hat drei Stufen: „in der Vitrine“, „im Prospekt prüfen“ und „am Verkaufstag prüfen“. Auf der ersten Stufe stehen die Süd-Artikel Plasma Pulse, Wonderland, Power Circus, Golden Phoenix und Colour Beast. Wir trennen dabei die Foren-Einordnung von gesicherten Angaben: etwa {{fact:assessment_plasma-pulse}} und {{fact:assessment_golden-phoenix}} sind keine eigenen Tests. Auf die Prüf-Stufe kommen Preise, NEM und offene Verpackungsdaten. Für den Prospektvergleich warten wir auf ALDI Nord; bis dahin behaupten wir keine Nord-Listung. Auf der Verkaufstags-Stufe stehen Verfügbarkeit und Ausverkaufsrisiko. Camelot, Night Hawk und Ivanhoe bilden den Raketen-Abschnitt, ohne daraus eine unbelegte historische Bestmarke zu machen. Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Spin Master und Art of Light zeigen, was in der Vitrine wieder auftaucht oder fehlt – mit offenen Punkten ausdrücklich markiert. Quelle ist die ALDI-Süd-Vitrine, gesehen im November; sie ist kein Leak. Preise werden nachgetragen, sobald der Prospekt geprüft ist.",
+    "retention": [
+      "Die Leiter bewegt sich nur bei einem neuen Beleg: Vitrinenbeobachtung, Prospektprüfung oder Ware am Verkaufstag.",
+      "Die Nord-Frage bleibt als Neugier-Lücke bis zum späteren Prospekt offen; Aussagen aus dem Forum gelten nicht als bestätigte Listung.",
+      "Bei jedem Schritt wird sichtbar, was ausverkauft sein könnte und was die Vitrine allein nicht beantworten kann."
+    ],
+    "callback": "Im Schlussblick gehen wir die drei Stufen noch einmal durch und markieren, welche Fragen bis zum Prospekt-Update offen geblieben sind.",
+    "why_you": "Das passt zu einem Kanal für Silvester-Käufer, die Sortiment und Verfügbarkeit vergleichen wollen: Die Einordnung bleibt praktisch, aber verspricht weder Preise noch Nord-Artikel, die noch nicht belegt sind.",
+    "evidence": [
+      "video:t_BTkcPy5sw",
+      "rule:seed.hook.first_five_seconds"
+    ],
+    "titles": [
+      "ALDI Süd zeigt Raketen – aber was kommt bei Nord?",
+      "ALDI Feuerwerk: Was die Vitrine verrät und was noch offen ist",
+      "Camelot, Night Hawk, Ivanhoe: Der Raketen-Check zur Vitrine"
+    ]
+  }
+]

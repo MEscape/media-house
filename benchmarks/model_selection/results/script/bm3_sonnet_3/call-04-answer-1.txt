@@ -1,0 +1,23 @@
+{
+ "scene_id": "S02",
+ "title": "Was die Vitrine ist und worauf du dich verlässt",
+ "intent": "Die Zuschauer wissen in wenigen Sätzen: Die Vitrine ist die jährliche Ausstellung, die Daten stammen aus ungeprüften Forum-Fotos, Preise fehlen, und das Urteil zu Plasma Pulse und Wonderland kommt erst nach dem Funktionstest.",
+ "function": "Quellenlage und Spielregel klären, offene Schleife zu Plasma Pulse und Wonderland öffnen.",
+ "graphics": "Datumseinblendung 10.11. mit Hinweis Jahresausstellung Mitte November. Stempel-Zähler unten im Bild bei null. Eingeblendet: Quelle Forum-Fotos, ungeprüft. Preisfeld mit Strich und Vermerk keine Preise bekannt. Zwei Stempel mit Fragezeichen auf den Karten Plasma Pulse und Wonderland.",
+ "spoken": [
+  "Die Vitrine ist kein Leak, meine Freunde.",
+  "Das ist die Ausstellung, die jedes Jahr Mitte November steht.",
+  "Seit dem 10.11. ist sie bekannt.",
+  "Geheim ist daran nichts.",
+  "Die Daten kommen aus Forum-Fotos. Ungeprüft.",
+  "Preise gibt es keine, also rate ich auch keine.",
+  "[ruhiger, sachlicher Ton]",
+  "Bei acht Klassikern fehlen noch Daten. Die trage ich nach.",
+  "Und Plasma Pulse und Wonderland?",
+  "Da gibt es erst ein Urteil nach dem Funktionstest.",
+  "[2 s Pause]",
+  "Bis dahin bleibt der Stempel offen.",
+  "Wie fallen die beiden Urteile dann aus?",
+  "Erst mal fällt der Stempel bei dem Kandidaten, der am sichersten aussieht."
+ ]
+}

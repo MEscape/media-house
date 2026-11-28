@@ -1,0 +1,135 @@
+{
+ "promise": "Du bekommst für ALDI Süd 2026/27 eine klare Einordnung: welche fünf Vitrinen-Neuheiten wirklich neu sind, welche umetikettierte Altbekannte, und was offen bleibt, bis der Prospekt mit Preisen erscheint.",
+ "stakes": "Wer jetzt geht, kauft blind: Fünf Artikel sehen nach Neuheit aus, mehrere davon sind laut Forum alte Bekannte mit neuem Karton. Wer bleibt, weiß bei jedem Artikel, ob er Neuheit, Ähnlichkeit oder Umbenennung ist, bevor er Geld ausgibt.",
+ "central_question": "Sind die fünf Neuheiten der ALDI-Süd-Vitrine wirklich neu, oder steckt hinter mehreren davon ein bekannter Artikel mit neuem Namen?",
+ "mechanic": "Herkunfts-Check pro Artikel: Etikett lesen, mit dem vermuteten Original vergleichen, Ampel setzen (neu, ähnlich, umbenannt). Der Zähler läuft von eins bis fünf, damit meine Freunde sehen, wo wir stehen. Regel vorab: Was ich schon kenne, überspringe ich nicht, sondern prüfe es auf Umlabelung.",
+ "payoff": "Am Ende steht die Gesamtbewertung aller fünf Ampeln, die Auflösung von Plasma Pulse und Golden Phoenix, der ehrliche Hinweis, welche Preise und Nord-Daten noch fehlen, und der Callback: Die Community ruft ihre Ampelfarbe in die Kommentare.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Ist Plasma Pulse eine echte Neuheit oder ein alter Bekannter im neuen Karton?",
+   "reveal": "Der Karton druckt 80m statt Sekunden, die Optik erinnert an Pyromould. Die Frage bleibt offen, bis der Funktionstest kommt.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [
+    "L1: Ist Plasma Pulse wirklich neu oder nur umetikettiert?"
+   ],
+   "closes": [],
+   "bridge": "Ich zeige dir gleich, was genau auf dem Karton steht, und warum das komisch ist."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Wonderland"
+   ],
+   "question": "Wie neu ist Wonderland wirklich?",
+   "reveal": "Laut Forum komplett neu, 89 Schuss, 20 mm Kaliber. Im Vergleich: 20 mm sind etwa so groß wie eine 10-Cent-Münze.",
+   "emotion": "überraschung",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Bei Wonderland stimmt das Forum zu, bei Plasma Pulse nicht ganz, und das prüfe ich jetzt."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Power Circus"
+   ],
+   "question": "Ist Power Circus eine Umlabelung von Weco Starboy?",
+   "reveal": "Die Optik ähnelt Starboy, die Daten weichen aber ab (40 s statt 50 s, 35 m statt 45 m). Keine bestätigte Umlabelung.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Die Daten passen nicht ganz, und genau deshalb schauen wir als Nächstes auf den Vergleich."
+  },
+  {
+   "scene_id": "S04",
+   "function": "comparison",
+   "covers": [
+    "Colour Beast",
+    "Golden Phoenix"
+   ],
+   "question": "Ist Golden Phoenix die gleiche Batterie wie Goldfinger?",
+   "reveal": "Golden Phoenix ist laut Karton-Angaben eine Weco-Neuheit von 2019, auch als Goldfinger verkauft. Colour Beast ist sehr wahrscheinlich die Weco Prisma von 2015.",
+   "emotion": "triumph",
+   "intensity": 4,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": "Golden Phoenix ist damit ziemlich klar ein alter Bekannter, und Plasma Pulse bleibt die große Frage."
+  },
+  {
+   "scene_id": "S05",
+   "function": "pick",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Was steckt im Schnelldurchlauf der restlichen Artikel?",
+   "reveal": "Keine eigenen Daten vorhanden. Viele sind Wiederkehrer oder schwächer gewordene Vorjahresartikel, mehrere Namen sind umetikettiert.",
+   "emotion": "humor",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Wenn du das Gefühl hast, die Auswahl ist dünn, hast du recht. Das erkläre ich jetzt kurz."
+  },
+  {
+   "scene_id": "S06",
+   "function": "callback",
+   "covers": [
+    "Plasma Pulse",
+    "Wonderland",
+    "Power Circus",
+    "Golden Phoenix",
+    "Colour Beast"
+   ],
+   "question": "Welche Ampel bekommt jeder der fünf Hauptartikel?",
+   "reveal": "Golden Phoenix und Colour Beast: umbenannt. Power Circus: ähnlich. Wonderland: neu. Plasma Pulse: bleibt offen, bis der Test kommt.",
+   "emotion": "ernst",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": "Bleibt noch die Frage, was fehlt, bevor du kaufst. Das sage ich dir gleich."
+  },
+  {
+   "scene_id": "S07",
+   "function": "cta",
+   "covers": [],
+   "question": "Was fehlt noch, bevor du kaufen solltest?",
+   "reveal": "Alle Preise sind offen, ALDI Nord fehlt komplett, und Verkauf ist am 29. bis 31.12.2026, 18+ Regel gilt.",
+   "emotion": "erleichterung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Ich zähle jetzt noch einmal durch, wie viele davon wirklich neu sind."
+  },
+  {
+   "scene_id": "S08",
+   "function": "outro",
+   "covers": [],
+   "question": "Wie viele Neuheiten sind wirklich neu?",
+   "reveal": "Callback: Ich zähle die Ampeln ein letztes Mal durch, und die Community ruft ihre Farbe in die Kommentare.",
+   "emotion": "stolz",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Abonnieren, liken und Schwarzpulver inhalieren."
+  }
+ ]
+}

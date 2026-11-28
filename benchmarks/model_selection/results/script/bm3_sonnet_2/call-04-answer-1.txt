@@ -1,0 +1,22 @@
+{
+ "scene_id": "S02",
+ "title": "Auswahl: Was ich überspringe",
+ "intent": "Die Regel der Auswahl in einem Satz erklären und die acht Artikel nennen, zu denen noch Daten fehlen, ohne Zahlen zu erfinden.",
+ "function": "Kontext: Auswahlregel und Datenlücken",
+ "graphics": "Liste mit acht Namen, jeweils mit Hinweis 'Daten offen': Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe. Dazu kurzer Textzug 'Bekanntes wird übersprungen'.",
+ "spoken": [
+  "Meine Freunde, hier gilt eine Regel: Was ich kenne, überspringe ich.",
+  "Bekanntes kriegt von mir keine Bühne.",
+  "Bei acht Artikeln fehlen mir noch die Daten.",
+  "[schneller]",
+  "Poison, Hyperion, Heavy Metal Reloaded und Hornito.",
+  "Dazu Schweizer Vulkane, Camelot, Night Hawk und Ivanhoe.",
+  "Kaliber, Schüsse, Höhe: alles noch leer.",
+  "Ich rate nicht, ich warte.",
+  "[trocken]",
+  "Acht Namen, null Zahlen. Das ist mein Budget für Mut.",
+  "[MEME: skepsis | Leere Tabelle mit acht Namen]",
+  "Die Daten reiche ich nach, sobald sie da sind.",
+  "Jetzt zum ersten Kandidaten auf dem Beweisblatt."
+ ]
+}

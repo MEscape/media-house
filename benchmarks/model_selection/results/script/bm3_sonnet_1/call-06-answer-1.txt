@@ -1,0 +1,23 @@
+{
+ "scene_id": "S04",
+ "title": "Power Circus gegen Weco Starboy",
+ "intent": "Zeigen, dass Power Circus wie die Weco Starboy aussieht, die Daten aber abweichen. Es gibt keine bestätigte Umlabelung, also Stempel ähnlich. Die Zuschauer überlegen, was sie vergeben würden.",
+ "function": "Vergleich",
+ "graphics": "Beweisblatt: links Weco Starboy (50 s, 45 m, 464 g), rechts Power Circus mit den Etikettendaten (80 Schuss, 20 mm, 488 g, ca. 40 s, ca. 35 m). Abweichende Werte markiert. Stempel-Zähler mit Feld ähnlich. Quelle als Grafik: Forum-Daten, ungeprüft.",
+ "spoken": [
+  "Power Circus sieht aus wie die Weco Starboy.",
+  "Die Zahlen sagen etwas anderes.",
+  "Die Starboy brennt 50 Sekunden und steigt 45 Meter.",
+  "Power Circus: {{fact:shots_power-circus}}, {{fact:kaliber_power-circus}}, {{fact:effektmasse_power-circus}}.",
+  "Dazu rund {{fact:duration_power-circus}} und {{fact:height_power-circus}} Höhe.",
+  "Also kürzer und niedriger. Aber schwerer.",
+  "Pro Schuss sind das {{fact:mass_per_shot_power-circus}}, rund zwei Zuckerwürfel.",
+  "[trocken]",
+  "Mit Crackling und Gold-Glitter. Mehr Show für weniger Sekunden.",
+  "Eine bestätigte Umlabelung ist das nicht.",
+  "Also kein Stempel umbenannt. Stempel: ähnlich.",
+  "Zähler: zwei umbenannt, einer ähnlich.",
+  "Merk dir, was du vergeben würdest, meine Freunde.",
+  "Zwei Kandidaten haben noch keinen Stempel."
+ ]
+}

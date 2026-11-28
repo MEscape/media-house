@@ -1,0 +1,20 @@
+{
+  "scene_id": "S02",
+  "title": "Ausstellung und offene Angaben",
+  "intent": "Einordnen, was die Vitrine belegt und was offenbleibt.",
+  "function": "Die Ausstellung als jährlichen Termin statt als Leak erklären und die Herkunftsleiter einführen.",
+  "graphics": "Vitrine ALDI Süd 2026/27 | Herkunftsleiter: Start bei null | Preis: nicht genannt | ALDI Nord: offen",
+  "spoken": [
+    "Die Vitrine ALDI Süd 2026/27 stand schon am 10.11. in Selfkant-Tüddern.",
+    "Das sieht nach Leak aus, ist aber der jährliche Termin Mitte November.",
+    "Also kein Leak.",
+    "Die Vitrine ALDI Süd 2026/27 nennt keine Preise.",
+    "Und was ALDI Nord zeigt, bleibt ebenfalls offen.",
+    "Meine Freunde, für die Herkunft gibt’s eine Leiter mit drei Stufen.",
+    "Bestätigt neu, ähnlich oder Herkunft offen.",
+    "Wir starten bei null.",
+    "Ähnlichkeit allein beweist keine Umlabelung.",
+    "Doch bei Golden Phoenix steckt noch eine Herkunftsfrage dahinter.",
+    "Mit den Regeln steht fest: Ähnlichkeit ist noch kein Herkunftsbeweis."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+ "scene_id": "S01",
+ "title": "Neu auf dem Karton. Aber auch neu am Himmel?",
+ "intent": "ALDI-Süd-Prospekt zeigen, fünf Neuheiten nennen, Raketenmangel und offene Preise betonen.",
+ "function": "Einstieg",
+ "graphics": "ALDI Süd Prospekt Ausschnitt, Etiketten-Check",
+ "spoken": [
+  "Neu auf dem Karton. Aber auch neu am Himmel?",
+  "Fünf echte Neuheiten stehen im Prospekt.",
+  "Keine Preise, keine Raketen.",
+  "Nord fehlt komplett.",
+  "Was ist belegt, was bleibt offen?",
+  "Warum so wenige Raketen?",
+  "Ist Golden Phoenix eine Neuheit?",
+  "Was bedeutet achtzig Meter bei Plasma Pulse?",
+  "[MEME: skepsis | leeres Regal ohne Raketen an Silvester]",
+  "Los geht's, meine Freunde: Plätze dreizehn bis zehn – Altbekannte im Schnellcheck."
+ ]
+}

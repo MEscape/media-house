@@ -1,0 +1,19 @@
+{
+  "scene_id": "S07",
+  "title": "Veränderungen und offene Angaben",
+  "intent": "Dokumentierte Veränderungen und offene Herkunftsangaben der vier Artikel einordnen.",
+  "function": "Vergleich",
+  "graphics": "Skepsis 2/5. Statusstempel: ähnlich einem älteren Produkt / Herkunft noch offen.",
+  "spoken": [
+    "Welche Veränderungen oder offenen Angaben gibt es bei diesen vier Einträgen?",
+    "Bei Schweizer Vulkane bleiben die genauen Namen offen.",
+    "Camelot enthält jetzt zehn normale Raketen.",
+    "Früher war es das Goliath-Set mit Doppel- und Dreischlagraketen.",
+    "Night Hawk hieß früher Lancelot, davor Indianapolis.",
+    "Laut Forum sei es schwächer geworden.",
+    "Ivanhoe war früher das Tanga-Set.",
+    "Auch hier sagt das Forum: schwächer geworden.",
+    "Das sind Hinweise, keine bestätigten Umlabelungen.",
+    "Jetzt zurück zu dem Fall, bei dem ein älterer Name und eine Jahreszahl den Status ändern."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+ "scene_id": "S01",
+ "title": "Einstieg: Der Karton von Plasma Pulse",
+ "intent": "Mit der ersten Merkwürdigkeit der fünf ALDI-Neuheiten einsteigen: Der Karton von Plasma Pulse druckt Meter statt Sekunden. Zwei Fragen öffnen, den Zähler auf null setzen.",
+ "function": "Einstieg (Hook)",
+ "graphics": "Nahaufnahme des Kartons von Plasma Pulse, die Aufschrift \"80m\" wird markiert. Darunter der Stempel-Zähler bei null. Eingeblendet: {{fact:duration_plasma-pulse}} und {{fact:height_plasma-pulse}} als Datenzeile, danach {{fact:assessment_plasma-pulse}} als kurze Notiz.",
+ "spoken": [
+  "Auf dem Karton von Plasma Pulse steht \"80m\".",
+  "Bei einer Batterie erwartest du Sekunden.",
+  "[zeigt aufs Etikett]",
+  "Gemeint sind wohl {{fact:duration_plasma-pulse}} Brenndauer, bei {{fact:height_plasma-pulse}} Höhe.",
+  "Das ist ein Blitzstern-Batterie-Karton, der Strecke mit Zeit verwechselt.",
+  "Ich nenne das mal großzügiges Etikett.",
+  "[MEME: verwirrt | Karton wird gezoomt, Aufschrift 80m sichtbar]",
+  "Das ist die erste Merkwürdigkeit der fünf ALDI-Neuheiten.",
+  "Der Zähler steht bei null.",
+  "Wie viele der fünf sind wirklich neu?",
+  "Und was ist Plasma Pulse, wenn der Karton Meter druckt?"
+ ]
+}

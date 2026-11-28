@@ -1,0 +1,32 @@
+```json
+{
+ "scene_id": "S09",
+ "title": "Endstand aus der Vitrine",
+ "intent": "Zeigt den Stempel-Zähler am Ende und löst die drei offenen Fragen auf, damit der Zuschauer weiß, was neu, alt oder offen ist.",
+ "function": "Callback und Auflösung: Zählerstand nennen, jeden Artikel mit Beleg bestätigen, die Schleifen L1 bis L3 schließen, dann zur Catchphrase überleiten.",
+ "graphics": "Stempel-Zähler als Einblendung: neu zwei, alt zwei, offen eins. Jeder Artikel bekommt im Bild seinen Stempel, Plasma Pulse und Wonderland mit Vorbehalt-Vermerk. Keine Vorschaubilder.",
+ "spoken": [
+  "Zähler: zwei neu, zwei alt, einer offen.",
+  "Die Leitfrage war: Wie viele der fünf Vitrinen-Neuheiten sind wirklich neu?",
+  "Zwei laut Forum, beide noch ohne Beleg.",
+  "Neu laut Forum sind Plasma Pulse und Wonderland.",
+  "Beide hängen noch am Funktionstest.",
+  "[ruhiger, sachlicher Ton]",
+  "Alt sind Golden Phoenix und Colour Beast.",
+  "Golden Phoenix ist eine Weco-Neuheit von 2019, auch als Goldfinger verkauft.",
+  "Colour Beast ist sehr wahrscheinlich die Weco Prisma von 2015.",
+  "Text und Maße passen.",
+  "Neu ist hier oft nur der Name.",
+  "[MEME: erleichterung | Zähler steht, alle Stempel liegen bereit]",
+  "Power Circus bleibt offen.",
+  "Er sieht aus wie die Weco Starboy, aber die Daten weichen ab.",
+  "Ohne belegte Umlabelung bleibt er offen.",
+  "[2 s Pause]",
+  "Schleife eins, Ist Plasma Pulse wirklich neu? Neu laut Forum, Funktionstest steht aus.",
+  "Schleife zwei, Ist Wonderland komplett neu? Laut Forum ja, der Beleg fehlt noch.",
+  "Schleife drei, Ist Power Circus eine umgelabelte Weco Starboy? Offen, weil keine Umlabelung belegt ist.",
+  "Preise trage ich nach, sobald der Prospekt da ist.",
+  "Abonnieren, liken und Schwarzpulver inhalieren, meine Freunde."
+ ]
+}
+```

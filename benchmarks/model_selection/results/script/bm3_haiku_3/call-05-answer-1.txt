@@ -1,0 +1,20 @@
+{
+ "scene_id": "S02",
+ "title": "Vitrine und offene Preise",
+ "intent": "Beantworten, was die ALDI-Süd-Vitrine Mitte November über das Sortiment verrät, und klarmachen, warum die Preise offen sind.",
+ "function": "Zeigt die fünf angeblichen Neuheiten der Vitrine, benennt die fehlenden Preise als offenen Punkt und öffnet die Frage, welche Artikel beim Etiketten-Check durchfallen.",
+ "graphics": "Fünf Produktkarten nebeneinander, ohne Namen und ohne Bilder. Auf jeder Karte ein leeres Preisfeld mit dem Schriftzug PREIS OFFEN. Ein Overlay mit dem Wort ANGEBLICH über der Vitrine.",
+ "spoken": [
+  "Fünf Neuheiten stehen in der ALDI-Süd-Vitrine.",
+  "Kein einziger Preis steht dabei.",
+  "Die Vitrine lief Mitte November 2026, und sie zeigt fünf angebliche Neuheiten.",
+  "Angeblich heißt: Ein Schild ist noch kein Beweis.",
+  "Ein Karton im Regal sagt wenig, solange niemand den Preis nennt.",
+  "Den Preis suchen wir am Prospekt oder direkt an der Ware.",
+  "Solange der Preis fehlt, bleibt jeder Vergleich offen, meine Freunde.",
+  "[trocken]",
+  "Fünf Neuheiten, null Preise. Das ist Kino ohne Abspann.",
+  "Ich will wissen, welche davon beim Etiketten-Check als faule Eier enden.",
+  "Dafür starten wir gleich unseren Zähler und gehen die Artikel der Reihe nach durch."
+ ]
+}

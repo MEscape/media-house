@@ -1,0 +1,23 @@
+{
+ "scene_id": "S09",
+ "title": "Auflösung: Zeit oder Länge?",
+ "intent": "Das Rätsel um 40m Brenndauer beim Golden Phoenix auflösen, ohne eine Antwort zu erfinden, die nicht belegt ist.",
+ "function": "Callback: Die fünf Stempel nebeneinander zeigen und die offene Frage vom Einstieg beantworten.",
+ "graphics": "Beweisblatt mit allen fünf Stempeln nebeneinander. Darüber der Karton-Aufdruck 40m Brenndauer, daneben das Original-Datenfeld mit dem Effektmaß {EFFEKTMASSE_GOLDEN_PHOENIX} und der Höhe {HOEHE_GOLDEN_PHOENIX}. Zwei Felder zur Auswahl: Zeit oder Länge.",
+ "spoken": [
+  "Fünf Stempel, ein Blatt, null Ausreden.",
+  "Jetzt liegt der Golden Phoenix mittendrin.",
+  "Auf dem Karton steht 40m Brenndauer.",
+  "Das m steht für Meter. Brenndauer misst man aber in Sekunden.",
+  "[2 s Pause]",
+  "Heißt: Der Aufdruck passt nicht zu sich selbst.",
+  "Gemeint ist wohl die Länge des Effekts: {EFFEKTMASSE_GOLDEN_PHOENIX}.",
+  "Das ist meine Lesart, vom Hersteller bestätigt ist sie nicht.",
+  "Eine Brenndauer in Metern. Ernsthaft.",
+  "[MEME: verwirrt | Karton mit Meterangabe bei der Brenndauer]",
+  "Und die anderen vier Stempel? Stehen alle auf dem Blatt.",
+  "Ob du dem Etikett trauen willst, entscheidest du.",
+  "Welcher der fünf Stempel hat dich am meisten überrascht, meine Freunde?",
+  "Schreib es in die Kommentare."
+ ]
+}

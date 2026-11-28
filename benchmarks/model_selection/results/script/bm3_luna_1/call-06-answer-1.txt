@@ -1,0 +1,21 @@
+{
+  "scene_id": "S04",
+  "title": "Zahlenvergleich",
+  "intent": "Prüfen, ob die Produktangaben zusammenpassen.",
+  "function": "Die Daten der beiden Batterien vergleichen und zur nächsten Herkunftsprüfung überleiten.",
+  "graphics": "Prüfstand: belastbarer Vergleich eins, Vermutung eins. Preise offen.",
+  "spoken": [
+    "Power Circus: zwanzig Millimeter, etwa so groß wie eine Zehn-Cent-Münze.",
+    "Achtzig Schuss, vierhundertachtundachtzig Gramm und ungefähr vierzig Sekunden.",
+    "Die angegebene Höhe: fünfunddreißig Meter.",
+    "Das klingt nach vielen Zahlen für einen Karton.",
+    "Aber die Daten weichen von der ähnlichen Starboy ab.",
+    "Eine bestätigte Umlabelung ist das nicht.",
+    "Golden Phoenix: dreißig Millimeter, etwa so groß wie eine Zwei-Euro-Münze.",
+    "Einundzwanzig Schuss, ungefähr vierzig Sekunden und siebzig Meter Höhe.",
+    "Siebzig Meter sind rund dreiundzwanzig Komma fünf Stockwerke.",
+    "Und da steckt der Widerspruch: Auf dem Karton stehen vierzig Meter Brenndauer.",
+    "Die Länge ist also nicht die Höhe.",
+    "Jetzt zum echten Umbenennungsfall."
+  ]
+}

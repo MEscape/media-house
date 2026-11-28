@@ -1,0 +1,14 @@
+{
+ "scene_id": "S09",
+ "title": "Community-Frage und Kanalabschluss",
+ "intent": "Kaufabsichten der Zuschauer zu Mogelpackungen und echten Neuheiten erfragen und das Video mit der Catchphrase beenden.",
+ "function": "Abschluss",
+ "graphics": "Einblendung der Frage 'Kauft ihr Mogelpackungen?' neben der Plasma Pulse, gefolgt von Kanal-Logo und Social-Links.",
+ "spoken": [
+  "Greift ihr trotzdem zu, meine Freunde?",
+  "Oder landet nur die echte Plasma Pulse im Wagen?",
+  "Schreibt es unten rein.",
+  "[Blick in die Kamera]",
+  "Jetzt abonnieren, liken und SCHWARZPULVER inhalieren!"
+ ]
+}

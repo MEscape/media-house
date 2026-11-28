@@ -1,0 +1,23 @@
+{
+ "scene_id": "S06",
+ "title": "Golden Phoenix Mogelpackung",
+ "intent": "Entlarvt Golden Phoenix als alte Weco Goldfinger von 2019 und deckt den Druckfehler auf dem Karton auf.",
+ "function": "Produktcheck",
+ "graphics": "Split-Screen: ALDI-Neuheit Golden Phoenix neben Weco Goldfinger (2019). Overlay: Roter Stempel 'MOGELPACKUNG'. Text-Einblendung: '40 Meter Brenndauer?' mit Fragezeichen.",
+ "spoken": [
+  "Erinnert ihr euch an den bizarren Druckfehler?",
+  "Genau das klären wir jetzt auf.",
+  "Hier kommt die Fächer-Batterie Golden Phoenix.",
+  "Auf dem Karton stehen tatsächlich vierzig Meter Brenndauer.",
+  [trocken]
+  "Meter, meine Freunde, nicht Sekunden.",
+  [MEME: verwirrt | Textzeile mit absurder Einheit wird herangezoomt]
+  "Dabei liefert sie {{fact:shots_golden-phoenix}} aus einem {{fact:kaliber_golden-phoenix}}-Kaliber.",
+  "Die Effekthöhe liegt bei satten {{fact:height_golden-phoenix}}.",
+  "Das entspricht rund dreiundzwanzig Stockwerken.",
+  "Trotzdem ist daran gar nichts neu.",
+  "Das Teil stand schon 2019 als Goldfinger im Regal.",
+  "Deshalb bekommt Golden Phoenix den roten Stempel MOGELPACKUNG.",
+  "Und das Leuchtfeuerwerk Colour Beast setzt dem Ganzen die Krone auf."
+ ]
+}

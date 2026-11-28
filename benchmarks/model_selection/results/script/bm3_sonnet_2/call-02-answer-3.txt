@@ -1,0 +1,159 @@
+{
+ "promise": "Wir prüfen ALDI Süds fünf angebliche Neuheiten vom 10.11.2026 auf echte Innovation oder billiges Umlabeln.",
+ "stakes": "Wer blind kauft, zahlt für alte Weco-Ware von 2015 oder 2019 und ärgert sich über Etiketten-Tricks.",
+ "central_question": "Welche der fünf ALDI-Neuheiten sind echte Innovationen und welche nur altbekannte Mogelpackungen?",
+ "mechanic": "Ein Stempel-Zähler auf einem Beweisblatt: Links stehen die Etikettendaten, rechts das Original, gefolgt von einem Stempel.",
+ "payoff": "Die Auflösung zeigt alle fünf Stempel nebeneinander und klärt das Rätsel um die 40 Meter Brenndauer beim Golden Phoenix.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Golden Phoenix"
+   ],
+   "question": "Was geht ab Pyros, und warum steht bei Golden Phoenix auf dem Karton 40m Brenndauer?",
+   "reveal": "ALDI Süd zeigt fünf Neuheiten in der Vitrine vom 10.11.2026, und der erste Karton irritiert maßgeblich.",
+   "emotion": "neugier",
+   "intensity": 4,
+   "opens": [
+    "L1: Sind die fünf angeblichen Neuheiten echte Innovationen oder nur umetikettierte Altware?"
+   ],
+   "closes": [],
+   "bridge": "Bevor wir den Stempel zücken, klären wir die harten Regeln für den Zähler."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [],
+   "question": "Welche Artikel lassen wir direkt aus und wer kriegt Daten?",
+   "reveal": "Alles, was ich schon kenne, überspringe ich; für Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk und Ivanhoe fehlen noch Daten.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt startet der Reihe nach der Beweisblatt-Check mit dem ersten Kandidaten."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Colour Beast"
+   ],
+   "question": "Ist Colour Beast wirklich komplett neu im Regal?",
+   "reveal": "Colour Beast ist sehr wahrscheinlich die Weco Prisma von 2015, Text und Maße passen exakt.",
+   "emotion": "überraschung",
+   "intensity": 3,
+   "opens": [
+    "L2: Welche der Batterien erweisen sich als echte Neuentwicklung?"
+   ],
+   "closes": [],
+   "bridge": "Damit steht der Zwischenstand auf eins wahrscheinlich alt, null sicher neu."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Golden Phoenix"
+   ],
+   "question": "Was verbirgt sich hinter der Golden Phoenix Fächer-Batterie?",
+   "reveal": "Kein neues Produkt, sondern eine Weco-Neuheit von 2019, die auch als Goldfinger verkauft wird.",
+   "emotion": "ernst",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Der Zwischenstand wandert weiter zu zwei wahrscheinlich alt, null sicher neu."
+  },
+  {
+   "scene_id": "S05",
+   "function": "product",
+   "covers": [
+    "Power Circus"
+   ],
+   "question": "Handelt es sich bei Power Circus um den Klon der Weco Starboy?",
+   "reveal": "Power Circus sieht aus wie die Weco Starboy, aber die Daten weichen ab, also ist es keine bestätigte Umlabelung.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Damit steht unser Stempelzähler bei drei unbestätigten oder alten Klassikern."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Plasma Pulse",
+    "Wonderland"
+   ],
+   "question": "Sind Plasma Pulse und Wonderland die beiden echten Neuheiten?",
+   "reveal": "Plasma Pulse und Wonderland sind die beiden Kandidaten für echte Neuheiten, aber das Urteil gibt es erst nach dem Funktionstest.",
+   "emotion": "spannung",
+   "intensity": 4,
+   "opens": [
+    "L3: Wie fallen die Praxistests für Plasma Pulse und Wonderland aus?"
+   ],
+   "closes": [],
+   "bridge": "Im Schnelldurchlauf nehmen wir uns jetzt die restlichen acht Klassiker vor."
+  },
+  {
+   "scene_id": "S07",
+   "function": "comparison",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Was machen die bekannten Klassiker in der Vitrine?",
+   "reveal": "Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk und Ivanhoe kehren zurück, zeigen aber teils deutliche Schwächen gegenüber Vorjahren.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Zum Schluss kommen noch die harten Fakten zu Termin, Alter und Sicherheit."
+  },
+  {
+   "scene_id": "S08",
+   "function": "outro",
+   "covers": [],
+   "question": "Wann darf gezündet werden und was gilt beim Kauf?",
+   "reveal": "Der Verkauf läuft vom 29. bis 31.12.2026, ab 18 Jahren für F2 und ab 12 für Jugendfeuerwerk, unter Beachtung aller Verbotszonen.",
+   "emotion": "erleichterung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1",
+    "L2",
+    "L3"
+   ],
+   "bridge": "Wir stellen alle fünf Stempel nebeneinander und klären die letzte Frage."
+  },
+  {
+   "scene_id": "S09",
+   "function": "callback",
+   "covers": [],
+   "question": "Meint der Karton mit 40m Brenndauer nun eine Zeit oder eine Länge?",
+   "reveal": "Die fünf Stempel stehen nebeneinander, während wir die Maßeinheit auf dem Golden Phoenix Karton endgültig ad acta legen.",
+   "emotion": "humor",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Abonnieren, liken und Schwarzpulver inhalieren, meine Freunde!"
+  },
+  {
+   "scene_id": "S10",
+   "function": "cta",
+   "covers": [],
+   "question": "Wie lautet die Catchphrase zum Abschied?",
+   "reveal": "Der Kanal verabschiedet sich mit der festen Handlungsanweisung vor dem Endscreen.",
+   "emotion": "stolz",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}

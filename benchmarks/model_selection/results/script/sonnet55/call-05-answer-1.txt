@@ -1,0 +1,22 @@
+{
+ "scene_id": "S03",
+ "title": "Colour Beast",
+ "intent": "Zeigen, dass Text und Maße von Colour Beast zur Weco Prisma von 2015 passen, und den ersten Stempel setzen: sehr wahrscheinlich umbenannt. Zähler bleibt bei null von fünf.",
+ "function": "Produktprüfung mit Stempel, erster Artikel der Reihe, kurz und mit leichtem Humor.",
+ "graphics": "Colour Beast als Karton im Bild, daneben die alte Weco Prisma von 2015. Zwei Einblendungen: 80 s und 4 m. Danach der Stempel „sehr wahrscheinlich umbenannt“. Zähler oben: „Echt neu: null von fünf“.",
+ "spoken": [
+  "Colour Beast klingt nach Neuheit.",
+  "Es ist eine Fontänen-Kombination mit {{fact:duration_colour-beast}} Brenndauer und {{fact:height_colour-beast}} Höhe.",
+  "Genau diese Zahlen kenne ich schon.",
+  "Text und Maße passen zur Weco Prisma von 2015.",
+  "Die Fontäne ist also elf Jahre alt und hat nur einen neuen Namen bekommen.",
+  "Vier Meter sind übrigens etwa so groß wie ein Lkw.",
+  "Ein Lkw, der Funken spuckt, aber ein alter.",
+  "[MEME: skepsis | Altes Produkt, neuer Name im Prospekt]",
+  "Mein Urteil zu Colour Beast: {{fact:assessment_colour-beast}}",
+  "[2 s Pause]",
+  "Der Stempel lautet: sehr wahrscheinlich umbenannt.",
+  "Zähler: null von fünf.",
+  "Beim nächsten Etikett steht sogar ein Fehler auf dem Karton."
+ ]
+}

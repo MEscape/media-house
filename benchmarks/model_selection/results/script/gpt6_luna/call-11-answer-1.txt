@@ -1,0 +1,14 @@
+{
+  "scene_id": "S09",
+  "title": "Offene Fragen",
+  "intent": "Zeigen, warum die Herkunft ohne Verkaufsware nicht endgültig feststeht.",
+  "function": "Die Stempel bei Plasma Pulse und Golden Phoenix führen zurück zur Leitfrage: Ohne Prospekt und Praxistest bleibt die Einordnung offen.",
+  "graphics": "Plasma Pulse: offen. Golden Phoenix: offen. Ohne Verkaufsware keine endgültige Einordnung.",
+  "spoken": [
+    "Bei Plasma Pulse und Golden Phoenix bleibt der Herkunfts-Stempel offen.",
+    "Ohne echte Verkaufsware fehlt der Beleg für ein endgültiges Urteil.",
+    "Die Verpackung allein entscheidet das nicht.",
+    "Damit bleibt die Leitfrage offen: Premiere oder alter Artikel im neuen Gewand?",
+    "Vergesst nicht, meine Freunde: abonnieren, liken und Schwarzpulver inhalieren!"
+  ]
+}

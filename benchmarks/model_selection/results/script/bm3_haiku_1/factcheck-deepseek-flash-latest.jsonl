@@ -1,0 +1,41 @@
+{"scene": "Einstieg", "sentence": "Neu auf dem Karton.", "supported": false, "why": "Brief mentions no 'Neu' print; newness unconfirmed.", "cost_usd": 0.00109596, "status": 200}
+{"scene": "Einstieg", "sentence": "Aber auch neu am Himmel?", "supported": true, "why": null, "cost_usd": 0.000689745, "status": 200}
+{"scene": "Zusammenhang", "sentence": "Mich interessiert, was auf der Verpackung steht und was sich damit vergleichen lässt.", "supported": true, "why": null, "cost_usd": 0.00026675, "status": 200}
+{"scene": "Zusammenhang", "sentence": "Ein neuer Name sagt noch nichts über den Effekt.", "supported": true, "why": null, "cost_usd": 0.00070833, "status": 200}
+{"scene": "Das Angebot", "sentence": "Preise gibt es noch keine.", "supported": true, "why": null, "cost_usd": 5.5616e-05, "status": 200}
+{"scene": "Das Angebot", "sentence": "Darum auch keine Preisrangliste, die trage ich nach, sobald sie da sind.", "supported": true, "why": null, "cost_usd": 0.000116231, "status": 200}
+{"scene": "Das Angebot", "sentence": "Vorjahrespreise sind nur ein Anker, keine Zusage für diese Saison.", "supported": true, "why": null, "cost_usd": 5.9658e-05, "status": 200}
+{"scene": "Plasma Pulse", "sentence": "Los geht's mit Plasma Pulse.", "supported": true, "why": null, "cost_usd": 4.85328e-05, "status": 200}
+{"scene": "Plasma Pulse", "sentence": "Der Effekt: Blitzstern-Batterie mit Crackling. ", "supported": true, "why": null, "cost_usd": 0.00059598, "status": 200}
+{"scene": "Plasma Pulse", "sentence": "Neu laut Forum; Karton druckt \"80m\" statt Sekunden. ", "supported": true, "why": null, "cost_usd": 6.19992e-05, "status": 200}
+{"scene": "Plasma Pulse", "sentence": "Optik erinnert an Pyromould. ", "supported": true, "why": null, "cost_usd": 0.0008028, "status": 200}
+{"scene": "Wonderland", "sentence": "Wonderland ist der nächste Kandidat.", "supported": true, "why": null, "cost_usd": 6.28992e-05, "status": 200}
+{"scene": "Wonderland", "sentence": "Komplett neu laut Forum. ", "supported": true, "why": null, "cost_usd": 0.00118422, "status": 200}
+{"scene": "Wonderland", "sentence": "Der Effekt: Feuertopf-Glitter- Batterie. ", "supported": true, "why": null, "cost_usd": 0.00125009, "status": 200}
+{"scene": "Power Circus", "sentence": "Nummer 3: Power Circus.", "supported": true, "why": null, "cost_usd": 8.8966e-05, "status": 200}
+{"scene": "Power Circus", "sentence": "Der Effekt: XXL-Gold-Glitter- Batterie mit Crackling. ", "supported": true, "why": null, "cost_usd": 9.16992e-05, "status": 200}
+{"scene": "Power Circus", "sentence": "Sieht aus wie Weco Starboy (50 s, 45 m, 464 g), Daten weichen ab. ", "supported": true, "why": null, "cost_usd": 0.00083208, "status": 200}
+{"scene": "Power Circus", "sentence": "Keine bestätigte Umlabelung. ", "supported": true, "why": null, "cost_usd": 9.8721e-05, "status": 200}
+{"scene": "Golden Phoenix", "sentence": "Dann Golden Phoenix.", "supported": true, "why": null, "cost_usd": 0.00078812, "status": 200}
+{"scene": "Golden Phoenix", "sentence": "Kein neues Produkt: Weco-Neuheit von 2019, auch als Goldfinger verkauft. ", "supported": true, "why": null, "cost_usd": 8.35674e-05, "status": 200}
+{"scene": "Golden Phoenix", "sentence": "Karton druckt \"40m Brenndauer\". ", "supported": true, "why": null, "cost_usd": 5.7968e-05, "status": 200}
+{"scene": "Golden Phoenix", "sentence": "Der Effekt: XXL-Gold-Glitter- Fächer-Batterie. ", "supported": true, "why": null, "cost_usd": 0.0001004724, "status": 200}
+{"scene": "Colour Beast", "sentence": "Zuletzt: Colour Beast.", "supported": true, "why": null, "cost_usd": 5.77374e-05, "status": 200}
+{"scene": "Colour Beast", "sentence": "Der Effekt: Fontänen- Kombination. ", "supported": true, "why": null, "cost_usd": 0.000262644, "status": 200}
+{"scene": "Colour Beast", "sentence": "Sehr wahrscheinlich die Weco Prisma von 2015; Text und Maße passen. ", "supported": true, "why": null, "cost_usd": 0.000109608, "status": 200}
+{"scene": "Klassiker und Rückkehrer", "sentence": "Dazu kommen die Klassiker: Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk, Ivanhoe. ", "supported": true, "why": null, "cost_usd": 6.2088e-05, "status": 200}
+{"scene": "Klassiker und Rückkehrer", "sentence": "Zu denen habe ich noch keine aktuellen Daten, also nehme ich nichts aus dem Vorjahr mit.", "supported": false, "why": "Brief verlangt Vorjahresvergleich; Satz lehnt ihn ab.", "cost_usd": 0.000615182, "status": 200}
+{"scene": "Klassiker und Rückkehrer", "sentence": "Ob sie bei dir im Regal stehen, zeigt der Prospekt.", "supported": true, "why": null, "cost_usd": 0.0001507674, "status": 200}
+{"scene": "Preise im Vergleich", "sentence": "Mit Preisen rechne ich dir Kosten pro Schuss und pro Gramm Effektmasse aus.", "supported": true, "why": null, "cost_usd": 0.0001345974, "status": 200}
+{"scene": "Preise im Vergleich", "sentence": "Bis dahin zählt, was belegt ist.", "supported": true, "why": null, "cost_usd": 7.0016e-05, "status": 200}
+{"scene": "Preise im Vergleich", "sentence": "Und wenig Schuss heißt nicht wenig Wirkung.", "supported": true, "why": null, "cost_usd": 7.36128e-05, "status": 200}
+{"scene": "Was wir noch prüfen", "sentence": "Das ist der Stand heute.", "supported": true, "why": null, "cost_usd": 5.38524e-05, "status": 200}
+{"scene": "Was wir noch prüfen", "sentence": "Die Prospekte bringen Preise und Regionen.", "supported": false, "why": "Brief: Preise offen, Prospekte nicht erschienen, Regionen nicht belegt.", "cost_usd": 0.0006363792, "status": 200}
+{"scene": "Was wir noch prüfen", "sentence": "Und: Fehlt ein Artikel in der Vitrine, heißt das noch nicht, dass er gestrichen ist.", "supported": true, "why": null, "cost_usd": 0.0005416992, "status": 200}
+{"scene": "Meine Wahl", "sentence": "Welcher Artikel passt zu dir?", "supported": true, "why": null, "cost_usd": 6.1218e-05, "status": 200}
+{"scene": "Meine Wahl", "sentence": "Meine Auswahl bleibt vorläufig, solange Daten oder aktuelle Preise fehlen.", "supported": true, "why": null, "cost_usd": 0.000106434, "status": 200}
+{"scene": "Der Bogen zum Anfang", "sentence": "Neu auf dem Karton heißt also noch lange nicht neu am Himmel.", "supported": true, "why": null, "cost_usd": 0.000145532, "status": 200}
+{"scene": "Der Bogen zum Anfang", "sentence": "Was belegt ist, steht oben.", "supported": true, "why": null, "cost_usd": 6.89292e-05, "status": 200}
+{"scene": "Der Bogen zum Anfang", "sentence": "Der Rest bleibt eine Frage, bis der Prospekt antwortet.", "supported": true, "why": null, "cost_usd": 0.000110124, "status": 200}
+{"scene": "Abschluss", "sentence": "Schreib mir in die Kommentare, welcher Artikel dein Favorit ist.", "supported": true, "why": null, "cost_usd": 6.36174e-05, "status": 200}
+{"scene": "Abschluss", "sentence": "Und wie immer: abonnieren, liken und Schwarzpulver inhalieren.", "supported": true, "why": null, "cost_usd": 8.79192e-05, "status": 200}

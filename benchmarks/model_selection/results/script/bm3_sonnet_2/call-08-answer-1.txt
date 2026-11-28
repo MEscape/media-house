@@ -1,0 +1,27 @@
+{
+ "scene_id": "S06",
+ "title": "Plasma Pulse und Wonderland",
+ "intent": "Die zwei möglichen echten Neuheiten vorstellen, Daten nennen, das Urteil offen lassen bis zum Praxistest.",
+ "function": "Produktvorstellung der beiden Kandidaten mit offenem Urteil",
+ "graphics": "Beweisblatt mit zwei Zeilen: links Etikettendaten von Plasma Pulse und Wonderland, rechts ein leerer Stempel mit Fragezeichen. Einblendung der Werte: 100 Schuss, 15 mm, 80 s, 25 m und 89 Schuss, 20 mm, 40 s, 40 m.",
+ "spoken": [
+  "Jetzt die zwei, die wirklich neu sein könnten.",
+  "Plasma Pulse ist eine Blitzstern-Batterie mit Crackling.",
+  "{{fact:shots_plasma-pulse}}, {{fact:kaliber_plasma-pulse}}, rund {{fact:duration_plasma-pulse}} Brenndauer, {{fact:height_plasma-pulse}} hoch.",
+  "Das sind gut acht Stockwerke.",
+  "Im Forum heißt es: neu. Der Karton druckt aber 80m statt Sekunden.",
+  "[trocken]",
+  "Und die Optik erinnert an Pyromould.",
+  "Klingt nach Zufall. Vielleicht.",
+  "Wonderland ist eine Feuertopf-Glitter-Batterie.",
+  "{{fact:shots_wonderland}}, {{fact:kaliber_wonderland}}, {{fact:effektmasse_wonderland}} Effektmasse.",
+  "Das macht {{fact:mass_per_shot_wonderland}} pro Schuss.",
+  "Dazu {{fact:duration_wonderland}} Brenndauer und {{fact:height_wonderland}} Höhe.",
+  "Im Forum heißt es: komplett neu.",
+  "Ein Forum ist aber kein Prüfsiegel.",
+  "[2 s Pause]",
+  "Beide sind Kandidaten. Beide sind bisher nur Behauptung.",
+  "Wie die Praxistests ausfallen, siehst du später.",
+  "Erst mal räumen wir die Klassiker ab."
+ ]
+}

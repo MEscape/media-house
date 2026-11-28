@@ -1,0 +1,16 @@
+{
+  "scene_id": "S04",
+  "title": "Wonderland",
+  "intent": "Prüfen, ob Wonderland wirklich eine komplette Neuheit ist.",
+  "function": "Wonderland anhand der belegten Produktdaten einordnen und den Herkunfts-Stempel offen lassen.",
+  "graphics": "Einblendung: 89 Schuss, 20 mm, 392 g NEM. Herkunfts-Stempel: offen.",
+  "spoken": [
+    "Wonderland hat {{fact:shots_wonderland}} Schuss – trotzdem ist die Neuheit nicht belegt.",
+    "Das Kaliber beträgt {{fact:kaliber_wonderland}}, die Effektmasse {{fact:effektmasse_wonderland}}.",
+    "Das klingt erst mal nach einer klaren Ansage.",
+    "Im Forum heißt es: komplett neu.",
+    "Aber ist Wonderland damit wirklich eine Premiere?",
+    "Ohne Prospekt und Praxistest bleibt der Herkunfts-Stempel offen.",
+    "Der nächste Artikel aus der Ausstellung wartet schon."
+  ]
+}

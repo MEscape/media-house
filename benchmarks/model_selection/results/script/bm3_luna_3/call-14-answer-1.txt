@@ -1,0 +1,15 @@
+{
+  "scene_id": "S09",
+  "title": "Colour Beast und Weco Prisma",
+  "intent": "Prüfen, wie belastbar die vermutete Verbindung zu Weco Prisma ist.",
+  "function": "Colour Beast wird als wahrscheinliche Ähnlichkeit eingeordnet, nicht als bestätigte Umlabelung.",
+  "graphics": "Statusstempel: ähnelt einem älteren Produkt. Einblendung: Stückzahl, Kaliber und NEM offen.",
+  "spoken": [
+    "Colour Beast ist eine Fontänen-Kombination mit {{fact:duration_colour-beast}} und {{fact:height_colour-beast}}.",
+    "Stückzahl, Kaliber und NEM bleiben offen.",
+    "Passt das zu Weco Prisma?",
+    "{{fact:assessment_colour-beast}}",
+    "Das ist wahrscheinlich, aber keine bestätigte Umlabelung.",
+    "Und was beweist dann der „80m“-Aufdruck bei Plasma Pulse?"
+  ]
+}

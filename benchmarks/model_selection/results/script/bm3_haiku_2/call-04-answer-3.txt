@@ -1,0 +1,19 @@
+{
+ "scene_id": "S01",
+ "title": "Neu auf dem Karton. Aber auch neu am Himmel?",
+ "intent": "ALDI-Süd-Prospekt seit 10.11. bekannt: 5 Neuheiten, kaum Raketen, Nord offen, Preise offen. Wir checken Etiketten Platz 13 bis 1.",
+ "function": "Einstieg",
+ "graphics": "ALDI-Süd-Prospekt 10.11. Übersicht",
+ "spoken": [
+  "Fünf neue Kartons stehen im ALDI-Prospekt.",
+  "Keiner weiß, ob der Himmel brennt.",
+  "Was ist belegt?",
+  "Was bleibt offen?",
+  "Warum fehlen fast alle Raketen?",
+  "Ist Golden Phoenix wirklich neu?",
+  "Und was bedeutet die Höhe bei Plasma Pulse?",
+  "Wir prüfen dreizehn Artikel bis zum Limit.",
+  "Los geht es, meine Freunde.",
+  "Plätze dreizehn bis zehn im Schnellcheck."
+ ]
+}

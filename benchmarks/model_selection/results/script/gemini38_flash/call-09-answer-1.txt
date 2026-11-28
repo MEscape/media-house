@@ -1,0 +1,22 @@
+{
+ "scene_id": "S07",
+ "title": "Colour Beast im Check",
+ "intent": "Entlarvt Colour Beast als uralte Weco Prisma und vergibt den Stempel Mogelpackung.",
+ "function": "product",
+ "graphics": "Split-Screen: Colour Beast Prospektausschnitt neben Weco Prisma Archivbild (2015). Grafikeinblendung: {{fact:effekt_colour-beast}}, {{fact:duration_colour-beast}}, {{fact:height_colour-beast}}. Rot aufstempelnder Schriftzug: Mogelpackung.",
+ "spoken": [
+  "Beim Colour Beast riecht es gewaltig nach Kellerfund.",
+  "Verkauft wird das Ding als frische {{fact:effekt_colour-beast}}.",
+  "Dazu verspricht der Prospekt {{fact:duration_colour-beast}} Laufzeit.",
+  "Die Effekthöhe liegt bei satten {{fact:height_colour-beast}}.",
+  "Das ist etwa so groß wie ein Lkw.",
+  "[zeigt aufs Etikett]",
+  "Text und Maße passen haargenau auf ein altes Relikt.",
+  "Das ist sehr wahrscheinlich die Weco Prisma von 2015.",
+  "[Blick in die Kamera]",
+  "Zehn Jahre alter Schinken im neuen Gewand.",
+  "[MEME: facepalm | Typ schlägt die Hand vor das Gesicht]",
+  "Klares Urteil, meine Freunde: Mogelpackung!",
+  "Zählen wir zusammen, was der Druckfehler für die Vitrine bedeutet."
+ ]
+}

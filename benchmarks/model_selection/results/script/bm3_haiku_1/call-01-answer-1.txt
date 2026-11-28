@@ -1,0 +1,78 @@
+```json
+{
+ "concepts": [
+  {
+   "logline": "Die ALDI-Süd-Vitrine zeigt fünf Neuheiten. Ich prüfe jeden Artikel auf dem Etikett und sage dir, welche wirklich neu sind und welche nur einen neuen Namen tragen.",
+   "hook": "ALDI zeigt fünf Neuheiten, meine Freunde, und ich habe nachgeschaut, wie viele davon wirklich neu sind.",
+   "red_thread": "Eine Stempel-Prüfung: Jeder Artikel bekommt in der Sendung einen Stempel, neu, ähnlich oder umbenannt. Vor jedem Artikel steht ein Zähler, Zähler eins bis Zähler fünf. Ich zeige das Etikett, nenne Kaliber, Schusszahl und NEM und sage, was ich gefunden habe. Bei Plasma Pulse heißt es: Neu laut Forum, aber das Karton druckt 80 m statt Sekunden. Bei Colour Beast: sehr wahrscheinlich die Weco Prisma von 2015. Bei Power Circus: sieht aus wie Weco Starboy, aber die Daten weichen ab, also keine bestätigte Umlabelung. Golden Phoenix: Kein neues Produkt, Weco-Neuheit von 2019, auch als Goldfinger verkauft. Die Richtung der Umlabelung lasse ich offen, bis sie belegt ist. Jeder Abschnitt gibt dir einen neuen Stand.",
+   "retention": [
+    "Zähler eins bis fünf zeigt dir, wie viele Artikel noch vor dir liegen.",
+    "Stempel-Prüfung: Jeder Artikel bekommt einen Stempel, neu, ähnlich oder umbenannt, und du siehst den Grund dafür.",
+    "Neugier-Lücke: Plasma Pulse trägt einen Aufdruck, der nicht stimmen kann. Die Auflösung kommt erst im Testteil, nicht am Anfang.",
+    "Kurzer Zwischenstand nach jedem Artikel, damit du weißt, was schon geprüft ist."
+   ],
+   "callback": "Am Ende stehen die drei Weco-Namen nebeneinander, dazwischen ein roter Fragezeichen-Stempel. Der Text dazu: NEU ODER ALT?",
+   "why_you": "Du bist der Typ, der Etiketten ausliest und Daten gegeneinander hält. Die Vitrine gibt dir genau dieses Material, und du kannst es ehrlich einordnen, auch wenn Preise noch fehlen.",
+   "evidence": [
+    "rule:seed.hook.first_five_seconds",
+    "rule:seed.voice.spoken_short",
+    "rule:seed.voice.scene_names_plain",
+    "rule:seed.never.unsupported_superlatives"
+   ],
+   "titles": [
+    "ALDI Feuerwerk 2026: Neu oder nur umbenannt?",
+    "Fünf ALDI-Neuheiten geprüft: Wie viele sind wirklich neu?",
+    "ALDI Süd Vitrine 2026/27: Die Etiketten-Prüfung"
+   ]
+  },
+  {
+   "logline": "Ich nehme die Etikettenangaben von Plasma Pulse und Golden Phoenix und prüfe mit Stoppuhr und Entfernungsmesser, ob die Zahlen auf der Verpackung stimmen.",
+   "hook": "Auf diesem Karton steht 80 Meter Brenndauer, und ich glaube, da steckt ein Druckfehler drin.",
+   "red_thread": "Eine Messskala: Ich nehme pro Artikel eine Messung vor, Brenndauer in Sekunden, Höhe in Metern, und lege sie auf die Angabe. Erst die Ausgangslage: Plasma Pulse, Etikett sagt {{fact:duration_plasma-pulse}} und {{fact:height_plasma-pulse}}, das Karton druckt 80m statt Sekunden. Dann die Messung am Verkaufstag. Im zweiten Teil Golden Phoenix: Angabe {{fact:duration_golden-phoenix}} und {{fact:height_golden-phoenix}}, und der Karton druckt 40m Brenndauer. Jeder Abschnitt bringt eine neue Messung und ein neues Ergebnis, bis am Ende die Skala steht.",
+   "retention": [
+    "Neugier-Lücke: Die Messung ist erst am Ende entschieden, damit du dranbleibst.",
+    "Messskala: Jede Angabe wird mit einer Messung verglichen, sichtbar für dich als Einblendung.",
+    "Prüf-Stufen: erst Etikett, dann Messung am Verkaufstag, dann Abgleich mit der Vitrinen-Angabe.",
+    "Zwischenstand nach jedem Artikel, damit klar ist, welche Zahl schon bestätigt oder widerlegt ist."
+   ],
+   "callback": "Ich halte am Ende den Karton mit dem Aufdruck in die Kamera, kurz bevor die Stoppuhr die Zeit zeigt.",
+   "why_you": "Du prüfst gern Zahlen gegen die Realität und zeigst deine Methode offen. Dieses Format passt zu einem Kanal, der Wirkungsbeweise will, und du kannst es nur mit echtem Material umsetzen.",
+   "evidence": [
+    "rule:seed.hook.first_five_seconds",
+    "rule:seed.never.thumbnails",
+    "rule:seed.structure.outro_catchphrase",
+    "rule:seed.voice.spoken_short"
+   ],
+   "titles": [
+    "Druckfehler auf dem Karton? Plasma Pulse gemessen",
+    "Golden Phoenix: Stimmt die Brenndauer auf dem Etikett?",
+    "ALDI 2026/27: Etikett gegen Stoppuhr, der Test"
+   ]
+  },
+  {
+   "logline": "Die ALDI-Vitrine hat deutlich weniger Raketen als sonst. Ich zeige anhand der Raketensets Camelot, Night Hawk und Ivanhoe, wie sich die Auswahl von früher bis heute verändert hat, und warum es dafür einen Grund in China gibt.",
+   "hook": "Dieses Jahr gibt es bei ALDI deutlich weniger Raketen als sonst, und der Grund liegt achttausend Kilometer entfernt.",
+   "red_thread": "Eine Zeitleiter: Jedes Raketenset steht auf einer Stufe, früher und heute. Camelot war früher das Goliath-Set mit Doppel- und Dreischlagraketen, heute sind es zehn normale Raketen. Night Hawk war früher Lancelot, davor Indianapolis, und laut Forum schwächer geworden. Ivanhoe war früher das Tanga-Set und ist laut Forum ebenfalls schwächer geworden. Dann die Stufe, die ich nicht kenne: Warum das so ist. Ich nenne die Explosion in der Provinz Hunan am 4. Mai 2026 und das Produktionsverbot in China, sachlich und ohne Gags. Jeder Schritt auf der Leiter bringt dir eine neue Stufe.",
+   "retention": [
+    "Leiter: Jedes Raketenset hat eine eigene Stufe mit Vorgänger, du siehst den Weg von früher bis heute.",
+    "Zwischenstand: Nach jedem Set steht fest, was nachgewiesen ist und was nur Forum-Meinung ist.",
+    "Ursache-Lücke: Die Ursache kommt erst nach der Leiter, damit du weiterschaust.",
+    "Ausblick auf die Vergleichsfrage: Was heißt das für die Preise, die noch fehlen?"
+   ],
+   "callback": "Am Ende steht die Zeitleiter wieder, nur mit einer leeren Stufe oben, dazu die Frage: Warum fehlen die Raketen?",
+   "why_you": "Du erklärst gern Zusammenhänge, bevor du Empfehlungen gibst. Die Raketen-Geschichte zeigt, dass du die Ursachen prüfst und nicht nur Artikel auflistest, und das passt zu einem Kanal mit klarem Urteil.",
+   "evidence": [
+    "rule:seed.never.unsupported_superlatives",
+    "rule:seed.voice.scene_names_plain",
+    "rule:seed.voice.spoken_short",
+    "rule:seed.structure.outro_catchphrase"
+   ],
+   "titles": [
+    "Warum fehlen bei ALDI die Raketen? Die China-Geschichte",
+    "ALDI Feuerwerk 2026: Raketen von früher bis heute",
+    "Camelot, Night Hawk, Ivanhoe: Was ist von den Raketen übrig?"
+   ]
+  }
+ ]
+}
+```

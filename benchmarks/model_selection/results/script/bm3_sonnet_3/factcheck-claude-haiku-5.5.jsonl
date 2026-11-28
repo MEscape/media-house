@@ -1,0 +1,70 @@
+{"scene": "Einstieg: Der Karton von Plasma Pulse", "sentence": "Auf dem Karton von Plasma Pulse steht \"80m\".", "supported": true, "why": null, "cost_usd": 0.00015341, "status": 200}
+{"scene": "Einstieg: Der Karton von Plasma Pulse", "sentence": "Bei einer Batterie erwartest du Sekunden.", "supported": true, "why": null, "cost_usd": 0.00016381, "status": 200}
+{"scene": "Einstieg: Der Karton von Plasma Pulse", "sentence": "Das ist ein Blitzstern-Batterie-Karton, der Strecke mit Zeit verwechselt.", "supported": true, "why": null, "cost_usd": 0.00019561, "status": 200}
+{"scene": "Einstieg: Der Karton von Plasma Pulse", "sentence": "Ich nenne das mal großzügiges Etikett.", "supported": true, "why": null, "cost_usd": 0.00018681, "status": 200}
+{"scene": "Einstieg: Der Karton von Plasma Pulse", "sentence": "Das ist die erste Merkwürdigkeit der fünf ALDI-Neuheiten.", "supported": true, "why": null, "cost_usd": 0.00025771, "status": 200}
+{"scene": "Einstieg: Der Karton von Plasma Pulse", "sentence": "Der Zähler steht bei null.", "supported": false, "why": "Brief has no counter or zero-state detail for the Plasma Pulse box.", "cost_usd": 0.00037551, "status": 200}
+{"scene": "Einstieg: Der Karton von Plasma Pulse", "sentence": "Wie viele der fünf sind wirklich neu?", "supported": true, "why": null, "cost_usd": 0.00012151, "status": 200}
+{"scene": "Einstieg: Der Karton von Plasma Pulse", "sentence": "Und was ist Plasma Pulse, wenn der Karton Meter druckt?", "supported": true, "why": null, "cost_usd": 0.00018661, "status": 200}
+{"scene": "Was die Vitrine ist und worauf du dich verlässt", "sentence": "Die Vitrine ist kein Leak, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.00015791, "status": 200}
+{"scene": "Was die Vitrine ist und worauf du dich verlässt", "sentence": "Das ist die Ausstellung, die jedes Jahr Mitte November steht.", "supported": true, "why": null, "cost_usd": 0.00012361, "status": 200}
+{"scene": "Was die Vitrine ist und worauf du dich verlässt", "sentence": "Seit dem 10.11. ist sie bekannt.", "supported": true, "why": null, "cost_usd": 0.00015081, "status": 200}
+{"scene": "Was die Vitrine ist und worauf du dich verlässt", "sentence": "Geheim ist daran nichts.", "supported": true, "why": null, "cost_usd": 0.00017921, "status": 200}
+{"scene": "Was die Vitrine ist und worauf du dich verlässt", "sentence": "Die Daten kommen aus Forum-Fotos.", "supported": true, "why": null, "cost_usd": 0.00018771, "status": 200}
+{"scene": "Was die Vitrine ist und worauf du dich verlässt", "sentence": "Preise gibt es keine, also rate ich auch keine.", "supported": true, "why": null, "cost_usd": 0.00017291, "status": 200}
+{"scene": "Was die Vitrine ist und worauf du dich verlässt", "sentence": "Bei acht Klassikern fehlen noch Daten.", "supported": true, "why": null, "cost_usd": 0.00030911, "status": 200}
+{"scene": "Was die Vitrine ist und worauf du dich verlässt", "sentence": "Die trage ich nach.", "supported": true, "why": null, "cost_usd": 0.00024951, "status": 200}
+{"scene": "Was die Vitrine ist und worauf du dich verlässt", "sentence": "Und Plasma Pulse und Wonderland?", "supported": true, "why": null, "cost_usd": 0.00014271, "status": 200}
+{"scene": "Was die Vitrine ist und worauf du dich verlässt", "sentence": "Da gibt es erst ein Urteil nach dem Funktionstest.", "supported": true, "why": null, "cost_usd": 0.00016781, "status": 200}
+{"scene": "Was die Vitrine ist und worauf du dich verlässt", "sentence": "Bis dahin bleibt der Stempel offen.", "supported": true, "why": null, "cost_usd": 0.00018791, "status": 200}
+{"scene": "Was die Vitrine ist und worauf du dich verlässt", "sentence": "Wie fallen die beiden Urteile dann aus?", "supported": true, "why": null, "cost_usd": 0.00014431, "status": 200}
+{"scene": "Was die Vitrine ist und worauf du dich verlässt", "sentence": "Erst mal fällt der Stempel bei dem Kandidaten, der am sichersten aussieht.", "supported": true, "why": null, "cost_usd": 0.00027051, "status": 200}
+{"scene": "Colour Beast Prüfung", "sentence": "Colour Beast steht im Prospekt als Fontänen-Kombination.", "supported": false, "why": "Brief says no Prospekt exists yet; Colour Beast info comes from the Vitrine.", "cost_usd": 0.00021881, "status": 200}
+{"scene": "Colour Beast Prüfung", "sentence": "Vier Meter Höhe, achtzig Sekunden Brenndauer.", "supported": true, "why": null, "cost_usd": 0.00020291, "status": 200}
+{"scene": "Colour Beast Prüfung", "sentence": "Was geht ab Pyros, meine Freunde.", "supported": true, "why": null, "cost_usd": 0.00014611, "status": 200}
+{"scene": "Colour Beast Prüfung", "sentence": "Vier Meter, das ist etwa Lkw-Höhe.", "supported": true, "why": null, "cost_usd": 0.00034621, "status": 200}
+{"scene": "Colour Beast Prüfung", "sentence": "Der Stempel unten prüft: neu, ähnlich oder nur umbenannt.", "supported": true, "why": null, "cost_usd": 0.00023591, "status": 200}
+{"scene": "Colour Beast Prüfung", "sentence": "Beim Colour Beast passen Text und Maße zur Weco Prisma 2015.", "supported": false, "why": "Brief says 'sehr wahrscheinlich' Prisma; sentence drops the hedge.", "cost_usd": 0.00021111, "status": 200}
+{"scene": "Colour Beast Prüfung", "sentence": "Stempel fällt: sehr wahrscheinlich dasselbe Produkt.", "supported": true, "why": null, "cost_usd": 0.00019401, "status": 200}
+{"scene": "Colour Beast Prüfung", "sentence": "Zähler steht auf eins.", "supported": false, "why": "Colour Beast's shot count is open in the brief; a counter reading of one is unsupported", "cost_usd": 0.00033761, "status": 200}
+{"scene": "Colour Beast Prüfung", "sentence": "Der nächste Kandidat ist ebenfalls älter, Richtung unklar.", "supported": false, "why": "Drops the brief's hedge: Colour Beast is only 'sehr wahrscheinlich' the 2015 Prisma.", "cost_usd": 0.00034611, "status": 200}
+{"scene": "Golden Phoenix: neu oder Goldfinger?", "sentence": "Der Karton von Golden Phoenix druckt \"40m Brenndauer\".", "supported": true, "why": null, "cost_usd": 0.00013881, "status": 200}
+{"scene": "Golden Phoenix: neu oder Goldfinger?", "sentence": "Für eine Zeit.", "supported": true, "why": null, "cost_usd": 0.00017131, "status": 200}
+{"scene": "Golden Phoenix: neu oder Goldfinger?", "sentence": "Das war die Frage vom Anfang.", "supported": true, "why": null, "cost_usd": 0.00014881, "status": 200}
+{"scene": "Golden Phoenix: neu oder Goldfinger?", "sentence": "Teilweise lösen wir sie jetzt.", "supported": true, "why": null, "cost_usd": 0.00023861, "status": 200}
+{"scene": "Golden Phoenix: neu oder Goldfinger?", "sentence": "Also wohl ein Zeitfehler auf dem Karton.", "supported": true, "why": null, "cost_usd": 0.00039731, "status": 200}
+{"scene": "Golden Phoenix: neu oder Goldfinger?", "sentence": "Das Forum sagt: Weco-Neuheit von 2019.", "supported": true, "why": null, "cost_usd": 0.00020431, "status": 200}
+{"scene": "Golden Phoenix: neu oder Goldfinger?", "sentence": "Auch als Goldfinger verkauft.", "supported": true, "why": null, "cost_usd": 0.00015681, "status": 200}
+{"scene": "Golden Phoenix: neu oder Goldfinger?", "sentence": "Welche Version zuerst da war, ist nicht belegt.", "supported": true, "why": null, "cost_usd": 0.00017061, "status": 200}
+{"scene": "Golden Phoenix: neu oder Goldfinger?", "sentence": "Das lasse ich offen.", "supported": true, "why": null, "cost_usd": 0.00015861, "status": 200}
+{"scene": "Vergleich Power Circus Starboy", "sentence": "Power Circus gegen Weco Starboy.", "supported": true, "why": null, "cost_usd": 0.00019961, "status": 200}
+{"scene": "Vergleich Power Circus Starboy", "sentence": "Das Beweisblatt liegt bereit.", "supported": true, "why": null, "cost_usd": 0.00012111, "status": 200}
+{"scene": "Vergleich Power Circus Starboy", "sentence": "Starboy läuft fünfzig Sekunden, fünfundvierzig Meter.", "supported": true, "why": null, "cost_usd": 0.00017171, "status": 200}
+{"scene": "Vergleich Power Circus Starboy", "sentence": "Zwei ZUCKERWÜRFEL pro Schuss.", "supported": false, "why": "Gives a per-shot mass in sugar cubes; brief has only total NEM (488 g / 80 shots).", "cost_usd": 0.00031991, "status": 200}
+{"scene": "Vergleich Power Circus Starboy", "sentence": "Drei Stempel sind gefallen.", "supported": false, "why": "Previous line shows one 'ähnlich' stamp for Power Circus; 'drei' contradicts it.", "cost_usd": 0.00036391, "status": 200}
+{"scene": "Vergleich Power Circus Starboy", "sentence": "Nächste Szene: die echten Neuheiten.", "supported": false, "why": "Calls the next items 'echte Neuheiten', but the brief leaves that verdict open until a function test.", "cost_usd": 0.00035161, "status": 200}
+{"scene": "Die zwei echten Kandidaten", "sentence": "Zwei Kandidaten sind übrig, und keiner trägt ein altes Etikett.", "supported": false, "why": "Brief says verdict on Plasma Pulse and Wonderland is pending a function test; claims they are certainly new.", "cost_usd": 0.00036161, "status": 200}
+{"scene": "Die zwei echten Kandidaten", "sentence": "Plasma Pulse ist eine Blitzstern-Batterie mit Crackling.", "supported": true, "why": null, "cost_usd": 0.00020001, "status": 200}
+{"scene": "Die zwei echten Kandidaten", "sentence": "Das Forum sagt: neu.", "supported": true, "why": null, "cost_usd": 0.00018781, "status": 200}
+{"scene": "Die zwei echten Kandidaten", "sentence": "Nur die Optik erinnert an Pyromould.", "supported": true, "why": null, "cost_usd": 0.00016831, "status": 200}
+{"scene": "Die zwei echten Kandidaten", "sentence": "Und der Karton druckt achtzig Meter statt Sekunden.", "supported": true, "why": null, "cost_usd": 0.00018201, "status": 200}
+{"scene": "Die zwei echten Kandidaten", "sentence": "Wonderland ist ein Feuertopf mit Glitter.", "supported": true, "why": null, "cost_usd": 0.00015841, "status": 200}
+{"scene": "Die zwei echten Kandidaten", "sentence": "Das Forum sagt: komplett neu.", "supported": true, "why": null, "cost_usd": 0.00015851, "status": 200}
+{"scene": "Die zwei echten Kandidaten", "sentence": "Das ist eine Quellenbehauptung, kein Beweis.", "supported": true, "why": null, "cost_usd": 0.00022161, "status": 200}
+{"scene": "Die zwei echten Kandidaten", "sentence": "Also bleibt der Stempel bei beiden offen.", "supported": true, "why": null, "cost_usd": 0.00018801, "status": 200}
+{"scene": "Die zwei echten Kandidaten", "sentence": "Erst der Funktionstest entscheidet.", "supported": true, "why": null, "cost_usd": 0.00015431, "status": 200}
+{"scene": "Die zwei echten Kandidaten", "sentence": "Bis dahin laufen die Klassiker.", "supported": true, "why": null, "cost_usd": 0.00032601, "status": 200}
+{"scene": "Klassiker und Rückkehrer", "sentence": "Meine Freunde, die Klassiker marschieren auf, Stempel heiß.", "supported": true, "why": null, "cost_usd": 0.00022881, "status": 200}
+{"scene": "Klassiker und Rückkehrer", "sentence": "Poison zerlegt tief, Hyperion nickt das Forum.", "supported": true, "why": null, "cost_usd": 0.00021511, "status": 200}
+{"scene": "Klassiker und Rückkehrer", "sentence": "Heavy Metal Reloaded teuer, Hornito lahm, Schweizer Vulkane Notnagel.", "supported": true, "why": null, "cost_usd": 0.00027671, "status": 200}
+{"scene": "Klassiker und Rückkehrer", "sentence": "Drei Raketen-Sets, drei alte Namen.", "supported": true, "why": null, "cost_usd": 0.00021981, "status": 200}
+{"scene": "Klassiker und Rückkehrer", "sentence": "Night Hawk war Lancelot, Ivanhoe war Tanga, beide schwächer.", "supported": false, "why": "Brief attributes 'schwächer' to the forum ('laut Forum'); sentence states it as fact.", "cost_usd": 0.00031781, "status": 200}
+{"scene": "Klassiker und Rückkehrer", "sentence": "Stempel fällt: umbenannt, umbenannt, umbenannt.", "supported": true, "why": null, "cost_usd": 0.00036871, "status": 200}
+{"scene": "Klassiker und Rückkehrer", "sentence": "Die Frage nach den Neuheiten: Zähler zeigt Endstand.", "supported": true, "why": null, "cost_usd": 0.00034071, "status": 200}
+{"scene": "Klassiker und Rückkehrer", "sentence": "Was sagt ihr zu den Rückkehrern?", "supported": true, "why": null, "cost_usd": 0.00012251, "status": 200}
+{"scene": "Klassiker und Rückkehrer", "sentence": "Abonnieren, liken und Schwarzpulver inhalieren.", "supported": true, "why": null, "cost_usd": 0.00019811, "status": 200}
+{"scene": "Kommentar-Frage und Abschied", "sentence": "Der Stempel für Plasma Pulse und Wonderland bleibt offen.", "supported": true, "why": null, "cost_usd": 0.00017431, "status": 200}
+{"scene": "Kommentar-Frage und Abschied", "sentence": "Bis der Funktionstest kommt, seid ihr die Jury.", "supported": true, "why": null, "cost_usd": 0.00018811, "status": 200}
+{"scene": "Kommentar-Frage und Abschied", "sentence": "Welche der fünf Neuheiten ist für euch wirklich neu, meine Freunde?", "supported": true, "why": null, "cost_usd": 0.00017851, "status": 200}
+{"scene": "Kommentar-Frage und Abschied", "sentence": "Schreibt es in die Kommentare.", "supported": true, "why": null, "cost_usd": 0.00012251, "status": 200}
+{"scene": "Kommentar-Frage und Abschied", "sentence": "Abonnieren, liken und Schwarzpulver inhalieren.", "supported": true, "why": null, "cost_usd": 0.00019171, "status": 200}

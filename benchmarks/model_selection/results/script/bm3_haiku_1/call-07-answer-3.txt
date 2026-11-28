@@ -1,0 +1,19 @@
+{
+ "scene_id": "S02",
+ "title": "Was ist die Vitrine, und was fehlt noch?",
+ "intent": "Erklärung der Vitrine 2026/27, der Quellen und der Lücken.",
+ "function": "Einstieg in die Datenbasis und Abgrenzung fehlender Infos.",
+ "graphics": "Tafel mit Vitrine 2026/27 und Lücken",
+ "spoken": [
+  "Die Vitrine 2026/27 steht seit dem 10.11.",
+  "Kein Leak.",
+  "Nur fünf echte Neuheiten.",
+  "[MEME: skepsis | schaut misstrauisch auf den leeren Zettel]",
+  "Offizielle Quellen zeigen Lücken.",
+  "ALDI Nord schweigt.",
+  "Keine Preise.",
+  "Zu Poison, Hyperion, Heavy Metal Reloaded, Hornito, Schweizer Vulkane, Camelot, Night Hawk und Ivanhoe fehlen Daten.",
+  "Kein Ratestündchen.",
+  "Wie prüfe ich das?"
+ ]
+}

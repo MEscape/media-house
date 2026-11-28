@@ -1,0 +1,155 @@
+{
+ "promise": "Wir trennen bei den neuen ALDI-Süd-Pyrotechnik-Artikeln echte Innovationen von alten Etiketten, prüfen die Fakten und zeigen, was wirklich im Karton steckt.",
+ "stakes": "Wer unbesehen kauft, zahlt am Ende für umgelabelte Altware statt für echte Neuheiten.",
+ "central_question": "Was ist an den ALDI-Neuheiten wirklich neu und was ist nur ein alter Karton mit neuem Namen?",
+ "mechanic": "Etiketten-Check von Platz 13 bis Platz 1: Jedes Produkt legt eine Stufe drauf und wird anhand von Name, Schusszahl, Kaliber, NEM und Herkunft geprüft.",
+ "payoff": "Am Ende schliesst sich der Kreis: Wir wissen genau, welche Herkunft belegt ist und welche Fragen bis zum Prospekt offen bleiben.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Plasma Pulse"
+   ],
+   "question": "Neu auf dem Karton, aber auch neu am Himmel?",
+   "reveal": "Plasma Pulse kommt als Blitzstern-Batterie mit 100 Schuss und 15 mm, wobei der Karton statt Sekunden seltsamerweise 80m druckt.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [
+    "L1: Handelt es sich bei den vermeintlichen ALDI-Neuheiten um echte Innovationen oder nur um alte Bekannte?"
+   ],
+   "closes": [],
+   "bridge": "Was die ALDI-Vitrine uns zeigt und warum die Preise noch komplett offen sind, schauen wir uns jetzt an."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [],
+   "question": "Was verrät uns die ALDI-Süd-Vitrine Mitte November über das Sortiment?",
+   "reveal": "Die Vitrine zeigt fünf angebliche Neuheiten, aber alle Preise sind offen und müssen am Prospekt oder an der Ware geprüft werden.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [
+    "L2: Welche Artikel entpuppen sich beim Etiketten-Check als faule Eier?"
+   ],
+   "closes": [],
+   "bridge": "Wir starten unseren Zähler und gehen die Artikel der Reihe nach durch."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Wonderland"
+   ],
+   "question": "Was steckt hinter der Wonderland-Batterie?",
+   "reveal": "Wonderland bietet 89 Schuss im Kaliber 20 mm mit 392 g Effektmasse und gilt laut Forum als komplett neu.",
+   "emotion": "überraschung",
+   "intensity": 3,
+   "opens": [
+    "L3: Ist Wonderland wirklich eine Neuentwicklung?"
+   ],
+   "closes": [],
+   "bridge": "Weiter geht es mit dem nächsten Kandidaten auf unserer Liste."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Power Circus"
+   ],
+   "question": "Ist Power Circus tatsächlich exklusiv oder nur ein Klon?",
+   "reveal": "Power Circus liefert als XXL-Gold-Glitter-Batterie 80 Schuss im Kaliber 20 mm mit 488 g NEM, sieht stark nach Weco Starboy aus, ist aber nicht offiziell als Umlabelung bestätigt.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [
+    "L4: Welche bekannten Batterien stecken unter den neuen Namen?"
+   ],
+   "closes": [],
+   "bridge": "Schauen wir uns den nächsten Fächer an."
+  },
+  {
+   "scene_id": "S05",
+   "function": "product",
+   "covers": [
+    "Golden Phoenix"
+   ],
+   "question": "Handelt es sich bei Golden Phoenix um eine echte Neuheit?",
+   "reveal": "Golden Phoenix ist keineswegs neu, sondern eine Weco-Neuheit von 2019, die auch als Goldfinger verkauft wurde und 40m Brenndauer auf den Karton druckt.",
+   "emotion": "ernst",
+   "intensity": 4,
+   "opens": [
+    "L5: Warum landen alte Bekannte unter neuem Namen in der Vitrine?"
+   ],
+   "closes": [
+    "L3"
+   ],
+   "bridge": "Auch unser letzter Top-Artikel bringt eine historische Spur mit."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Colour Beast"
+   ],
+   "question": "Welches alte Modell versteckt sich hinter Colour Beast?",
+   "reveal": "Colour Beast ist sehr wahrscheinlich die Weco Prisma von 2015, da Text und Maße exakt passen.",
+   "emotion": "überraschung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [
+    "L4",
+    "L5"
+   ],
+   "bridge": "Im Schnelldurchlauf blicken wir auf die restlichen Sortimentsartikel."
+  },
+  {
+   "scene_id": "S07",
+   "function": "comparison",
+   "covers": [
+    "Poison",
+    "Hyperion",
+    "Heavy Metal Reloaded",
+    "Hornito",
+    "Schweizer Vulkane",
+    "Camelot",
+    "Night Hawk",
+    "Ivanhoe"
+   ],
+   "question": "Was machen die bekannten Klassiker im restlichen Sortiment?",
+   "reveal": "Poison kehrt mit tiefer Zerlegung zurück, Heavy Metal Reloaded schreckt bei Süd durch den Preis ab und ist bei Nord laut Forum gestrichen, während die Raketensets Camelot, Night Hawk und Ivanhoe im Vergleich zu früher abgespeckt wurden.",
+   "emotion": "ernst",
+   "intensity": 4,
+   "opens": [],
+   "closes": [
+    "L2"
+   ],
+   "bridge": "Führen wir alle Fäden zusammen."
+  },
+  {
+   "scene_id": "S08",
+   "function": "callback",
+   "covers": [],
+   "question": "Was ist von den ALDI-Neuheiten am Ende wirklich belegt?",
+   "reveal": "Plasma Pulse und Wonderland bleiben die einzigen echten Kandidaten für Neuentwicklungen, während der Rest alte Etiketten nutzt und die Preise offen bleiben.",
+   "emotion": "erleichterung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": "Was geht ab Pyros, nicht vergessen: abonnieren, liken und Schwarzpulver inhalieren!"
+  },
+  {
+   "scene_id": "S09",
+   "function": "cta",
+   "covers": [],
+   "question": "Wie lautet die Abschluss-Catchphrase des Kanals?",
+   "reveal": "Abonnieren, liken und Schwarzpulver inhalieren!",
+   "emotion": "stolz",
+   "intensity": 5,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}
