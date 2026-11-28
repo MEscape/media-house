@@ -8,7 +8,7 @@ Avoid detector replacement before preservation/approval safety and reference lab
 
 | ID / priority | Concrete problem and proposed change | Evidence / owner | Acceptance and dependencies |
 | --- | --- | --- | --- |
-| A01 / P0 | Preserve full meaningful/protected pauses unless a current explicit decision authorizes adjustment | `editing_intelligence/domain/assemble.py:382`; pacing/editor semantics | A 2.5 s protected gap remains intact; short/long/emotional/story cases; approved exception only; no detector tuning |
+| A01 / P0 | Preserve full meaningful/protected pauses unless a current explicit decision authorizes adjustment. **Revised 2026-11-16 (I-204):** the owner's chosen edit style is that decision. Shorten pauses to per-class targets; keep only truly protected classes whole (laughter, unheard speech, explicit manual/brief hold); give reveal/payoff/figure beats a fixed beat | `editing_intelligence/domain/assemble.py:382`; pacing/editor semantics; [register](INVESTIGATION_REGISTER.md) | Protected classes intact; reveal beat honored under tight style; manual SHORTEN can authorize; no detector tuning |
 | A02 / P0 | Separate review candidates from accepted retained pieces; enforce approval through compile/execution | `assemble.py:427`, `:746`; `media_pipeline/application/compile_source.py:74` | Unconfirmed/low-confidence trim changes preview only; accepted timeline unchanged; missing/stale approval blocks execution; approve/reject/adjust covered end-to-end |
 | A03 / P0 | Obtain human boundary/intent labels for the owner-confirmed Reference Project 001 | Confirmed source folder and missing-label ledger; unlabelled review worksheet prepared | Reviewed removable/protected/uncertain intervals, category coverage and held-out split; requires human annotation |
 | A04 / P0 | Guard lexical and restated-number cleanup against meaningful speech loss | `editing_intelligence/domain/speech.py:25`; `assemble.py:507`, `:593` | Intentional emphasis/stuttering/responses retained; number retake verified by actual words or reviewed; no inference of expendability from activity alone |
@@ -27,6 +27,21 @@ Avoid detector replacement before preservation/approval safety and reference lab
 | A17 / P3 | Evaluate contextual/ML review assistance for residual ambiguous cases | Intent taxonomy and held-out errors | Evidence-linked suggestions only; no speech rewriting; explicit budgets/privacy; measurable reduction in correction time over deterministic review |
 
 Source paths are under `src/media_house/modules/`.
+
+## Added 2026-11-16 (round 2, see [register](INVESTIGATION_REGISTER.md))
+
+| ID / priority | Concrete problem and proposed change | Evidence | Acceptance and dependencies |
+| --- | --- | --- | --- |
+| A18 / P0 | Pacing advice can lengthen a pause beyond the edit profile's own keep. Advice may only shorten: `keep = min(keep, advised.keep)` | `editing_intelligence/domain/assemble.py:407`; `pacing_intelligence/domain/speech.py:384`; `top_10_ranking` sets only `dead_air` | Under `creator_ranking`, a 1.0 s confirmed-silent gap keeps no more than a 0.7 s one; existing pacing-advice tests updated |
+| A19 / P1 | Automatic path never selects the tight style. Map video type to edit profile (ranking to `creator_ranking` numbers), add `edit_profile` to `AUTO_KEYS`, add a brochure profile | `media_pipeline/application/executors.py:382`; `media_pipeline/domain/auto_brief.py:44-55`; `editing_intelligence/domain/profile.py:357` | An auto-briefed ranking video gets the tight profile with no hand setting; recorded in plan fingerprint |
+| A20 / P1 | Per-class pause targets and asymmetric word guards replace the single `hold`/`keep/2` | `assemble.py:385`; `cutpoints.py:131-176` | Proposed tight targets: intra-sentence 100 ms, sentence end 150 ms, after question 250 ms, before rank/price/payoff 350 ms; at least 60 ms after a word end and 40 ms before an onset; 12 ms fade kept. Thresholds stay proposals until A03 labels and listening confirm |
+| A21 / P1 | Script-conform retakes become manual CUT overrides with no review; `spoken_truth` retakes unused by the editor | `production_project/domain/conform.py:307-353`; `media_pipeline/application/executors.py:328` | Exact retakes auto; partial or low-overlap retakes review; one retake source of truth |
+
+A02 update: `editing_intelligence/domain/wishes.py:293` (`_kept_span`) now makes covers follow
+retained pieces too, so an unapproved trim also moves B-roll. The 2026-11-14 draft patch
+(private, `speech-preservation-implementation\speech-preservation.patch`) is reusable only in
+part: keep `Trim.applied` and applied-only cutting; rewrite protection, CUT handling and the
+version gate (I-203).
 
 ## First approval request: bounded implementation
 
