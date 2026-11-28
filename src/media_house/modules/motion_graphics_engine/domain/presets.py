@@ -240,7 +240,9 @@ PRESETS: dict[GraphicKind, Preset] = {
                 Slot(name="captions", type=SlotType.LIST, max_chars=18, max_items=5),
                 _t("title", 32, note="gallery title, e.g. 'BISHER'"),
             ),
-            ("glow", "shadow", "gallery"),
+            # hero / hero_fire: full-screen card (grid plate / fireworks plate); focus: large in
+            # the middle of the talking picture, which blurs behind it (showcase.py decides)
+            ("glow", "shadow", "gallery", "hero", "hero_fire", "focus"),
             _CARD,
             _LEFT,
         ),
@@ -355,7 +357,7 @@ PRESETS: dict[GraphicKind, Preset] = {
                 _t("spec", 6000, True, "the part's JSON spec"),
                 Slot(name="images", type=SlotType.LIST, max_chars=64, max_items=8),
             ),
-            ("side", "band", "full"),
+            ("side", "band", "full", "overlay"),
             _PANEL,
             ("callout_right", "callout_left", "lower_third_band", "card_safe"),
             hold=2.5,
@@ -621,7 +623,7 @@ def _content(order: GraphicOrder, variant: str) -> GraphicContent:
                 body=tuple(str(c).strip() for c in captions) if isinstance(captions, tuple) else (),
                 headline=_text(s.get("title")),
             )
-        return _with(base, image_asset_ids=image)
+        return _with(base, image_asset_ids=image, headline=_text(s.get("title")))
     if kind in (K.FEATURE_LIST, K.STEP_LIST):
         items = s.get("items", ())
         return _with(

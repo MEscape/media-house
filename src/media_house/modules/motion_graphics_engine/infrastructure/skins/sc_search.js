@@ -34,7 +34,7 @@ SKINS.sc_search = (P, K, tl) => {
 
   /* ---------- stage ---------- */
   const F = UI.full(), root = F.g;
-  UI.ground(tl, root, { light: true, exit: t.ex });
+  UI.ground(tl, root, { exit: t.ex });  // the channel ground (dark grid, ember glow); the window stays light UI
   const cam = UI.el({ left: "0px", top: "0px", width: "1920px", height: "1080px", transformOrigin: "0 0" }, root);
   const WX = 200, WY = 104, WW = 1520, WH = 872;
   const win = UI.el({ left: WX + "px", top: WY + "px", width: WW + "px", height: WH + "px", borderRadius: "20px", background: L.card,

@@ -247,6 +247,24 @@ membership_plug_at=None)`.
 | `products` | `product_facts(id, commerce_facts(text))` per product/section (+ library pictures) |
 | `sponsored`, `sponsored_spans` | project flag / sponsored sections |
 
+## Showcases: named brands and products are shown (`domain/showcase.py`)
+
+Whenever the speaker names something with a picture (vault entry, project packshot, logo), the
+product sticker (cut-out, white edge, glow, diagonal shine, fly in / fly out) shows it.
+`plan_showcases` decides every sighting, with a reason, around what is already planned:
+
+| decision | when | look |
+| --- | --- | --- |
+| `hero` (variant `hero` / `hero_fire`) | introduced ("Neuheit eins: X", a section's first words), compared with an older version, or first named; 3 s free of other full-screen cards and graphics; at most 3 per minute | full-screen card: cut-out large, name plate, shine |
+| plate of a hero | `fire` (fireworks footage through a light vignette) for reveals, `grid` (dark grid + embers) for comparisons; never the same twice in a row; `grid` only without a clean fireworks plate | |
+| `side` + blur (variant `focus`) | a hero was wanted but the frame is busy and nothing else is on screen | centre sticker, talking picture blurred (`edit_plan_compiler/domain/focus.py`) |
+| `side` (variant `glow`) | named again 40 s+ later | sticker beside the speaker, picture sharp |
+| `logo` | a brand is named (every 75 s at most) | small sticker, never over full-screen cards or cover footage |
+| skipped | the same picture within 40 s, another showcase within 2.5 s, already on screen, density cap (6 per minute) | |
+
+The media pipeline maps sightings from the timeline words (`layer4_inputs.showcase_orders`), also
+in `--opportunities` mode (scene parts first, showcases fill around them).
+
 ## Rendering (HyperFrames)
 
 * Pinned: `hyperframes` **0.9.5** (Apache-2.0) and `gsap` **3.15.0** (GreenSock "Standard no

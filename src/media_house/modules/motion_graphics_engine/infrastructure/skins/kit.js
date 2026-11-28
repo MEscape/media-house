@@ -158,15 +158,19 @@ const K = (() => {
   }
   /* a full-screen card's own ground: dark vignette, grid, drifting embers (graphic-layer accents);
      fades in before the impact, out with the exit. Covers the whole canvas. */
-  function ground(tl, S, T) {
-    const C = P.colors, W = P.w, H = P.h, portrait = H > W, em = rng(P.seed + 99);
+  function ground(tl, S, T, o) {
+    /* o.fire: the fireworks footage plays under the card: only a soft vignette that darkens the
+       edges and keeps the middle readable, no grid, fewer embers */
+    o = o || {};
+    const C = P.colors, W = P.w, H = P.h, portrait = H > W, em = rng(P.seed + 99), fire = !!o.fire;
     const g = div({ left: "0px", top: "0px", width: W + "px", height: H + "px", opacity: 0,
-      background: `radial-gradient(ellipse at ${portrait ? "50% 36%" : "50% 50%"}, #2b2b33 0, #121216 55%, #08080a 100%)` });
-    div({ left: "0px", top: "0px", width: W + "px", height: H + "px", opacity: 0.16,
+      background: fire ? "radial-gradient(ellipse at 50% 50%, rgba(8,8,10,.25) 0, rgba(8,8,10,.55) 60%, rgba(8,8,10,.9) 100%)"
+        : `radial-gradient(ellipse at ${portrait ? "50% 36%" : "50% 50%"}, #2b2b33 0, #121216 55%, #08080a 100%)` });
+    if (!fire) div({ left: "0px", top: "0px", width: W + "px", height: H + "px", opacity: 0.16,
       backgroundImage: "linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px)", backgroundSize: "64px 64px" }, g);
-    tl.fromTo(g, { opacity: 0 }, { opacity: portrait ? 1 : 0.94, duration: 0.25, ease: "power2.out", immediateRender: false }, Math.max(0, S - 0.3));
+    tl.fromTo(g, { opacity: 0 }, { opacity: fire ? 1 : (portrait ? 1 : 0.94), duration: 0.25, ease: "power2.out", immediateRender: false }, Math.max(0, S - 0.3));
     tl.to(g, { opacity: 0, duration: T.ex, ease: "power2.in" }, T.exitAt);
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < (fire ? 6 : 16); i++) {
       const sz = 5 + em() * 9, x = em() * W, y0 = H * (0.7 + em() * 0.4), dur = 2.6 + em() * 2;
       const e = div({ left: x + "px", top: y0 + "px", width: sz + "px", height: sz + "px", borderRadius: "50%", background: i % 3 ? C.fire : C.yellow, opacity: 0, boxShadow: "0 0 12px 3px rgba(255,140,30,.7)" }, g);
       tl.fromTo(e, { y: 0, x: 0, opacity: 0 }, { y: -(H * 0.75), x: (em() - 0.5) * 120, opacity: 0.9, duration: dur, ease: "none", immediateRender: false, repeat: 1, repeatDelay: 0 }, S * 0.5 + em() * 1.2);

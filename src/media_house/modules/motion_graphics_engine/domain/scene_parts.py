@@ -14,34 +14,16 @@ Each part has a stage:
 """
 
 import json
-from dataclasses import dataclass
-from enum import StrEnum
 
 from media_house.modules.motion_graphics_engine.domain.profile import JsonValue
+from media_house.modules.motion_graphics_engine.domain.scene_part_model import (
+    ScenePart,
+    Stage,
+    part,
+)
+from media_house.modules.motion_graphics_engine.domain.scene_parts_catalog import CATALOG_PARTS
 
-
-class Stage(StrEnum):
-    SIDE = "side"
-    BAND = "band"
-    FULL = "full"
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ScenePart:
-    name: str
-    stage: Stage
-    #: Keys the spec must carry (non-empty).
-    required: tuple[str, ...]
-    #: Pictures the part draws (``images`` of the order): (min, max).
-    images: tuple[int, int] = (0, 0)
-    note: str = ""
-
-
-def _p(
-    name: str, stage: Stage, required: tuple[str, ...], note: str, images: tuple[int, int] = (0, 0)
-) -> ScenePart:
-    return ScenePart(name=name, stage=stage, required=required, images=images, note=note)
-
+_p = part
 
 S, B, F = Stage.SIDE, Stage.BAND, Stage.FULL
 
@@ -67,6 +49,7 @@ SCENE_PARTS: dict[str, ScenePart] = {
         _p("clock", S, ("time",), "the alarm-clock motif, optionally struck through"),
         _p("keyword", B, ("text",), "a key line set in type"),
         _p("url_bar", B, ("url",), "an address bar that types the address"),
+        _p("coupon", B, ("code",), "a discount code typed into a ticket, optional value badge"),
         _p("toast", S, ("text",), "a UI toast (added, saved)"),
         _p("packshot", S, ("name",), "a supplied product picture, cleanly cut out", (1, 1)),
         _p("silhouette", S, ("label",), "the next product as a dark silhouette", (1, 1)),
@@ -80,6 +63,10 @@ SCENE_PARTS: dict[str, ScenePart] = {
         _p("title", F, ("title",), "a full-screen title"),
     )
 }
+# The catalog parts (``scene_parts_catalog/``): one module per family, same design system.
+SCENE_PARTS.update({p.name: p for p in CATALOG_PARTS if p.name not in SCENE_PARTS})
+
+__all__ = ["SCENE_PARTS", "ScenePart", "Stage", "scene_problems", "scene_spec", "skin_of"]
 
 
 def skin_of(component: str) -> str:

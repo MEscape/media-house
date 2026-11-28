@@ -235,3 +235,25 @@ def test_a_brand_plate_covers_the_frame_whatever_its_aspect() -> None:
     html = compose_html(scene)
     assert html.count("object-fit:cover") == 1
     assert 'plate.png" style="object-fit:cover"' in html
+
+
+class TestBrand:
+    def test_a_short_about_a_shop_names_it_over_the_opening_and_the_end(self) -> None:
+        requests = planned(
+            short_brief(
+                brand="Pyroteam Store", brand_url="pyroteam-store.de", products=(), orders=()
+            )
+        )
+        by_id = {r.request_id: r for r in requests}
+        hook = by_id["short:hook"]
+        assert hook.content.headline == "PYROTEAM STORE"
+        assert hook.content.body == ("pyroteam-store.de",)
+        assert span(hook)[0] == Fraction(0)
+        outro = by_id["short:brand"]
+        assert outro.content.headline == "PYROTEAM STORE"
+        assert span(outro)[1] <= Fraction(40)  # inside the Short (40 s)
+        assert span(outro)[0] > Fraction(30)  # over its last seconds
+
+    def test_without_a_brand_no_brand_card_is_made(self) -> None:
+        ids = {r.request_id for r in planned(short_brief(products=()))}
+        assert "short:brand" not in ids

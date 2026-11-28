@@ -31,15 +31,22 @@ SKINS.sc_packshot = (P, K, tl) => {
      is keyed out (flood fill, soft edge), the result is cropped to the product and drawn as a canvas.
      Real alpha cut-outs pass through unchanged.  Deterministic (pixels in, pixels out); it runs
      before the document's load event, so every frame sees the finished picture. */
-  function cutout(parent, i, x, y, w, h, filter) {
+  function cutout(parent, i, x, y, w, h, filter, shine) {
     const box = UI.el({ left: x + "px", top: y + "px", width: w + "px", height: h + "px" }, parent);
     const src = (P.images || [])[i];
     if (!src) return box;
     const img = new Image();
     const place = (el, cw, ch) => {
       const s = Math.min(w / cw, h / ch), dw = cw * s, dh = ch * s;
-      Object.assign(el.style, { position: "absolute", left: (w - dw) / 2 + "px", top: (h - dh) + "px", width: dw + "px", height: dh + "px", filter });
+      const rect = { position: "absolute", left: (w - dw) / 2 + "px", top: (h - dh) + "px", width: dw + "px", height: dh + "px" };
+      Object.assign(el.style, rect, { filter });
       box.appendChild(el);
+      /* the shine band is masked to the product's own pixels, so it only crosses the product */
+      if (shine) {
+        const m = `url(${el.tagName === "CANVAS" ? el.toDataURL() : src})`;
+        Object.assign(shine.style, rect, { WebkitMaskImage: m, maskImage: m, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" });
+        box.appendChild(shine);
+      }
     };
     img.onload = () => {
       const nw = img.naturalWidth, nh = img.naturalHeight;
@@ -140,14 +147,18 @@ SKINS.sc_packshot = (P, K, tl) => {
   }
 
   /* the product: contact shadow, cut-out with white edge, slight tilt toward the speaker */
-  let prod = null, shadow = null;
+  let prod = null, shadow = null, shine = null;
   const tilt = P.side === "left" ? 3.5 : -3.5;
   if (img) {
     shadow = UI.el({ left: (W / 2 - 170) + "px", top: (picH - 30) + "px", width: "340px", height: "44px", borderRadius: "50%",
       background: "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.6), rgba(0,0,0,0) 70%)" }, G);
     prod = UI.el({ left: "40px", top: "0px", width: (W - 80) + "px", height: (picH - 8) + "px", transformOrigin: "50% 100%" }, G);
     const e = 6, ring = `drop-shadow(${e}px 0 0 #fff) drop-shadow(-${e}px 0 0 #fff) drop-shadow(0 ${e}px 0 #fff) drop-shadow(0 -${e}px 0 #fff) `;
-    cutout(prod, 0, 0, 0, W - 80, picH - 8, ring + "drop-shadow(0 16px 22px rgba(0,0,0,.45))");
+    /* a diagonal light sweep across the product (the sticker's shine), twice while it is shown */
+    shine = document.createElement("div");
+    Object.assign(shine.style, { position: "absolute", mixBlendMode: "screen", opacity: "0.8",
+      background: "linear-gradient(105deg, transparent 0%, transparent 40%, rgba(255,255,255,.9) 50%, transparent 60%, transparent 100%) -150% 0 / 220% 100% no-repeat" });
+    cutout(prod, 0, 0, 0, W - 80, picH - 8, ring + "drop-shadow(0 16px 22px rgba(0,0,0,.45))", shine);
   }
 
   /* choreography */
@@ -160,6 +171,7 @@ SKINS.sc_packshot = (P, K, tl) => {
     tl.to(prod, { y: 0, scale: 1, rotation: tilt, duration: 0.8, ease: "expo.out" }, t.inAt + 0.08);
     tl.set(shadow, { opacity: 0, scaleX: 0.6 }, 0);
     tl.to(shadow, { opacity: 1, scaleX: 1, duration: 0.8, ease: "expo.out" }, t.inAt + 0.12);
+    [t.inAt + 0.55, t.imp + 1.2].forEach((at) => { if (at < t.exitAt - 0.4) tl.fromTo(shine, { backgroundPosition: "-150% 0" }, { backgroundPosition: "250% 0", duration: 0.7, ease: "power2.inOut", immediateRender: false }, at); });
     /* hold: float a few px, the shadow answers */
     const f0 = t.inAt + 0.9, f1 = t.exitAt;
     if (f1 - f0 > 0.8) {

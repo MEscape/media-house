@@ -121,6 +121,10 @@ class GraphicsBrief:
     membership_plug_at: Rational | None = None
     #: Text already burned into the picture: a card showing the same is not drawn again.
     on_screen: tuple[OnScreenText, ...] = ()
+    #: The shop or channel the edit is about ("Pyroteam Store") and its address: a Short names it
+    #: over the opening and again over its last seconds.
+    brand: str = ""
+    brand_url: str = ""
     #: Graphics a planner outside this module ordered (the owner's brief, a typed address):
     #: compiled through their presets, timed at the moment each must be fully in.
     orders: tuple[GraphicOrder, ...] = ()

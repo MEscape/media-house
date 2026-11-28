@@ -134,6 +134,9 @@ def short_form(
         out.append(punch)
         taken.append((a, b))
     out += _pops(out, total)
+    outro = _brand_outro(brief, total, taken)
+    if outro is not None:
+        out.append(outro)
     return out, issues
 
 
@@ -164,7 +167,8 @@ def _hook(requests: Sequence[GraphicRequest], brief: GraphicsBrief) -> GraphicRe
     sizes = [int(m.group(2)) for r in requests if (m := _OF.search(r.content.eyebrow))]
     sizes += [s.rank for s in brief.sections if s.rank is not None]
     if not sizes or max(sizes) < 2:
-        return None
+        why = "the shop is named over the opening"
+        return _brand_card("short:hook", brief, Fraction(0), HOOK, why)
     retailers = sorted({p.retailer.strip() for p in brief.products if p.retailer.strip()})
     return GraphicRequest(
         request_id="short:hook",
@@ -178,6 +182,45 @@ def _hook(requests: Sequence[GraphicRequest], brief: GraphicsBrief) -> GraphicRe
         reason="short-form hook: the ranking's size over the opening seconds",
         origin=Origin.EDITORIAL,
     )
+
+
+#: The brand's closing card (s): over the Short's last seconds, never over a full-screen card.
+BRAND_OUTRO = Fraction(5, 2)
+
+
+def _brand_card(
+    request_id: str, brief: GraphicsBrief, start: Fraction, length: Fraction, why: str
+) -> GraphicRequest | None:
+    """The shop's name (big) with its address under it, over ``length`` seconds from ``start``;
+    ``None`` when the edit is not about a named shop."""
+    if not brief.brand.strip():
+        return None
+    return GraphicRequest(
+        request_id=request_id,
+        kind=GraphicKind.TITLE,
+        content=GraphicContent(
+            headline=brief.brand.strip().upper(),
+            body=(brief.brand_url.strip(),) if brief.brand_url.strip() else (),
+            variant="hook",
+        ),
+        timing=Timing(local_duration=_r(length), timeline_start=_r(start)),
+        animation=AnimationRequest(entry="pop_in", exit="pop_out"),
+        priority=0.95,
+        reason=f"short-form brand: {why}",
+        origin=Origin.EDITORIAL,
+    )
+
+
+def _brand_outro(
+    brief: GraphicsBrief, total: Fraction | None, taken: Sequence[tuple[Fraction, Fraction]]
+) -> GraphicRequest | None:
+    if total is None or total < 3 * BRAND_OUTRO:
+        return None
+    start = total - BRAND_OUTRO - Fraction(1, 2)
+    if any(a < start + BRAND_OUTRO and start < b for a, b in taken):
+        return None
+    why = "the shop is named again at the end"
+    return _brand_card("short:brand", brief, start, BRAND_OUTRO, why)
 
 
 def _figures(product: ProductFacts, labels: dict[str, str]) -> list[tuple[Fraction, str, str]]:

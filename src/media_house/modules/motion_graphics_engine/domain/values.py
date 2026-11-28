@@ -17,7 +17,8 @@ SCHEMA_VERSION: Final = 2
 #: 8: a bare figure spoken as a product fact of its section is labelled by that fact
 #: 9: the brief's orders are planned through their presets
 #: 10: portrait Shorts: hook title, short full-screen cards after it, fact punches, cut-out pops
-PLANNER_VERSION: Final = 13
+#: 14: a Short names its shop over the opening and the end; scene parts sit in the middle
+PLANNER_VERSION: Final = 20
 #: Layout and animation compiler. Bump when the same request draws or moves differently: it
 #: changes every render fingerprint, so old renders are not reused for a new look.
 #: 2: the preset system (design tokens, cards, balanced lines, choreography pairs)
@@ -29,7 +30,8 @@ PLANNER_VERSION: Final = 13
 #: 9: caption sticker emoji (fly in / out above the line), caption line entry and exit motion
 #: 10: portrait cards opaque full-bleed with the cover-fit plate, rank badge, fact punch,
 #: hook title, counting figures, rising entry and zoom-through exit
-COMPILER_VERSION: Final = 15
+#: 16: product sticker hero (full-screen, grid or fireworks plate) and focus (centre) variants
+COMPILER_VERSION: Final = 16
 #: Vocabulary of kinds, events and properties (additions are additive).
 #: 2: comparison matrix, struck value, URL card, deadline chip; preset variants and emphasis
 #: 3: the ``type`` property (characters of a text shown), ``typing`` / ``showcase`` variants
@@ -41,7 +43,8 @@ RESULT_OPERATION: Final = "graphics_plan"
 RENDER_OPERATION: Final = "motion_graphic_render"
 #: 2: frames whose picture does not change are rendered once and repeated (still fast path)
 #: 3: a brand plate covers the frame whatever its aspect
-RENDER_VERSION: Final = 3
+#: 4: scene parts sit in the middle of a portrait frame, the hero card fills it, the rain too
+RENDER_VERSION: Final = 5
 #: Library tag on every rendered graphic, so all renders can be listed.
 RENDER_TAG: Final = "motion_graphic"
 

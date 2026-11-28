@@ -85,6 +85,10 @@ KIND_LAYOUT: dict[GraphicKind, tuple[str, str, str, Anchor]] = {
     K.CAPTION: ("caption.word_group", "caption_band", "caption", Anchor.CENTER),
     K.TRANSITION_OVERLAY: ("callout", "", "", Anchor.CENTER),
 }
+#: Product sticker variants that take the middle of the frame (full-screen hero, focus sticker).
+_STICKER_STAGE = frozenset({"hero", "hero_fire", "focus"})
+#: A hero's ground on the fireworks plate: light enough that the footage reads through it.
+_FIRE_GROUND_OPACITY = 0.55
 #: Zone a graphic moves to when its zone is taken by a simultaneous graphic.
 ALTERNATE_ZONE: dict[str, str] = {"callout_left": "callout_right", "callout_right": "callout_left"}
 #: Emoji presentation selectors and the joiner: part of an emoji, no width of their own.
@@ -212,7 +216,9 @@ class _Builder:
             zone_name, element_kind = "card_safe", "full_screen"
         if request.kind is K.SCENE and request.content.variant == "band":
             zone_name, element_kind = "lower_third_band", "lower_third"
-        if request.kind is K.SCENE and request.content.variant == "full":
+        if request.kind is K.SCENE and request.content.variant in ("full", "overlay"):
+            zone_name, element_kind = "card_safe", "full_screen"
+        if request.kind is K.PRODUCT_STICKER and request.content.variant in _STICKER_STAGE:
             zone_name, element_kind = "card_safe", "full_screen"
         self.element_kind = element_kind or None
         self.anchor = request.placement.anchor or anchor
@@ -1017,7 +1023,7 @@ class _Builder:
     def portrait(self) -> bool:
         return self.style.height > self.style.width
 
-    def _ground(self, opacity: float | None = None) -> Rect:
+    def _ground(self, opacity: float | None = None, *, grid: bool = True) -> Rect:
         """Base of every full-screen card: a dark ground and the grid plate over whatever plays
         under the graphic; returns the content area inside the safe margins. Landscape: moving
         footage shows through. Portrait (a Short): the card is its own full-bleed opaque frame
@@ -1028,7 +1034,8 @@ class _Builder:
             opacity = 1.0 if self.portrait else _GROUND_OPACITY
         frame = Rect(left=0, top=0, width=width, height=height)
         self.panel(f"{self.id}.ground", frame, "black", 0, radius_px=0, opacity=opacity)
-        self._plate("charcoal_grid")
+        if grid:
+            self._plate("charcoal_grid")
         return Rect(left=width * 7 // 100, top=height * 13 // 100, width=width * 86 // 100,
                     height=height * 74 // 100)  # fmt: skip
 
@@ -1539,6 +1546,9 @@ class _Builder:
         if self.variant == "gallery":
             self._gallery()
             return
+        if self.variant in {"hero", "hero_fire"}:
+            self._sticker_hero()
+            return
         image = self.image(0)
         share = (0.7, 0.85, 1.0)[self.emphasis]
         margin = self.g.sticker_glow_px + self.d.shadow_blur
@@ -1555,6 +1565,27 @@ class _Builder:
             sticker=True,
             glow=self.variant != "shadow",
         )
+
+    def _sticker_hero(self) -> None:
+        """Full-screen showcase of one cut-out: the picture large in the middle on its own ground
+        (grid plate, or a light vignette over the fireworks footage), the name under it."""
+        fire = self.variant == "hero_fire"
+        z = self._ground(opacity=_FIRE_GROUND_OPACITY if fire else None, grid=not fire)
+        image = self.image(0)
+        title = str(self.request.content.headline or "")
+        text = (
+            self.part(f"{self.id}.title", title.upper(), "title", z.width, "white", lines=1,
+                      align="center", size_px=self.d.title_px * 3 // 2)
+            if title else None
+        )  # fmt: skip
+        room = z.height - (text.height + self.d.sm if text else 0)
+        box = Rect(left=z.left + z.width // 8, top=z.top, width=z.width * 3 // 4, height=room)
+        self._image(f"{self.id}.image", image, box, 2, rotation=self.tilt() / 2, sticker=True,
+                    glow=True)  # fmt: skip
+        if text is not None:
+            self.add_text(f"{self.id}.title", text, z.left + (z.width - text.width) // 2,
+                          z.top + room + self.d.sm, 4, shadow_px=self.g.hard_shadow_px,
+                          shadow_opacity=self.g.hard_shadow_opacity)  # fmt: skip
 
     def _silhouette_teaser(self) -> None:
         image = self.image(0)
@@ -2360,7 +2391,7 @@ class _Builder:
         (beside the speaker or the lower band) or, for a full-screen part, the whole frame."""
         if not self.request.content.headline:
             self.fail("scene.part", "a scene needs its part", fix="name the component")
-        if self.request.content.variant == "full":
+        if self.request.content.variant in ("full", "overlay"):
             self.full_frame = True
             rect = Rect(left=0, top=0, width=self.style.width, height=self.style.height)
         else:

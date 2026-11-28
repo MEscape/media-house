@@ -94,10 +94,30 @@ const UI = (() => {
   }
   /* box positioned in the part's room: the design box dw x dh scaled to fit the zone,
      aligned toward the speaker-free edge (side parts) or centred */
+  /* a portrait frame's part that is a full-screen card (a Short's counter, product card, code): the
+     channel's dark grid ground with the ember glow fills the frame and the part stands large in
+     the middle of it */
+  let grounded = false;
+  function tallGround() {
+    if (grounded) return;
+    grounded = true;
+    const g = el({ left: "0px", top: "0px", width: P.w + "px", height: P.h + "px",
+      background: "radial-gradient(ellipse at 50% 38%, #23252B 0, #15161A 55%, #0B0C0E 100%)" });
+    el({ left: "0px", top: "0px", width: P.w + "px", height: P.h + "px", opacity: 0.07,
+      backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)", backgroundSize: "64px 64px" }, g);
+    el({ left: "0px", top: "0px", width: P.w + "px", height: P.h + "px", opacity: 0.3,
+      background: "radial-gradient(ellipse 80% 30% at 50% 104%, #FF6A1A 0, rgba(255,106,26,.35) 45%, rgba(0,0,0,0) 100%)" }, g);
+    K.stage.insertBefore(g, K.stage.firstChild);
+  }
   function room(dw, dh, align, valign) {
-    const z = P.zone, s = Math.min(z.width / dw, z.height / dh, 1.6);
+    const tallFull = P.h > P.w && P.full;
+    if (tallFull) tallGround();
+    const z = tallFull ? { left: P.w * 0.03, top: P.h * 0.08, width: P.w * 0.94, height: P.h * 0.82 } : P.zone;
+    if (tallFull) valign = "center";
+    const s = Math.min(z.width / dw, z.height / dh, tallFull ? 4.2 : P.h > P.w ? 2.4 : 1.6);
     const w = dw * s, h = dh * s;
-    const a = align || (P.side === "left" ? "left" : P.side === "right" ? "right" : "center");
+    /* a portrait frame has no free side beside the speaker: parts sit in the middle of it */
+    const a = P.h > P.w ? "center" : align || (P.side === "left" ? "left" : P.side === "right" ? "right" : "center");
     const x = a === "right" ? z.left + z.width - w : a === "center" ? z.left + (z.width - w) / 2 : z.left;
     const va = valign || "center";
     const y = va === "top" ? z.top : va === "bottom" ? z.top + z.height - h : z.top + (z.height - h) / 2;
@@ -119,6 +139,9 @@ const UI = (() => {
         : "radial-gradient(ellipse at 50% 38%, #23252B 0, #15161A 55%, #0B0C0E 100%)" }, parent);
     if (!o.light) el({ left: "0px", top: "0px", width: "1920px", height: "1080px", opacity: 0.07,
       backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)", backgroundSize: "64px 64px" }, g);
+    /* the channel's ember glow rising from the floor (same family as the product hero plate) */
+    if (!o.light && o.embers !== false) el({ left: "0px", top: "0px", width: "1920px", height: "1080px", opacity: 0.22,
+      background: "radial-gradient(ellipse 70% 38% at 50% 108%, #FF6A1A 0, rgba(255,106,26,.35) 45%, rgba(0,0,0,0) 100%)" }, g);
     tl.fromTo(g, { opacity: 0 }, { opacity: o.opacity == null ? 1 : o.opacity, duration: 0.28, ease: "power2.out", immediateRender: false }, Math.max(0, t.inAt - 0.05));
     tl.to(g, { opacity: 0, duration: t.ex, ease: "power2.in" }, t.exitAt);
     return g;

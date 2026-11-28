@@ -125,6 +125,17 @@ from media_house.modules.motion_graphics_engine.domain.profile import (
 from media_house.modules.motion_graphics_engine.domain.profile import (
     Timing as TimingKnobs,
 )
+from media_house.modules.motion_graphics_engine.domain.scene_parts import (
+    SCENE_PARTS,
+    ScenePart,
+)
+from media_house.modules.motion_graphics_engine.domain.showcase import (
+    Busy,
+    Showcase,
+    Sighting,
+    Skipped,
+    plan_showcases,
+)
 from media_house.modules.motion_graphics_engine.domain.values import (
     DOCUMENT_TYPE,
     PROFILE_VERSION,
@@ -195,6 +206,7 @@ __all__ = [
     "PROFILE_VERSION",
     "RENDER_OPERATION",
     "RESULT_OPERATION",
+    "SCENE_PARTS",
     "SCHEMA_VERSION",
     "STORY_FORMAT_PROFILE",
     "Anchor",
@@ -202,6 +214,7 @@ __all__ = [
     "AnimationRequest",
     "Bookends",
     "BriefSection",
+    "Busy",
     "CaptionExecution",
     "ChartKind",
     "CompiledAnimation",
@@ -264,8 +277,12 @@ __all__ = [
     "RenderedGraphics",
     "RendererNotAvailable",
     "ResultState",
+    "ScenePart",
     "SectionOverride",
     "Severity",
+    "Showcase",
+    "Sighting",
+    "Skipped",
     "Slot",
     "SlotType",
     "SlotValue",
@@ -288,6 +305,7 @@ __all__ = [
     "frame_span",
     "knob_fields",
     "order_request",
+    "plan_showcases",
     "price_cents",
     "product_facts",
     "rank_of",

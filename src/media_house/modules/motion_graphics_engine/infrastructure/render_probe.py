@@ -34,9 +34,9 @@ class FfmpegRenderProbe:
         self, path: Path, sample_frames: tuple[int, ...], cancellation: CancellationToken
     ) -> Result[RenderFacts, RenderFailed]:
         args = (
-            "-v", "error", "-select_streams", "v:0", "-count_frames",
+            "-v", "error", "-select_streams", "v:0", "-count_packets",
             "-show_entries",
-            "stream=codec_name,profile,pix_fmt,width,height,r_frame_rate,nb_read_frames",
+            "stream=codec_name,profile,pix_fmt,width,height,r_frame_rate,nb_read_packets",
             "-of", "json", str(path),
         )  # fmt: skip
         result = self._runner.run(
@@ -48,7 +48,7 @@ class FfmpegRenderProbe:
             stream = json.loads(result.stdout)["streams"][0]
             rate = Fraction(stream.get("r_frame_rate", "0/1"))
             width, height = int(stream["width"]), int(stream["height"])
-            frames = int(stream.get("nb_read_frames", 1))
+            frames = int(stream.get("nb_read_packets", 1))
         except (KeyError, IndexError, ValueError, ZeroDivisionError) as exc:
             return Err(RenderFailed(f"unreadable ffprobe output ({exc})"))
         samples = tuple(sorted({min(max(f, 0), max(frames - 1, 0)) for f in sample_frames}))
@@ -80,7 +80,7 @@ class FfmpegRenderProbe:
         select = "+".join(f"eq(n\\,{f})" for f in frames)
         args = (
             "-v", "error", "-y", "-i", str(path), "-vf", f"select={select}",
-            "-fps_mode", "passthrough",
+            "-fps_mode", "passthrough", "-frames:v", str(len(frames)),
             "-f", "rawvideo", "-pix_fmt", "rgba", str(raw),
         )  # fmt: skip
         result = self._runner.run(

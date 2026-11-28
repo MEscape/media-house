@@ -833,9 +833,14 @@ def _figure_digits(r: GraphicRequest) -> str:
 def _zone_of(r: GraphicRequest) -> str:
     """The zone a request occupies (a scene part's stage decides its own)."""
     if r.kind is GraphicKind.SCENE:
-        return {"band": "lower_third_band", "full": "full_frame"}.get(
+        # an overlay (a transparent VFX layer) takes its own lane: one at a time, beside any card
+        return {"band": "lower_third_band", "full": "full_frame", "overlay": "fx_overlay"}.get(
             r.content.variant, r.placement.zone or "callout_right"
         )
+    if r.kind is GraphicKind.PRODUCT_STICKER and r.content.variant in {"hero", "hero_fire"}:
+        return "full_frame"
+    if r.kind is GraphicKind.PRODUCT_STICKER and r.content.variant == "focus":
+        return "card_safe"
     return KIND_LAYOUT[r.kind][1] if r.kind in KIND_LAYOUT else ""
 
 

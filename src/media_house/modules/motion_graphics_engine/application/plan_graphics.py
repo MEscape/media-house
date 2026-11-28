@@ -178,8 +178,12 @@ class PlanGraphics:
         if isinstance(fingerprint, Err):
             return fingerprint
         hit = self._documents.load(anchor.value.id, fingerprint.value, plan_from_json)
-        if hit is not None:
+        if hit is not None and not (command.render and _render_failed(hit[0])):
             return Ok(PlanGraphicsResult(plan=hit[0], document=hit[1], created=False))
+        if hit is not None:
+            # a graphic whose file could not be made (a probe timeout, a crash) is not a final
+            # answer: the stored plan goes, the finished renders stay in the library
+            self._documents.discard(hit[1])
 
         facts = style_facts(style)
         planned_requests = plan_requests(brief, command.config, profile, facts)
@@ -436,3 +440,15 @@ class PlanGraphics:
         ]
         earlier.sort(key=lambda a: (a.created_at, a.id), reverse=True)
         return len(earlier) + 1, earlier[0].id if earlier else None
+
+
+#: Render problems that say "the file was not made", not "the graphic is wrong".
+_NOT_MADE = frozenset({"render.failed", "render.probe_failed"})
+
+
+def _render_failed(plan: GraphicsPlan) -> bool:
+    """A stored plan holds a graphic whose render crashed or could not be checked."""
+    return any(
+        g.status is ItemStatus.FALLBACK and any(c.code in _NOT_MADE for c in g.checks)
+        for g in plan.graphics
+    )
