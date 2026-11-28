@@ -1,0 +1,19 @@
+{
+ "scene_id": "S07",
+ "title": "Duell im Mittelfeld",
+ "intent": "Wer gewinnt das Duell zwischen dem Strammen Max und dem Zorro Fächer?",
+ "function": "Vergleich",
+ "graphics": "Tabelle: Strammer Max Feuerwerksbatterie 19 Schuss vs Zorro 26-Schuss Fächer-Batterie",
+ "spoken": [
+  "Der Strammste siegt nicht immer.",
+  "Der Strammer Max Feuerwerksbatterie 19 Schuss kostet {{fact:price_strammer-max-feuerwerksbatterie-19-schuss}}.",
+  "Dafür gibt es {{fact:shots_strammer-max-feuerwerksbatterie-19-schuss}}.",
+  "Das sind rund zweieinhalb Zuckerwürbel Pulver.",
+  "[MEME: ungläubig | schaut auf den niedrigen Preis im Prospekt]",
+  "Die Zorro 26-Schuss Fächer-Batterie kostet dagegen {{fact:price_zorro-26-schuss-faecher-batterie}}.",
+  "Das ist fast das Sechsfache.",
+  "Aber der Zorro fächert breit.",
+  "Auch die Steppenwolf Feuerwerksbatterie 72 Schuss, die Downforce 20-Schuss Feuerwerksbatterie und die Feuerwerksbatterie All-in Pyro stehen im Regal.",
+  "Wir bleiben im Mittelfeld, denn hier lauern die echten Preis-Geheimnisse."
+ ]
+}

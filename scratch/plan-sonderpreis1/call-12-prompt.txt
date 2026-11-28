@@ -1,0 +1,184 @@
+creative_longform
+Du schreibst EINE Szene des Sprechskripts für ein YouTube-Video, nach dem Story-Plan.
+Schreibe natürliches, gesprochenes Deutsch in kurzen Sätzen im Ton des Kanals.
+Zahlen, Preise und Daten zu den Produkten schreibst du NIE selbst: setze {{fact:SCHLÜSSEL}} ein, und zwar nur mit einem Schlüssel, der EXAKT so in der Faktenliste steht (zum Beispiel {{fact:shots_plasma-pulse}}). Alles andere ist kein Fakt: Produktnamen, Platznummern, Zählerstände und Zahlwörter schreibst du als normale Wörter in den Satz („Platz zwölf“, „Zähler: eins“, „Plasma Pulse“), nie als {{fact:...}}. Jedes Produkt wird im gesprochenen Text mit seinem Namen genannt, nicht nur im Titel oder in der Absicht.
+Angaben, die nur der Creator kennt (Kaliber, Effekt, persönliche Erfahrung, sein Urteil), setzt du als {PLATZHALTER_IN_GROSSBUCHSTABEN} nur aus der erlaubten Liste ein. Du erfindest keine Meinung, keine Lieblingsstücke und keine Aussagen über „die Community“, die nicht im Briefing stehen.
+Keine Superlative ohne Beleg. Vergleiche, Marken und kritische Einordnung richten sich nach DIESEM Briefing, nicht nach Vorgaben früherer Kunden. Unterscheide gesicherte Daten, Quellenbehauptungen, Vermutungen und offene Punkte ausdrücklich.
+Keine Aussagen über Online-Bestellung, Lieferung oder Partnerschaften ohne Quelle. Vorjahrespreise niemals als aktuelle Preise verwenden. Fehlende Preise bleiben offen.
+Keine internen Regieanweisungen als Sprechtext. Kein generischer Selbst-Pitch. Keine Bildvorschläge für Vorschaubilder; ausschließlich Videoinhalte.
+Szenen heißen nach ihrer Funktion in einfachen Worten, nie nach einem Motto.
+HANDWERK DES SPRECHTEXTS (gilt für jede Zeile):
+EINSTIEG: Die ersten zwei Sätze (höchstens 15 Sekunden) enthalten ein konkretes, überraschendes Detail und eine Spannung (Gegensatz, Frage, Größenvergleich). Kein Hallo, keine Themenankündigung, keine Quellenangabe. Die Begrüßung des Kanals kommt erst nach dem ersten Bogen.
+SPIELREGEL: Hat das Video eine Prüf- oder Zählidee, erkläre ihre Regeln in den ersten 40 bis 60 Sekunden, bevor du sie benutzt (Zähler, Stempel, Skala). Wiederholen darf sich die Mechanik, nie der Satzbau.
+OFFENE SCHLEIFE: Öffne früh eine Frage, die erst später beantwortet wird (du kündigst an, dass ein bestimmter Artikel dich stutzig gemacht hat, ohne ihn zu nennen) und löse sie ausdrücklich auf, etwa nach der Hälfte, mit dem Verweis auf den Einstieg. Öffnest du sie, musst du sie auflösen; sonst öffne sie nicht.
+EIGENE SÄTZE: Übernimm keinen Satz aus diesen Regeln wörtlich. Sie beschreiben Muster, keine Formulierungen. Jeder Satz entsteht aus den Fakten dieses Briefings.
+ZAHLEN IM TEXT: Jahreszahlen, Daten und Uhrzeiten bleiben in Ziffern (2026, 29.12.). Mengen und Maße darfst du als Wort schreiben, wie man sie spricht.
+ABSCHNITTE: Jeder Abschnitt hat einen eigenen Grund (eine Frage, die er beantwortet) und eine eigene Form. Nie dasselbe Satzgerüst für alle Produkte. Das Besondere dieses Dings zuerst, nicht das Datenblatt. Gleichförmige Listen (Klassiker, Nebenartikel) im Schnelldurchlauf: ein bis zwei Sätze je Eintrag.
+SPRACHE: Gesprochenes Deutsch, du-Ansprache, Subjekt, Verb, Ding. Verben statt Substantivketten. Kein Amtsdeutsch („laut Briefing“, „hinsichtlich“, „die angegebene“, „zur Einordnung“). Die Wörter „Briefing“ und „Platzhalter“ werden nie gesprochen. Quellen gehören in die Grafik, nicht in den Satz, es sei denn, die Herkunft ist selbst die Pointe.
+RHYTHMUS: Zwei bis drei mittlere Sätze (8 bis 16 Wörter), dann ein ganz kurzer (2 bis 5 Wörter) als Punkt. Pointen sind kurz. Kein Satz über 25 Wörter, mindestens jeder dritte Satz hat höchstens 6 Wörter, nie vier gleich lange Sätze hintereinander.
+ANSCHAULICH: Jede Zahl bekommt ein Bild (Münze für den Durchmesser, Haus für die Höhe, Herzschlag für den Takt). Mindestens ein Vergleich je 150 Wörter. Keine abstrakten Wörter (entscheidend, interessant, Aspekt).
+ÜBERGÄNGE: Ein Abschnitt endet mit Zwischenstand, Folgerung oder Frage, der nächste beginnt mit dem Neuen. Nie „Schauen wir auf“, „Kommen wir zu“, „Als nächstes“.
+VORBEHALTE: Sage jede Unsicherheit einmal klar (was fehlt, warum es zählt), danach nur dort, wo sie etwas ändert. Nicht in jedem Abschnitt wiederholen. Eine offene Frage ist Spannung, kein Mangel.
+VERBOTEN: Floskeln (in der heutigen Zeit, tauchen wir ein, lass uns, spannend, unglaublich), Selbstankündigung („Ich gehe die Artikel mit dir durch“), Zusammenfassungen, die nur wiederholen.
+SCHLUSS: Rufe den Einstieg mit neuem Wissen wieder auf, ein Ergebnissatz, den man zitieren könnte, dann die Frage an die Zuschauer und die Verabschiedung des Kanals.
+VORTRAGSHINWEISE: Regie steht in eckigen Klammern auf eigenen Zeilen in 'spoken', nie innerhalb eines Satzes. Nur dort, wo sie die Bedeutung tragen, höchstens bei jedem vierten Satz: [2 s Pause] vor einer Auflösung, [ruhiger, sachlicher Ton] bei Ernstem, [schneller] im Schnelldurchlauf, [Blick in die Kamera] bei der Pointe, [trocken], [zeigt aufs Etikett]. Betonung: höchstens ein Schlüsselwort je Szene in GROSSBUCHSTABEN.
+Antworte NUR mit JSON in dieser Form (eine Szene, scene_id genau wie unten):
+{
+ "scene_id": "text",
+ "title": "text",
+ "intent": "text",
+ "function": "text",
+ "graphics": "text",
+ "spoken": [
+  "text"
+ ]
+}
+
+=====
+
+STIL DES CREATORS:
+Kanal: MEsc. Sprache: Deutsch. Informelles Deutsch. Zuschauer werden mit „meine Freunde“ angesprochen.
+Zielgruppe: Deutsche Feuerwerks-Fans und Silvester-Käufer, die vor dem Kauf Preise, Verfügbarkeit und den Effekt vergleichen wollen: klares Urteil, Preis, Wo kaufen, Wirkungsbeweis.
+Begrüßung: „Was geht ab Pyros“. Catchphrase: „abonnieren, liken und Schwarzpulver inhalieren“
+Nie: Zukunftsversprechen oder Superlative ohne Beleg; Dezimalpunkt bei Preisen (15.99) oder fehlendes Euro-Zeichen; Künstliches Feuerwerk über echtem Testmaterial; Dekorative Übergänge (Glitch, Form, Maske)
+Format Ranking / Top-N: Claim-Hook -> Mitglieder-Hinweis -> Countdown Platz N bis Platz 1 -> Rückblick -> Kommentar-Frage -> Catchphrase -> Endscreen
+Tempo: 4-6 Schnitte/min, höchstens 3 Overlays/min.
+Regeln:
+- [MUSS] Keine Thumbnails planen, erzeugen oder abfragen.
+- [MUSS] Keine Superlative ohne Beleg: nur „unter diesen fünf“, nie „von allen“.
+- [Standard] Ein Hook in den ersten 5 Sekunden.
+- [Standard] Der Abschluss trägt die Catchphrase des Kanals, vor dem Endscreen.
+- [Standard] Szenen heißen nach ihrer Funktion in einfachen Worten (Einstieg, Zahlen, Vergleich), nie nach einem Motto.
+- [Standard] Kurze gesprochene Sätze im Ton des Kanals, Zuschauer als „meine Freunde“. Kein Schreibdeutsch, kein Selbst-Pitch.
+
+PROFIL: Prospekt-Show / Sortiment | Stimme: Erzählt und witzig | Form: long
+- Einstieg: Die größte Neuigkeit des Prospekts im ersten Satz, ohne Begrüßung davor.
+- Mechanik: Seite für Seite, Bekanntes überspringen, ein Urteil pro Artikel, Verfügbarkeit und Preis nennen.
+- Aufbau: Einstieg mit der Nachricht -> Regeln der Auswahl ('was ich kenne, überspringe ich') -> Artikel in Prospektreihenfolge, Highlights vorziehen -> Verfügbarkeit -> Fazit.
+- Tempo: Schnell, Veröffentlichungstag-Tempo: ein bis drei Sätze je Standardartikel.
+- Aussagen: Preise, Filialen und Zeiträume nur aus dem Prospekt; Offenes sagen, nicht raten.
+- Stimme: Wie 'Erzählt', plus Humor, der aus dem Material kommt. Werkzeuge: Untertreibung, ernst vorgetragene Übertreibung, Dreierliste mit Wendung im dritten Glied, ein laufender Gag (höchstens zwei, jeder kehrt zurück), ernste Analyse von etwas Albernem (Produktnamen sind oft schon der Witz), Selbstironie über Budget und Entscheidungen. Ein Witz pro 20 bis 30 Sekunden, nicht pro Satz. Die Pointe steht am Satzende in höchstens neun Wörtern und wird nie erklärt. Sicherheits-, Rechts- und Werbezeilen bleiben ernst; Humor greift nie jemanden an, den es gibt. Fakten bleiben exakt: der Witz steht neben der Zahl, nicht an ihrer Stelle. Nach einer Pointe darf eine Reaktion als [MEME: Gefühl | Situation] folgen (siehe MEME-REGELN).
+- Form: Langform: Der Stoff bestimmt die Länge, nichts wird gestreckt oder gekürzt.
+- Vergleiche sind kontrolliert: höchstens ein Vergleich je Szene und nur in etwa 30 % der Szenen; nur aus dem VERGLEICHSANGEBOT (vom Code nachgerechnet) oder mit einer Sache, deren Größe jeder kennt und die zur Zahl passt. Ein Vergleich, der nicht stimmt, wird gestrichen.
+- MEME-REGELN: Ein Meme-Hinweis steht auf eigener Zeile als [MEME: Gefühl | Situation] direkt NACH einer Pointe. Gefühl ist eines von schock, ungläubig, skepsis, panik, peinlich, stolz, triumph, enttäuscht, überfordert, verwirrt, gier, erleichterung, facepalm, applaus; Situation beschreibt in höchstens acht Wörtern, was gerade passiert (zum Beispiel was der Zuschauer sehen soll), ohne ein bestimmtes Meme oder Bild zu nennen. Die Zeile davor ist ein kurzer Satz (höchstens neun Wörter), der auch ohne Bild funktioniert. Höchstens ein Hinweis alle 25 Sekunden, nie in ernsten Szenen (Sicherheit, Recht, Werbung), nie auf einer Zahl, die gelesen werden soll.
+VERGLEICHSANGEBOT (vom Code nachgerechnet; höchstens eines nutzen):
+- Steppenwolf Feuerwerksbatterie 72 Schuss: 6,2 g sind rund 2 Zuckerwürfel
+- Strammer Max Feuerwerksbatterie 19 Schuss: 7,0 g sind rund 2,5 Zuckerwürfel
+- Downforce 20-Schuss Feuerwerksbatterie: 24,8 g sind rund 3,5 1-Euro-Münzen
+- Feuerwerksbatterie "All-in Pyro": 11,0 g sind rund 3,5 Zuckerwürfel
+- Zorro 26-Schuss Fächer-Batterie: 19,2 g sind rund 2,5 1-Euro-Münzen
+STORY-PLAN: Versprechen: Wir checken alle 51 Feuerwerksartikel von Sonderpreis Baumarkt nach Preisen, Stückzahlen und echten Urteilen, damit ihr wisst, was sich lohnt und was im Regal bleibt. | Einsatz: Wer unvorbereitet in den Laden rennt, zahlt zu viel für Rohrkrepierer oder verpasst die echten Preis-Kracher des Jahres. | Leitfrage: Welches der 51 Prospekt-Produkte ist am Ende wirklich der absolute Preis-Leistungs-Sieger? | Mechanik: Wir zählen von Platz 51 runter bis Platz 1, prüfen in jeder Szene den Preis pro Schuss oder das Sortiment und vergeben ein klares Urteil. | Schlusspointe: Am Ende steht fest, welcher Artikel den Weg in den Einkaufswagen findet und welcher im Markt liegen bleibt.
+Alle Szenen:
+  S01: Was taugt die größte Neuigkeit im neuen Prospekt von Sonderpreis Baumarkt?
+  S02: Nach welchen harten Regeln sortieren wir die 51 Artikel aus dem Netz?
+  S03: Was taugt das Jugendfeuerwerk und Partyzubehör ab 12 Jahren in der großen Sammelrunde?
+  S04: Welche Vulkane und Fontänen liefern ordentlich Effekte für kleines Geld?
+  S05: Lohnt sich der Griff zu den Raketensets und bunten Sortimenten im Prospekt?
+  S06: Wie schlagen sich die ersten großen Batterien im direkten Preis-Schuss-Vergleich?
+  S07: Wer gewinnt das Duell zwischen dem Strammen Max und dem Zorro Fächer? <- DU SCHREIBST DIESE
+  S08: Welche Batterie holt sich mit extrem niedrigen Kosten pro Schuss die Krone?
+  S09: Was hat es mit den dubiosen Preisgleichheiten und den dicken Verbunden auf sich?
+  S10: Was müssen wir zu Abholfristen, Vorbestellungen und der Sicherheit wissen?
+  S11: Welches Produkt bleibt nun als klarer Favorit nach all den Zahlen übrig?
+
+DEINE SZENE S07 (product): beantwortet „Wer gewinnt das Duell zwischen dem Strammen Max und dem Zorro Fächer?“; zeigt: Der Stramme Max kostet 5,99 Euro für 19 Schuss, und die Zorro Fächer-Batterie kommt für 33,33 Euro mit 30 mm Kaliber.; Gefühl humor 4/5.
+Brücke zur nächsten Szene: Wir bleiben im Mittelfeld, denn hier lauern die echten Preis-Geheimnisse.
+Nenne JEDEN dieser Artikel mit seinem Namen im gesprochenen Text: Steppenwolf Feuerwerksbatterie 72 Schuss, Strammer Max Feuerwerksbatterie 19 Schuss, Downforce 20-Schuss Feuerwerksbatterie, Feuerwerksbatterie "All-in Pyro", Zorro 26-Schuss Fächer-Batterie
+
+Produkte dieser Szene: Steppenwolf Feuerwerksbatterie 72 Schuss, Strammer Max Feuerwerksbatterie 19 Schuss, Downforce 20-Schuss Feuerwerksbatterie, Feuerwerksbatterie "All-in Pyro", Zorro 26-Schuss Fächer-Batterie
+Fakten dieser Szene (Schlüssel exakt so verwenden):
+- shots_steppenwolf-feuerwerksbatterie-72-schuss: 72 Schuss; Quelle: | 6 | Steppenwolf Feuerwerksbatterie 72 Schuss | 33,33 € | 49,95 € | 72 | 20 mm | F2 | 192010223 |
+- price_steppenwolf-feuerwerksbatterie-72-schuss: 33,33 €; Quelle: | 6 | Steppenwolf Feuerwerksbatterie 72 Schuss | 33,33 € | 49,95 € | 72 | 20 mm | F2 | 192010223 |
+- category_steppenwolf-feuerwerksbatterie-72-schuss: Batterien und Verbunde; Quelle: | 6 | Steppenwolf Feuerwerksbatterie 72 Schuss | 33,33 € | 49,95 € | 72 | 20 mm | F2 | 192010223 |
+- shots_strammer-max-feuerwerksbatterie-19-schuss: 19 Schuss; Quelle: | 7 | Strammer Max Feuerwerksbatterie 19 Schuss | 5,99 € | 8,99 € | 19 | 20 mm | F2 | 185060274 |
+- price_strammer-max-feuerwerksbatterie-19-schuss: 5,99 €; Quelle: | 7 | Strammer Max Feuerwerksbatterie 19 Schuss | 5,99 € | 8,99 € | 19 | 20 mm | F2 | 185060274 |
+- category_strammer-max-feuerwerksbatterie-19-schuss: Batterien und Verbunde; Quelle: | 7 | Strammer Max Feuerwerksbatterie 19 Schuss | 5,99 € | 8,99 € | 19 | 20 mm | F2 | 185060274 |
+- shots_downforce-20-schuss-feuerwerksbatterie: 20 Schuss; Quelle: | 8 | Downforce 20-Schuss Feuerwerksbatterie | 17,50 € | 29,95 € | 20 | 30 mm | F2 | 192010209 |
+- price_downforce-20-schuss-feuerwerksbatterie: 17,50 €; Quelle: | 8 | Downforce 20-Schuss Feuerwerksbatterie | 17,50 € | 29,95 € | 20 | 30 mm | F2 | 192010209 |
+- category_downforce-20-schuss-feuerwerksbatterie: Batterien und Verbunde; Quelle: | 8 | Downforce 20-Schuss Feuerwerksbatterie | 17,50 € | 29,95 € | 20 | 30 mm | F2 | 192010209 |
+- shots_feuerwerksbatterie-all-in-pyro: 48 Schuss; Quelle: | 9 | Feuerwerksbatterie "All-in Pyro" | 27,99 € | 39,95 € | 48 | — | F2 (nur CE-Nr.) | 192010394 |
+- price_feuerwerksbatterie-all-in-pyro: 27,99 €; Quelle: | 9 | Feuerwerksbatterie "All-in Pyro" | 27,99 € | 39,95 € | 48 | — | F2 (nur CE-Nr.) | 192010394 |
+- category_feuerwerksbatterie-all-in-pyro: Batterien und Verbunde; Quelle: | 9 | Feuerwerksbatterie "All-in Pyro" | 27,99 € | 39,95 € | 48 | — | F2 (nur CE-Nr.) | 192010394 |
+- shots_zorro-26-schuss-faecher-batterie: 26 Schuss; Quelle: | 10 | Zorro 26-Schuss Fächer-Batterie | 33,33 € | 44,95 € | 26 | 30 mm | F2 | 192010210 |
+- price_zorro-26-schuss-faecher-batterie: 33,33 €; Quelle: | 10 | Zorro 26-Schuss Fächer-Batterie | 33,33 € | 44,95 € | 26 | 30 mm | F2 | 192010210 |
+- category_zorro-26-schuss-faecher-batterie: Batterien und Verbunde; Quelle: | 10 | Zorro 26-Schuss Fächer-Batterie | 33,33 € | 44,95 € | 26 | 30 mm | F2 | 192010210 |
+- uvp_steppenwolf-feuerwerksbatterie-72-schuss: 49,95 €; Quelle: Händlerseite 16.11.2026: UVP 49.95 €
+- shopurl_steppenwolf-feuerwerksbatterie-72-schuss: https://www.sonderpreis-baumarkt.de/angebote/feuerwerk-1/steppenwolf-feuerwerksbatterie-72-schuss-192010223.html; Quelle: Produktseite im Shop
+- duration_steppenwolf-feuerwerksbatterie-72-schuss: 87 s; Quelle: Shop 16.11.2026: 87 Sekunden
+- klasse_steppenwolf-feuerwerksbatterie-72-schuss: F2 (nicht erhältlich unter 18 Jahren); Quelle: Shop 16.11.2026: Kategorie F2 (nicht erhältlich unter 18 Jahren)
+- uvp_strammer-max-feuerwerksbatterie-19-schuss: 8,99 €; Quelle: Händlerseite 16.11.2026: UVP 8.99 €
+- shopurl_strammer-max-feuerwerksbatterie-19-schuss: https://www.sonderpreis-baumarkt.de/angebote/feuerwerk-1/strammer-max-feuerwerksbatterie-19-schuss-185060274.html; Quelle: Produktseite im Shop
+- duration_strammer-max-feuerwerksbatterie-19-schuss: 25 s; Quelle: Shop 16.11.2026: 25 Sekunden
+- klasse_strammer-max-feuerwerksbatterie-19-schuss: F2 (nicht erhältlich unter 18 Jahren); Quelle: Shop 16.11.2026: Kategorie F2 (nicht erhältlich unter 18 Jahren)
+- uvp_downforce-20-schuss-feuerwerksbatterie: 29,95 €; Quelle: Händlerseite 16.11.2026: UVP 29.95 €
+- shopurl_downforce-20-schuss-feuerwerksbatterie: https://www.sonderpreis-baumarkt.de/angebote/feuerwerk-1/downforce-20-schuss-feuerwerksbatterie-192010209.html; Quelle: Produktseite im Shop
+- duration_downforce-20-schuss-feuerwerksbatterie: 25 s; Quelle: Shop 16.11.2026: 25 Sekunden
+- klasse_downforce-20-schuss-feuerwerksbatterie: F2 (nicht erhältlich unter 18 Jahren); Quelle: Shop 16.11.2026: Kategorie F2 (nicht erhältlich unter 18 Jahren)
+- uvp_feuerwerksbatterie-all-in-pyro: 39,95 €; Quelle: Händlerseite 16.11.2026: UVP 39.95 €
+- shopurl_feuerwerksbatterie-all-in-pyro: https://www.sonderpreis-baumarkt.de/angebote/feuerwerk-1/feuerwerksbatterie-%22all-in-pyro%22-192010394.html; Quelle: Produktseite im Shop
+- klasse_feuerwerksbatterie-all-in-pyro: F2 laut CE-Nummer; Quelle: Shop 16.11.2026: Kategorie F2 laut CE-Nummer
+- uvp_zorro-26-schuss-faecher-batterie: 44,95 €; Quelle: Händlerseite 16.11.2026: UVP 44.95 €
+- shopurl_zorro-26-schuss-faecher-batterie: https://www.sonderpreis-baumarkt.de/angebote/feuerwerk-1/zorro-26-schuss-faecher-batterie-192010210.html; Quelle: Produktseite im Shop
+- duration_zorro-26-schuss-faecher-batterie: 18 s; Quelle: Shop 16.11.2026: 18 Sekunden
+- klasse_zorro-26-schuss-faecher-batterie: F2 (nicht erhältlich unter 18 Jahren); Quelle: Shop 16.11.2026: Kategorie F2 (nicht erhältlich unter 18 Jahren)
+- kaliber_steppenwolf-feuerwerksbatterie-72-schuss: 20 mm; Quelle: Kaliber (Steppenwolf Feuerwerksbatterie 72 Schuss): 20
+- effekt_steppenwolf-feuerwerksbatterie-72-schuss: Feuerwerksbatterie "Steppenwolf" mit 72 Schuss Die Feuerwerksbatterie "Steppenwolf" begeistert mit lauten Knallgeräuschen, beeindruckenden Funkenregen und einer spektakulären Vielfalt an bunten Farben. Dank des gemächlichen Tempos sorgt sie für über 80 Sekunden atemberaubendes Feuerwerk. Die abwechslungsreichen Effekte und die lange Brenndauer der Feuerwerksbox lassen den Nachthimmel eindrucksvoll erleuchten und machen deine Silvestershow zum echten Hingucker. Bitte achte stets auf einen sicheren Gebrauch des Feuerwerks. Beachte die Warnhinweise auf der Verpackung, denn: Feuerwerk ist kein Kin; Quelle: Effekt (Steppenwolf Feuerwerksbatterie 72 Schuss): Feuerwerksbatterie "Steppenwolf" mit 72 Schuss Di
+- effektmasse_steppenwolf-feuerwerksbatterie-72-schuss: 446 g; Quelle: Effektmasse (optional) (Steppenwolf Feuerwerksbatterie 72 Schuss): 446
+- hoehe_steppenwolf-feuerwerksbatterie-72-schuss: 20 m; Quelle: Steighöhe (optional) (Steppenwolf Feuerwerksbatterie 72 Schuss): 20
+- kaliber_strammer-max-feuerwerksbatterie-19-schuss: 20 mm; Quelle: Kaliber (Strammer Max Feuerwerksbatterie 19 Schuss): 20
+- effekt_strammer-max-feuerwerksbatterie-19-schuss: Strammer Max Feuerwerksbatterie 19 Schuss Die Feuerwerksbatterie Strammer Max sorgt für schöne Effekte am Himmel und ist ein Hingucker jeder Silvesterparty. Mit insgesamt 19 Schuss liefert sie ein abwechslungsreiches Spektakel, das sowohl durch Knister- als auch Knalleffekte begeistert. Besonders die Leuchteffekte in intensiven Rot-, Grün- und Gelbtönen, verleihen dem Feuerwerk eine lebendige Farbenpracht. Das eingebettete Crackling sorgt für zusätzliche Akzente und lässt den Himmel in einem spektakulären Glitzern erstrahlen. Ideal für größere Feiern oder private Feuerwerke, bietet diese Batte; Quelle: Effekt (Strammer Max Feuerwerksbatterie 19 Schuss): Strammer Max Feuerwerksbatterie 19 Schuss Die Fe
+- effektmasse_strammer-max-feuerwerksbatterie-19-schuss: 133 g; Quelle: Effektmasse (optional) (Strammer Max Feuerwerksbatterie 19 Schuss): 133
+- hoehe_strammer-max-feuerwerksbatterie-19-schuss: 25 m; Quelle: Steighöhe (optional) (Strammer Max Feuerwerksbatterie 19 Schuss): 25
+- kaliber_downforce-20-schuss-feuerwerksbatterie: 30 mm; Quelle: Kaliber (Downforce 20-Schuss Feuerwerksbatterie): 30
+- effekt_downforce-20-schuss-feuerwerksbatterie: Feuerwerksbatterie "Downforce" mit 20 Schuss Die Feuerwerksbatterie "Downforce" mit 20 Schuss bietet spektakuläre Effekte bei einem Kaliber von 3 cm. Sie ist mit der Maximalmenge an Pulver befüllt und sorgt so für besonders kraftvolle und leuchtende Ausbrüche am Himmel. Dank der optimalen Abstimmung der Schüsse entsteht ein gleichmäßiges, kraftvolles Feuerwerk, welches zu Silvester garantiert dein Publikum begeistern wird. Bitte achte stets auf einen sicheren Gebrauch des Feuerwerks. Beachte die Warnhinweise auf der Verpackung, denn: Feuerwerk ist kein Kinderspielzeug! Produktmerkmale: Feuerwe; Quelle: Effekt (Downforce 20-Schuss Feuerwerksbatterie): Feuerwerksbatterie "Downforce" mit 20 Schuss Die Fe
+- effektmasse_downforce-20-schuss-feuerwerksbatterie: 495 g; Quelle: Effektmasse (optional) (Downforce 20-Schuss Feuerwerksbatterie): 495
+- hoehe_downforce-20-schuss-feuerwerksbatterie: 25 m; Quelle: Steighöhe (optional) (Downforce 20-Schuss Feuerwerksbatterie): 25
+- effekt_feuerwerksbatterie-all-in-pyro: Feuerwerksbatterie "All-in Pyro" Mit der Feuerwerksbatterie „All-in Pyro“ holst du dir ein komplettes Feuerwerk in nur einer Box! Mit nur einer Zündung entfaltet sich ein spektakuläres Lichtspektakel über rund 120 Sekunden. Die 48 Schuss steigen bis zu 25 Meter hoch in den Himmel und bieten dir 7 verschiedene, prachtvolle Effekte – von farbenfrohen Leuchtsternen bis hin zu golden funkelnden Highlights. Perfekt für deinen Jahresabschluss in der Silvesternacht – ganz ohne komplizierte Handhabung. Hinweis: Dieses Feuerwerk ist ausschließlich für Erwachsene ab 18 Jahren bestimmt. Kinder und Jugend; Quelle: Effekt (Feuerwerksbatterie "All-in Pyro"): Feuerwerksbatterie "All-in Pyro" Mit der Feuerwerksbatter
+- effektmasse_feuerwerksbatterie-all-in-pyro: 528 g; Quelle: Effektmasse (optional) (Feuerwerksbatterie "All-in Pyro"): 528
+- kaliber_zorro-26-schuss-faecher-batterie: 30 mm; Quelle: Kaliber (Zorro 26-Schuss Fächer-Batterie): 30
+- effekt_zorro-26-schuss-faecher-batterie: Fächer-Batterie "Zorro" mit 26 Schuss Der 26-Schuss Z-förmige Cake-Fächer brennt spektakulär von links nach rechts ab und sorgt dabei mit wechselnden Effekten für ein beeindruckendes Feuerwerkserlebnis. Ideal für ein gelungenes Silvester, zieht diese Feuerwerksbatterie garantiert alle Blicke auf sich. Bitte achte stets auf einen sicheren Gebrauch des Feuerwerks. Beachte die Warnhinweise auf der Verpackung, denn: Feuerwerk ist kein Kinderspielzeug! Produktmerkmale: Feuerwerksbatterie "Zorro" mit 26 Schuss für ein kraftvolles Feuerwerk kompakte Feuerwerksbatterie, die energiegeladene und spektak; Quelle: Effekt (Zorro 26-Schuss Fächer-Batterie): Fächer-Batterie "Zorro" mit 26 Schuss Der 26-Schuss Z-förm
+- effektmasse_zorro-26-schuss-faecher-batterie: 500 g; Quelle: Effektmasse (optional) (Zorro 26-Schuss Fächer-Batterie): 500
+- hoehe_zorro-26-schuss-faecher-batterie: 25 m; Quelle: Steighöhe (optional) (Zorro 26-Schuss Fächer-Batterie): 25
+- mass_per_shot_downforce-20-schuss-feuerwerksbatterie: 24,8 g; Quelle: ratio(effektmasse_downforce-20-schuss-feuerwerksbatterie, shots_downforce-20-schuss-feuerwerksbatter
+- price_per_shot_downforce-20-schuss-feuerwerksbatterie: 0,88 €; Quelle: ratio(price_downforce-20-schuss-feuerwerksbatterie, shots_downforce-20-schuss-feuerwerksbatterie)
+- mass_per_shot_feuerwerksbatterie-all-in-pyro: 11,0 g; Quelle: ratio(effektmasse_feuerwerksbatterie-all-in-pyro, shots_feuerwerksbatterie-all-in-pyro)
+- price_per_shot_feuerwerksbatterie-all-in-pyro: 0,58 €; Quelle: ratio(price_feuerwerksbatterie-all-in-pyro, shots_feuerwerksbatterie-all-in-pyro)
+- mass_per_shot_steppenwolf-feuerwerksbatterie-72-schuss: 6,2 g; Quelle: ratio(effektmasse_steppenwolf-feuerwerksbatterie-72-schuss, shots_steppenwolf-feuerwerksbatterie-72-
+- price_per_shot_steppenwolf-feuerwerksbatterie-72-schuss: 0,46 €; Quelle: ratio(price_steppenwolf-feuerwerksbatterie-72-schuss, shots_steppenwolf-feuerwerksbatterie-72-schuss
+- mass_per_shot_strammer-max-feuerwerksbatterie-19-schuss: 7,0 g; Quelle: ratio(effektmasse_strammer-max-feuerwerksbatterie-19-schuss, shots_strammer-max-feuerwerksbatterie-1
+- price_per_shot_strammer-max-feuerwerksbatterie-19-schuss: 0,32 €; Quelle: ratio(price_strammer-max-feuerwerksbatterie-19-schuss, shots_strammer-max-feuerwerksbatterie-19-schu
+- mass_per_shot_zorro-26-schuss-faecher-batterie: 19,2 g; Quelle: ratio(effektmasse_zorro-26-schuss-faecher-batterie, shots_zorro-26-schuss-faecher-batterie)
+- price_per_shot_zorro-26-schuss-faecher-batterie: 1,28 €; Quelle: ratio(price_zorro-26-schuss-faecher-batterie, shots_zorro-26-schuss-faecher-batterie)
+Fakten der ganzen Kampagne:
+- order_window: 2026-12-29/2026-12-31; Quelle: Abholung der Vorbestellungen 29.–31.12.
+- campaign_window: 2026-12-29/2026-12-31; Quelle: Verkauf an Privatpersonen in Deutschland nur 29.–31.12., Abbrennen nur 31.12./1.1.
+- figure_anzahl-artikel-auf-haendlerseite: 51 Artikel; Quelle: Die Kategorie „Feuerwerk“ listet 51 Artikel.
+- figure_uvp-jubilaeumsbox: 75,00 €; Quelle: kostet 50,00 € statt UVP 75,00 €
+- figure_preis-jubilaeumsbox: 50,00 €; Quelle: kostet 50,00 € statt UVP 75,00 €
+- figure_ce-registriernummer-all-in-pyro-und-all-inclusive: 1008-F2-69245595; Quelle: dieselbe CE-Registriernummer 1008-F2-69245595
+- figure_preisdifferenz-all-in-pyro-all-inclusive: 4,96 €; Quelle: 4,96 € Preisunterschied
+- figure_anzahl-artikel-im-vorjahresvergleich: 21 Artikel; Quelle: 21 Artikel in beiden Listen
+- figure_artikel-mit-preiserhoehung-um-4-cent: 6 Artikel; Quelle: 6 sind um genau 4 Cent teurer
+- figure_artikel-mit-preissenkung: 4 Artikel; Quelle: 4 sind billiger
+- figure_summe-der-preisaenderungen: -4,22 €; Quelle: Summe der Preisänderungen der 21 Artikel: −2,45 − 1,00 − 1,00 − 0,01 + 6 × 0,04 = −4,22 €
+- figure_preis-je-schuss-fingerspitzengefuehl: 0,07 €; Quelle: Fingerspitzengefühl 0,07 € (100 Schuss, 11 mm)
+- figure_preis-je-schuss-king-rocker: 0,28 €; Quelle: King Rocker 0,28 €
+- figure_preis-je-schuss-supergeil: 0,30 €; Quelle: Supergeil 0,30 €
+Technik-Platzhalter, die du nutzen darfst: KALIBER_FEUERWERKSBATTERIE_GEWITTER_GIGANT, EFFEKT_FEUERWERKSBATTERIE_GEWITTER_GIGANT, EFFEKTMASSE_FEUERWERKSBATTERIE_GEWITTER_GIGANT, HOEHE_FEUERWERKSBATTERIE_GEWITTER_GIGANT, KALIBER_BLIZZARD_STORM_FEUERWERKSBATTERIE_128_SCHUSS, EFFEKT_BLIZZARD_STORM_FEUERWERKSBATTERIE_128_SCHUSS, EFFEKTMASSE_BLIZZARD_STORM_FEUERWERKSBATTERIE_128_SCHUSS, HOEHE_BLIZZARD_STORM_FEUERWERKSBATTERIE_128_SCHUSS, KALIBER_WAVE_MAKER_25_SCHUSS_FEUERWERKSBATTERIE, EFFEKT_WAVE_MAKER_25_SCHUSS_FEUERWERKSBATTERIE, EFFEKTMASSE_WAVE_MAKER_25_SCHUSS_FEUERWERKSBATTERIE, HOEHE_WAVE_MAKER_25_SCHUSS_FEUERWERKSBATTERIE, KALIBER_FEUERWERKSBATTERIE_GREATER_LION_MIT_144_SCHUSS, EFFEKT_FEUERWERKSBATTERIE_GREATER_LION_MIT_144_SCHUSS, EFFEKTMASSE_FEUERWERKSBATTERIE_GREATER_LION_MIT_144_SCHUSS, HOEHE_FEUERWERKSBATTERIE_GREATER_LION_MIT_144_SCHUSS, KALIBER_MIRACLE_MAKER_FEUERWERKSBATTERIE_36_SCHUSS, EFFEKT_MIRACLE_MAKER_FEUERWERKSBATTERIE_36_SCHUSS, EFFEKTMASSE_MIRACLE_MAKER_FEUERWERKSBATTERIE_36_SCHUSS, HOEHE_MIRACLE_MAKER_FEUERWERKSBATTERIE_36_SCHUSS, KALIBER_STEPPENWOLF_FEUERWERKSBATTERIE_72_SCHUSS, EFFEKT_STEPPENWOLF_FEUERWERKSBATTERIE_72_SCHUSS, EFFEKTMASSE_STEPPENWOLF_FEUERWERKSBATTERIE_72_SCHUSS, HOEHE_STEPPENWOLF_FEUERWERKSBATTERIE_72_SCHUSS, KALIBER_STRAMMER_MAX_FEUERWERKSBATTERIE_19_SCHUSS, EFFEKT_STRAMMER_MAX_FEUERWERKSBATTERIE_19_SCHUSS, EFFEKTMASSE_STRAMMER_MAX_FEUERWERKSBATTERIE_19_SCHUSS, HOEHE_STRAMMER_MAX_FEUERWERKSBATTERIE_19_SCHUSS, KALIBER_DOWNFORCE_20_SCHUSS_FEUERWERKSBATTERIE, EFFEKT_DOWNFORCE_20_SCHUSS_FEUERWERKSBATTERIE, EFFEKTMASSE_DOWNFORCE_20_SCHUSS_FEUERWERKSBATTERIE, HOEHE_DOWNFORCE_20_SCHUSS_FEUERWERKSBATTERIE, KALIBER_FEUERWERKSBATTERIE_ALL_IN_PYRO, EFFEKT_FEUERWERKSBATTERIE_ALL_IN_PYRO, EFFEKTMASSE_FEUERWERKSBATTERIE_ALL_IN_PYRO, HOEHE_FEUERWERKSBATTERIE_ALL_IN_PYRO, KALIBER_ZORRO_26_SCHUSS_FAECHER_BATTERIE, EFFEKT_ZORRO_26_SCHUSS_FAECHER_BATTERIE, EFFEKTMASSE_ZORRO_26_SCHUSS_FAECHER_BATTERIE, HOEHE_ZORRO_26_SCHUSS_FAECHER_BATTERIE, KALIBER_TANTOR_25_SCHUSS_FEUERWERKSBATTERIE, EFFEKT_TANTOR_25_SCHUSS_FEUERWERKSBATTERIE, EFFEKTMASSE_TANTOR_25_SCHUSS_FEUERWERKSBATTERIE, HOEHE_TANTOR_25_SCHUSS_FEUERWERKSBATTERIE, KALIBER_FINGERSPITZENGEFUEHL_FEUERWERKSBATTERIE_100_SCHUSS, EFFEKT_FINGERSPITZENGEFUEHL_FEUERWERKSBATTERIE_100_SCHUSS, EFFEKTMASSE_FINGERSPITZENGEFUEHL_FEUERWERKSBATTERIE_100_SCHUSS, HOEHE_FINGERSPITZENGEFUEHL_FEUERWERKSBATTERIE_100_SCHUSS, KALIBER_SUPERGEIL_FEUERWERKSBATTERIE_10_SCHUSS, EFFEKT_SUPERGEIL_FEUERWERKSBATTERIE_10_SCHUSS, EFFEKTMASSE_SUPERGEIL_FEUERWERKSBATTERIE_10_SCHUSS, HOEHE_SUPERGEIL_FEUERWERKSBATTERIE_10_SCHUSS, KALIBER_KING_ROCKER_36_SCHUSS_FEUERWERKSBATTERIE, EFFEKT_KING_ROCKER_36_SCHUSS_FEUERWERKSBATTERIE, EFFEKTMASSE_KING_ROCKER_36_SCHUSS_FEUERWERKSBATTERIE, HOEHE_KING_ROCKER_36_SCHUSS_FEUERWERKSBATTERIE, KALIBER_PYRO_MEISTER_FEUERWERKSBATTERIE_40_SCHUSS, EFFEKT_PYRO_MEISTER_FEUERWERKSBATTERIE_40_SCHUSS, EFFEKTMASSE_PYRO_MEISTER_FEUERWERKSBATTERIE_40_SCHUSS, HOEHE_PYRO_MEISTER_FEUERWERKSBATTERIE_40_SCHUSS, KALIBER_KICKBOX_KING_24_SCHUSS_FEUERWERKSBATTERIE, EFFEKT_KICKBOX_KING_24_SCHUSS_FEUERWERKSBATTERIE, EFFEKTMASSE_KICKBOX_KING_24_SCHUSS_FEUERWERKSBATTERIE, HOEHE_KICKBOX_KING_24_SCHUSS_FEUERWERKSBATTERIE, KALIBER_FEUERWERKSBATTERIE_WUNDERBAR, SHOTS_FEUERWERKSBATTERIE_WUNDERBAR, EFFEKT_FEUERWERKSBATTERIE_WUNDERBAR, EFFEKTMASSE_FEUERWERKSBATTERIE_WUNDERBAR, HOEHE_FEUERWERKSBATTERIE_WUNDERBAR, KALIBER_FEUERWERKSBATTERIE_CHAINSAW_BOX_MIT_86_SCHUSS, EFFEKT_FEUERWERKSBATTERIE_CHAINSAW_BOX_MIT_86_SCHUSS, EFFEKTMASSE_FEUERWERKSBATTERIE_CHAINSAW_BOX_MIT_86_SCHUSS, HOEHE_FEUERWERKSBATTERIE_CHAINSAW_BOX_MIT_86_SCHUSS, KALIBER_FEUERWERKSBATTERIE_THE_HAMMERBOY_MIT_75_SCHUSS, EFFEKT_FEUERWERKSBATTERIE_THE_HAMMERBOY_MIT_75_SCHUSS, EFFEKTMASSE_FEUERWERKSBATTERIE_THE_HAMMERBOY_MIT_75_SCHUSS, HOEHE_FEUERWERKSBATTERIE_THE_HAMMERBOY_MIT_75_SCHUSS, KALIBER_FEUERWERKSBATTERIE_FALLAS_WITH_A_BITE_MIT_144_SCHUSS, EFFEKT_FEUERWERKSBATTERIE_FALLAS_WITH_A_BITE_MIT_144_SCHUSS, EFFEKTMASSE_FEUERWERKSBATTERIE_FALLAS_WITH_A_BITE_MIT_144_SCHUSS, HOEHE_FEUERWERKSBATTERIE_FALLAS_WITH_A_BITE_MIT_144_SCHUSS, KALIBER_FEUERWERKSBATTERIE_ALL_INCLUSIVE_MIT_48_SCHUSS, EFFEKT_FEUERWERKSBATTERIE_ALL_INCLUSIVE_MIT_48_SCHUSS, EFFEKTMASSE_FEUERWERKSBATTERIE_ALL_INCLUSIVE_MIT_48_SCHUSS, HOEHE_FEUERWERKSBATTERIE_ALL_INCLUSIVE_MIT_48_SCHUSS, KALIBER_THUNDER_KONG_PREMIUM_5ER_PACK, SHOTS_THUNDER_KONG_PREMIUM_5ER_PACK, EFFEKT_THUNDER_KONG_PREMIUM_5ER_PACK, EFFEKTMASSE_THUNDER_KONG_PREMIUM_5ER_PACK, HOEHE_THUNDER_KONG_PREMIUM_5ER_PACK, KALIBER_DRACHENBOOT_FESTIVAL_FEUERWERKSORTIMENT_65_TEILE, SHOTS_DRACHENBOOT_FESTIVAL_FEUERWERKSORTIMENT_65_TEILE, EFFEKT_DRACHENBOOT_FESTIVAL_FEUERWERKSORTIMENT_65_TEILE, EFFEKTMASSE_DRACHENBOOT_FESTIVAL_FEUERWERKSORTIMENT_65_TEILE, HOEHE_DRACHENBOOT_FESTIVAL_FEUERWERKSORTIMENT_65_TEILE, KALIBER_PYRO_PARTY_FAMILYPACK_FEUERWERKSORTIMENT_137_TEILE, SHOTS_PYRO_PARTY_FAMILYPACK_FEUERWERKSORTIMENT_137_TEILE, EFFEKT_PYRO_PARTY_FAMILYPACK_FEUERWERKSORTIMENT_137_TEILE, EFFEKTMASSE_PYRO_PARTY_FAMILYPACK_FEUERWERKSORTIMENT_137_TEILE, HOEHE_PYRO_PARTY_FAMILYPACK_FEUERWERKSORTIMENT_137_TEILE, KALIBER_FEUERWERKSKOERPER_X_TREME_BOX_101_TEILIG, SHOTS_FEUERWERKSKOERPER_X_TREME_BOX_101_TEILIG, EFFEKT_FEUERWERKSKOERPER_X_TREME_BOX_101_TEILIG, EFFEKTMASSE_FEUERWERKSKOERPER_X_TREME_BOX_101_TEILIG, HOEHE_FEUERWERKSKOERPER_X_TREME_BOX_101_TEILIG, KALIBER_FEUERWERKSRAKETENSET_PETROL_ROCKETS_15_TEILIG, SHOTS_FEUERWERKSRAKETENSET_PETROL_ROCKETS_15_TEILIG, EFFEKT_FEUERWERKSRAKETENSET_PETROL_ROCKETS_15_TEILIG, EFFEKTMASSE_FEUERWERKSRAKETENSET_PETROL_ROCKETS_15_TEILIG, HOEHE_FEUERWERKSRAKETENSET_PETROL_ROCKETS_15_TEILIG, KALIBER_ROEMISCHES_LICHT_10_LEUCHTFEUERWERK, SHOTS_ROEMISCHES_LICHT_10_LEUCHTFEUERWERK, EFFEKT_ROEMISCHES_LICHT_10_LEUCHTFEUERWERK, EFFEKTMASSE_ROEMISCHES_LICHT_10_LEUCHTFEUERWERK, HOEHE_ROEMISCHES_LICHT_10_LEUCHTFEUERWERK, KALIBER_CRACKLING_FONTAENE_ORC_4_STUECK, SHOTS_CRACKLING_FONTAENE_ORC_4_STUECK, EFFEKT_CRACKLING_FONTAENE_ORC_4_STUECK, EFFEKTMASSE_CRACKLING_FONTAENE_ORC_4_STUECK, HOEHE_CRACKLING_FONTAENE_ORC_4_STUECK, KALIBER_MILF_MOMMY_I_LOVE_FIREWORKS_FONTAENENBATTERIE, SHOTS_MILF_MOMMY_I_LOVE_FIREWORKS_FONTAENENBATTERIE, EFFEKT_MILF_MOMMY_I_LOVE_FIREWORKS_FONTAENENBATTERIE, EFFEKTMASSE_MILF_MOMMY_I_LOVE_FIREWORKS_FONTAENENBATTERIE, HOEHE_MILF_MOMMY_I_LOVE_FIREWORKS_FONTAENENBATTERIE, KALIBER_NIGHT_CRAWLERS_FEUERWERK_12_STUECK, SHOTS_NIGHT_CRAWLERS_FEUERWERK_12_STUECK, EFFEKT_NIGHT_CRAWLERS_FEUERWERK_12_STUECK, EFFEKTMASSE_NIGHT_CRAWLERS_FEUERWERK_12_STUECK, HOEHE_NIGHT_CRAWLERS_FEUERWERK_12_STUECK, KALIBER_TIROLER_FEUERWERKVULKAN, SHOTS_TIROLER_FEUERWERKVULKAN, EFFEKT_TIROLER_FEUERWERKVULKAN, EFFEKTMASSE_TIROLER_FEUERWERKVULKAN, HOEHE_TIROLER_FEUERWERKVULKAN, KALIBER_WOLKENKRATZER_FEUERWERKVULKAN_50_CM, SHOTS_WOLKENKRATZER_FEUERWERKVULKAN_50_CM, EFFEKT_WOLKENKRATZER_FEUERWERKVULKAN_50_CM, EFFEKTMASSE_WOLKENKRATZER_FEUERWERKVULKAN_50_CM, HOEHE_WOLKENKRATZER_FEUERWERKVULKAN_50_CM, KALIBER_TURBO_POLYP_ROTIERENDE_FEUERFONTAENEN_3_STUECK, SHOTS_TURBO_POLYP_ROTIERENDE_FEUERFONTAENEN_3_STUECK, EFFEKT_TURBO_POLYP_ROTIERENDE_FEUERFONTAENEN_3_STUECK, EFFEKTMASSE_TURBO_POLYP_ROTIERENDE_FEUERFONTAENEN_3_STUECK, HOEHE_TURBO_POLYP_ROTIERENDE_FEUERFONTAENEN_3_STUECK, KALIBER_SONDERPREIS_BAUMARKT_FEUERWERK_JUBILAEUMSBOX, SHOTS_SONDERPREIS_BAUMARKT_FEUERWERK_JUBILAEUMSBOX, EFFEKT_SONDERPREIS_BAUMARKT_FEUERWERK_JUBILAEUMSBOX, EFFEKTMASSE_SONDERPREIS_BAUMARKT_FEUERWERK_JUBILAEUMSBOX, HOEHE_SONDERPREIS_BAUMARKT_FEUERWERK_JUBILAEUMSBOX, KALIBER_THOMMY_THUNDERS_PARTYFEUERWERK, SHOTS_THOMMY_THUNDERS_PARTYFEUERWERK, EFFEKT_THOMMY_THUNDERS_PARTYFEUERWERK, EFFEKTMASSE_THOMMY_THUNDERS_PARTYFEUERWERK, HOEHE_THOMMY_THUNDERS_PARTYFEUERWERK, KALIBER_KOOL_KROKODILE_JUGENDFEUERWERK_313_TEILE, EFFEKT_KOOL_KROKODILE_JUGENDFEUERWERK_313_TEILE, EFFEKTMASSE_KOOL_KROKODILE_JUGENDFEUERWERK_313_TEILE, HOEHE_KOOL_KROKODILE_JUGENDFEUERWERK_313_TEILE, KALIBER_CRACKLING_BULLETS_PARTYFEUERWERK, SHOTS_CRACKLING_BULLETS_PARTYFEUERWERK, EFFEKT_CRACKLING_BULLETS_PARTYFEUERWERK, EFFEKTMASSE_CRACKLING_BULLETS_PARTYFEUERWERK, HOEHE_CRACKLING_BULLETS_PARTYFEUERWERK, KALIBER_FEUER_SCHWERT_BENGALO, SHOTS_FEUER_SCHWERT_BENGALO, EFFEKT_FEUER_SCHWERT_BENGALO, EFFEKTMASSE_FEUER_SCHWERT_BENGALO, HOEHE_FEUER_SCHWERT_BENGALO, KALIBER_SUPER_HERO_PACK_36_TEILE, EFFEKT_SUPER_HERO_PACK_36_TEILE, EFFEKTMASSE_SUPER_HERO_PACK_36_TEILE, HOEHE_SUPER_HERO_PACK_36_TEILE, KALIBER_BENGALOS_FACKEL_SET_5_TEILIG, EFFEKT_BENGALOS_FACKEL_SET_5_TEILIG, EFFEKTMASSE_BENGALOS_FACKEL_SET_5_TEILIG, HOEHE_BENGALOS_FACKEL_SET_5_TEILIG, KALIBER_LEVEL_UP_JUGENDFEUERWERK_80_TEILIG, EFFEKT_LEVEL_UP_JUGENDFEUERWERK_80_TEILIG, EFFEKTMASSE_LEVEL_UP_JUGENDFEUERWERK_80_TEILIG, HOEHE_LEVEL_UP_JUGENDFEUERWERK_80_TEILIG, KALIBER_JUMBO_KNALLERBSEN_BOX, SHOTS_JUMBO_KNALLERBSEN_BOX, EFFEKT_JUMBO_KNALLERBSEN_BOX, EFFEKTMASSE_JUMBO_KNALLERBSEN_BOX, HOEHE_JUMBO_KNALLERBSEN_BOX, KALIBER_FEUERWERKSKOERPER_SET_KARATE_KID_181_TEILIG, EFFEKT_FEUERWERKSKOERPER_SET_KARATE_KID_181_TEILIG, EFFEKTMASSE_FEUERWERKSKOERPER_SET_KARATE_KID_181_TEILIG, HOEHE_FEUERWERKSKOERPER_SET_KARATE_KID_181_TEILIG, KALIBER_PARTY_PARADISE_PARTYFEUERWERK_51_TEILIG, EFFEKT_PARTY_PARADISE_PARTYFEUERWERK_51_TEILIG, EFFEKTMASSE_PARTY_PARADISE_PARTYFEUERWERK_51_TEILIG, HOEHE_PARTY_PARADISE_PARTYFEUERWERK_51_TEILIG, KALIBER_WACHSGIESSEN_SET_8_TEILIG, EFFEKT_WACHSGIESSEN_SET_8_TEILIG, EFFEKTMASSE_WACHSGIESSEN_SET_8_TEILIG, HOEHE_WACHSGIESSEN_SET_8_TEILIG, KALIBER_SUPER_MAXI_WUNDERKERZEN_5_STUECK, EFFEKT_SUPER_MAXI_WUNDERKERZEN_5_STUECK, EFFEKTMASSE_SUPER_MAXI_WUNDERKERZEN_5_STUECK, HOEHE_SUPER_MAXI_WUNDERKERZEN_5_STUECK, KALIBER_LESLI_PARTY_KNALLER_10_STUECK, EFFEKT_LESLI_PARTY_KNALLER_10_STUECK, EFFEKTMASSE_LESLI_PARTY_KNALLER_10_STUECK, HOEHE_LESLI_PARTY_KNALLER_10_STUECK, KALIBER_TISCHBOMBEN_SET_PARTY_NIGHT, SHOTS_TISCHBOMBEN_SET_PARTY_NIGHT, EFFEKT_TISCHBOMBEN_SET_PARTY_NIGHT, EFFEKTMASSE_TISCHBOMBEN_SET_PARTY_NIGHT, HOEHE_TISCHBOMBEN_SET_PARTY_NIGHT, KALIBER_WUNDERKERZEN_SMARAGD_15_STUECK, EFFEKT_WUNDERKERZEN_SMARAGD_15_STUECK, EFFEKTMASSE_WUNDERKERZEN_SMARAGD_15_STUECK, HOEHE_WUNDERKERZEN_SMARAGD_15_STUECK, KALIBER_KONFETTI_BONBONS_4_STUECK, EFFEKT_KONFETTI_BONBONS_4_STUECK, EFFEKTMASSE_KONFETTI_BONBONS_4_STUECK, HOEHE_KONFETTI_BONBONS_4_STUECK, KALIBER_TABLEBOMB_TISCHBOMBEN_4ER, EFFEKT_TABLEBOMB_TISCHBOMBEN_4ER, EFFEKTMASSE_TABLEBOMB_TISCHBOMBEN_4ER, HOEHE_TABLEBOMB_TISCHBOMBEN_4ER
+
+ENDE DER VORIGEN SZENE (Anschluss, nicht wiederholen):
+Vier verbundene Cakes.
+Das war erst der Anfang, denn der Countdown zieht das Tempo jetzt spürbar an.
+
+
+Deine letzte Antwort war ungültig (Diese Artikel müssen mit Namen im gesprochenen Text stehen: Steppenwolf Feuerwerksbatterie 72 Schuss, Strammer Max Feuerwerksbatterie 19 Schuss, Downforce 20-Schuss Feuerwerksbatterie, Feuerwerksbatterie "All-in Pyro", Zorro 26-Schuss Fächer-Batterie). Antworte erneut NUR mit gültigem JSON in genau dieser Form:
+{
+ "scene_id": "text",
+ "title": "text",
+ "intent": "text",
+ "function": "text",
+ "graphics": "text",
+ "spoken": [
+  "text"
+ ]
+}

@@ -1,0 +1,185 @@
+{
+  "project_id": "df86f75257a84fdb8ddddeeee839533e",
+  "title": "Sonderpreis Baumarkt Feuerwerk 2026-27",
+  "profile": {
+    "type": "brochure",
+    "voice": "story_funny",
+    "form": "long",
+    "confirmed": true
+  },
+  "profile_reasons": [
+    "von dir bestätigt"
+  ],
+  "facts": 643,
+  "articles": 51,
+  "script_by": "openrouter:openrouter/free",
+  "script_audit": "openrouter:openrouter/free craft=82/ship scene-by-scene(11, substitutes=0) plan=yes profile=brochure/story_funny/long (bestätigt)",
+  "craft": {
+    "score": 84,
+    "verdict": "ship",
+    "criteria": {
+      "hook": 100,
+      "spoken": 100,
+      "variety": 100,
+      "rhythm": 45,
+      "curiosity": 50,
+      "momentum": 100,
+      "concreteness": 88,
+      "filler": 85,
+      "delivery": 98,
+      "memes": 61
+    },
+    "measures": {
+      "scenes": 11,
+      "sentences": 137,
+      "words": 1281,
+      "minutes": 9.34,
+      "questions": 4,
+      "directions": 16,
+      "delivery_directions": 6,
+      "median_sentence_words": 9.0
+    }
+  },
+  "findings": {
+    "facts.unverified [warning]": 74,
+    "grounding.foreign_term [warning]": 6,
+    "grounding.not_in_brief [warning]": 32
+  },
+  "grounding_blockers": 0,
+  "grounding_warnings": 38,
+  "scenes": 11,
+  "ai_calls": [
+    {
+      "call": 1,
+      "profile": "reasoning_editorial",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 2,
+      "profile": "reasoning_editorial",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 3,
+      "profile": "creative_longform",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 4,
+      "profile": "creative_longform",
+      "model": "gemini-3.5-flash-lite",
+      "answers": [
+        "S06: löst „L3“ auf, die vorher nicht eröffnet wurde.; S10: Gefühl „schnell“ ist keins von ('neugier', 'überraschung', 'spannung', 'humor', 'ernst', 'erleichterung', 'stolz', 'skepsis').; S13: Frage und Enthüllung der Szene fehlen.; S14: Frage und Enthüllung der Szene fehlen.",
+        "S14: Gefühl „verwirrung“ ist keins von ('neugier', 'überraschung', 'spannung', 'humor', 'ernst', 'erleichterung', 'stolz', 'skepsis').",
+        "ok"
+      ]
+    },
+    {
+      "call": 5,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "Die Zahl „Fünfundzwanzig“ bei Sonderpreis Baumarkt Feuerwerk Jubiläumsbox steht weder im Briefing noch im Panel.",
+        "ok"
+      ]
+    },
+    {
+      "call": 6,
+      "profile": "creative_longform",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 7,
+      "profile": "creative_longform",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 8,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "Diese Artikel müssen mit Namen im gesprochenen Text stehen: Crackling Fontäne \"Orc\" 4 Stück, MILF - Mommy, I Love Fireworks Fontänenbatterie, Night Crawlers Feuerwerk 12 Stück, Wolkenkratzer Feuerwerkvulkan 50 cm, Turbo Polyp - rotierende Feuerfontänen, 3 Stück",
+        "ok"
+      ]
+    },
+    {
+      "call": 9,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "Diese Artikel müssen mit Namen im gesprochenen Text stehen: Pyro Party Familypack Feuerwerksortiment 137 Teile, Feuerwerksraketenset Petrol Rockets 15-teilig",
+        "ok"
+      ]
+    },
+    {
+      "call": 10,
+      "profile": "creative_longform",
+      "model": "gemini-3.5-flash-lite",
+      "answers": [
+        "Diese Artikel müssen mit Namen im gesprochenen Text stehen: Feuerwerksbatterie \"Gewitter Gigant\"",
+        "Diese Artikel müssen mit Namen im gesprochenen Text stehen: Feuerwerksbatterie \"Gewitter Gigant\"",
+        "ok"
+      ]
+    },
+    {
+      "call": 12,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "Diese Artikel müssen mit Namen im gesprochenen Text stehen: Feuerwerksbatterie \"All-in Pyro\"",
+        "ok"
+      ]
+    },
+    {
+      "call": 14,
+      "profile": "creative_longform",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 15,
+      "profile": "creative_longform",
+      "model": "gemini-3.5-flash-lite",
+      "answers": [
+        "Diese Artikel müssen mit Namen im gesprochenen Text stehen: Kickbox King 24-Schuss Feuerwerksbatterie, Feuerwerksbatterie \"Wunderbar\", Feuerwerksbatterie Chainsaw Box mit 86 Schuss, Feuerwerksbatterie „The Hammerboy“ mit 75 Schuss, Feuerwerksbatterie Fallas With A Bite mit 144 Schuss, Feuerwerksbatterie All Inclusive mit 48 Schuss",
+        "ok"
+      ]
+    },
+    {
+      "call": 16,
+      "profile": "creative_longform",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 17,
+      "profile": "creative_longform",
+      "model": "openrouter/free",
+      "answers": [
+        "Diese Fakten-Schlüssel gibt es nicht: {{fact:preis-je-schuss-fingerspitzengefuehl}}. Nur Schlüssel aus der Liste dieser Szene; Namen, Platznummern und Zählerstände als Text.",
+        "Ein Superlativ ohne Beleg: nur innerhalb der gezeigten Produkte ist er erlaubt.",
+        "Ein Superlativ ohne Beleg: nur innerhalb der gezeigten Produkte ist er erlaubt.",
+        "ok"
+      ]
+    }
+  ]
+}

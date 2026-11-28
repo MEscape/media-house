@@ -1,0 +1,21 @@
+{
+ "scene_id": "S11",
+ "title": "Der finale Sieger",
+ "intent": "Den Preis-Leistungs-Sieger küren und das Video abschließen.",
+ "function": "Fazit",
+ "graphics": "Einblendung der Top-Empfehlungen: Sonderpreis Baumarkt Feuerwerk Jubiläumsbox und Fingerspitzengefühl mit ihren Preisen und dem Preis-pro-Schuss-Vorteil.",
+ "spoken": [
+  "Alle {{fact:figure_anzahl-artikel-auf-haendlerseite}} Artikel sind jetzt durchgeprüft.",
+  "Die Sonderpreis Baumarkt Feuerwerk Jubiläumsbox ist die größte Überraschung im Heft.",
+  "Für {{fact:figure_preis-jubilaeumsbox}} bekommt ihr ordentlich was geboten.",
+  "Ihr spart im Vergleich zur UVP von {{fact:figure_uvp-jubilaeumsbox}} eine ganze Menge.",
+  "Gönnt euch das Teil.",
+  "Mein persönlicher Preis-Leistungs-König ist aber die Fingerspitzengefühl.",
+  "Bei {{fact:figure_preis-je-schuss-fingerspitzengefuehl}} pro Schuss macht ihr absolut nichts falsch.",
+  "Das ist fast geschenkt.",
+  "[MEME: erleichterung | Der Einkaufswagen ist voll und das Budget reicht noch für Döner.]",
+  "Welches Teil landet bei euch im Wagen?",
+  "Schreibt es mir in die Kommentare.",
+  "Abonnieren, liken und Schwarzpulver inhalieren, meine Freunde!"
+ ]
+}

@@ -1,0 +1,112 @@
+[warning] facts.unverified price_feuerwerksbatterie-gewitter-gigant: Preis netto (Feuerwerksbatterie "Gewitter Gigant") ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_blizzard-storm-feuerwerksbatterie-128-schuss: Preis netto (Blizzard Storm Feuerwerksbatterie 128-Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_wave-maker-25-schuss-feuerwerksbatterie: Preis netto (Wave Maker 25-Schuss Feuerwerksbatterie) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_feuerwerksbatterie-greater-lion-mit-144-schuss: Preis netto (Feuerwerksbatterie Greater Lion mit 144 Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_miracle-maker-feuerwerksbatterie-36-schuss: Preis netto (Miracle Maker Feuerwerksbatterie 36-Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_steppenwolf-feuerwerksbatterie-72-schuss: Preis netto (Steppenwolf Feuerwerksbatterie 72 Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_strammer-max-feuerwerksbatterie-19-schuss: Preis netto (Strammer Max Feuerwerksbatterie 19 Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_downforce-20-schuss-feuerwerksbatterie: Preis netto (Downforce 20-Schuss Feuerwerksbatterie) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_feuerwerksbatterie-all-in-pyro: Preis netto (Feuerwerksbatterie "All-in Pyro") ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_zorro-26-schuss-faecher-batterie: Preis netto (Zorro 26-Schuss Fächer-Batterie) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_tantor-25-schuss-feuerwerksbatterie: Preis netto (Tantor 25-Schuss Feuerwerksbatterie) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_fingerspitzengefuehl-feuerwerksbatterie-100-schuss: Preis netto (Fingerspitzengefühl Feuerwerksbatterie 100 Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_supergeil-feuerwerksbatterie-10-schuss: Preis netto (Supergeil Feuerwerksbatterie 10-Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_king-rocker-36-schuss-feuerwerksbatterie: Preis netto (King Rocker 36-Schuss Feuerwerksbatterie) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_pyro-meister-feuerwerksbatterie-40-schuss: Preis netto (Pyro Meister Feuerwerksbatterie 40 Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_kickbox-king-24-schuss-feuerwerksbatterie: Preis netto (Kickbox King 24-Schuss Feuerwerksbatterie) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_feuerwerksbatterie-wunderbar: Preis netto (Feuerwerksbatterie "Wunderbar") ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_feuerwerksbatterie-chainsaw-box-mit-86-schuss: Preis netto (Feuerwerksbatterie Chainsaw Box mit 86 Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_feuerwerksbatterie-the-hammerboy-mit-75-schuss: Preis netto (Feuerwerksbatterie „The Hammerboy“ mit 75 Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_feuerwerksbatterie-fallas-with-a-bite-mit-144-schuss: Preis netto (Feuerwerksbatterie Fallas With A Bite mit 144 Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_feuerwerksbatterie-all-inclusive-mit-48-schuss: Preis netto (Feuerwerksbatterie All Inclusive mit 48 Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_thunder-kong-premium-5er-pack: Preis netto (Thunder Kong Premium 5er Pack) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_drachenboot-festival-feuerwerksortiment-65-teile: Preis netto (Drachenboot Festival Feuerwerksortiment 65 Teile) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_pyro-party-familypack-feuerwerksortiment-137-teile: Preis netto (Pyro Party Familypack Feuerwerksortiment 137 Teile) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_feuerwerkskoerper-x-treme-box-101-teilig: Preis netto (Feuerwerkskörper X-Treme-Box 101-teilig) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_feuerwerksraketenset-petrol-rockets-15-teilig: Preis netto (Feuerwerksraketenset Petrol Rockets 15-teilig) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_roemisches-licht-10-leuchtfeuerwerk: Preis netto (Römisches Licht 10 Leuchtfeuerwerk) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_crackling-fontaene-orc-4-stueck: Preis netto (Crackling Fontäne "Orc" 4 Stück) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_milf-mommy-i-love-fireworks-fontaenenbatterie: Preis netto (MILF - Mommy, I Love Fireworks Fontänenbatterie) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_night-crawlers-feuerwerk-12-stueck: Preis netto (Night Crawlers Feuerwerk 12 Stück) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_tiroler-feuerwerkvulkan: Preis netto (Tiroler Feuerwerkvulkan) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_wolkenkratzer-feuerwerkvulkan-50-cm: Preis netto (Wolkenkratzer Feuerwerkvulkan 50 cm) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_turbo-polyp-rotierende-feuerfontaenen-3-stueck: Preis netto (Turbo Polyp - rotierende Feuerfontänen, 3 Stück) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_sonderpreis-baumarkt-feuerwerk-jubilaeumsbox: Preis netto (Sonderpreis Baumarkt Feuerwerk Jubiläumsbox) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_thommy-thunders-partyfeuerwerk: Preis netto (Thommy Thunders Partyfeuerwerk) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_kool-krokodile-jugendfeuerwerk-313-teile: Preis netto (Kool Krokodile Jugendfeuerwerk 313 Teile) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_crackling-bullets-partyfeuerwerk: Preis netto (Crackling Bullets Partyfeuerwerk) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_feuer-schwert-bengalo: Preis netto (Feuer-Schwert Bengalo) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_super-hero-pack-36-teile: Preis netto (Super Hero Pack 36 Teile) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_bengalos-fackel-set-5-teilig: Preis netto (Bengalos Fackel-Set 5-teilig) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_level-up-jugendfeuerwerk-80-teilig: Preis netto (Level Up Jugendfeuerwerk 80-teilig) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_jumbo-knallerbsen-box: Preis netto (Jumbo Knallerbsen Box) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_feuerwerkskoerper-set-karate-kid-181-teilig: Preis netto (Feuerwerkskörper-Set Karate Kid 181-teilig) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_party-paradise-partyfeuerwerk-51-teilig: Preis netto (Party Paradise Partyfeuerwerk 51-teilig) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_wachsgiessen-set-8-teilig: Preis netto (Wachsgießen-Set 8-teilig) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_super-maxi-wunderkerzen-5-stueck: Preis netto (Super-Maxi-Wunderkerzen 5 Stück) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_lesli-party-knaller-10-stueck: Preis netto (Lesli Party Knaller 10 Stück) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_tischbomben-set-party-night: Preis netto (Tischbomben-Set Party Night) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_wunderkerzen-smaragd-15-stueck: Preis netto (Wunderkerzen Smaragd 15 Stück) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_konfetti-bonbons-4-stueck: Preis netto (Konfetti-Bonbons 4 Stück) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_tablebomb-tischbomben-4er: Preis netto (Tablebomb Tischbomben 4er) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_sonderpreis-baumarkt-feuerwerk-jubilaeumsbox: UVP inkl. MwSt. (Sonderpreis Baumarkt Feuerwerk Jubiläumsbox) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_wave-maker-25-schuss-feuerwerksbatterie: UVP inkl. MwSt. (Wave Maker 25-Schuss Feuerwerksbatterie) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_thunder-kong-premium-5er-pack: UVP inkl. MwSt. (Thunder Kong Premium 5er Pack) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_steppenwolf-feuerwerksbatterie-72-schuss: UVP inkl. MwSt. (Steppenwolf Feuerwerksbatterie 72 Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_strammer-max-feuerwerksbatterie-19-schuss: UVP inkl. MwSt. (Strammer Max Feuerwerksbatterie 19 Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_crackling-fontaene-orc-4-stueck: UVP inkl. MwSt. (Crackling Fontäne "Orc" 4 Stück) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_fingerspitzengefuehl-feuerwerksbatterie-100-schuss: UVP inkl. MwSt. (Fingerspitzengefühl Feuerwerksbatterie 100 Schuss) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_drachenboot-festival-feuerwerksortiment-65-teile: UVP inkl. MwSt. (Drachenboot Festival Feuerwerksortiment 65 Teile) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_tiroler-feuerwerkvulkan: UVP inkl. MwSt. (Tiroler Feuerwerkvulkan) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_thommy-thunders-partyfeuerwerk: UVP inkl. MwSt. (Thommy Thunders Partyfeuerwerk) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_roemisches-licht-10-leuchtfeuerwerk: UVP inkl. MwSt. (Römisches Licht 10 Leuchtfeuerwerk) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_turbo-polyp-rotierende-feuerfontaenen-3-stueck: UVP inkl. MwSt. (Turbo Polyp - rotierende Feuerfontänen, 3 Stück) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_crackling-bullets-partyfeuerwerk: UVP inkl. MwSt. (Crackling Bullets Partyfeuerwerk) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_super-hero-pack-36-teile: UVP inkl. MwSt. (Super Hero Pack 36 Teile) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_bengalos-fackel-set-5-teilig: UVP inkl. MwSt. (Bengalos Fackel-Set 5-teilig) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_level-up-jugendfeuerwerk-80-teilig: UVP inkl. MwSt. (Level Up Jugendfeuerwerk 80-teilig) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_jumbo-knallerbsen-box: UVP inkl. MwSt. (Jumbo Knallerbsen Box) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_party-paradise-partyfeuerwerk-51-teilig: UVP inkl. MwSt. (Party Paradise Partyfeuerwerk 51-teilig) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_super-maxi-wunderkerzen-5-stueck: UVP inkl. MwSt. (Super-Maxi-Wunderkerzen 5 Stück) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_lesli-party-knaller-10-stueck: UVP inkl. MwSt. (Lesli Party Knaller 10 Stück) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_tischbomben-set-party-night: UVP inkl. MwSt. (Tischbomben-Set Party Night) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_wunderkerzen-smaragd-15-stueck: UVP inkl. MwSt. (Wunderkerzen Smaragd 15 Stück) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified uvp_konfetti-bonbons-4-stueck: UVP inkl. MwSt. (Konfetti-Bonbons 4 Stück) ist noch nicht gegen eine Quelle geprüft.
+[warning] grounding.foreign_term S01: „komplette“ kommt im Briefing nur bei Feuerwerksbatterie "All-in Pyro" vor, hier geht es um Sonderpreis Baumarkt Feuerwerk Jubiläumsbox.
+[warning] grounding.foreign_term S01: „Artikel“ kommt im Briefing nur bei Super Hero Pack 36 Teile vor, hier geht es um Sonderpreis Baumarkt Feuerwerk Jubiläumsbox.
+[warning] grounding.not_in_brief S01: „Rotstift“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S02: „November“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S03: „Mittelmaß“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S03: „Leistungs“ steht nirgends im Briefing oder Panel.
+[warning] grounding.foreign_term S03: „Kracher“ kommt im Briefing nur bei MILF - Mommy, I Love Fireworks Fontänenbatterie vor, hier geht es um Level Up Jugendfeuerwerk 80-teilig.
+[warning] grounding.not_in_brief S03: „Partykiste“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S03: „Gießformen“ steht nirgends im Briefing oder Panel.
+[warning] grounding.foreign_term S03: „klassisch“ kommt im Briefing nur bei Party Paradise Partyfeuerwerk 51-teilig vor, hier geht es um Tischbomben-Set Party Night.
+[warning] grounding.not_in_brief S03: „Standard“ steht nirgends im Briefing oder Panel.
+[warning] grounding.foreign_term S04: „ordentlich“ kommt im Briefing nur bei Lesli Party Knaller 10 Stück vor, hier geht es um Turbo Polyp - rotierende Feuerfontänen, 3 Stück.
+[warning] grounding.not_in_brief S04: „Asphalt“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S05: „Kleinkram“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S05: „Eskalation“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S05: „Füllung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S05: „Knallzeug“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S05: „Arbeitsgeräten“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S06: „Abendhimmel“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S06: „Countdown“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S07: „Muskeln“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S07: „Endgegner“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S07: „Ausdauer“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S07: „Mittelfeld“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S08: „Kandidaten“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S08: „Leistungs“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S08: „Taschenrechner“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S09: „Preisgleichheiten“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S09: „Schleife“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S09: „Zuckerwürfeln“ steht nirgends im Briefing oder Panel.
+[warning] grounding.foreign_term S09: „Inclusive“ kommt im Briefing nur bei Feuerwerksbatterie All Inclusive mit 48 Schuss vor, hier geht es um Feuerwerksbatterie Chainsaw Box mit 86 Schuss.
+[warning] grounding.not_in_brief S09: „Schlusslicht“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S09: „Schlusspunkt“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S10: „Dezember“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S10: „Dezember“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S10: „Ausnahmen“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S11: „Favorit“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S11: „Kandidaten“ steht nirgends im Briefing oder Panel.

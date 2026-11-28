@@ -1,0 +1,209 @@
+{
+ "promise": "Wir checken alle 51 Feuerwerksartikel von Sonderpreis Baumarkt nach Preisen, Stückzahlen und echten Urteilen, damit ihr wisst, was sich lohnt und was im Regal bleibt.",
+ "stakes": "Wer unvorbereitet in den Laden rennt, zahlt zu viel für Rohrkrepierer oder verpasst die echten Preis-Kracher des Jahres.",
+ "central_question": "Welches der 51 Prospekt-Produkte ist am Ende wirklich der absolute Preis-Leistungs-Sieger?",
+ "mechanic": "Wir zählen von Platz 51 runter bis Platz 1, prüfen in jeder Szene den Preis pro Schuss oder das Sortiment und vergeben ein klares Urteil.",
+ "payoff": "Am Ende steht fest, welcher Artikel den Weg in den Einkaufswagen findet und welcher im Markt liegen bleibt.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Sonderpreis Baumarkt Feuerwerk Jubiläumsbox"
+   ],
+   "question": "Was taugt die größte Neuigkeit im neuen Prospekt von Sonderpreis Baumarkt?",
+   "reveal": "Die brandneue Jubiläumsbox kommt für 50,00 Euro statt der Händler-UVP von 75,00 Euro.",
+   "emotion": "neugier",
+   "intensity": 5,
+   "opens": [
+    "L1: Welche Artikel fliegen direkt raus und welche überleben den Check?",
+    "L2: Haben wir dieses Jahr das exakt gleiche Sortiment wie im Vorjahr?"
+   ],
+   "closes": [],
+   "bridge": "Doch bevor wir den Rotstift ansetzen, klären wir kurz, worauf wir hier überhaupt schauen."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [],
+   "question": "Nach welchen harten Regeln sortieren wir die 51 Artikel aus dem Netz?",
+   "reveal": "Was ich schon auswendig kenne, überspringe ich im Schnelldurchlauf, und wir prüfen alle Preise direkt gegen die Händlerseite vom 16.11.2026.",
+   "emotion": "skepsis",
+   "intensity": 2,
+   "opens": [
+    "L3: Was hat es mit den mysteriösen Sonder-Märkten im Osten auf sich?"
+   ],
+   "closes": [],
+   "bridge": "Alles klar, meine Freunde, verliert keine Zeit – wir starten direkt beim Jugendfeuerwerk und den Partyartikeln."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Thommy Thunders Partyfeuerwerk",
+    "Kool Krokodile Jugendfeuerwerk 313 Teile",
+    "Crackling Bullets Partyfeuerwerk",
+    "Feuer-Schwert Bengalo",
+    "Super Hero Pack 36 Teile",
+    "Bengalos Fackel-Set 5-teilig",
+    "Level Up Jugendfeuerwerk 80-teilig",
+    "Jumbo Knallerbsen Box",
+    "Feuerwerkskörper-Set Karate Kid 181-teilig",
+    "Party Paradise Partyfeuerwerk 51-teilig",
+    "Wachsgießen-Set 8-teilig",
+    "Super-Maxi-Wunderkerzen 5 Stück",
+    "Lesli Party Knaller 10 Stück",
+    "Tischbomben-Set Party Night",
+    "Wunderkerzen Smaragd 15 Stück",
+    "Konfetti-Bonbons 4 Stück",
+    "Tablebomb Tischbomben 4er"
+   ],
+   "question": "Was taugt das Jugendfeuerwerk und Partyzubehör ab 12 Jahren in der großen Sammelrunde?",
+   "reveal": "Wir haben hier F1-Artikel wie die Jumbo Knallerbsen Box für 2,22 Euro oder das Level Up Jugendfeuerwerk 80-teilig für 3,49 Euro.",
+   "emotion": "überraschung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt wird es ernst, meine Freunde, denn ab hier springen wir direkt in die Klasse F2 für Erwachsene ab 18."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Crackling Fontäne \"Orc\" 4 Stück",
+    "MILF - Mommy, I Love Fireworks Fontänenbatterie",
+    "Night Crawlers Feuerwerk 12 Stück",
+    "Tiroler Feuerwerkvulkan",
+    "Wolkenkratzer Feuerwerkvulkan 50 cm",
+    "Turbo Polyp - rotierende Feuerfontänen, 3 Stück"
+   ],
+   "question": "Welche Vulkane und Fontänen liefern ordentlich Effekte für kleines Geld?",
+   "reveal": "Die Crackling Fontäne \"Orc\" 4 Stück und der Tiroler Feuerwerkvulkan kosten jeweils schmale 1,99 Euro.",
+   "emotion": "spannung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Fontänen sind nett, aber wir wollen am Himmel richtiges Feuer sehen – kommen wir zu den Sortimenten und Raketen."
+  },
+  {
+   "scene_id": "S05",
+   "function": "product",
+   "covers": [
+    "Thunder Kong Premium 5er Pack",
+    "Drachenboot Festival Feuerwerksortiment 65 Teile",
+    "Pyro Party Familypack Feuerwerksortiment 137 Teile",
+    "Feuerwerkskörper X-Treme-Box 101-teilig",
+    "Feuerwerksraketenset Petrol Rockets 15-teilig",
+    "Römisches Licht 10 Leuchtfeuerwerk"
+   ],
+   "question": "Lohnt sich der Griff zu den Raketensets und bunten Sortimenten im Prospekt?",
+   "reveal": "Das Thunder Kong Premium 5er Pack schlägt mit 4,99 Euro zu Buche, während das Raketenset Petrol Rockets 15-teilig bei 16,99 Euro liegt.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Wer keine Lust auf lose Raketen hat, greift zu den echten Arbeitsgeräten: den Batterien."
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Feuerwerksbatterie \"Gewitter Gigant\"",
+    "Blizzard Storm Feuerwerksbatterie 128-Schuss",
+    "Wave Maker 25-Schuss Feuerwerksbatterie",
+    "Feuerwerksbatterie Greater Lion mit 144 Schuss",
+    "Miracle Maker Feuerwerksbatterie 36-Schuss"
+   ],
+   "question": "Wie schlagen sich die ersten großen Batterien im direkten Preis-Schuss-Vergleich?",
+   "reveal": "Die Gewitter Gigant liefert 25 Schuss für 7,99 Euro, während der Gigant Greater Lion mit 144 Schuss stolze 99,99 Euro kostet.",
+   "emotion": "staunen",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Das war erst der Anfang, denn der Countdown zieht das Tempo jetzt spürbar an."
+  },
+  {
+   "scene_id": "S07",
+   "function": "product",
+   "covers": [
+    "Steppenwolf Feuerwerksbatterie 72 Schuss",
+    "Strammer Max Feuerwerksbatterie 19 Schuss",
+    "Downforce 20-Schuss Feuerwerksbatterie",
+    "Feuerwerksbatterie \"All-in Pyro\"",
+    "Zorro 26-Schuss Fächer-Batterie"
+   ],
+   "question": "Wer gewinnt das Duell zwischen dem Strammen Max und dem Zorro Fächer?",
+   "reveal": "Der Stramme Max kostet 5,99 Euro für 19 Schuss, und die Zorro Fächer-Batterie kommt für 33,33 Euro mit 30 mm Kaliber.",
+   "emotion": "humor",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Wir bleiben im Mittelfeld, denn hier lauern die echten Preis-Geheimnisse."
+  },
+  {
+   "scene_id": "S08",
+   "function": "product",
+   "covers": [
+    "Tantor 25-Schuss Feuerwerksbatterie",
+    "Fingerspitzengefühl Feuerwerksbatterie 100 Schuss",
+    "Supergeil Feuerwerksbatterie 10-Schuss",
+    "King Rocker 36-Schuss Feuerwerksbatterie",
+    "Pyro Meister Feuerwerksbatterie 40 Schuss"
+   ],
+   "question": "Welche Batterie holt sich mit extrem niedrigen Kosten pro Schuss die Krone?",
+   "reveal": "Die Fingerspitzengefühl Feuerwerksbatterie haut 100 Schuss im 11-mm-Kaliber für schlappe 6,99 Euro raus.",
+   "emotion": "triumph",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Nur noch wenige Plätze trennen uns von den absoluten Brechern am Ende der Liste."
+  },
+  {
+   "scene_id": "S09",
+   "function": "product",
+   "covers": [
+    "Kickbox King 24-Schuss Feuerwerksbatterie",
+    "Feuerwerksbatterie \"Wunderbar\"",
+    "Feuerwerksbatterie Chainsaw Box mit 86 Schuss",
+    "Feuerwerksbatterie „The Hammerboy“ mit 75 Schuss",
+    "Feuerwerksbatterie Fallas With A Bite mit 144 Schuss",
+    "Feuerwerksbatterie All Inclusive mit 48 Schuss"
+   ],
+   "question": "Was hat es mit den dubiosen Preisgleichheiten und den dicken Verbunden auf sich?",
+   "reveal": "Die Chainsaw Box haut mit 86 Schuss für 69,95 Euro rein, und All-in Pyro sowie All Inclusive teilen sich laut Händlerseite eine CE-Nummer bei unterschiedlichen Preisen.",
+   "emotion": "skepsis",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1",
+    "L2",
+    "L3"
+   ],
+   "bridge": "Bevor wir den Schlusspunkt setzen, werfen wir einen kurzen Blick auf das, was rechtlich und organisatorisch wichtig ist."
+  },
+  {
+   "scene_id": "S10",
+   "function": "cta",
+   "covers": [],
+   "question": "Was müssen wir zu Abholfristen, Vorbestellungen und der Sicherheit wissen?",
+   "reveal": "Bestellt bis zum 20. Dezember vor, holt den Kram vom 29. bis 31. Dezember ab und brennt F2-Feuerwerk ausschließlich am 31. Dezember oder 1. Januar ab.",
+   "emotion": "ernst",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Damit wisst ihr genau, was Sache ist, meine Freunde."
+  },
+  {
+   "scene_id": "S11",
+   "function": "outro",
+   "covers": [],
+   "question": "Welches Produkt bleibt nun als klarer Favorit nach all den Zahlen übrig?",
+   "reveal": "Das exakte Fazit zu allen 51 Artikeln steht, und der Favorit geht direkt in euren Warenkorb.",
+   "emotion": "erleichterung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Abonnieren, liken und Schwarzpulver inhalieren, meine Freunde!"
+  }
+]
+}

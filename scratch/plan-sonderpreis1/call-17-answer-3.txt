@@ -1,0 +1,15 @@
+{
+ "scene_id": "S11",
+ "title": "Das große Fazit",
+ "intent": "Das exakte Fazit zu allen 51 Artikeln steht, und der Favorit geht direkt in euren Warenkorb.",
+ "function": "schluss",
+ "graphics": "Zusammenfassung aller geprüften Artikel und Gesamtsumme",
+ "spoken": [
+  "Alle Zahlen liegen auf dem Tisch.",
+  "Das exakte Fazit zu allen 51 Artikeln steht fest.",
+  "Der beste Favorit wandert direkt in den Einkaufswagen.",
+  "[2 s Pause] Der Rest bleibt im Regal liegen.",
+  "[MEME: erleichterung | Zuschauer atmet nach dem Zahlenmarathon tief aus]",
+  "Abonnieren, liken und Schwarzpulver inhalieren, meine Freunde!"
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "scene_id": "S09",
+ "title": "Was hat es mit den dubiosen Preisgleichheiten und den dicken Verbunden auf sich?",
+ "intent": "Untersuchung von Preisen, CE-Nummern und dicken Verbunden bei den finalen Batterien wie Chainsaw Box und All Inclusive, um dubiose Parallelen aufzudecken.",
+ "function": "Produkt",
+ "graphics": "Tabelle mit Preisen, CE-Nummern und Schusszahlen der Verbunde",
+ "spoken": [
+  "Was hat es mit den dubiosen Preisgleichheiten und den dicken Verbunden auf sich?",
+  "Unsere offene Schleife aus dem Einstieg wird jetzt gelöst.",
+  "Die Feuerwerksbatterie Chainsaw Box mit 86 Schuss haut mit {{fact:price_feuerwerksbatterie-chainsaw-box-mit-86-schuss}} rein.",
+  "Dabei bringt sie 12,5 g auf die Waage, was rund vier Zuckerwürfeln entspricht.",
+  "[MEME: skepsis | Preisschild und CE-Nummer passen nicht zusammen]",
+  "Noch schräger wird es bei All-in Pyro und All Inclusive.",
+  "Die Feuerwerksbatterie All Inclusive mit 48 Schuss kostet {{fact:price_feuerwerksbatterie-all-inclusive-mit-48-schuss}}.",
+  "Sie teilt sich laut Händlerseite eine CE-Nummer mit einem anderen Verbund bei unterschiedlichen Preisen.",
+  "Das ist fast so rätselhaft wie ein leerer Kühlschrank am Neujahrsmorgen.",
+  "Auch die Feuerwerksbatterie \"Wunderbar\" steht für {{fact:price_feuerwerksbatterie-wunderbar}} im Heft.",
+  "Die Feuerwerksbatterie „The Hammerboy“ mit 75 Schuss kostet {{fact:price_feuerwerksbatterie-the-hammerboy-mit-75-schuss}}.",
+  "Die Feuerwerksbatterie Fallas With A Bite mit 144 Schuss liegt bei {{fact:price_feuerwerksbatterie-fallas-with-a-bite-mit-144-schuss}}.",
+  "Die Kickbox King 24-Schuss Feuerwerksbatterie bildet mit {{fact:price_kickbox-king-24-schuss-feuerwerksbatterie}} das günstige Schlusslicht.",
+  "Bevor wir den Schlusspunkt setzen, werfen wir einen kurzen Blick auf das, was rechtlich und organisatorisch wichtig ist."
+ ]
+}

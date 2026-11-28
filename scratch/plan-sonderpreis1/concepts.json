@@ -1,0 +1,66 @@
+[
+  {
+    "concept_id": "det-1",
+    "logline": "Ein Countdown durch 51 Produkte von Sonderpreis Baumarkt, von der letzten Wahl bis zum Favoriten.",
+    "hook": "{AUFHAENGER_HOOK}",
+    "red_thread": "Roter Faden: Countdown. Aufhänger aus deinem Alltag (dein eigener Einstieg (noch offen)): {AUFHAENGER}",
+    "retention": [
+      "Zähler: Platz 51 bis Platz 1",
+      "Leiter: jedes Produkt legt eine Stufe drauf"
+    ],
+    "callback": "Der letzte Platz ist der Anfang: der Favorit kommt zuerst als Frage zurück.",
+    "why_you": "Nutzt dein Muster „claim_hook“ (Ein klares Versprechen in einem Satz (ca. 25 s): „Diese zehn Feuerwerksartikel dürfen an Silvester auf keinen Fall fehlen“.) und dein eigener Einstieg (noch offen).",
+    "evidence": [
+      "video:t_BTkcPy5sw",
+      "video:d2ChnPz3FRg",
+      "video:bw7fkdSK1Vk"
+    ],
+    "titles": [
+      "Sonderpreis Baumarkt: 51 Produkte im Überblick",
+      "Das gibt es bei Sonderpreis Baumarkt: 51 Artikel (Countdown)",
+      "51 Produkte, ein Favorit. abonnieren"
+    ]
+  },
+  {
+    "concept_id": "det-2",
+    "logline": "Ein Tag im Leben und 51 Produkte von Sonderpreis Baumarkt: alles beginnt in einem Alltags-Ritual.",
+    "hook": "{AUFHAENGER_HOOK}",
+    "red_thread": "Roter Faden: Alltag. Aufhänger aus deinem Alltag (dein eigener Einstieg (noch offen)): {AUFHAENGER}",
+    "retention": [
+      "Neugier-Lücke: Was passiert nach dem Ritual?",
+      "Zähler: Produkt 1 von 51"
+    ],
+    "callback": "Das Ritual vom Anfang kommt am Ende zurück.",
+    "why_you": "Nutzt dein Muster „release_day_announcement“ (Die Neuigkeit zuerst, direkt und aufgeregt: „Das Prospekt ist da, meine Freunde“.) und dein eigener Einstieg (noch offen).",
+    "evidence": [
+      "video:9etWVDZnyOs"
+    ],
+    "titles": [
+      "Sonderpreis Baumarkt: 51 Produkte im Überblick",
+      "Das gibt es bei Sonderpreis Baumarkt: 51 Artikel (Alltag)",
+      "51 Produkte, ein Favorit. abonnieren"
+    ]
+  },
+  {
+    "concept_id": "det-3",
+    "logline": "Welches von 51 Produkten von Sonderpreis Baumarkt kommt in den Einkaufswagen? Die Antwort kommt zuletzt.",
+    "hook": "{AUFHAENGER_HOOK}",
+    "red_thread": "Roter Faden: Die Frage. Aufhänger aus deinem Alltag (dein eigener Einstieg (noch offen)): {AUFHAENGER}",
+    "retention": [
+      "Neugier-Lücke: Die Auswahl erst ganz am Ende",
+      "Leiter: Fakten werden von Produkt zu Produkt konkreter"
+    ],
+    "callback": "Die Frage vom Anfang wird mit der Wahl beantwortet.",
+    "why_you": "Nutzt dein Muster „claim_hook“ (Ein klares Versprechen in einem Satz (ca. 25 s): „Diese zehn Feuerwerksartikel dürfen an Silvester auf keinen Fall fehlen“.) und dein eigener Einstieg (noch offen).",
+    "evidence": [
+      "video:t_BTkcPy5sw",
+      "video:d2ChnPz3FRg",
+      "video:bw7fkdSK1Vk"
+    ],
+    "titles": [
+      "Sonderpreis Baumarkt: 51 Produkte im Überblick",
+      "Das gibt es bei Sonderpreis Baumarkt: 51 Artikel (Die Frage)",
+      "51 Produkte, ein Favorit. abonnieren"
+    ]
+  }
+]

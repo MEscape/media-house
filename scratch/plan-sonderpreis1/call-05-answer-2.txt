@@ -1,0 +1,20 @@
+{
+ "scene_id": "S01",
+ "title": "Der Jubiläums-Kracher",
+ "intent": "Die Zuschauer für das Sortiment begeistern und die Preisvorteile der Jubiläumsbox hervorheben.",
+ "function": "Einstieg",
+ "graphics": "Einblendung: Sonderpreis Baumarkt Feuerwerk Jubiläumsbox, Preis: {{fact:price_sonderpreis-baumarkt-feuerwerk-jubilaeumsbox}}, UVP: {{fact:uvp_sonderpreis-baumarkt-feuerwerk-jubilaeumsbox}}",
+ "spoken": [
+  "Die Sonderpreis Baumarkt Feuerwerk Jubiläumsbox kostet euch dieses Jahr nur {{fact:price_sonderpreis-baumarkt-feuerwerk-jubilaeumsbox}}.",
+  "Die UVP liegt bei {{fact:uvp_sonderpreis-baumarkt-feuerwerk-jubilaeumsbox}}.",
+  "[Blick in die Kamera]",
+  "Was geht ab Pyros.",
+  "Meine Freunde, wir prüfen heute das komplette Sortiment.",
+  "Ist das alles nur Vorjahresware?",
+  "Ich jage alle {{fact:figure_anzahl-artikel-auf-haendlerseite}} Artikel durch den Check.",
+  "Wer fliegt sofort raus?",
+  "Die Sonderpreis Baumarkt Feuerwerk Jubiläumsbox wirkt fast zu günstig.",
+  "[MEME: skepsis | Zieht eine Augenbraue hoch und starrt auf das Preisschild]",
+  "Doch bevor wir den Rotstift ansetzen, klären wir kurz, worauf wir hier überhaupt schauen."
+ ]
+}

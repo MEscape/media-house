@@ -1,0 +1,276 @@
+{
+ "promise": "Ich zeige euch alle 51 Artikel von Sonderpreis Baumarkt für Silvester 2026, inklusive der neuen Jubiläumsbox und dem krassen Preis-Check, damit ihr keinen Cent zu viel ausgebt.",
+ "stakes": "Wer blind kauft, zahlt für die exakt gleiche Batterie fast 5 Euro mehr oder verpasst das 1,99 € Highlight, das dieses Jahr alles rasiert.",
+ "central_question": "Welcher der 51 Artikel ist der absolute Preis-Leistungs-König und was steckt hinter dem Rätsel der identischen Batterien mit zwei Preisen?",
+ "mechanic": "Der 'MEsc-Urteil-Stempel' (Kaufen, Egal oder Liegenlassen) bewertet jeden Artikel, während die 'Preis-pro-Schuss-Leiter' die Batterien gnadenlos nach Effizienz sortiert.",
+ "payoff": "Die Auflösung zum 1,99 € Must-Have (Orc/Tiroler) und die finale Warnung vor der Preis-Falle bei der All-Inclusive-Batterie.",
+ "beats": [
+  {
+   "scene_id": "S01",
+   "function": "hook",
+   "covers": [
+    "Sonderpreis Baumarkt Feuerwerk Jubiläumsbox"
+   ],
+   "question": "L1: Welcher 1,99 € Artikel ist der geheime Gewinner?",
+   "reveal": "Die Jubiläumsbox für 50,00 € ist die größte News, aber das wahre Schnäppchen kostet weniger als ein Energydrink.",
+   "emotion": "überraschung",
+   "intensity": 5,
+   "opens": [
+    "L1: Welcher 1,99 € Artikel ist der geheime Gewinner?",
+    "L2: Warum gibt es dieselbe Batterie für zwei verschiedene Preise?"
+   ],
+   "closes": [],
+   "bridge": "Bevor wir die Box auspacken, müssen wir über die Regeln für dieses Jahr sprechen."
+  },
+  {
+   "scene_id": "S02",
+   "function": "context",
+   "covers": [
+    "Händlerseite, Stand 16.11.2026"
+   ],
+   "question": "Was müssen Pyros beim Einkauf beachten?",
+   "reveal": "Verkauf nur vom 29. bis 31.12., F2 erst ab 18 Jahren und alle Preise sind Stand 16.11.2026 von der Händlerseite.",
+   "emotion": "ernst",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Regeln geklärt, jetzt geht der Countdown los mit dem Kleinkram."
+  },
+  {
+   "scene_id": "S03",
+   "function": "product",
+   "covers": [
+    "Thommy Thunders Partyfeuerwerk",
+    "Kool Krokodile Jugendfeuerwerk 313 Teile",
+    "Crackling Bullets Partyfeuerwerk",
+    "Feuer-Schwert Bengalo",
+    "Super Hero Pack 36 Teile",
+    "Bengalos Fackel-Set 5-teilig",
+    "Level Up Jugendfeuerwerk 80-teilig",
+    "Jumbo Knallerbsen Box",
+    "Feuerwerkskörper-Set Karate Kid 181-teilig",
+    "Party Paradise Partyfeuerwerk 51-teilig",
+    "Wachsgießen-Set 8-teilig",
+    "Super-Maxi-Wunderkerzen 5 Stück",
+    "Lesli Party Knaller 10 Stück",
+    "Tischbomben-Set Party Night",
+    "Wunderkerzen Smaragd 15 Stück",
+    "Konfetti-Bonbons 4 Stück",
+    "Tablebomb Tischbomben 4er"
+   ],
+   "question": "Lohnt sich das Jugendfeuerwerk für den Vorabend?",
+   "reveal": "F1-Artikel wie Kool Krokodile für 9,99 € bieten viel Masse, aber echte Pyros warten auf die Zerleger.",
+   "emotion": "humor",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Wer mehr Wumms will, braucht Batterien – und da fangen die Preisunterschiede an."
+  },
+  {
+   "scene_id": "S04",
+   "function": "product",
+   "covers": [
+    "Feuerwerksbatterie \"Gewitter Gigant\"",
+    "Wave Maker 25-Schuss Feuerwerksbatterie",
+    "Miracle Maker Feuerwerksbatterie 36-Schuss"
+   ],
+   "question": "Sind die günstigen Batterien unter 15 Euro ihr Geld wert?",
+   "reveal": "Der Gewitter Gigant kostet nur 7,99 €, aber der Wave Maker bietet für 12,99 € schon 20 mm Kaliber.",
+   "emotion": "skepsis",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Wir steigern das Kaliber und schauen uns die Mittelklasse an."
+  },
+  {
+   "scene_id": "S05",
+   "function": "product",
+   "covers": [
+    "Steppenwolf Feuerwerksbatterie 72 Schuss",
+    "Strammer Max Feuerwerksbatterie 19 Schuss",
+    "Downforce 20-Schuss Feuerwerksbatterie"
+   ],
+   "question": "Welche Batterie hat den besten Schuss-Preis?",
+   "reveal": "Strammer Max liegt bei 0,32 € pro Schuss, während Downforce mit 30 mm Kaliber für 17,50 € ordentlich drückt.",
+   "emotion": "spannung",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt wird es wild: 100 Schuss für unter 7 Euro?"
+  },
+  {
+   "scene_id": "S06",
+   "function": "product",
+   "covers": [
+    "Tantor 25-Schuss Feuerwerksbatterie",
+    "Fingerspitzengefühl Feuerwerksbatterie 100 Schuss",
+    "Supergeil Feuerwerksbatterie 10-Schuss"
+   ],
+   "question": "Ist 'Fingerspitzengefühl' der ultimative Preis-Leistungs-Sieger?",
+   "reveal": "Mit 0,07 € pro Schuss ist Fingerspitzengefühl unschlagbar günstig, auch wenn das Kaliber nur 11 mm beträgt.",
+   "emotion": "überraschung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Aber was ist mit den richtig schweren Brocken im Sortiment?"
+  },
+  {
+   "scene_id": "S07",
+   "function": "product",
+   "covers": [
+    "King Rocker 36-Schuss Feuerwerksbatterie",
+    "Pyro Meister Feuerwerksbatterie 40 Schuss",
+    "Kickbox King 24-Schuss Feuerwerksbatterie"
+   ],
+   "question": "Taugen die 'Könige' von Sonderpreis Baumarkt etwas?",
+   "reveal": "King Rocker kostet 9,99 € bei 20 mm, laut Händler-UVP spart man hier fast die Hälfte.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Es gibt Batterien, die klingen wie Werkzeug – und sie sägen ordentlich am Budget."
+  },
+  {
+   "scene_id": "S08",
+   "function": "product",
+   "covers": [
+    "Feuerwerksbatterie \"Wunderbar\"",
+    "Feuerwerksbatterie Chainsaw Box mit 86 Schuss",
+    "Feuerwerksbatterie „The Hammerboy“ mit 75 Schuss"
+   ],
+   "question": "Chainsaw oder Hammerboy – wer gewinnt das Duell?",
+   "reveal": "Die Chainsaw Box liefert 86 Schuss für 69,95 €, aber der Hammerboy ist mit 0,47 € pro Schuss effizienter.",
+   "emotion": "ernst",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Kommen wir zum teuersten Artikel, den der Laden dieses Jahr anbietet."
+  },
+  {
+   "scene_id": "S09",
+   "function": "product",
+   "covers": [
+    "Feuerwerksbatterie Greater Lion mit 144 Schuss"
+   ],
+   "question": "Lohnen sich 99,99 € für den Greater Lion?",
+   "reveal": "Das ist der teuerste Artikel im Sortiment. 144 Schuss mit 25 mm Kaliber – ein echtes Brett für den Finalschlag.",
+   "emotion": "stolz",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Wer keine 100 Euro hat, kriegt 128 Schuss auch für die Hälfte."
+  },
+  {
+   "scene_id": "S10",
+   "function": "product",
+   "covers": [
+    "Blizzard Storm Feuerwerksbatterie 128-Schuss"
+   ],
+   "question": "Ist die Blizzard Storm die bessere Wahl?",
+   "reveal": "Für 49,95 € bekommt ihr 128 Schuss. Das sind 0,39 € pro Schuss bei 20 mm Kaliber.",
+   "emotion": "spannung",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Jetzt wird es fächerförmig, meine Freunde."
+  },
+  {
+   "scene_id": "S11",
+   "function": "product",
+   "covers": [
+    "Zorro 26-Schuss Fächer-Batterie",
+    "Feuerwerksbatterie Fallas With A Bite mit 144 Schuss"
+   ],
+   "question": "Zorro oder Fallas – was sieht am Himmel besser aus?",
+   "reveal": "Zorro bietet 30 mm Fächer-Action für 33,33 €, während Fallas mit 144 Schuss für 59,95 € auf Masse setzt.",
+   "emotion": "neugier",
+   "intensity": 3,
+   "opens": [],
+   "closes": [],
+   "bridge": "Weg von den Batterien, hin zu den Raketen und Leuchtkram."
+  },
+  {
+   "scene_id": "S12",
+   "function": "product",
+   "covers": [
+    "Thunder Kong Premium 5er Pack",
+    "Drachenboot Festival Feuerwerksortiment 65 Teile",
+    "Pyro Party Familypack Feuerwerksortiment 137 Teile",
+    "Feuerwerkskörper X-Treme-Box 101-teilig",
+    "Feuerwerksraketenset Petrol Rockets 15-teilig",
+    "Römisches Licht 10 Leuchtfeuerwerk"
+   ],
+   "question": "Welches Sortiment bietet die meisten Raketen fürs Geld?",
+   "reveal": "Die Petrol Rockets kosten 16,99 € für 15 Teile. Ein Klassiker, der immer geht.",
+   "emotion": "erleichterung",
+   "intensity": 2,
+   "opens": [],
+   "closes": [],
+   "bridge": "Aber was ist mit den Fontänen? Da versteckt sich unser 1,99 € Held."
+  },
+  {
+   "scene_id": "S13",
+   "function": "product",
+   "covers": [
+    "Crackling Fontäne \"Orc\" 4 Stück",
+    "MILF - Mommy, I Love Fireworks Fontänenbatterie",
+    "Night Crawlers Feuerwerk 12 Stück",
+    "Tiroler Feuerwerkvulkan",
+    "Wolkenkratzer Feuerwerkvulkan 50 cm",
+    "Turbo Polyp - rotierende Feuerfontänen, 3 Stück"
+   ],
+   "question": "Orc oder Tiroler – wer ist der wahre Preis-König?",
+   "reveal": "Beide kosten nur 1,99 €. Der Tiroler Vulkan ist ein Muss für jeden Einkaufswagen.",
+   "emotion": "triumph",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L1"
+   ],
+   "bridge": "Jetzt lösen wir das größte Rätsel des Prospekts: Die identischen Batterien."
+  },
+  {
+   "scene_id": "S14",
+   "function": "comparison",
+   "covers": [
+    "Feuerwerksbatterie \"All-in Pyro\"",
+    "Feuerwerksbatterie All Inclusive mit 48 Schuss"
+   ],
+   "question": "Warum kostet die gleiche Batterie zweimal unterschiedlich viel?",
+   "reveal": "Beide haben die CE-Nummer 1008-F2-69245595 und 48 Schuss. Aber 'All-in Pyro' kostet 27,99 €, während 'All Inclusive' 32,95 € kostet. Kauft die günstige!",
+   "emotion": "verwirrung",
+   "intensity": 5,
+   "opens": [],
+   "closes": [
+    "L2"
+   ],
+   "bridge": "Zum Schluss noch ein Blick auf das exklusive Highlight."
+  },
+  {
+   "scene_id": "S15",
+   "function": "product",
+   "covers": [
+    "Sonderpreis Baumarkt Feuerwerk Jubiläumsbox"
+   ],
+   "question": "Was wissen wir wirklich über die Jubiläumsbox?",
+   "reveal": "Sie kostet 50,00 € statt UVP 75,00 €. Laut Händler ist sie exklusiv von Lesli zum 20. Jubiläum.",
+   "emotion": "stolz",
+   "intensity": 4,
+   "opens": [],
+   "closes": [],
+   "bridge": "Das war der komplette Check, aber vergesst die Sicherheit nicht."
+  },
+  {
+   "scene_id": "S16",
+   "function": "outro",
+   "covers": [],
+   "question": "Bereit für Silvester?",
+   "reveal": "Denkt an den Sicherheitsabstand und die Schutzbrille. Wir sehen uns im Markt!",
+   "emotion": "stolz",
+   "intensity": 5,
+   "opens": [],
+   "closes": [],
+   "bridge": ""
+  }
+ ]
+}

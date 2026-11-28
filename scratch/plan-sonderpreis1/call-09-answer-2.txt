@@ -1,0 +1,24 @@
+{
+ "scene_id": "S05",
+ "title": "Raketen und Sortimente",
+ "intent": "Wir prüfen, ob sich die Raketensets und gemischten Sortimente im Vergleich zu den Bombenrohren lohnen.",
+ "function": "Produktvorstellung",
+ "graphics": "Einblendung der Preise und Effektmassen für Thunder Kong Premium 5er Pack und Feuerwerksraketenset Petrol Rockets 15-teilig. Danach Schnelldurchlauf der Sortimente mit Preis-Overlays.",
+ "spoken": [
+  "Meine Freunde, jetzt wird es luftig.",
+  "Das Thunder Kong Premium 5er Pack schlägt mit {{fact:price_thunder-kong-premium-5er-pack}} zu Buche.",
+  "Dagegen wirkt das Feuerwerksraketenset Petrol Rockets 15-teilig für {{fact:price_feuerwerksraketenset-petrol-rockets-15-teilig}} fast wie Luxus-Sprit.",
+  "[trocken]",
+  "Die {{fact:effektmasse_feuerwerksraketenset-petrol-rockets-15-teilig}} Gramm Effektmasse wiegen so viel wie zweiunddreißig komma fünf Ein-Euro-Münzen.",
+  "Wer lieber Masse statt Klasse will, schaut auf das Drachenboot Festival Feuerwerksortiment 65 Teile.",
+  "Für {{fact:price_drachenboot-festival-feuerwerksortiment-65-teile}} bekommt ihr Raketen, Fontänen und Kleinkram.",
+  "Das Pyro Party Familypack Feuerwerksortiment 137 Teile klingt nach Eskalation, kostet aber nur {{fact:price_pyro-party-familypack-feuerwerksortiment-137-teile}}.",
+  "Bei einhundertsiebenunddreißig Teilen für den Preis besteht die Füllung vermutlich aus Hoffnung und Luft.",
+  "[MEME: skepsis | Jemand starrt ungläubig auf eine fast leere Packung]",
+  "Die Feuerwerkskörper X-Treme-Box 101-teilig liegt bei {{fact:price_feuerwerkskoerper-x-treme-box-101-teilig}}.",
+  "Viel Knallzeug, wenig Flugstunden.",
+  "Ganz unten im Regal wartet das Römisches Licht 10 Leuchtfeuerwerk für {{fact:price_roemisches-licht-10-leuchtfeuerwerk}}.",
+  "Zehn Schuss pro Stab, perfekt für den kleinen Hunger zwischendurch.",
+  "Wer keine Lust auf lose Raketen hat, greift zu den echten Arbeitsgeräten: den Batterien."
+ ]
+}

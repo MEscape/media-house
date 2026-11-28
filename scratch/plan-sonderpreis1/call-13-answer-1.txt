@@ -1,0 +1,15 @@
+{
+ "scene_id": "S08",
+ "title": "Günstige Batterien im Vergleich",
+ "intent": "Welche Batterie holt sich mit extrem niedrigen Kosten pro Schuss die Krone?",
+ "function": "Produkt",
+ "graphics": "Tabelle mit Preisen und Schusszahlen der fünf Batterien",
+ "spoken": [
+  "Die Fingerspitzengefühl Feuerwerksbatterie haut 100 Schuss im 11-mm-Kaliber für schlappe {{fact:price_fingerspitzengefuehl-feuerwerksbatterie-100-schuss}} raus.",
+  "[MEME: stolz | stolz den Kassenbon in die Kamera halten]",
+  "Das sind rund 20 1-Euro-Münzen an Pulvergewicht.",
+  "Dazu kommen die Supergeil Feuerwerksbatterie 10-Schuss und die King Rocker 36-Schuss Feuerwerksbatterie.",
+  "Wer mehr will, zündet die Pyro Meister Feuerwerksbatterie 40 Schuss oder die Tantor 25-Schuss Feuerwerksbatterie.",
+  "Nur noch wenige Plätze trennen uns von den absoluten Brechern am Ende der Liste."
+ ]
+}

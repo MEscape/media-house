@@ -1,0 +1,25 @@
+{
+ "scene_id": "S06",
+ "title": "Batterie-Check",
+ "intent": "Vergleich der ersten großen Batterien nach Preis und Schusszahl",
+ "function": "Vergleich",
+ "graphics": "Einblendung der Preise und Schusszahlen im direkten Vergleich",
+ "spoken": [
+  "Zwischen acht Euro und hundert Euro liegen bei diesen Batterien Welten, meine Freunde.",
+  "Wer hier blind zugreift, verbrennt sein Geld schneller als eine Zündschnur.",
+  "Die Feuerwerksbatterie 'Gewitter Gigant' haut {{fact:shots_feuerwerksbatterie-gewitter-gigant}} Schuss für schmale {{fact:price_feuerwerksbatterie-gewitter-gigant}} raus.",
+  "Das ist ein Schnapper.",
+  "Dagegen wirkt die Feuerwerksbatterie Greater Lion mit 144 Schuss wie ein massiver Klotz für {{fact:price_feuerwerksbatterie-greater-lion-mit-144-schuss}}.",
+  "Hundert Euro für eine einzige Kiste.",
+  "[MEME: schock | Der Blick auf den Preis vom Greater Lion]",
+  "Dafür wiegt jeder Schuss {{fact:mass_per_shot_feuerwerksbatterie-greater-lion-mit-144-schuss}} Gramm.",
+  "Das sind rund viereinhalb Zuckerwürfel an Effektmasse.",
+  "Die Wave Maker 25-Schuss Feuerwerksbatterie kostet {{fact:price_wave-maker-25-schuss-feuerwerksbatterie}}.",
+  "Sie bietet euch {EFFEKT_WAVE_MAKER_25_SCHUSS_FEUERWERKSBATTERIE}.",
+  "Wer mehr Ausdauer will, schaut sich die Blizzard Storm Feuerwerksbatterie 128-Schuss an.",
+  "Die kostet {{fact:price_blizzard-storm-feuerwerksbatterie-128-schuss}}.",
+  "Zuletzt haben wir die Miracle Maker Feuerwerksbatterie 36-Schuss für {{fact:price_miracle-maker-feuerwerksbatterie-36-schuss}}.",
+  "Hier bekommt ihr {EFFEKT_MIRACLE_MAKER_FEUERWERKSBATTERIE_36_SCHUSS}.",
+  "Das war erst der Anfang, denn der Countdown zieht das Tempo jetzt spürbar an."
+ ]
+}

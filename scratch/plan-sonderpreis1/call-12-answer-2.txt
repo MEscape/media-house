@@ -1,0 +1,24 @@
+{
+ "scene_id": "S07",
+ "title": "Duell zwischen Strammer Max und Zorro Fächer",
+ "intent": "Vergleich der Batterien Strammer Max und Zorro Fächer sowie Einordnung von Steppenwolf, Downforce und All-in Pyro.",
+ "function": "Produktvergleich",
+ "graphics": "Gegenüberstellung der Preise und Schusszahlen der genannten Batterien.",
+ "spoken": [
+  "Meine Freunde, jetzt lassen wir die Muskeln spielen.",
+  "Der Strammer Max Feuerwerksbatterie 19 Schuss kostet gerade mal {{fact:price_strammer-max-feuerwerksbatterie-19-schuss}}.",
+  "Dafür kriegt ihr {{fact:shots_strammer-max-feuerwerksbatterie-19-schuss}} Schuss Action.",
+  "Dagegen wirkt die Zorro 26-Schuss Fächer-Batterie wie der Endgegner für {{fact:price_zorro-26-schuss-faecher-batterie}}.",
+  "Die ballert aber mit {{fact:kaliber_zorro-26-schuss-faecher-batterie}} Kaliber alles weg.",
+  "Zorro gewinnt beim Effekt.",
+  "Wer Ausdauer braucht, schaut sich die Steppenwolf Feuerwerksbatterie 72 Schuss an.",
+  "Für {{fact:price_steppenwolf-feuerwerksbatterie-72-schuss}} gibt es hier satte {{fact:shots_steppenwolf-feuerwerksbatterie-72-schuss}} Schuss.",
+  "Das sind {{fact:mass_per_shot_steppenwolf-feuerwerksbatterie-72-schuss}} Pulver.",
+  "Zwei Zuckerwürfel pro Schuss.",
+  "Die Downforce 20-Schuss Feuerwerksbatterie will {{fact:price_downforce-20-schuss-feuerwerksbatterie}} von eurem Konto.",
+  "Und die Feuerwerksbatterie \"All-in Pyro\" haut {{fact:shots_feuerwerksbatterie-all-in-pyro}} Schuss für {{fact:price_feuerwerksbatterie-all-in-pyro}} raus.",
+  "Da brennt die Luft.",
+  "[MEME: gier | Ein Pyro mit leuchtenden Augen vor dem Regal]",
+  "Wir bleiben im Mittelfeld, denn hier lauern die echten Preis-Geheimnisse."
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "scene_id": "S04",
+ "title": "Vulkane und Fontänen",
+ "intent": "Beantwortet „Welche Vulkane und Fontänen liefern ordentlich Effekte für kleines Geld?“; zeigt: Die Crackling Fontäne \"Orc\" 4 Stück und der Tiroler Feuerwerkvulkan kosten jeweils schmale 1,99 Euro.",
+ "function": "Vergleich",
+ "graphics": "Preise und NEM-Vergleiche der Vulkane",
+ "spoken": [
+  "Wenig Geld für eine fette Crackling-Wolke?",
+  "Die Crackling Fontäne \"Orc\" 4 Stück kostet schmale {{fact:price_crackling-fontaene-orc-4-stueck}}.",
+  "Die {{fact:effektmasse_crackling-fontaene-orc-4-stueck}} NEM wiegen so viel wie zwanzig Zuckerwürfel.",
+  "Was geht ab Pyros.",
+  "Der Tiroler Feuerwerkvulkan kostet ebenfalls nur {{fact:price_tiroler-feuerwerkvulkan}}, meine Freunde.",
+  "Der sprüht {{fact:duration_tiroler-feuerwerkvulkan}} lang seine Funken.",
+  "Turbo Polyp - rotierende Feuerfontänen, 3 Stück kosten auch {{fact:price_turbo-polyp-rotierende-feuerfontaenen-3-stueck}}.",
+  "Die rotieren am Boden und machen ordentlich Alarm.",
+  "Richtig witzig wird es bei der MILF - Mommy, I Love Fireworks Fontänenbatterie.",
+  "Die kostet {{fact:price_milf-mommy-i-love-fireworks-fontaenenbatterie}} und liefert drei Minuten lang ab.",
+  "[MEME: gier | Jemand starrt gierig auf die lange Brenndauer]",
+  "Night Crawlers Feuerwerk 12 Stück gibt es für {{fact:price_night-crawlers-feuerwerk-12-stueck}}.",
+  "Die heulen und flitzen unberechenbar über den Asphalt.",
+  "Der Wolkenkratzer Feuerwerkvulkan 50 cm kostet {{fact:price_wolkenkratzer-feuerwerkvulkan-50-cm}}.",
+  "Ein halber Meter Pappe für fünf Meter Effekthöhe.",
+  "Fontänen sind nett, aber wir wollen am Himmel richtiges Feuer sehen – kommen wir zu den Sortimenten und Raketen."
+ ]
+}

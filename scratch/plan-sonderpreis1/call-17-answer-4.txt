@@ -1,0 +1,21 @@
+{
+ "scene_id": "S11",
+ "title": "Fazit und Abschluss",
+ "intent": "outro",
+ "function": "Beantwortet die Leitfrage und schließt ab",
+ "graphics": "Text-Overlay der Top-Preise und des Fazits",
+ "spoken": [
+  "Nach 51 Artikeln und dem Preis-Schuss-Vergleich steht das Fazit fest.",
+  "Der Favorit für euren Warenkorb ist klar.",
+  "Fingerspitzengefühl und die Jubiläumsbox sind die Top-Kandidaten.",
+  "Fingerspitzengefühl liegt bei null,null sieben Euro pro Schuss.",
+  "King Rocker kostet null,null zweiundzwanzig Euro.",
+  "Supergeil liegt bei null,null drei Euro.",
+  "Die Jubiläumsbox kostet nur 50 Euro statt 75 Euro.",
+  "Das ist der absolute Preis-Kracher.",
+  "Die Wahl ist klar.",
+  "[MEME: erleichterung | nach dem großen Preisvergleich]",
+  "Also, ran an die frische Luft.",
+  "Abonnieren, liken und Schwarzpulver inhalieren, meine Freunde!"
+ ]
+}

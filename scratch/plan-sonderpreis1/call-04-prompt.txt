@@ -1,0 +1,356 @@
+creative_longform
+Du bist Dramaturg für ein deutsches YouTube-Video. Du schreibst NOCH KEINEN Sprechtext, sondern den Plan, nach dem er geschrieben wird.
+Aufmerksamkeit entsteht aus fünf Dingen, plane sie:
+1. VERSPRECHEN und EINSATZ: Was bekommt der Zuschauer, was verpasst er, wenn er geht? Konkret, aus diesem Briefing, nicht allgemein.
+2. EINE LEITFRAGE, die erst am Ende ganz beantwortet wird, und kleine Fragen (Schleifen), die der Einstieg eröffnet und spätere Szenen auflösen. Eine geöffnete Schleife muss aufgelöst werden. Die Auflösung kommt nicht sofort und nicht erst im letzten Satz.
+3. EINE MECHANIK, die sich wiederholt und jedem Abschnitt einen Grund gibt (Zähler, Stempel, Rangfolge, Prüfregeln), erklärt, bevor sie benutzt wird.
+4. STEIGERUNG: Jede Szene beantwortet eine ANDERE Frage und zeigt etwas Neues. Die Intensität steigt zum Ende; Nebensächliches läuft im Schnelldurchlauf, das Stärkste bekommt Raum. Das Auffälligste aus dem Material gehört in den Einstieg.
+5. GEFÜHLE, die wechseln: neugier, überraschung, spannung, humor, ernst, erleichterung, stolz, skepsis. Nie vier Szenen in Folge dasselbe Gefühl. Ernstes bleibt ernst.
+Jede Szene (außer der letzten) endet mit einer BRÜCKE: dem Grund, für die nächste zu bleiben.
+Nur Fakten aus dem Briefing; nichts erfinden. Produktnamen genau wie in der Liste.
+VIELE ARTIKEL: Sind es mehr als zehn, bekommen die auffälligsten (teuerste, größte, wunderlichste) eigene Szenen; der Rest steht in Gruppen von drei bis sechs in einer Szene (covers listet alle). Jeder Artikel steht in genau einer covers-Liste.
+FORMAT (genau einhalten): scene_id ist S01, S02, S03 ... in Reihenfolge, nie ein Titel. function ist eines von hook, context, product, comparison, pick, callback, cta, outro. intensity ist eine ganze Zahl von 1 bis 5. Jede Schleife in 'opens' beginnt mit ihrer Kennung, zum Beispiel 'L1: Frage ...'; in 'closes' steht NUR die Kennung (L1), nie der Fragetext. emotion ist genau eines der oben genannten Wörter, klein geschrieben.
+Antworte NUR mit JSON in dieser Form:
+{
+ "promise": "text",
+ "stakes": "text",
+ "central_question": "text",
+ "mechanic": "text",
+ "payoff": "text",
+ "beats": [
+  {
+   "scene_id": "text",
+   "function": "text",
+   "covers": [
+    "text"
+   ],
+   "question": "text",
+   "reveal": "text",
+   "emotion": "text",
+   "intensity": 0,
+   "opens": [
+    "text"
+   ],
+   "closes": [
+    "text"
+   ],
+   "bridge": "text"
+  }
+ ]
+}
+
+=====
+
+STIL DES CREATORS:
+Kanal: MEsc. Sprache: Deutsch. Informelles Deutsch. Zuschauer werden mit „meine Freunde“ angesprochen.
+Zielgruppe: Deutsche Feuerwerks-Fans und Silvester-Käufer, die vor dem Kauf Preise, Verfügbarkeit und den Effekt vergleichen wollen: klares Urteil, Preis, Wo kaufen, Wirkungsbeweis.
+Begrüßung: „Was geht ab Pyros“. Catchphrase: „abonnieren, liken und Schwarzpulver inhalieren“
+Nie: Zukunftsversprechen oder Superlative ohne Beleg; Dezimalpunkt bei Preisen (15.99) oder fehlendes Euro-Zeichen; Künstliches Feuerwerk über echtem Testmaterial; Dekorative Übergänge (Glitch, Form, Maske)
+Format Ranking / Top-N: Claim-Hook -> Mitglieder-Hinweis -> Countdown Platz N bis Platz 1 -> Rückblick -> Kommentar-Frage -> Catchphrase -> Endscreen
+Tempo: 4-6 Schnitte/min, höchstens 3 Overlays/min.
+Regeln:
+- [MUSS] Keine Thumbnails planen, erzeugen oder abfragen.
+- [MUSS] Keine Superlative ohne Beleg: nur „unter diesen fünf“, nie „von allen“.
+- [Standard] Ein Hook in den ersten 5 Sekunden.
+- [Standard] Der Abschluss trägt die Catchphrase des Kanals, vor dem Endscreen.
+- [Standard] Szenen heißen nach ihrer Funktion in einfachen Worten (Einstieg, Zahlen, Vergleich), nie nach einem Motto.
+- [Standard] Kurze gesprochene Sätze im Ton des Kanals, Zuschauer als „meine Freunde“. Kein Schreibdeutsch, kein Selbst-Pitch.
+
+KONZEPT:
+Logline: Ein Countdown durch 51 Produkte von Sonderpreis Baumarkt, von der letzten Wahl bis zum Favoriten.
+Hook: {AUFHAENGER_HOOK}
+Roter Faden: Roter Faden: Countdown. Aufhänger aus deinem Alltag (dein eigener Einstieg (noch offen)): {AUFHAENGER}
+Callback: Der letzte Platz ist der Anfang: der Favorit kommt zuerst als Frage zurück.
+Bindung: Zähler: Platz 51 bis Platz 1; Leiter: jedes Produkt legt eine Stufe drauf
+
+PROFIL: Prospekt-Show / Sortiment | Stimme: Erzählt und witzig | Form: long
+- Einstieg: Die größte Neuigkeit des Prospekts im ersten Satz, ohne Begrüßung davor.
+- Mechanik: Seite für Seite, Bekanntes überspringen, ein Urteil pro Artikel, Verfügbarkeit und Preis nennen.
+- Aufbau: Einstieg mit der Nachricht -> Regeln der Auswahl ('was ich kenne, überspringe ich') -> Artikel in Prospektreihenfolge, Highlights vorziehen -> Verfügbarkeit -> Fazit.
+- Tempo: Schnell, Veröffentlichungstag-Tempo: ein bis drei Sätze je Standardartikel.
+- Aussagen: Preise, Filialen und Zeiträume nur aus dem Prospekt; Offenes sagen, nicht raten.
+- Stimme: Wie 'Erzählt', plus Humor, der aus dem Material kommt. Werkzeuge: Untertreibung, ernst vorgetragene Übertreibung, Dreierliste mit Wendung im dritten Glied, ein laufender Gag (höchstens zwei, jeder kehrt zurück), ernste Analyse von etwas Albernem (Produktnamen sind oft schon der Witz), Selbstironie über Budget und Entscheidungen. Ein Witz pro 20 bis 30 Sekunden, nicht pro Satz. Die Pointe steht am Satzende in höchstens neun Wörtern und wird nie erklärt. Sicherheits-, Rechts- und Werbezeilen bleiben ernst; Humor greift nie jemanden an, den es gibt. Fakten bleiben exakt: der Witz steht neben der Zahl, nicht an ihrer Stelle. Nach einer Pointe darf eine Reaktion als [MEME: Gefühl | Situation] folgen (siehe MEME-REGELN).
+- Form: Langform: Der Stoff bestimmt die Länge, nichts wird gestreckt oder gekürzt.
+- Vergleiche sind kontrolliert: höchstens ein Vergleich je Szene und nur in etwa 30 % der Szenen; nur aus dem VERGLEICHSANGEBOT (vom Code nachgerechnet) oder mit einer Sache, deren Größe jeder kennt und die zur Zahl passt. Ein Vergleich, der nicht stimmt, wird gestrichen.
+- MEME-REGELN: Ein Meme-Hinweis steht auf eigener Zeile als [MEME: Gefühl | Situation] direkt NACH einer Pointe. Gefühl ist eines von schock, ungläubig, skepsis, panik, peinlich, stolz, triumph, enttäuscht, überfordert, verwirrt, gier, erleichterung, facepalm, applaus; Situation beschreibt in höchstens acht Wörtern, was gerade passiert (zum Beispiel was der Zuschauer sehen soll), ohne ein bestimmtes Meme oder Bild zu nennen. Die Zeile davor ist ein kurzer Satz (höchstens neun Wörter), der auch ohne Bild funktioniert. Höchstens ein Hinweis alle 25 Sekunden, nie in ernsten Szenen (Sicherheit, Recht, Werbung), nie auf einer Zahl, die gelesen werden soll.
+VERGLEICHSANGEBOT (vom Code nachgerechnet, passt nachweislich; nutze davon nur wenige, wo ein Bild wirklich hilft):
+- Blizzard Storm Feuerwerksbatterie 128-Schuss: 77 s sind rund 2,5 Werbespots
+- Wave Maker 25-Schuss Feuerwerksbatterie: 14 s sind rund 14 Herzschläge
+- Miracle Maker Feuerwerksbatterie 36-Schuss: 37 s sind rund 37 Herzschläge
+- Steppenwolf Feuerwerksbatterie 72 Schuss: 87 s sind rund 3 Werbespots
+- Strammer Max Feuerwerksbatterie 19 Schuss: 25 s sind rund 25 Herzschläge
+- Crackling Fontäne "Orc" 4 Stück: 2 s sind rund 2 Herzschläge
+- Downforce 20-Schuss Feuerwerksbatterie: 25 s sind rund 25 Herzschläge
+- Zorro 26-Schuss Fächer-Batterie: 18 s sind rund 18 Herzschläge
+- Tantor 25-Schuss Feuerwerksbatterie: 25 s sind rund 25 Herzschläge
+- Fingerspitzengefühl Feuerwerksbatterie 100 Schuss: 40 s sind rund 40 Herzschläge
+- Supergeil Feuerwerksbatterie 10-Schuss: 12 s sind rund 12 Herzschläge
+- King Rocker 36-Schuss Feuerwerksbatterie: 30 s sind rund 30 Herzschläge
+- Pyro Meister Feuerwerksbatterie 40 Schuss: 70 s sind rund 2,5 Werbespots
+- Kickbox King 24-Schuss Feuerwerksbatterie: 20 s sind rund 20 Herzschläge
+- Feuerwerksbatterie "Wunderbar": 115 s sind rund 4 Werbespots
+- Tiroler Feuerwerkvulkan: 22 s sind rund 22 Herzschläge
+- Thommy Thunders Partyfeuerwerk: 40 s sind rund 40 Herzschläge
+- Feuerwerksraketenset Petrol Rockets 15-teilig: 3 s sind rund 3 Herzschläge
+- Wolkenkratzer Feuerwerkvulkan 50 cm: 55 s sind rund 2 Werbespots
+- Bengalos Fackel-Set 5-teilig: 50 s sind rund 1,5 Werbespots
+- Wunderkerzen Smaragd 15 Stück: 90 s sind rund 3 Werbespots
+- Feuerwerksbatterie "Gewitter Gigant": 165 g sind rund 22 1-Euro-Münzen
+- Blizzard Storm Feuerwerksbatterie 128-Schuss: 20 mm sind etwa so groß wie eine 10-Cent-Münze
+- Blizzard Storm Feuerwerksbatterie 128-Schuss: 875 g sind rund 17,5 Brötchen
+DRAMATURGIE (aus den Fakten berechnet, ein Vorschlag, keine Pflicht; Zitate stammen wörtlich aus dem Briefing):
+- EIGENE SZENE (Daten vorhanden): Feuerwerksbatterie "Gewitter Gigant", Blizzard Storm Feuerwerksbatterie 128-Schuss, Wave Maker 25-Schuss Feuerwerksbatterie, Feuerwerksbatterie Greater Lion mit 144 Schuss, Miracle Maker Feuerwerksbatterie 36-Schuss, Steppenwolf Feuerwerksbatterie 72 Schuss, Strammer Max Feuerwerksbatterie 19 Schuss, Downforce 20-Schuss Feuerwerksbatterie, Feuerwerksbatterie "All-in Pyro", Zorro 26-Schuss Fächer-Batterie, Tantor 25-Schuss Feuerwerksbatterie, Fingerspitzengefühl Feuerwerksbatterie 100 Schuss, Supergeil Feuerwerksbatterie 10-Schuss, King Rocker 36-Schuss Feuerwerksbatterie, Pyro Meister Feuerwerksbatterie 40 Schuss, Kickbox King 24-Schuss Feuerwerksbatterie, Feuerwerksbatterie "Wunderbar", Feuerwerksbatterie Chainsaw Box mit 86 Schuss, Feuerwerksbatterie „The Hammerboy“ mit 75 Schuss, Feuerwerksbatterie Fallas With A Bite mit 144 Schuss, Feuerwerksbatterie All Inclusive mit 48 Schuss, Thunder Kong Premium 5er Pack, Drachenboot Festival Feuerwerksortiment 65 Teile, Pyro Party Familypack Feuerwerksortiment 137 Teile, Feuerwerkskörper X-Treme-Box 101-teilig, Feuerwerksraketenset Petrol Rockets 15-teilig, Römisches Licht 10 Leuchtfeuerwerk, Crackling Fontäne "Orc" 4 Stück, MILF - Mommy, I Love Fireworks Fontänenbatterie, Night Crawlers Feuerwerk 12 Stück, Tiroler Feuerwerkvulkan, Wolkenkratzer Feuerwerkvulkan 50 cm, Turbo Polyp - rotierende Feuerfontänen, 3 Stück, Thommy Thunders Partyfeuerwerk, Kool Krokodile Jugendfeuerwerk 313 Teile, Crackling Bullets Partyfeuerwerk, Feuer-Schwert Bengalo, Super Hero Pack 36 Teile, Bengalos Fackel-Set 5-teilig, Level Up Jugendfeuerwerk 80-teilig, Jumbo Knallerbsen Box, Feuerwerkskörper-Set Karate Kid 181-teilig, Party Paradise Partyfeuerwerk 51-teilig, Wachsgießen-Set 8-teilig, Super-Maxi-Wunderkerzen 5 Stück, Lesli Party Knaller 10 Stück, Wunderkerzen Smaragd 15 Stück, Konfetti-Bonbons 4 Stück, Tablebomb Tischbomben 4er.
+- SCHNELLDURCHLAUF (keine eigenen Daten, ein bis zwei Sätze je Artikel, schnelleres Tempo): Sonderpreis Baumarkt Feuerwerk Jubiläumsbox, Tischbomben-Set Party Night.
+
+BRIEFING-REGELN:
+- [hard] **Wie dieses Briefing gelesen werden muss:** Jede Angabe trägt eine Quellenstufe.
+- [hard] ### 3.1 Batterien und Verbunde (Pflicht, jeder Artikel bekommt ein Urteil)
+- [hard] ### 3.2 Sortimente, Raketen, Bombenrohre, Römische Lichter (Pflicht)
+- [hard] ### 3.3 Fontänen, Vulkane, Spinner (Pflicht)
+- [hard] ### 3.4 Jubiläumsbox (Pflicht, eigene Szene)
+- [hard] ### 3.5 Jugendfeuerwerk F1, Partyartikel, Zubehör (eine Sammelszene, Einzelnennung nicht Pflicht)
+- [soft] **Empfohlen: „Der Prospekt-Check“ (A + B kombiniert).** Einstieg: die Seite steht online, das Prospekt ist noch nicht da.
+- [soft] Auflösung am Ende: das eine Ding, das man wirklich holen sollte, und das, was man liegen lässt.
+- [soft] „Das 1,99-€-Feuerwerk, das alle kaufen sollten (und 5 Dinge, die ihr liegen lasst)“
+- [hard] Muss-Regeln (Requirements)
+- [hard] Liegt es vor, werden alle Preise gegen das Prospekt geprüft und Abweichungen genannt (Pflicht-Einblendung der Prospektseite mit Datum).
+- [hard] Vor der Veröffentlichung prüfen; liegt etwas vor, entfällt Regel 1 nicht, aber die Kennzeichnung kommt dazu.
+- [hard] **Der Titel muss eingelöst werden:** Ein Titel mit Zahl oder Behauptung (z.
+- [soft] Der Creator liest sie bitte im Browser und ergänzt belegbare Aussagen zu 2026/27.
+- [hard] Only [A] sources may be stated as facts in the video; everything else must be quoted, questioned, or omitted.
+- [hard] Independence: no cooperation, no free goods, no advertising labeling required, but only as long as that remains true.
+- [hard] The video must cite the retailer page (as of 16.11.2026) as source and only say 'Prospekt' when it exists and prices have been compared.
+- [hard] All items show 'online ausverkauft' and 'nur im Markt'; online ordering not possible on 16.11.2026; prices include VAT and may differ in stores.
+- [hard] UVP is the retailer's figure, not a verified market price; video must say 'the retailer states as UVP ...', never 'you save ...'.
+- [hard] Missing values on the retailer page must not be supplemented.
+- [hard] Age restrictions: F2 for adults 18+, F1 for youth 12+; must be mentioned.
+- [hard] Opinions of other creators (e.g., PyroPhoenix) must not be adopted as own; must be attributed as 'laut PyroPhoenix'.
+- [hard] All statements from PyroPhoenix must be used only as 'laut PyroPhoenix'.
+- [hard] Category F2 must not be stated for items where it appears only in the CE number abbreviation; only say F2 if explicitly on the article page.
+- [hard] For F1 youth fireworks, only mention price range, count, and age limit (F1 from 12); no individual judgments.
+- [hard] For items not on the 2025 order form, say 'they were not on the 2025 form', never 'new in assortment'.
+- [hard] Price per shot says nothing about quality; always state shot count and caliber together.
+- [hard] Only use retailer text for the anniversary box (20th anniversary, Lesli, exclusive, 50 € instead of UVP 75 €); no content, piece count, or total value unless on a 2026 retailer document.
+- [hard] Every article in the main list (3.1-3.4) must be named with shop name, price incl. VAT, and source 'Händlerseite, Stand 16.11.2026' with date overlay. Unverified info from videos, forums, portals must be attributed ('laut …') or omitted.
+- [hard] Prices always 'incl. VAT' (end customer price). Never mix net/gross. Mention once: 'Preise können im Markt abweichen'.
+- [hard] Foreign opinions not passed off as own. Creator gives own judgments per article (slot {URTEIL: Kaufen/Egal/Liegenlassen + one sentence reason}); others only with name ('laut PyroPhoenix'). Planner invents no judgments or effect descriptions not in retailer text.
+- [hard] No fake superlatives ('Profi', 'bestes', 'crazy gut', 'größte Auswahl', 'einzige') as fact; only as opinion or quote. 'Greater Lion is the most expensive article' allowed only if derived from table (true: 99.99 € highest of 51).
+- [hard] Legal and safety: only F2 (and F1 in collective scene) for adults. Sale to private persons in Germany only 29-31 Dec, firing only 31 Dec/1 Jan. No advertising for items private persons may not buy. No gags with firecrackers in hand or deliberate endangerment. If fired: distance, safety glasses, stable setup, no prohibited zones, nothing into hands, animals, or people. Safety and legal notice before end, short and without moralizing.
+- [hard] F2 statements only where proven: category only said where on article page (table). For 'F2 (nur CE-Nr.)' and items without category, do not say 'F2'.
+- [hard] Special stores and pre-orders only as described by retailer. All from 2.5 is [C] and only allowed as 'last year it was said …' with forum source and no prices. For 2026/27 no 'there are again three stores' without proof. Pre-order procedure (form, deadline 20 Dec, pickup 29/30 Dec) only as last year's procedure ('2025 it was so').
+- [hard] No claim about a ban or halt of rocket production in China without source; at most as creator statement 'laut PyroPhoenix'.
+- [hard] UVP always 'the retailer states as UVP …'. No discount percentages as fact ('50% saved') except as pure calculation from the two retailer numbers with addition 'laut Händler-UVP'.
+- [hard] Double listing All-in Pyro / All Inclusive: only state what is proven: same CE registration number, same shot count, two prices. Do not say 'same article' without 'laut CE-Nummer' (or until checked in store).
+- [hard] Numbers: all numbers from sections 3-5 or calculated therefrom (planner recalculates: price per shot, sums, differences). Every calculated number stated with shot count and caliber, not alone.
+- [hard] Price per shot never as quality judgment. Always with caliber and, where retailer states, burn duration or effect height.
+- [hard] No video material from foreign sources (retailer product videos or creator clips) without permission; creator uses screen recordings of retailer page and own footage.
+- [hard] Source overlay: in every price scene 'Quelle: sonderpreis-baumarkt.de, Stand 16.11.2026'; prior year prices 'Quelle: Händler-Bestellformular 2025'.
+- [hard] Pinned comment/description: source of prices, retrieval date, note 'Preise können im Markt abweichen', 18+ notice and sales period. No discount codes, no affiliate links.
+- [hard] Language: you-address, dialect and wording of channel (style profile), dry humor. No insults of manufacturers or employees. Opinions as opinions, facts as facts.
+- [hard] All-in Pyro / All Inclusive: clarify before shooting (call store) whether both articles are in store or entry error on retailer page.
+- [hard] Category info: for 11 articles F2 only in CE abbreviation; check on packaging in store if 'F2' to be mentioned in video.
+- [hard] Confirm independence: no cooperation, no free goods, no discount from retailer? (Decides labeling.)
+- [hard] Brand names (Lesli, Pyromould, Funke, Argento, Albert) only mentioned if proven on retailer page or packaging.
+- [soft] Tone may be exaggerated and a bit clickbaity as long as every statement is proven or consciously ironically broken.
+- [soft] Mechanics: a judgment stamp (Buy/Neutral/Skip) and running price-per-shot ladder; cross-cut 'laut PyroPhoenix' for articles where another creator gives a judgment (only as quote).
+- [soft] Alternative C (special stores) only as short block if something proven for 2026/27; otherwise as question ('Are there special stores again?') in scene 2 or outlook.
+- [soft] Shorts ideas (optional): 'Same battery, two prices' (All-in Pyro 27.99 / All Inclusive 32.95, same CE number); 'The 1.99 € thing' (Orc, Tiroler) with safety note if fired; '11 of 21 prices same' (year-over-year comparison as number graphic).
+- [soft] Suggested screen recordings: scroll through retailer page (category fireworks, 51 articles) with date and address visible; individual shots of anniversary box, Greater Lion, All-in Pyro and All Inclusive (CE number visible), Blizzard Storm, Zorro.
+- [soft] Suggested graphics: price-per-shot ladder (section 5), year-over-year comparison table (section 4), judgment stamp Buy/Neutral/Skip, double-price card All-in Pyro/All Inclusive, counter '11 / 6 / 4'.
+- [soft] Optional: footage from a Sonderpreis store (shelf, price tags, compared on-site with retailer page). Optional after delivery: firing individual articles with safety rules (Rule 5). Then a second video.
+- [conditional] If prospekt appears, check when and whether prices match retailer page.
+- [conditional] If special stores exist for 2026/27, prove via operator retailer page or phone call.
+- [conditional] If anniversary box content and piece count become verifiable (e.g., via CE numbers on a website), they may be used; last year's 'one per customer' and 'not pre-orderable' are [C] and not to be adopted.
+- [conditional] If part 2 (burning/test after delivery) is decided, it will be a separate video.
+
+Produkte: Feuerwerksbatterie "Gewitter Gigant", Blizzard Storm Feuerwerksbatterie 128-Schuss, Wave Maker 25-Schuss Feuerwerksbatterie, Feuerwerksbatterie Greater Lion mit 144 Schuss, Miracle Maker Feuerwerksbatterie 36-Schuss, Steppenwolf Feuerwerksbatterie 72 Schuss, Strammer Max Feuerwerksbatterie 19 Schuss, Downforce 20-Schuss Feuerwerksbatterie, Feuerwerksbatterie "All-in Pyro", Zorro 26-Schuss Fächer-Batterie, Tantor 25-Schuss Feuerwerksbatterie, Fingerspitzengefühl Feuerwerksbatterie 100 Schuss, Supergeil Feuerwerksbatterie 10-Schuss, King Rocker 36-Schuss Feuerwerksbatterie, Pyro Meister Feuerwerksbatterie 40 Schuss, Kickbox King 24-Schuss Feuerwerksbatterie, Feuerwerksbatterie "Wunderbar", Feuerwerksbatterie Chainsaw Box mit 86 Schuss, Feuerwerksbatterie „The Hammerboy“ mit 75 Schuss, Feuerwerksbatterie Fallas With A Bite mit 144 Schuss, Feuerwerksbatterie All Inclusive mit 48 Schuss, Thunder Kong Premium 5er Pack, Drachenboot Festival Feuerwerksortiment 65 Teile, Pyro Party Familypack Feuerwerksortiment 137 Teile, Feuerwerkskörper X-Treme-Box 101-teilig, Feuerwerksraketenset Petrol Rockets 15-teilig, Römisches Licht 10 Leuchtfeuerwerk, Crackling Fontäne "Orc" 4 Stück, MILF - Mommy, I Love Fireworks Fontänenbatterie, Night Crawlers Feuerwerk 12 Stück, Tiroler Feuerwerkvulkan, Wolkenkratzer Feuerwerkvulkan 50 cm, Turbo Polyp - rotierende Feuerfontänen, 3 Stück, Sonderpreis Baumarkt Feuerwerk Jubiläumsbox, Thommy Thunders Partyfeuerwerk, Kool Krokodile Jugendfeuerwerk 313 Teile, Crackling Bullets Partyfeuerwerk, Feuer-Schwert Bengalo, Super Hero Pack 36 Teile, Bengalos Fackel-Set 5-teilig, Level Up Jugendfeuerwerk 80-teilig, Jumbo Knallerbsen Box, Feuerwerkskörper-Set Karate Kid 181-teilig, Party Paradise Partyfeuerwerk 51-teilig, Wachsgießen-Set 8-teilig, Super-Maxi-Wunderkerzen 5 Stück, Lesli Party Knaller 10 Stück, Tischbomben-Set Party Night, Wunderkerzen Smaragd 15 Stück, Konfetti-Bonbons 4 Stück, Tablebomb Tischbomben 4er
+Fakten mit Werten und Herkunft:
+- order_window: 2026-12-29/2026-12-31 ; ungeprüft; Quelle: Zeile 46 — Abholung der Vorbestellungen 29.–31.12.
+- campaign_window: 2026-12-29/2026-12-31 ; ungeprüft; Quelle: Zeile 170 — Verkauf an Privatpersonen in Deutschland nur 29.–31.12., Abbrennen nur 31.12./1.1.
+- shots_feuerwerksbatterie-gewitter-gigant: 25 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 1 | Feuerwerksbatterie "Gewitter Gigant" | 7,99 € | 12,95 € | 25 | — | F2 (nur CE-Nr.) | 192010391 |
+- price_feuerwerksbatterie-gewitter-gigant: 7,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 1 | Feuerwerksbatterie "Gewitter Gigant" | 7,99 € | 12,95 € | 25 | — | F2 (nur CE-Nr.) | 192010391 |
+- category_feuerwerksbatterie-gewitter-gigant: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 1 | Feuerwerksbatterie "Gewitter Gigant" | 7,99 € | 12,95 € | 25 | — | F2 (nur CE-Nr.) | 192010391 |
+- shots_blizzard-storm-feuerwerksbatterie-128-schuss: 128 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 2 | Blizzard Storm Feuerwerksbatterie 128-Schuss | 49,95 € | 99,95 € | 128 | 20 mm | F2 | 192010220 |
+- price_blizzard-storm-feuerwerksbatterie-128-schuss: 49,95 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 2 | Blizzard Storm Feuerwerksbatterie 128-Schuss | 49,95 € | 99,95 € | 128 | 20 mm | F2 | 192010220 |
+- category_blizzard-storm-feuerwerksbatterie-128-schuss: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 2 | Blizzard Storm Feuerwerksbatterie 128-Schuss | 49,95 € | 99,95 € | 128 | 20 mm | F2 | 192010220 |
+- shots_wave-maker-25-schuss-feuerwerksbatterie: 25 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 3 | Wave Maker 25-Schuss Feuerwerksbatterie | 12,99 € | 19,95 € | 25 | 20 mm | F2 | 192010219 |
+- price_wave-maker-25-schuss-feuerwerksbatterie: 12,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 3 | Wave Maker 25-Schuss Feuerwerksbatterie | 12,99 € | 19,95 € | 25 | 20 mm | F2 | 192010219 |
+- category_wave-maker-25-schuss-feuerwerksbatterie: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 3 | Wave Maker 25-Schuss Feuerwerksbatterie | 12,99 € | 19,95 € | 25 | 20 mm | F2 | 192010219 |
+- shots_feuerwerksbatterie-greater-lion-mit-144-schuss: 144 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 4 | Feuerwerksbatterie Greater Lion mit 144 Schuss | 99,99 € | 129,50 € | 144 | 25 mm | F2 (nur CE-Nr.) | 192010136 |
+- price_feuerwerksbatterie-greater-lion-mit-144-schuss: 99,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 4 | Feuerwerksbatterie Greater Lion mit 144 Schuss | 99,99 € | 129,50 € | 144 | 25 mm | F2 (nur CE-Nr.) | 192010136 |
+- category_feuerwerksbatterie-greater-lion-mit-144-schuss: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 4 | Feuerwerksbatterie Greater Lion mit 144 Schuss | 99,99 € | 129,50 € | 144 | 25 mm | F2 (nur CE-Nr.) | 192010136 |
+- shots_miracle-maker-feuerwerksbatterie-36-schuss: 36 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 5 | Miracle Maker Feuerwerksbatterie 36-Schuss | 24,99 € | 29,95 € | 36 | 25 mm | F2 | 192010214 |
+- price_miracle-maker-feuerwerksbatterie-36-schuss: 24,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 5 | Miracle Maker Feuerwerksbatterie 36-Schuss | 24,99 € | 29,95 € | 36 | 25 mm | F2 | 192010214 |
+- category_miracle-maker-feuerwerksbatterie-36-schuss: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 5 | Miracle Maker Feuerwerksbatterie 36-Schuss | 24,99 € | 29,95 € | 36 | 25 mm | F2 | 192010214 |
+- shots_steppenwolf-feuerwerksbatterie-72-schuss: 72 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 6 | Steppenwolf Feuerwerksbatterie 72 Schuss | 33,33 € | 49,95 € | 72 | 20 mm | F2 | 192010223 |
+- price_steppenwolf-feuerwerksbatterie-72-schuss: 33,33 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 6 | Steppenwolf Feuerwerksbatterie 72 Schuss | 33,33 € | 49,95 € | 72 | 20 mm | F2 | 192010223 |
+- category_steppenwolf-feuerwerksbatterie-72-schuss: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 6 | Steppenwolf Feuerwerksbatterie 72 Schuss | 33,33 € | 49,95 € | 72 | 20 mm | F2 | 192010223 |
+- shots_strammer-max-feuerwerksbatterie-19-schuss: 19 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 7 | Strammer Max Feuerwerksbatterie 19 Schuss | 5,99 € | 8,99 € | 19 | 20 mm | F2 | 185060274 |
+- price_strammer-max-feuerwerksbatterie-19-schuss: 5,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 7 | Strammer Max Feuerwerksbatterie 19 Schuss | 5,99 € | 8,99 € | 19 | 20 mm | F2 | 185060274 |
+- category_strammer-max-feuerwerksbatterie-19-schuss: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 7 | Strammer Max Feuerwerksbatterie 19 Schuss | 5,99 € | 8,99 € | 19 | 20 mm | F2 | 185060274 |
+- shots_downforce-20-schuss-feuerwerksbatterie: 20 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 8 | Downforce 20-Schuss Feuerwerksbatterie | 17,50 € | 29,95 € | 20 | 30 mm | F2 | 192010209 |
+- price_downforce-20-schuss-feuerwerksbatterie: 17,50 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 8 | Downforce 20-Schuss Feuerwerksbatterie | 17,50 € | 29,95 € | 20 | 30 mm | F2 | 192010209 |
+- category_downforce-20-schuss-feuerwerksbatterie: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 8 | Downforce 20-Schuss Feuerwerksbatterie | 17,50 € | 29,95 € | 20 | 30 mm | F2 | 192010209 |
+- shots_feuerwerksbatterie-all-in-pyro: 48 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 9 | Feuerwerksbatterie "All-in Pyro" | 27,99 € | 39,95 € | 48 | — | F2 (nur CE-Nr.) | 192010394 |
+- price_feuerwerksbatterie-all-in-pyro: 27,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 9 | Feuerwerksbatterie "All-in Pyro" | 27,99 € | 39,95 € | 48 | — | F2 (nur CE-Nr.) | 192010394 |
+- category_feuerwerksbatterie-all-in-pyro: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 9 | Feuerwerksbatterie "All-in Pyro" | 27,99 € | 39,95 € | 48 | — | F2 (nur CE-Nr.) | 192010394 |
+- shots_zorro-26-schuss-faecher-batterie: 26 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 10 | Zorro 26-Schuss Fächer-Batterie | 33,33 € | 44,95 € | 26 | 30 mm | F2 | 192010210 |
+- price_zorro-26-schuss-faecher-batterie: 33,33 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 10 | Zorro 26-Schuss Fächer-Batterie | 33,33 € | 44,95 € | 26 | 30 mm | F2 | 192010210 |
+- category_zorro-26-schuss-faecher-batterie: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 10 | Zorro 26-Schuss Fächer-Batterie | 33,33 € | 44,95 € | 26 | 30 mm | F2 | 192010210 |
+- shots_tantor-25-schuss-feuerwerksbatterie: 25 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 11 | Tantor 25-Schuss Feuerwerksbatterie | 16,99 € | 24,95 € | 25 | 26 mm | F2 | 192010153 |
+- price_tantor-25-schuss-feuerwerksbatterie: 16,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 11 | Tantor 25-Schuss Feuerwerksbatterie | 16,99 € | 24,95 € | 25 | 26 mm | F2 | 192010153 |
+- category_tantor-25-schuss-feuerwerksbatterie: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 11 | Tantor 25-Schuss Feuerwerksbatterie | 16,99 € | 24,95 € | 25 | 26 mm | F2 | 192010153 |
+- shots_fingerspitzengefuehl-feuerwerksbatterie-100-schuss: 100 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 12 | Fingerspitzengefühl Feuerwerksbatterie 100 Schuss | 6,99 € | 9,99 € | 100 | 11 mm | F2 | 192010216 |
+- price_fingerspitzengefuehl-feuerwerksbatterie-100-schuss: 6,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 12 | Fingerspitzengefühl Feuerwerksbatterie 100 Schuss | 6,99 € | 9,99 € | 100 | 11 mm | F2 | 192010216 |
+- category_fingerspitzengefuehl-feuerwerksbatterie-100-schuss: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 12 | Fingerspitzengefühl Feuerwerksbatterie 100 Schuss | 6,99 € | 9,99 € | 100 | 11 mm | F2 | 192010216 |
+- shots_supergeil-feuerwerksbatterie-10-schuss: 10 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 13 | Supergeil Feuerwerksbatterie 10-Schuss | 2,99 € | 5,49 € | 10 | 18 mm | F2 | 192010217 |
+- price_supergeil-feuerwerksbatterie-10-schuss: 2,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 13 | Supergeil Feuerwerksbatterie 10-Schuss | 2,99 € | 5,49 € | 10 | 18 mm | F2 | 192010217 |
+- category_supergeil-feuerwerksbatterie-10-schuss: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 13 | Supergeil Feuerwerksbatterie 10-Schuss | 2,99 € | 5,49 € | 10 | 18 mm | F2 | 192010217 |
+- shots_king-rocker-36-schuss-feuerwerksbatterie: 36 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 14 | King Rocker 36-Schuss Feuerwerksbatterie | 9,99 € | 17,95 € | 36 | 20 mm | F2 | 192010222 |
+- price_king-rocker-36-schuss-feuerwerksbatterie: 9,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 14 | King Rocker 36-Schuss Feuerwerksbatterie | 9,99 € | 17,95 € | 36 | 20 mm | F2 | 192010222 |
+- category_king-rocker-36-schuss-feuerwerksbatterie: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 14 | King Rocker 36-Schuss Feuerwerksbatterie | 9,99 € | 17,95 € | 36 | 20 mm | F2 | 192010222 |
+- shots_pyro-meister-feuerwerksbatterie-40-schuss: 40 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 15 | Pyro Meister Feuerwerksbatterie 40 Schuss | 19,95 € | 24,95 € | 40 | 20 mm | F2 | 192010218 |
+- price_pyro-meister-feuerwerksbatterie-40-schuss: 19,95 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 15 | Pyro Meister Feuerwerksbatterie 40 Schuss | 19,95 € | 24,95 € | 40 | 20 mm | F2 | 192010218 |
+- category_pyro-meister-feuerwerksbatterie-40-schuss: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 15 | Pyro Meister Feuerwerksbatterie 40 Schuss | 19,95 € | 24,95 € | 40 | 20 mm | F2 | 192010218 |
+- shots_kickbox-king-24-schuss-feuerwerksbatterie: 24 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 16 | Kickbox King 24-Schuss Feuerwerksbatterie | 7,99 € | 14,95 € | 24 | — | F2 | 192010211 |
+- price_kickbox-king-24-schuss-feuerwerksbatterie: 7,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 16 | Kickbox King 24-Schuss Feuerwerksbatterie | 7,99 € | 14,95 € | 24 | — | F2 | 192010211 |
+- category_kickbox-king-24-schuss-feuerwerksbatterie: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 16 | Kickbox King 24-Schuss Feuerwerksbatterie | 7,99 € | 14,95 € | 24 | — | F2 | 192010211 |
+- price_feuerwerksbatterie-wunderbar: 19,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 17 | Feuerwerksbatterie "Wunderbar" | 19,99 € | 39,95 € | — | 14 mm | F2 (nur CE-Nr.) | 192010390 |
+- category_feuerwerksbatterie-wunderbar: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 17 | Feuerwerksbatterie "Wunderbar" | 19,99 € | 39,95 € | — | 14 mm | F2 (nur CE-Nr.) | 192010390 |
+- shots_feuerwerksbatterie-chainsaw-box-mit-86-schuss: 86 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 18 | Feuerwerksbatterie Chainsaw Box mit 86 Schuss | 69,95 € | 84,95 € | 86 | 25 mm | F2 (nur CE-Nr.) | 192010135 |
+- price_feuerwerksbatterie-chainsaw-box-mit-86-schuss: 69,95 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 18 | Feuerwerksbatterie Chainsaw Box mit 86 Schuss | 69,95 € | 84,95 € | 86 | 25 mm | F2 (nur CE-Nr.) | 192010135 |
+- category_feuerwerksbatterie-chainsaw-box-mit-86-schuss: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 18 | Feuerwerksbatterie Chainsaw Box mit 86 Schuss | 69,95 € | 84,95 € | 86 | 25 mm | F2 (nur CE-Nr.) | 192010135 |
+- shots_feuerwerksbatterie-the-hammerboy-mit-75-schuss: 75 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 19 | Feuerwerksbatterie „The Hammerboy“ mit 75 Schuss | 34,95 € | 44,95 € | 75 | 20 mm | F2 (nur CE-Nr.) | 192010133 |
+- price_feuerwerksbatterie-the-hammerboy-mit-75-schuss: 34,95 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 19 | Feuerwerksbatterie „The Hammerboy“ mit 75 Schuss | 34,95 € | 44,95 € | 75 | 20 mm | F2 (nur CE-Nr.) | 192010133 |
+- category_feuerwerksbatterie-the-hammerboy-mit-75-schuss: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 19 | Feuerwerksbatterie „The Hammerboy“ mit 75 Schuss | 34,95 € | 44,95 € | 75 | 20 mm | F2 (nur CE-Nr.) | 192010133 |
+- shots_feuerwerksbatterie-fallas-with-a-bite-mit-144-schuss: 144 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 20 | Feuerwerksbatterie Fallas With A Bite mit 144 Schuss | 59,95 € | 79,95 € | 144 | 20 mm | F2 (nur CE-Nr.) | 192010134 |
+- price_feuerwerksbatterie-fallas-with-a-bite-mit-144-schuss: 59,95 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 20 | Feuerwerksbatterie Fallas With A Bite mit 144 Schuss | 59,95 € | 79,95 € | 144 | 20 mm | F2 (nur CE-Nr.) | 192010134 |
+- category_feuerwerksbatterie-fallas-with-a-bite-mit-144-schuss: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 20 | Feuerwerksbatterie Fallas With A Bite mit 144 Schuss | 59,95 € | 79,95 € | 144 | 20 mm | F2 (nur CE-Nr.) | 192010134 |
+- shots_feuerwerksbatterie-all-inclusive-mit-48-schuss: 48 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — | 21 | Feuerwerksbatterie All Inclusive mit 48 Schuss | 32,95 € | 39,95 € | 48 | 25 mm | F2 (nur CE-Nr.) | 192010132 |
+- price_feuerwerksbatterie-all-inclusive-mit-48-schuss: 32,95 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 21 | Feuerwerksbatterie All Inclusive mit 48 Schuss | 32,95 € | 39,95 € | 48 | 25 mm | F2 (nur CE-Nr.) | 192010132 |
+- category_feuerwerksbatterie-all-inclusive-mit-48-schuss: Batterien und Verbunde ; ungeprüft; Quelle: Briefing (Artikelliste) — | 21 | Feuerwerksbatterie All Inclusive mit 48 Schuss | 32,95 € | 39,95 € | 48 | 25 mm | F2 (nur CE-Nr.) | 192010132 |
+- price_thunder-kong-premium-5er-pack: 4,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 1 | Thunder Kong Premium 5er Pack | 4,99 € | 6,99 € | — | — | F2 (nur CE-Nr.) | 192010392 |
+- category_thunder-kong-premium-5er-pack: Sortimente, Raketen, Bombenrohre, Römische Lichter ; ungeprüft; Quelle: Briefing (Artikelliste) — | 1 | Thunder Kong Premium 5er Pack | 4,99 € | 6,99 € | — | — | F2 (nur CE-Nr.) | 192010392 |
+- price_drachenboot-festival-feuerwerksortiment-65-teile: 14,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 2 | Drachenboot Festival Feuerwerksortiment 65 Teile | 14,99 € | 19,95 € | — | — | F2 | 192010224 |
+- category_drachenboot-festival-feuerwerksortiment-65-teile: Sortimente, Raketen, Bombenrohre, Römische Lichter ; ungeprüft; Quelle: Briefing (Artikelliste) — | 2 | Drachenboot Festival Feuerwerksortiment 65 Teile | 14,99 € | 19,95 € | — | — | F2 | 192010224 |
+- price_pyro-party-familypack-feuerwerksortiment-137-teile: 6,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 3 | Pyro Party Familypack Feuerwerksortiment 137 Teile | 6,99 € | 12,95 € | — | — | F2 | 192010225 |
+- category_pyro-party-familypack-feuerwerksortiment-137-teile: Sortimente, Raketen, Bombenrohre, Römische Lichter ; ungeprüft; Quelle: Briefing (Artikelliste) — | 3 | Pyro Party Familypack Feuerwerksortiment 137 Teile | 6,99 € | 12,95 € | — | — | F2 | 192010225 |
+- price_feuerwerkskoerper-x-treme-box-101-teilig: 16,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 4 | Feuerwerkskörper X-Treme-Box 101-teilig | 16,99 € | 21,95 € | — | — | — | 192000071 |
+- category_feuerwerkskoerper-x-treme-box-101-teilig: Sortimente, Raketen, Bombenrohre, Römische Lichter ; ungeprüft; Quelle: Briefing (Artikelliste) — | 4 | Feuerwerkskörper X-Treme-Box 101-teilig | 16,99 € | 21,95 € | — | — | — | 192000071 |
+- price_feuerwerksraketenset-petrol-rockets-15-teilig: 16,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 5 | Feuerwerksraketenset Petrol Rockets 15-teilig | 16,99 € | 24,95 € | — | — | F2 | 192010041 |
+- category_feuerwerksraketenset-petrol-rockets-15-teilig: Sortimente, Raketen, Bombenrohre, Römische Lichter ; ungeprüft; Quelle: Briefing (Artikelliste) — | 5 | Feuerwerksraketenset Petrol Rockets 15-teilig | 16,99 € | 24,95 € | — | — | F2 | 192010041 |
+- price_roemisches-licht-10-leuchtfeuerwerk: 2,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 6 | Römisches Licht 10 Leuchtfeuerwerk | 2,99 € | 4,99 € | — | — | F2 (nur CE-Nr.) | 192010389 |
+- category_roemisches-licht-10-leuchtfeuerwerk: Sortimente, Raketen, Bombenrohre, Römische Lichter ; ungeprüft; Quelle: Briefing (Artikelliste) — | 6 | Römisches Licht 10 Leuchtfeuerwerk | 2,99 € | 4,99 € | — | — | F2 (nur CE-Nr.) | 192010389 |
+- price_crackling-fontaene-orc-4-stueck: 1,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 1 | Crackling Fontäne "Orc" 4 Stück | 1,99 € | 2,99 € | — | — | F2 | 192010212 |
+- category_crackling-fontaene-orc-4-stueck: Fontänen, Vulkane, Spinner ; ungeprüft; Quelle: Briefing (Artikelliste) — | 1 | Crackling Fontäne "Orc" 4 Stück | 1,99 € | 2,99 € | — | — | F2 | 192010212 |
+- price_milf-mommy-i-love-fireworks-fontaenenbatterie: 8,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 2 | MILF - Mommy, I Love Fireworks Fontänenbatterie | 8,99 € | 12,95 € | — | — | F2 (nur CE-Nr.) | 192010388 |
+- category_milf-mommy-i-love-fireworks-fontaenenbatterie: Fontänen, Vulkane, Spinner ; ungeprüft; Quelle: Briefing (Artikelliste) — | 2 | MILF - Mommy, I Love Fireworks Fontänenbatterie | 8,99 € | 12,95 € | — | — | F2 (nur CE-Nr.) | 192010388 |
+- price_night-crawlers-feuerwerk-12-stueck: 8,88 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 3 | Night Crawlers Feuerwerk 12 Stück | 8,88 € | 11,95 € | — | — | F2 | 192010221 |
+- category_night-crawlers-feuerwerk-12-stueck: Fontänen, Vulkane, Spinner ; ungeprüft; Quelle: Briefing (Artikelliste) — | 3 | Night Crawlers Feuerwerk 12 Stück | 8,88 € | 11,95 € | — | — | F2 | 192010221 |
+- price_tiroler-feuerwerkvulkan: 1,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 4 | Tiroler Feuerwerkvulkan | 1,99 € | 2,99 € | — | — | F2 | 192010213 |
+- category_tiroler-feuerwerkvulkan: Fontänen, Vulkane, Spinner ; ungeprüft; Quelle: Briefing (Artikelliste) — | 4 | Tiroler Feuerwerkvulkan | 1,99 € | 2,99 € | — | — | F2 | 192010213 |
+- price_wolkenkratzer-feuerwerkvulkan-50-cm: 14,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 5 | Wolkenkratzer Feuerwerkvulkan 50 cm | 14,99 € | 17,95 € | — | — | F2 | 192000143 |
+- category_wolkenkratzer-feuerwerkvulkan-50-cm: Fontänen, Vulkane, Spinner ; ungeprüft; Quelle: Briefing (Artikelliste) — | 5 | Wolkenkratzer Feuerwerkvulkan 50 cm | 14,99 € | 17,95 € | — | — | F2 | 192000143 |
+- price_turbo-polyp-rotierende-feuerfontaenen-3-stueck: 1,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 6 | Turbo Polyp - rotierende Feuerfontänen, 3 Stück | 1,99 € | 2,49 € | — | — | F1 (nur CE-Nr.) | 192000231 |
+- category_turbo-polyp-rotierende-feuerfontaenen-3-stueck: Fontänen, Vulkane, Spinner ; ungeprüft; Quelle: Briefing (Artikelliste) — | 6 | Turbo Polyp - rotierende Feuerfontänen, 3 Stück | 1,99 € | 2,49 € | — | — | F1 (nur CE-Nr.) | 192000231 |
+- price_sonderpreis-baumarkt-feuerwerk-jubilaeumsbox: 50,00 €; ungeprüft; Quelle: Briefing (Artikelliste) — | 1 | Sonderpreis Baumarkt Feuerwerk Jubiläumsbox | 50,00 € | 75,00 € | — | — | — | 192010395 |
+- category_sonderpreis-baumarkt-feuerwerk-jubilaeumsbox: Jubiläumsbox ; ungeprüft; Quelle: Briefing (Artikelliste) — | 1 | Sonderpreis Baumarkt Feuerwerk Jubiläumsbox | 50,00 € | 75,00 € | — | — | — | 192010395 |
+- price_thommy-thunders-partyfeuerwerk: 4,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — Thommy Thunders Partyfeuerwerk (4,99 €)
+- category_thommy-thunders-partyfeuerwerk: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Thommy Thunders Partyfeuerwerk (4,99 €)
+- shots_kool-krokodile-jugendfeuerwerk-313-teile: 313 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Kool Krokodile Jugendfeuerwerk 313 Teile (9,99 €)
+- price_kool-krokodile-jugendfeuerwerk-313-teile: 9,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — Kool Krokodile Jugendfeuerwerk 313 Teile (9,99 €)
+- category_kool-krokodile-jugendfeuerwerk-313-teile: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Kool Krokodile Jugendfeuerwerk 313 Teile (9,99 €)
+- price_crackling-bullets-partyfeuerwerk: 4,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — Crackling Bullets Partyfeuerwerk (4,99 €)
+- category_crackling-bullets-partyfeuerwerk: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Crackling Bullets Partyfeuerwerk (4,99 €)
+- price_feuer-schwert-bengalo: 3,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — Feuer-Schwert Bengalo (3,99 €)
+- category_feuer-schwert-bengalo: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Feuer-Schwert Bengalo (3,99 €)
+- shots_super-hero-pack-36-teile: 36 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Super Hero Pack 36 Teile (6,99 €)
+- price_super-hero-pack-36-teile: 6,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — Super Hero Pack 36 Teile (6,99 €)
+- category_super-hero-pack-36-teile: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Super Hero Pack 36 Teile (6,99 €)
+- shots_bengalos-fackel-set-5-teilig: 5 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Bengalos Fackel-Set 5-teilig (4,44 €)
+- price_bengalos-fackel-set-5-teilig: 4,44 €; ungeprüft; Quelle: Briefing (Artikelliste) — Bengalos Fackel-Set 5-teilig (4,44 €)
+- category_bengalos-fackel-set-5-teilig: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Bengalos Fackel-Set 5-teilig (4,44 €)
+- shots_level-up-jugendfeuerwerk-80-teilig: 80 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Level Up Jugendfeuerwerk 80-teilig (3,49 €)
+- price_level-up-jugendfeuerwerk-80-teilig: 3,49 €; ungeprüft; Quelle: Briefing (Artikelliste) — Level Up Jugendfeuerwerk 80-teilig (3,49 €)
+- category_level-up-jugendfeuerwerk-80-teilig: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Level Up Jugendfeuerwerk 80-teilig (3,49 €)
+- price_jumbo-knallerbsen-box: 2,22 €; ungeprüft; Quelle: Briefing (Artikelliste) — Jumbo Knallerbsen Box (2,22 €)
+- category_jumbo-knallerbsen-box: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Jumbo Knallerbsen Box (2,22 €)
+- shots_feuerwerkskoerper-set-karate-kid-181-teilig: 181 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Feuerwerkskörper-Set Karate Kid 181-teilig (6,99 €)
+- price_feuerwerkskoerper-set-karate-kid-181-teilig: 6,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — Feuerwerkskörper-Set Karate Kid 181-teilig (6,99 €)
+- category_feuerwerkskoerper-set-karate-kid-181-teilig: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Feuerwerkskörper-Set Karate Kid 181-teilig (6,99 €)
+- shots_party-paradise-partyfeuerwerk-51-teilig: 51 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Party Paradise Partyfeuerwerk 51-teilig (7,99 €)
+- price_party-paradise-partyfeuerwerk-51-teilig: 7,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — Party Paradise Partyfeuerwerk 51-teilig (7,99 €)
+- category_party-paradise-partyfeuerwerk-51-teilig: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Party Paradise Partyfeuerwerk 51-teilig (7,99 €)
+- shots_wachsgiessen-set-8-teilig: 8 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Wachsgießen-Set 8-teilig (2,99 €, kein Feuerwerk)
+- price_wachsgiessen-set-8-teilig: 2,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — Wachsgießen-Set 8-teilig (2,99 €, kein Feuerwerk)
+- category_wachsgiessen-set-8-teilig: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Wachsgießen-Set 8-teilig (2,99 €, kein Feuerwerk)
+- shots_super-maxi-wunderkerzen-5-stueck: 5 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Super-Maxi-Wunderkerzen 5 Stück (1,99 €)
+- price_super-maxi-wunderkerzen-5-stueck: 1,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — Super-Maxi-Wunderkerzen 5 Stück (1,99 €)
+- category_super-maxi-wunderkerzen-5-stueck: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Super-Maxi-Wunderkerzen 5 Stück (1,99 €)
+- shots_lesli-party-knaller-10-stueck: 10 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Lesli Party Knaller 10 Stück (1,99 €)
+- price_lesli-party-knaller-10-stueck: 1,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — Lesli Party Knaller 10 Stück (1,99 €)
+- category_lesli-party-knaller-10-stueck: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Lesli Party Knaller 10 Stück (1,99 €)
+- brand_lesli-party-knaller-10-stueck: Lesli ; ungeprüft; Quelle: Briefing (Artikelliste) — Lesli Party Knaller 10 Stück (1,99 €)
+- price_tischbomben-set-party-night: 2,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — Tischbomben-Set Party Night (2,99 €)
+- category_tischbomben-set-party-night: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Tischbomben-Set Party Night (2,99 €)
+- shots_wunderkerzen-smaragd-15-stueck: 15 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Wunderkerzen Smaragd 15 Stück (1,99 €)
+- price_wunderkerzen-smaragd-15-stueck: 1,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — Wunderkerzen Smaragd 15 Stück (1,99 €)
+- category_wunderkerzen-smaragd-15-stueck: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Wunderkerzen Smaragd 15 Stück (1,99 €)
+- shots_konfetti-bonbons-4-stueck: 4 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Konfetti-Bonbons 4 Stück (2,99 €)
+- price_konfetti-bonbons-4-stueck: 2,99 €; ungeprüft; Quelle: Briefing (Artikelliste) — Konfetti-Bonbons 4 Stück (2,99 €)
+- category_konfetti-bonbons-4-stueck: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Konfetti-Bonbons 4 Stück (2,99 €)
+- shots_tablebomb-tischbomben-4er: 4 Schuss; ungeprüft; Quelle: Briefing (Artikelliste) — Tablebomb Tischbomben 4er (2,49 €)
+- price_tablebomb-tischbomben-4er: 2,49 €; ungeprüft; Quelle: Briefing (Artikelliste) — Tablebomb Tischbomben 4er (2,49 €)
+- category_tablebomb-tischbomben-4er: Jugendfeuerwerk F1, Partyartikel, Zubehör ; ungeprüft; Quelle: Briefing (Artikelliste) — Tablebomb Tischbomben 4er (2,49 €)
+- figure_anzahl-artikel-auf-haendlerseite: 51 Artikel; ungeprüft; Quelle: Briefing (Zahlen) — Die Kategorie „Feuerwerk“ listet 51 Artikel.
+- figure_uvp-jubilaeumsbox: 75,00 €; ungeprüft; Quelle: Briefing (Zahlen) — kostet 50,00 € statt UVP 75,00 €
+- figure_preis-jubilaeumsbox: 50,00 €; ungeprüft; Quelle: Briefing (Zahlen) — kostet 50,00 € statt UVP 75,00 €
+- figure_ce-registriernummer-all-in-pyro-und-all-inclusive: 1008-F2-69245595 ; ungeprüft; Quelle: Briefing (Zahlen) — dieselbe CE-Registriernummer 1008-F2-69245595
+- figure_preisdifferenz-all-in-pyro-all-inclusive: 4,96 €; ungeprüft; Quelle: Briefing (Zahlen) — 4,96 € Preisunterschied
+- figure_anzahl-artikel-im-vorjahresvergleich: 21 Artikel; ungeprüft; Quelle: Briefing (Zahlen) — 21 Artikel in beiden Listen
+- figure_artikel-mit-preiserhoehung-um-4-cent: 6 Artikel; ungeprüft; Quelle: Briefing (Zahlen) — 6 sind um genau 4 Cent teurer
+- figure_artikel-mit-preissenkung: 4 Artikel; ungeprüft; Quelle: Briefing (Zahlen) — 4 sind billiger
+- figure_summe-der-preisaenderungen: -4,22 €; ungeprüft; Quelle: Briefing (Zahlen) — Summe der Preisänderungen der 21 Artikel: −2,45 − 1,00 − 1,00 − 0,01 + 6 × 0,04 = −4,22 €
+- figure_preis-je-schuss-fingerspitzengefuehl: 0,07 €; ungeprüft; Quelle: Briefing (Zahlen) — Fingerspitzengefühl 0,07 € (100 Schuss, 11 mm)
+- figure_preis-je-schuss-king-rocker: 0,28 €; ungeprüft; Quelle: Briefing (Zahlen) — King Rocker 0,28 €
+- figure_preis-je-schuss-supergeil: 0,30 €; ungeprüft; Quelle: Briefing (Zahlen) — Supergeil 0,30 €
+- figure_preis-je-schuss-strammer-max: 0,32 €; ungeprüft; Quelle: Briefing (Zahlen) — Strammer Max 0,32 €
+- figure_preis-je-schuss-kickbox-king: 0,33 €; ungeprüft; Quelle: Briefing (Zahlen) — Kickbox King 0,33 €
+- figure_preis-je-schuss-blizzard-storm: 0,39 €; ungeprüft; Quelle: Briefing (Zahlen) — Blizzard Storm 0,39 €
+- figure_preis-je-schuss-fallas-with-a-bite: 0,42 €; ungeprüft; Quelle: Briefing (Zahlen) — Fallas With A Bite 0,42 €
+- figure_preis-je-schuss-steppenwolf: 0,46 €; ungeprüft; Quelle: Briefing (Zahlen) — Steppenwolf 0,46 €
+- figure_preis-je-schuss-hammerboy: 0,47 €; ungeprüft; Quelle: Briefing (Zahlen) — Hammerboy 0,47 €
+- figure_preis-je-schuss-pyro-meister: 0,50 €; ungeprüft; Quelle: Briefing (Zahlen) — Pyro Meister 0,50 €
+- figure_preis-je-schuss-wave-maker: 0,52 €; ungeprüft; Quelle: Briefing (Zahlen) — Wave Maker 0,52 €
+- figure_preis-je-schuss-tantor: 0,68 €; ungeprüft; Quelle: Briefing (Zahlen) — Tantor 0,68 €
+- figure_preis-je-schuss-all-inclusive: 0,69 €; ungeprüft; Quelle: Briefing (Zahlen) — All Inclusive 0,69 €
+- figure_preis-je-schuss-greater-lion: 0,69 €; ungeprüft; Quelle: Briefing (Zahlen) — Greater Lion 0,69 €
+- figure_preis-je-schuss-miracle-maker: 0,69 €; ungeprüft; Quelle: Briefing (Zahlen) — Miracle Maker 0,69 €
+- figure_preis-je-schuss-chainsaw-box: 0,81 €; ungeprüft; Quelle: Briefing (Zahlen) — Chainsaw Box 0,81 €
+- figure_preis-je-schuss-downforce: 0,88 €; ungeprüft; Quelle: Briefing (Zahlen) — Downforce 0,88 €
+- figure_preis-je-schuss-zorro: 1,28 €; ungeprüft; Quelle: Briefing (Zahlen) — Zorro 1,28 €
+- figure_niedrigstpreis-im-sortiment: 1,99 €; ungeprüft; Quelle: Briefing (Zahlen) — Orc (4 Stück, 1,99 €) und Tiroler (1,99 €)
+- figure_uvp-blizzard-storm: 99,95 €; ungeprüft; Quelle: Briefing (Zahlen) — Blizzard Storm 99,95 → 49,95
+- figure_uvp-wunderbar: 39,95 €; ungeprüft; Quelle: Briefing (Zahlen) — Wunderbar 39,95 → 19,99
+- figure_uvp-kickbox-king: 14,95 €; ungeprüft; Quelle: Briefing (Zahlen) — Kickbox King 14,95 → 7,99
+- figure_uvp-king-rocker: 17,95 €; ungeprüft; Quelle: Briefing (Zahlen) — King Rocker 17,95 → 9,99
+- figure_uvp-downforce: 29,95 €; ungeprüft; Quelle: Briefing (Zahlen) — Downforce 29,95 → 17,50
+- figure_uvp-steppenwolf: 49,95 €; ungeprüft; Quelle: Briefing (Zahlen) — Steppenwolf 49,95 → 33,33
+- figure_uvp-greater-lion: 129,50 €; ungeprüft; Quelle: Briefing (Zahlen) — Greater Lion 129,50 → 99,99
+- figure_anzahl-artikel-im-bestellformular-2025: 22 Artikel; ungeprüft; Quelle: Briefing (Zahlen) — Das Formular (PDF auf der Händlerseite) ist die Vorjahres-Bestellliste: 22 Artikel mit Preisen
+- figure_letzter-abgabetermin-bestellformular-2025: 20.12.2025 ; ungeprüft; Quelle: Briefing (Zahlen) — Letzter Abgabetermin: 20.12.2025
+- figure_verkaufszeitraum-2025: 29. bis 31.12. ; ungeprüft; Quelle: Briefing (Zahlen) — Verkauf bei Sonderpreis Baumarkt 2025 vom 29. bis 31.12.
+- figure_vorbestellfrist-2025: 20.12. ; ungeprüft; Quelle: Briefing (Zahlen) — Vorbestellung bis 20.12.
+- figure_abholung-vorbestellungen-2025: 29./30.12. ; ungeprüft; Quelle: Briefing (Zahlen) — Abholung 29./30.12.
+Offene Punkte (nicht erfinden):
+- Klären: Ob sie bei Sondermärkten oder später kommt, ist offen.
+- Klären: Im Markt vor Ort vorher prüfen, ob beide wirklich liegen (offen, Nr. 8).
+- Frage: Ist das dasselbe Sortiment wie letztes Jahr, nur mit anderen Preisen?
+- **Prospekt:** Erscheint es, wann, und stimmen die Preise mit der Händlerseite überein?
+- **Sondermärkte 2026/27** (Dargun, Tessin, Ribnitz-Damgarten; Hartha, Bischofswerda; „fünf Filialen im Osten“ laut PyroPhoenix): Gibt es sie wieder, welche Artikel (Funke, Argento, Albert, Iskra) und welches Verfahren (E-Mail-Vorbestellung)?
+- **All-in Pyro / All Inclusive:** Liegen beide Artikel im Markt, oder ist das ein Eintragsfehler auf der Händlerseite?
+- Teil 2 (Abbrennen/Test, nach Lieferung) ja oder nein?
+- **Unabhängigkeit bestätigen:** Keine Kooperation, keine Gratisware, kein Rabatt vom Händler?
+
+IDEEN DES CREATORS:
+(keine)
