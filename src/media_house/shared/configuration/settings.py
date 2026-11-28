@@ -78,6 +78,10 @@ class AiSettings(_Section):
     per_run_budget_usd: Annotated[float, Field(ge=0.0, le=10_000.0)] = 0.5
     soft_warn_ratio: Annotated[float, Field(gt=0.0, le=1.0)] = 0.8
     allow_remote_media_upload: bool = False
+    #: The owner's permission for the Thumbnail Studio's review team to show the rendered
+    #: thumbnails (with the owner's face) to a remote vision model. Other modules' pictures
+    #: and video frames still follow ``allow_remote_media_upload``.
+    allow_thumbnail_upload: bool = False
     prefer_local_server: bool = True
     auto_select_local_model: bool = True
     local_server_urls: tuple[str, ...] = (
@@ -112,10 +116,18 @@ class AiSettings(_Section):
         return raw
 
 
+class LibrarySettings(_Section):
+    """Where the asset vault lives (assets kept across projects and homes); empty = the
+    owner's ``~/Documents/MediaHouseAssets/library`` beside the sound library."""
+
+    vault_dir: str = ""
+
+
 class AppSettings(_Section):
     environment: Environment = Environment.PRODUCTION
     logging: LoggingSettings = LoggingSettings()
     concurrency: ConcurrencySettings = ConcurrencySettings()
     ui: UiSettings = UiSettings()
     ai: AiSettings = AiSettings()
+    library: LibrarySettings = LibrarySettings()
     secrets: dict[str, SecretStr] = Field(default_factory=dict, repr=False)
