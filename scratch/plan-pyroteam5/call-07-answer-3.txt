@@ -1,0 +1,26 @@
+{
+ "scene_id": "S03",
+ "title": "Was taugen Batterien für nur 3,32 €?",
+ "intent": "Zeigen, dass Mini-Batterien ein großartiger Einstieg für die Show sind.",
+ "function": "Produktvorstellung",
+ "graphics": "Diese Mini-Batterien kosten nur ca. 0,47 € pro Schuss und sind der perfekte Einstieg.",
+ "spoken": [
+  "Können Batterien für den Preis eines Kaffees wirklich den Himmel rocken?",
+  "Die Mini-Serie von Albert macht den Anfang, meine Freunde.",
+  "Die Albert Alpha kostet {{fact:price_albert-alpha}}.",
+  "Dafür bekommt ihr {{fact:shots_albert-alpha}} mit {EFFEKT_ALBERT_ALPHA}.",
+  "Das Kaliber von {{fact:kaliber_albert-alpha}} ist etwa so groß wie eine Zehn-Cent-Münze.",
+  "{{fact:duration_albert-alpha}} Action für einen Kaugummi-Preis.",
+  "[MEME: gier | Reibt sich die Hände]",
+  "Dann haben wir noch die Aeon, die Aidos und die Asoka im Warenkorb.",
+  "ALLE liegen bei {{fact:price_aeon}} und feuern {{fact:shots_aeon}} ab.",
+  "Nur {{fact:price_per_shot_aeon}} pro Schuss.",
+  "[schneller]",
+  "Die Aeon liefert {EFFEKT_AEON}.",
+  "Aidos kommt mit {EFFEKT_AIDOS} um die Ecke.",
+  "Und die Asoka zeigt uns {EFFEKT_ASOKA}.",
+  "Das ballert richtig.",
+  "Das sind ideale Akzente für den Start unserer Show.",
+  "Nach dem Kleinkram brauchen wir etwas, das die Nachbarn verwirrt."
+ ]
+}

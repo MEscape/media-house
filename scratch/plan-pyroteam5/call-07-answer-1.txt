@@ -1,0 +1,24 @@
+{
+ "scene_id": "S03",
+ "title": "Was taugen Batterien für 3,32 Euro?",
+ "intent": "Diese Mini-Batterien kosten nur ca. 0,47 € pro Schuss und sind der perfekte Einstieg.",
+ "function": "product",
+ "graphics": "Split-Screen mit den vier Albert Mini-Batterien (Albert Alpha, Aeon, Aidos, Asoka), eingeblendeter Einzelpreis {{fact:price_albert-alpha}} und Stückpreis pro Schuss {{fact:figure_preis-pro-schuss-albert-mini-batterien}}",
+ "spoken": [
+  "Für den Auftakt unserer Show greifen wir ganz unten ins Regal, meine Freunde.",
+  "Hier stehen vier kleine Kisten von Albert für jeweils schlanke {{fact:price_albert-alpha}}.",
+  "Das Kaliber von {{fact:kaliber_albert-alpha}} ist etwa so groß wie eine Zehn-Cent-Münze.",
+  "Reicht das überhaupt für den Himmel?",
+  "[trocken]",
+  "Die Dinger heißen Albert Alpha, Aeon, Aidos und Asoka.",
+  "Jede Batterie feuert {{fact:shots_albert-alpha}} in rund {{fact:duration_albert-alpha}} raus.",
+  "Das macht exakt {{fact:figure_preis-pro-schuss-albert-mini-batterien}} pro Knall.",
+  "Günstiger wird Feuerwerk dieses Jahr nicht mehr.",
+  "[MEME: stolz | Blick auf den Kassenbon]",
+  "Die Albert Alpha bringt blaue Sterne mit Brokatkrone.",
+  "Aeon liefert Silbercrackling, Aidos wirft Goldweiden mit Blinkern hoch und Asoka setzt auf Rot-Weiß.",
+  "Alle vier zusammen kosten weniger als ein Döner.",
+  "Perfekt zum Warmschießen im Opener.",
+  "Nach dem Kleinkram brauchen wir etwas, das die Nachbarn verwirrt."
+ ]
+}

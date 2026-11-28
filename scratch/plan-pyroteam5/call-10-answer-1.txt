@@ -1,0 +1,23 @@
+{
+ "scene_id": "S06",
+ "title": "Böller-Alternativen",
+ "intent": "Vorstellung von Bodenfeuerwerk und Knallartikeln als Ergänzung zur Show.",
+ "function": "Produktvorstellung",
+ "graphics": "Einblendung: Funke Honey Badger 5er, Funke Blauer Berber 20er, Argento Titanball groß 3er mit Preisen und Kaliber-Vergleichsgrafik.",
+ "spoken": [
+  "Meine Freunde, wenn der Schinken zu wuchtig ist, brauchen wir handliche Munition.",
+  "Der Funke Honey Badger 5er kostet uns {{fact:price_funke-honey-badger-5er}}.",
+  "Das ist {{fact:price_per_shot_funke-honey-badger-5er}} pro Knall für {EFFEKT_FUNKE_HONEY_BADGER_5ER}.",
+  "Dazu kommt der Funke Blauer Berber 20er für die blaue Stunde am Boden.",
+  "Der Funke Blauer Berber 20er liefert {{fact:shots_funke-blauer-berber-20er}} für schmale {{fact:price_funke-blauer-berber-20er}}.",
+  "Das ist {EFFEKT_FUNKE_BLAUER_BERBER_20ER}.",
+  "Aber schaut euch mal den Argento Titanball groß 3er an.",
+  "Das Kaliber von {{fact:kaliber_argento-titanball-gross-3er}} ist eine Ansage.",
+  "Der Argento Titanball groß 3er ist ein Tischtennisball.",
+  "[MEME: stolz | Hält den Ball wie eine Trophäe]",
+  "Wir haben direkt {{fact:quantity_argento-titanball-gross-3er}} davon eingepackt.",
+  "Das macht {{fact:price_argento-titanball-gross-3er}} pro Packung für {EFFEKT_ARGENTO_TITANBALL_GROSS_3ER}.",
+  "Ein fairer Kurs.",
+  "Genug am Boden gezündelt, wir gehen in die Luft."
+ ]
+}

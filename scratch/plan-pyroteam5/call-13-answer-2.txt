@@ -1,0 +1,30 @@
+{
+ "scene_id": "S09",
+ "title": "Preis-Leistungs-Killer",
+ "intent": "Hysteria als teuren, aber lohnenswerten Effekt einordnen und mittlere Batterien vergleichen.",
+ "function": "Produktvorstellung",
+ "graphics": "Einblendung Preise und Namen: Argento Harlekin ({{fact:price_argento-harlekin}}), Orchid ({{fact:price_orchid}}), Medusa ({{fact:price_medusa}}), Hysteria ({{fact:price_hysteria}}). Overlay: Preis pro Schuss Hysteria {{fact:price_per_shot_hysteria}}.",
+ "spoken": [
+  "Ein einziger Schuss kostet hier mehr als ein kleiner Snack beim Drive-In.",
+  "Bei der Hysteria zahlen wir {{fact:price_per_shot_hysteria}} pro Zerleger.",
+  "Das wirkt wie WUCHER.",
+  "[MEME: skepsis | Jemand starrt zweifelnd auf einen Kassenbon]",
+  "Insgesamt kostet das Teil {{fact:price_hysteria}}.",
+  "Aber meine Freunde, der Effekt regelt das.",
+  "[sachlicher]",
+  "{EFFEKT_HYSTERIA}",
+  "Das Crackling ist extrem dicht.",
+  "Dagegen wirkt die Argento Harlekin fast schon brav.",
+  "Sie kostet {{fact:price_argento-harlekin}}.",
+  "Das Kaliber: {{fact:kaliber_argento-harlekin}}.",
+  "Das ist so groß wie eine Zwei-Euro-Münze.",
+  "{EFFEKT_ARGENTO_HARLEKIN}",
+  "Bunt und in Bewegung.",
+  "Wer es edler mag, greift zur Orchid für {{fact:price_orchid}}.",
+  "{EFFEKT_ORCHID}",
+  "Oder ihr nehmt die Medusa.",
+  "{EFFEKT_MEDUSA}",
+  "Die Doppel-Farb-Logik ist ein echter Hingucker.",
+  "Wir nähern uns dem Siedepunkt der Show."
+ ]
+}

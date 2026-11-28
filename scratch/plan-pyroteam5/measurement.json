@@ -1,0 +1,216 @@
+{
+  "project_id": "01948afb284b4a478d0e47f38826874e",
+  "title": "Pyroteam-Store Bestell-Video",
+  "profile": {
+    "type": "order",
+    "voice": "story_funny",
+    "form": "long",
+    "confirmed": true
+  },
+  "profile_reasons": [
+    "von dir bestätigt"
+  ],
+  "facts": 312,
+  "articles": 29,
+  "script_by": "gemini:gemini-3-flash-preview",
+  "script_audit": "gemini:gemini-3-flash-preview craft=89/ship scene-by-scene(14, substitutes=0) plan=yes profile=order/story_funny/long (bestätigt)",
+  "craft": {
+    "score": 88,
+    "verdict": "ship",
+    "criteria": {
+      "hook": 100,
+      "spoken": 100,
+      "variety": 88,
+      "rhythm": 46,
+      "curiosity": 93,
+      "momentum": 100,
+      "concreteness": 77,
+      "filler": 100,
+      "delivery": 100,
+      "memes": 75
+    },
+    "measures": {
+      "scenes": 14,
+      "sentences": 173,
+      "words": 1620,
+      "minutes": 11.78,
+      "questions": 13,
+      "directions": 29,
+      "delivery_directions": 15,
+      "median_sentence_words": 8.0
+    }
+  },
+  "findings": {
+    "claim.style_conflict [warning]": 1,
+    "facts.unverified [warning]": 25,
+    "grounding.foreign_term [warning]": 3,
+    "grounding.not_in_brief [warning]": 33,
+    "grounding.number [warning]": 1,
+    "slots.unfilled [warning]": 1
+  },
+  "grounding_blockers": 0,
+  "grounding_warnings": 37,
+  "scenes": 14,
+  "ai_calls": [
+    {
+      "call": 1,
+      "profile": "reasoning_editorial",
+      "model": "openai/gpt-oss-120b",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 2,
+      "profile": "reasoning_editorial",
+      "model": "openai/gpt-oss-120b",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 3,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "document.concepts[0]: missing field hook",
+        "ok"
+      ]
+    },
+    {
+      "call": 4,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "Unterminated string starting at: line 1 column 13 (char 12)",
+        "ok"
+      ]
+    },
+    {
+      "call": 5,
+      "profile": "creative_longform",
+      "model": "gemini-3.5-flash-lite",
+      "answers": [
+        "Diese Artikel müssen mit Namen im gesprochenen Text stehen: Albert Candy Mountain",
+        "Eine Aussage über alle anderen Anbieter ist nicht belegt und berührt das Vergleichsverbot.",
+        "ok"
+      ]
+    },
+    {
+      "call": 6,
+      "profile": "creative_longform",
+      "model": "gemini-3.8-flash",
+      "answers": [
+        "Diese Fakten-Schlüssel gibt es nicht: {{fact:figure_offener_betrag}}. Nur Schlüssel aus der Liste dieser Szene; Namen, Platznummern und Zählerstände als Text.",
+        "ok"
+      ]
+    },
+    {
+      "call": 7,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "Die Zahl „vier“ bei Asoka steht weder im Briefing noch im Panel.",
+        "Die Zahl „vier“ bei Asoka steht weder im Briefing noch im Panel.; Die Zahl „vier“ bei Asoka steht weder im Briefing noch im Panel.",
+        "ok"
+      ]
+    },
+    {
+      "call": 8,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "Diese Artikel müssen mit Namen im gesprochenen Text stehen: Argento Rauchbombe Pink 38 mm",
+        "ok"
+      ]
+    },
+    {
+      "call": 9,
+      "profile": "creative_longform",
+      "model": "gemini-3.5-flash-lite",
+      "answers": [
+        "Diese Artikel müssen mit Namen im gesprochenen Text stehen: Funke Superböller 2 Tiger Bomb \"Schinken\"",
+        "Diese Artikel müssen mit Namen im gesprochenen Text stehen: Funke Superböller 2 Tiger Bomb \"Schinken\"",
+        "ok"
+      ]
+    },
+    {
+      "call": 10,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 11,
+      "profile": "creative_longform",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 12,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "Diese Artikel müssen mit Namen im gesprochenen Text stehen: Argento Nobile",
+        "ok"
+      ]
+    },
+    {
+      "call": 13,
+      "profile": "creative_longform",
+      "model": "gemini-3.5-flash-lite",
+      "answers": [
+        "Diese Artikel müssen mit Namen im gesprochenen Text stehen: Argento Harlekin",
+        "Eine Aussage über alle anderen Anbieter ist nicht belegt und berührt das Vergleichsverbot.",
+        "ok"
+      ]
+    },
+    {
+      "call": 14,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "Ein Superlativ ohne Beleg: nur innerhalb der gezeigten Produkte ist er erlaubt.",
+        "ok"
+      ]
+    },
+    {
+      "call": 15,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 16,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "Ein Superlativ ohne Beleg: nur innerhalb der gezeigten Produkte ist er erlaubt.",
+        "ok"
+      ]
+    },
+    {
+      "call": 17,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "ok"
+      ]
+    },
+    {
+      "call": 18,
+      "profile": "creative_longform",
+      "model": "gemini-3-flash-preview",
+      "answers": [
+        "Der Preis „22 Euro“ steht nicht in der Faktentabelle. Nächster Wert der Tabelle: 21,81 €.",
+        "ok"
+      ]
+    }
+  ]
+}

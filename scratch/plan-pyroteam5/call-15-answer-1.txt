@@ -1,0 +1,25 @@
+{
+ "scene_id": "S11",
+ "title": "Vor-Höhepunkt",
+ "intent": "Beantwortung der Frage, ob 25 mm Kaliber für den Vor-Höhepunkt ausreichen.",
+ "function": "Produktvorstellung",
+ "graphics": "Einblendung der Argento Marina und Argento Nebula mit Preisen und Schusszahl. Einblendung einer 2-Euro-Münze neben dem Batterierohr zum Größenvergleich.",
+ "spoken": [
+  "Reichen {{fact:kaliber_argento-marina}} Kaliber wirklich aus, um den Himmel vor dem Finale brennen zu lassen?",
+  "Die Argento Marina beweist es.",
+  "[Blick in die Kamera]",
+  "Jedes Rohr ist hier so breit wie eine Zwei-Euro-Münze.",
+  "Der Druck ist gewaltig.",
+  "[MEME: triumph | Jemand schaut beeindruckt auf eine kleine Batterie]",
+  "Für {{fact:price_argento-marina}} gibt es {{fact:shots_argento-marina}}.",
+  "Die Argento Marina feuert {EFFEKT_ARGENTO_MARINA}.",
+  "Das dauert etwa {{fact:duration_argento-marina}}.",
+  "[schneller]",
+  "Dazu kommt die Argento Nebula.",
+  "Sie ballert {{fact:shots_argento-nebula}} in nur {{fact:duration_argento-nebula}} raus.",
+  "Das kostet {{fact:price_argento-nebula}}.",
+  "Kein Spielzeug mehr, meine Freunde.",
+  "Das ist die Eskalation vor dem Finale.",
+  "Alles bisher war nur das Vorspiel für diesen einen Moment."
+ ]
+}

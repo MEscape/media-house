@@ -1,0 +1,20 @@
+{
+ "scene_id": "S09",
+ "title": "Welche mittlere Batterie ist der Preis-Leistungs-Killer?",
+ "intent": "Beantwortet „Welche mittlere Batterie ist der Preis-Leistungs-Killer?“; zeigt: Hysteria ist mit ca. 1,29 € pro Schuss zwar teuer, aber der Effekt rechtfertigt es.; Gefühl skepsis 3/5. Brücke zur nächsten Szene: Wir nähern uns dem Siedepunkt der Show.",
+ "function": "Vergleich",
+ "graphics": "Tabelle: Argento Harlekin ({{fact:price_argento-harlekin}}, {{fact:shots_argento-harlekin}}, {{fact:kaliber_argento-harlekin}}), Orchid ({{fact:price_orchid}}, {{fact:shots_orchid}}, {{fact:kaliber_orchid}}, {{fact: quantity_orchid}}), Hysteria ({{fact:price_hysteria}}, {{fact:shots_hysteria}}, {{fact:kaliber_hysteria}}), Medusa ({{fact:price_medusa}}, {{fact:shots_medusa}}, {{fact:kaliber_medusa}})",
+ "spoken": [
+  "Vier Batterien, gleiche Schusszahl, andere Liga.",
+  "Die Argento Harlekin kostet {{fact:price_argento-harlekin}}.",
+  "Dazu packen wir zweimal die Orchid für je {{fact:price_orchid}}.",
+  "Jedes Rohr misst 30 mm und ist so dick wie eine 2-Euro-Münze.",
+  "Dabei drückt die Medusa saubere Blinkweiden in den Abendhimmel.",
+  "Nur die Hysteria sprengt den Rahmen mit {{fact:price_hysteria}}.",
+  "Das macht genau 1,29 € je Schuss.",
+  "Viel Geld für dreizehn kleine Knalleffekte.",
+  "Lohnt sich das Risiko wirklich?",
+  "[MEME: skepsis | Kontoauszug zeigt minus fünf Euro und vierzig Cent]",
+  "Wir nähern uns dem Siedepunkt der Show."
+ ]
+}

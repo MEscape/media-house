@@ -1,0 +1,22 @@
+{
+ "scene_id": "S03",
+ "title": "Günstige Batterien im Test",
+ "intent": "Die vier Albert-Mini-Batterien als extrem günstigen Opener der Show vorstellen.",
+ "function": "product",
+ "graphics": "Split-Screen der vier Albert-Cakes (Albert Alpha, Aeon, Aidos, Asoka) mit Schusszahl {{fact:shots_albert-alpha}}, Preis {{fact:price_albert-alpha}} und Schuss-Preis {{fact:figure_preis-pro-schuss-albert-mini-batterien}}.",
+ "spoken": [
+  "Für die Eröffnung unserer Show greifen wir ganz unten ins Regal, meine Freunde.",
+  "Hier stehen vier Mini-Cakes von Albert: Albert Alpha, Aeon, Aidos und Asoka.",
+  "Jedes dieser handlichen Teile kostet gerade mal {{fact:price_albert-alpha}}.",
+  "Das ist fast geschenkt.",
+  "Bei {{fact:shots_albert-alpha}} pro Cake zahlen wir rechnerisch schlappe {{fact:figure_preis-pro-schuss-albert-mini-batterien}} pro Schuss.",
+  "Die Rohre haben zwanzig Millimeter Kaliber, also exakt den Durchmesser einer Zehn-Cent-Münze.",
+  "Albert Alpha liefert blaue Sterne mit Brokatkrone, während Aeon mit Silbercrackern ordentlich knistert.",
+  "Dazu packen wir Aidos mit Titan-Goldweiden und Asoka mit ruhigen Blinksternen ein.",
+  "Zusammen feuern die vier Winzlinge achtundzwanzig Schuss in zehn Sekunden raus.",
+  "[Blick in die Kamera]",
+  "Perfekt, um den Nachbarn das Gespräch zu ruinieren.",
+  "[MEME: triumph | triumphierender blick in die kamera]",
+  "Nach dem Kleinkram brauchen wir etwas, das die Nachbarn komplett verwirrt."
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "scene_id": "S13",
+ "title": "Endabrechnung",
+ "intent": "Abschluss der Budget-Prüfung und Auflösung der Leitfrage.",
+ "function": "Vergleich",
+ "graphics": "Einblendung der Gesamtrechnung: Netto-Summe, Rabatt, Steuern und der finale Betrag von {{fact:figure_gesamtbetrag-inkl-steuern}}. Gegenüberstellung von Guthaben und offenem Restbetrag.",
+ "spoken": [
+  "Jetzt wird es ernst am Kassenhäuschen, meine Freunde.",
+  "Wir haben {{fact:figure_anzahl-artikel}} verschiedene Artikel in den Korb geworfen.",
+  "Damit die Show auch zündet, brauchen wir {{fact:quantity_blackboxx-tape-match-15-m}} vom Blackboxx Tape Match 15 m.",
+  "Das Zubehör kostet uns {{fact:price_blackboxx-tape-match-15-m}} netto.",
+  "[trocken]",
+  "Ohne Rabatt standen wir bei {{fact:figure_netto-artikelsumme-vor-rabatt}}.",
+  "Aber mit dem Code gingen {{fact:figure_rabatt}} runter.",
+  "Am Ende landen wir bei {{fact:figure_gesamtbetrag-inkl-steuern}} inklusive der {{fact:figure_ust}} Steuern.",
+  "Erinnert ihr euch an meine Frage vom Anfang?",
+  "Ob fünfhundert Euro für eine Profi-Show reichen?",
+  "Wir haben hier {{fact:figure_schuss-batterien-und-verbund}} und {{fact:figure_boeller}} am Start.",
+  "Zieht man das Guthaben von {{fact:figure_guthaben}} ab, bleiben nur {{fact:figure_offener-betrag}} übrig.",
+  "Das ist weniger als eine Schachtel Kippen.",
+  "[MEME: erleichterung | Der Kontostand bleibt fast unberührt]",
+  "Das war der Plan, jetzt seid ihr dran."
+ ]
+}

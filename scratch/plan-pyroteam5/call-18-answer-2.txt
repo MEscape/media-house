@@ -1,0 +1,22 @@
+{
+ "scene_id": "S14",
+ "title": "Abschluss und Favoriten",
+ "intent": "Zuschauer zur Interaktion bewegen und den Rabattcode platzieren.",
+ "function": "Schluss",
+ "graphics": "Einblendung Rabattcode 5MESCYT, Einblendung Gesamtsumme {{fact:figure_gesamtbetrag-inkl-steuern}}",
+ "spoken": [
+  "Meine Freunde, wir haben das Ding im Kasten.",
+  "Eine komplette Show für {{fact:figure_gesamtbetrag-inkl-steuern}} steht bereit.",
+  "Das ist ordentlich Material.",
+  "Wir haben {{fact:figure_schuss-batterien-und-verbund}} und {{fact:figure_boeller}} am Start.",
+  "Das reicht für ein ordentliches Beben.",
+  "Das ist quasi eine Profi-Show zum Preis von drei Tankfüllungen.",
+  "[MEME: stolz | Creator zeigt auf die fertige Einkaufsliste]",
+  "Nutzt unbedingt den Code 5MESCYT.",
+  "Der zieht euch direkt {{fact:figure_rabatt}} ab.",
+  "Was war euer Favorit?",
+  "Der Albert Candy Mountain oder die Kleinteile?",
+  "Schreibt es mir unten rein.",
+  "Abonnieren, liken und Schwarzpulver inhalieren."
+ ]
+}

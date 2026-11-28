@@ -1,0 +1,22 @@
+{
+ "scene_id": "S02",
+ "title": "Woher kommt das Zeug und wie sparen wir?",
+ "intent": "Zeigen, wie wir durch Abholung in Grevenbroich und den Rabattcode 5MESCYT das Budget schonen.",
+ "function": "Spielregeln und Sparmechanik",
+ "graphics": "Warenkorb-Übersicht mit Abholstation Grevenbroich, Einblendung Code 5MESCYT und Rabattabzug",
+ "spoken": [
+  "Die Kisten schleppen wir selbst, meine Freunde.",
+  "Wir bestellen im Shop zur Abholung im Store Grevenbroich.",
+  "Das spart die Lieferkosten: glatte {{fact:figure_versand}} Versand.",
+  "Kein Paketbote bricht heulend zusammen.",
+  "[MEME: erleichterung | Paketbote atmet tief durch]",
+  "Vor dem Rabatt lag die Netto-Artikelsumme bei {{fact:figure_netto-artikelsumme-vor-rabatt}}.",
+  "Jetzt kommt unser Hebel.",
+  "Im Warenkorb tippen wir den Code 5MESCYT ein.",
+  "Das zieht exakt fünf Prozent ab.",
+  "Unterm Strich sparen wir {{fact:figure_rabatt}} ein.",
+  "[zeigt aufs Etikett]",
+  "Mit Steuern landen wir bei {{fact:figure_gesamtbetrag-inkl-steuern}} Gesamtbetrag.",
+  "Die Basis steht, jetzt kommen die ersten Schüsse für die Show."
+ ]
+}

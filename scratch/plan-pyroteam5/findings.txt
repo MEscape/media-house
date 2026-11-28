@@ -1,0 +1,64 @@
+[warning] claim.style_conflict S08: „shape“ passt nicht zu deinem Stil.
+[warning] slots.unfilled S04: Das Technik-Feld {EFFEKT_BLACKBOXX_PYRODROHNE} ist leer: die Sätze dazu entfallen.
+[warning] facts.unverified price_albert-candy-mountain: Preis netto (Albert Candy Mountain) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_funke-superboeller-2-tiger-bomb-schinken: Preis netto (Funke Superböller 2 Tiger Bomb "Schinken") ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_funke-honey-badger-5er: Preis netto (Funke Honey Badger 5er) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_funke-blauer-berber-20er: Preis netto (Funke Blauer Berber 20er) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_argento-titanball-gross-3er: Preis netto (Argento Titanball groß 3er) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_argento-marina: Preis netto (Argento Marina) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_argento-nebula: Preis netto (Argento Nebula) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_argento-nobile: Preis netto (Argento Nobile) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_smaragd: Preis netto (Smaragd) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_agathia: Preis netto (Agathia) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_mephisto: Preis netto (Mephisto) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_argento-harlekin: Preis netto (Argento Harlekin) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_orchid: Preis netto (Orchid) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_hysteria: Preis netto (Hysteria) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_medusa: Preis netto (Medusa) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_veronica: Preis netto (Veronica) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_albert-cosmic-chicken: Preis netto (Albert Cosmic Chicken) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_blackboxx-nexus: Preis netto (Blackboxx Nexus) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_argento-shellrockets-38-mm: Preis netto (Argento Shellrockets 38 mm) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_blackboxx-pyrodrohne: Preis netto (Blackboxx Pyrodrohne) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_pyroland-schrreckschrauben: Preis netto (Pyroland Schrreckschrauben) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_pyroland-crackling-beam: Preis netto (Pyroland Crackling Beam) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_lesli-tweet-tweet-boom: Preis netto (Lesli Tweet Tweet Boom!) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_argento-rauchbombe-pink-38-mm: Preis netto (Argento Rauchbombe Pink 38 mm) ist noch nicht gegen eine Quelle geprüft.
+[warning] facts.unverified price_blackboxx-tape-match-15-m: Preis netto (Blackboxx Tape Match 15 m) ist noch nicht gegen eine Quelle geprüft.
+[warning] grounding.not_in_brief S02: „Paketbote“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S02: „Prozent“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S03: „Kaffees“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S03: „Kaugummi“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S03: „Kleinkram“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S04: „Herzschläge“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S05: „Backstein“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S05: „Beilagen“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S06: „Munition“ steht nirgends im Briefing oder Panel.
+[warning] grounding.foreign_term S06: „schmale“ kommt im Briefing nur bei Argento Rauchbombe Pink 38 mm vor, hier geht es um Funke Blauer Berber 20er.
+[warning] grounding.not_in_brief S06: „Tischtennisball“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S07: „Mittelfeld“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S08: „Abwechslung“ steht nirgends im Briefing oder Panel.
+[warning] grounding.foreign_term S08: „Agathia“ kommt im Briefing nur bei Agathia vor, hier geht es um Mephisto.
+[warning] grounding.not_in_brief S08: „Rückgrat“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S08: „Schippe“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S09: „Blinkweiden“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S09: „Knalleffekte“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S09: „Siedepunkt“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S10: „Kontrolle“ steht nirgends im Briefing oder Panel.
+[warning] grounding.foreign_term S10: „schmale“ kommt im Briefing nur bei Argento Rauchbombe Pink 38 mm vor, hier geht es um Albert Cosmic Chicken.
+[warning] grounding.not_in_brief S10: „Herzschläge“ steht nirgends im Briefing oder Panel.
+[warning] grounding.number S10: Die Zahl „zehn“ bei Albert Cosmic Chicken steht weder im Briefing noch im Panel. (Vergleichsrechnung: bitte nachrechnen.)
+[warning] grounding.not_in_brief S10: „Maschine“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S10: „Qualität“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S10: „Geschütze“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S11: „Spielzeug“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S11: „Eskalation“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S11: „Vorspiel“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S12: „Trommelfell“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S12: „MONSTER“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S12: „Eskalation“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S12: „Kontrolle“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S13: „Kassenhäuschen“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S14: „Tankfüllungen“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S14: „Favorit“ steht nirgends im Briefing oder Panel.
+[warning] grounding.not_in_brief S14: „Kleinteile“ steht nirgends im Briefing oder Panel.

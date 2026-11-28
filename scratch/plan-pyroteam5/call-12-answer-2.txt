@@ -1,0 +1,27 @@
+{
+ "scene_id": "S08",
+ "title": "Wie füllen wir die Show ohne das Budget zu sprengen?",
+ "intent": "beantwortet „Wie füllen wir die Show ohne das Budget zu sprengen?“; zeigt: Diese 10-Schuss-Batterien bilden das solide Rückgrat unserer Setlist.",
+ "function": "product",
+ "graphics": "Einblendung der Preise und Effekte von Argento Nobile, Smaragd, Agathia und Mephisto. Budget-Zähler läuft mit.",
+ "spoken": [
+  "Zehn Schuss für unter sechs Euro wirken fast wie ein Tippfehler im System.",
+  "Die Argento Nobile kostet uns gerade mal {{fact:price_argento-nobile}}.",
+  "[sachlicher Ton]",
+  "Das Kaliber von {{fact:kaliber_argento-nobile}} Millimetern ist etwa so groß wie eine Zehn-Cent-Münze.",
+  "Dafür bekommt ihr aber {EFFEKT_ARGENTO_NOBILE}.",
+  "Das Ganze läuft für {{fact:duration_argento-nobile}} Sekunden.",
+  "Das ist die Basis, meine Freunde.",
+  "Besonders schick wird es mit der Smaragd für {{fact:price_smaragd}}.",
+  "Die feuert {EFFEKT_SMARAGD} mit deutlich mehr Druck.",
+  "Davon landen direkt {{fact:quantity_smaragd}} im Korb.",
+  "Für die Abwechslung nehmen wir noch die Agathia und die Mephisto mit.",
+  "Beide liegen bei {{fact:price_agathia}} pro Stück.",
+  "Die Agathia liefert {EFFEKT_AGATHIA} ab.",
+  "Mephisto kontert das mit {EFFEKT_MEPHISTO}.",
+  "Zusammen bilden diese Batterien das solide Rückgrat unserer Setlist.",
+  "So viel Effekt für so wenig Geld ist fast schon kriminell.",
+  "[MEME: gier | Reibt sich die Hände beim Blick auf den Warenkorb]",
+  "Es wird bunter, wir legen noch eine Schippe drauf."
+ ]
+}

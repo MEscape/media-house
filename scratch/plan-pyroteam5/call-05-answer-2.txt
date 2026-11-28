@@ -1,0 +1,25 @@
+{
+ "scene_id": "S01",
+ "title": "Einstieg",
+ "intent": "Reichen 500 € für eine Show, die Grevenbroich erzittern lässt?",
+ "function": "Hook",
+ "graphics": "Overlay: Budget-Zähler startet bei 505,75 €. Produktbild Albert Candy Mountain mit Preis-Tag 84,00 €.",
+ "spoken": [
+  "Ein einziger Verbund frisst so viel wie ein ganzer Wocheneinkauf.",
+  "Kann man damit eine Stadt wecken?",
+  "[trocken]",
+  "Der Albert Candy Mountain kostet allein schon {{fact:price_albert-candy-mountain}}.",
+  "Das ist unser absoluter Endgegner.",
+  "Was geht ab Pyros.",
+  "Wir bauen heute eine komplette Show für exakt {{fact:figure_gesamtbetrag-inkl-steuern}}.",
+  "[schneller]",
+  "Wir reden hier von insgesamt {{fact:figure_schuss-batterien-und-verbund}}.",
+  "Das sind mehr Schüsse als ein Jahr Tage hat.",
+  "Dazu kommen noch {{fact:figure_boeller}}.",
+  "Das wird eine Materialschlacht für meine Freunde.",
+  "[MEME: gier | Jemand starrt gierig auf einen vollen Warenkorb]",
+  "Wir checken nach jeder Kategorie die Kasse.",
+  "Reicht das Geld für den Albert Candy Mountain?",
+  "Wir gehen jetzt shoppen."
+ ]
+}

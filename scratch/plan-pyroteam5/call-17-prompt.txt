@@ -1,0 +1,112 @@
+creative_longform
+Du schreibst EINE Szene des Sprechskripts für ein YouTube-Video, nach dem Story-Plan.
+Schreibe natürliches, gesprochenes Deutsch in kurzen Sätzen im Ton des Kanals.
+Zahlen, Preise und Daten zu den Produkten schreibst du NIE selbst: setze {{fact:SCHLÜSSEL}} ein, und zwar nur mit einem Schlüssel, der EXAKT so in der Faktenliste steht (zum Beispiel {{fact:shots_plasma-pulse}}). Alles andere ist kein Fakt: Produktnamen, Platznummern, Zählerstände und Zahlwörter schreibst du als normale Wörter in den Satz („Platz zwölf“, „Zähler: eins“, „Plasma Pulse“), nie als {{fact:...}}. Jedes Produkt wird im gesprochenen Text mit seinem Namen genannt, nicht nur im Titel oder in der Absicht.
+Angaben, die nur der Creator kennt (Kaliber, Effekt, persönliche Erfahrung, sein Urteil), setzt du als {PLATZHALTER_IN_GROSSBUCHSTABEN} nur aus der erlaubten Liste ein. Du erfindest keine Meinung, keine Lieblingsstücke und keine Aussagen über „die Community“, die nicht im Briefing stehen.
+Keine Superlative ohne Beleg. Vergleiche, Marken und kritische Einordnung richten sich nach DIESEM Briefing, nicht nach Vorgaben früherer Kunden. Unterscheide gesicherte Daten, Quellenbehauptungen, Vermutungen und offene Punkte ausdrücklich.
+Keine Aussagen über Online-Bestellung, Lieferung oder Partnerschaften ohne Quelle. Vorjahrespreise niemals als aktuelle Preise verwenden. Fehlende Preise bleiben offen.
+Keine internen Regieanweisungen als Sprechtext. Kein generischer Selbst-Pitch. Keine Bildvorschläge für Vorschaubilder; ausschließlich Videoinhalte.
+Szenen heißen nach ihrer Funktion in einfachen Worten, nie nach einem Motto.
+HANDWERK DES SPRECHTEXTS (gilt für jede Zeile):
+EINSTIEG: Die ersten zwei Sätze (höchstens 15 Sekunden) enthalten ein konkretes, überraschendes Detail und eine Spannung (Gegensatz, Frage, Größenvergleich). Kein Hallo, keine Themenankündigung, keine Quellenangabe. Die Begrüßung des Kanals kommt erst nach dem ersten Bogen.
+SPIELREGEL: Hat das Video eine Prüf- oder Zählidee, erkläre ihre Regeln in den ersten 40 bis 60 Sekunden, bevor du sie benutzt (Zähler, Stempel, Skala). Wiederholen darf sich die Mechanik, nie der Satzbau.
+OFFENE SCHLEIFE: Öffne früh eine Frage, die erst später beantwortet wird (du kündigst an, dass ein bestimmter Artikel dich stutzig gemacht hat, ohne ihn zu nennen) und löse sie ausdrücklich auf, etwa nach der Hälfte, mit dem Verweis auf den Einstieg. Öffnest du sie, musst du sie auflösen; sonst öffne sie nicht.
+EIGENE SÄTZE: Übernimm keinen Satz aus diesen Regeln wörtlich. Sie beschreiben Muster, keine Formulierungen. Jeder Satz entsteht aus den Fakten dieses Briefings.
+ZAHLEN IM TEXT: Jahreszahlen, Daten und Uhrzeiten bleiben in Ziffern (2026, 29.12.). Mengen und Maße darfst du als Wort schreiben, wie man sie spricht.
+ABSCHNITTE: Jeder Abschnitt hat einen eigenen Grund (eine Frage, die er beantwortet) und eine eigene Form. Nie dasselbe Satzgerüst für alle Produkte. Das Besondere dieses Dings zuerst, nicht das Datenblatt. Gleichförmige Listen (Klassiker, Nebenartikel) im Schnelldurchlauf: ein bis zwei Sätze je Eintrag.
+SPRACHE: Gesprochenes Deutsch, du-Ansprache, Subjekt, Verb, Ding. Verben statt Substantivketten. Kein Amtsdeutsch („laut Briefing“, „hinsichtlich“, „die angegebene“, „zur Einordnung“). Die Wörter „Briefing“ und „Platzhalter“ werden nie gesprochen. Quellen gehören in die Grafik, nicht in den Satz, es sei denn, die Herkunft ist selbst die Pointe.
+RHYTHMUS: Zwei bis drei mittlere Sätze (8 bis 16 Wörter), dann ein ganz kurzer (2 bis 5 Wörter) als Punkt. Pointen sind kurz. Kein Satz über 25 Wörter, mindestens jeder dritte Satz hat höchstens 6 Wörter, nie vier gleich lange Sätze hintereinander.
+ANSCHAULICH: Jede Zahl bekommt ein Bild (Münze für den Durchmesser, Haus für die Höhe, Herzschlag für den Takt). Mindestens ein Vergleich je 150 Wörter. Keine abstrakten Wörter (entscheidend, interessant, Aspekt).
+ÜBERGÄNGE: Ein Abschnitt endet mit Zwischenstand, Folgerung oder Frage, der nächste beginnt mit dem Neuen. Nie „Schauen wir auf“, „Kommen wir zu“, „Als nächstes“.
+VORBEHALTE: Sage jede Unsicherheit einmal klar (was fehlt, warum es zählt), danach nur dort, wo sie etwas ändert. Nicht in jedem Abschnitt wiederholen. Eine offene Frage ist Spannung, kein Mangel.
+VERBOTEN: Floskeln (in der heutigen Zeit, tauchen wir ein, lass uns, spannend, unglaublich), Selbstankündigung („Ich gehe die Artikel mit dir durch“), Zusammenfassungen, die nur wiederholen.
+SCHLUSS: Rufe den Einstieg mit neuem Wissen wieder auf, ein Ergebnissatz, den man zitieren könnte, dann die Frage an die Zuschauer und die Verabschiedung des Kanals.
+VORTRAGSHINWEISE: Regie steht in eckigen Klammern auf eigenen Zeilen in 'spoken', nie innerhalb eines Satzes. Nur dort, wo sie die Bedeutung tragen, höchstens bei jedem vierten Satz: [2 s Pause] vor einer Auflösung, [ruhiger, sachlicher Ton] bei Ernstem, [schneller] im Schnelldurchlauf, [Blick in die Kamera] bei der Pointe, [trocken], [zeigt aufs Etikett]. Betonung: höchstens ein Schlüsselwort je Szene in GROSSBUCHSTABEN.
+Antworte NUR mit JSON in dieser Form (eine Szene, scene_id genau wie unten):
+{
+ "scene_id": "text",
+ "title": "text",
+ "intent": "text",
+ "function": "text",
+ "graphics": "text",
+ "spoken": [
+  "text"
+ ]
+}
+
+=====
+
+STIL DES CREATORS:
+Kanal: MEsc. Sprache: Deutsch. Informelles Deutsch. Zuschauer werden mit „meine Freunde“ angesprochen.
+Zielgruppe: Deutsche Feuerwerks-Fans und Silvester-Käufer, die vor dem Kauf Preise, Verfügbarkeit und den Effekt vergleichen wollen: klares Urteil, Preis, Wo kaufen, Wirkungsbeweis.
+Begrüßung: „Was geht ab Pyros“. Catchphrase: „abonnieren, liken und Schwarzpulver inhalieren“
+Nie: Zukunftsversprechen oder Superlative ohne Beleg; Dezimalpunkt bei Preisen (15.99) oder fehlendes Euro-Zeichen; Künstliches Feuerwerk über echtem Testmaterial; Dekorative Übergänge (Glitch, Form, Maske)
+Format Ranking / Top-N: Claim-Hook -> Mitglieder-Hinweis -> Countdown Platz N bis Platz 1 -> Rückblick -> Kommentar-Frage -> Catchphrase -> Endscreen
+Tempo: 4-6 Schnitte/min, höchstens 3 Overlays/min.
+Regeln:
+- [MUSS] Keine Thumbnails planen, erzeugen oder abfragen.
+- [MUSS] Keine Superlative ohne Beleg: nur „unter diesen fünf“, nie „von allen“.
+- [Standard] Ein Hook in den ersten 5 Sekunden.
+- [Standard] Der Abschluss trägt die Catchphrase des Kanals, vor dem Endscreen.
+- [Standard] Szenen heißen nach ihrer Funktion in einfachen Worten (Einstieg, Zahlen, Vergleich), nie nach einem Motto.
+- [Standard] Kurze gesprochene Sätze im Ton des Kanals, Zuschauer als „meine Freunde“. Kein Schreibdeutsch, kein Selbst-Pitch.
+
+PROFIL: Bestellung / Haul | Stimme: Erzählt und witzig | Form: long
+- Einstieg: Der Checkout-Moment, die Gesamtzahl oder die Frage, ob das Budget reicht.
+- Mechanik: Budget-Zähler und Entscheidungsmomente ('passt das noch rein?'), ein Risiko-Artikel, ein Finale-Artikel, Rabattcode als Mehrwert.
+- Aufbau: Einstieg -> Regeln und Budget -> Warenkorb in Rollen (Opener, Aufbau, Höhepunkt, Finale) -> Rechnung -> Prognose oder Cliffhanger zum nächsten Teil.
+- Tempo: Teure und auffällige Posten bekommen Szenen, Kleinkram läuft in Gruppen.
+- Aussagen: Summen und Preise nur aus dem Briefing; netto und brutto nie vermischen; Werbekennzeichnung vorsehen.
+- Stimme: Wie 'Erzählt', plus Humor, der aus dem Material kommt. Werkzeuge: Untertreibung, ernst vorgetragene Übertreibung, Dreierliste mit Wendung im dritten Glied, ein laufender Gag (höchstens zwei, jeder kehrt zurück), ernste Analyse von etwas Albernem (Produktnamen sind oft schon der Witz), Selbstironie über Budget und Entscheidungen. Ein Witz pro 20 bis 30 Sekunden, nicht pro Satz. Die Pointe steht am Satzende in höchstens neun Wörtern und wird nie erklärt. Sicherheits-, Rechts- und Werbezeilen bleiben ernst; Humor greift nie jemanden an, den es gibt. Fakten bleiben exakt: der Witz steht neben der Zahl, nicht an ihrer Stelle. Nach einer Pointe darf eine Reaktion als [MEME: Gefühl | Situation] folgen (siehe MEME-REGELN).
+- Form: Langform: Der Stoff bestimmt die Länge, nichts wird gestreckt oder gekürzt.
+- Vergleiche sind kontrolliert: höchstens ein Vergleich je Szene und nur in etwa 30 % der Szenen; nur aus dem VERGLEICHSANGEBOT (vom Code nachgerechnet) oder mit einer Sache, deren Größe jeder kennt und die zur Zahl passt. Ein Vergleich, der nicht stimmt, wird gestrichen.
+- MEME-REGELN: Ein Meme-Hinweis steht auf eigener Zeile als [MEME: Gefühl | Situation] direkt NACH einer Pointe. Gefühl ist eines von schock, ungläubig, skepsis, panik, peinlich, stolz, triumph, enttäuscht, überfordert, verwirrt, gier, erleichterung, facepalm, applaus; Situation beschreibt in höchstens acht Wörtern, was gerade passiert (zum Beispiel was der Zuschauer sehen soll), ohne ein bestimmtes Meme oder Bild zu nennen. Die Zeile davor ist ein kurzer Satz (höchstens neun Wörter), der auch ohne Bild funktioniert. Höchstens ein Hinweis alle 25 Sekunden, nie in ernsten Szenen (Sicherheit, Recht, Werbung), nie auf einer Zahl, die gelesen werden soll.
+STORY-PLAN: Versprechen: Ich zeige euch heute, wie wir mit genau 505,75 € eine komplette Show bauen, bei der der Albert Candy Mountain am Ende alles abreißt. | Einsatz: Wer jetzt abschaltet, verpasst die perfekte Einkaufsliste für Grevenbroich und riskiert, sein Budget für Schrott statt für echte Funke-Qualität auszugeben. | Leitfrage: Lässt sich mit einem 500 € Budget eine professionell strukturierte Show inklusive Premium-Finale realisieren? | Mechanik: Der Budget-Check: Nach jeder Kategorie (Opener, Aufbau, Höhepunkt, Finale) prüfen wir den Zwischenstand der 505,75 € und ordnen die Artikel in die Setlist ein. | Schlusspointe: Die Erkenntnis, dass 505,75 € (abzüglich 500,00 € Guthaben) eine Show mit 365 Schuss und 80 Böllern ermöglichen, wenn man den Code 5MESCYT nutzt.
+Alle Szenen:
+  S01: Reichen 500 € für eine Show, die Grevenbroich erzittern lässt?
+  S02: Woher kommt das Zeug und wie sparen wir?
+  S03: Was taugen Batterien für nur 3,32 €?
+  S04: Welche Effekte bringen den meisten Spaßfaktor?
+  S05: Ist der Tiger Bomb Schinken sein Geld wert?
+  S06: Welche Böller-Alternativen gibt es noch?
+  S07: Können Raketen mit Batterien mithalten?
+  S08: Wie füllen wir die Show ohne das Budget zu sprengen?
+  S09: Welche mittlere Batterie ist der Preis-Leistungs-Killer?
+  S10: Was passiert, wenn das kosmische Huhn übernimmt?
+  S11: Sind 25 mm Kaliber genug für den Vor-Höhepunkt?
+  S12: Zerreißt der Candy Mountain wirklich alles?
+  S13: Wie sieht die Endabrechnung aus? <- DU SCHREIBST DIESE
+  S14: Was ist euer Favorit in dieser 500 € Show?
+
+DEINE SZENE S13 (comparison): beantwortet „Wie sieht die Endabrechnung aus?“; zeigt: Wir landen bei 505,75 € inklusive Steuern; nach 500,00 € Guthaben bleiben nur 5,73 € offen.; Gefühl erleichterung 4/5.
+Diese Szene LÖST AUF: L2 (nenne die Frage wieder).
+Brücke zur nächsten Szene: Das war der Plan, jetzt seid ihr dran.
+Nenne JEDEN dieser Artikel mit seinem Namen im gesprochenen Text: Blackboxx Tape Match 15 m
+
+Produkte dieser Szene: Blackboxx Tape Match 15 m
+Fakten dieser Szene (Schlüssel exakt so verwenden):
+- quantity_blackboxx-tape-match-15-m: 2 Packungen; Quelle: Blackboxx Tape Match 15 m (2×).
+- category_blackboxx-tape-match-15-m: Zubehör; Quelle: Blackboxx Tape Match 15 m (2×).
+- brand_blackboxx-tape-match-15-m: Blackboxx; Quelle: Blackboxx Tape Match 15 m (2×).
+- price_blackboxx-tape-match-15-m: 15,08 €; Quelle: Shop 16.11.2026: 17,95 € brutto (= 15,08 € netto)
+- shopurl_blackboxx-tape-match-15-m: https://pyroteam-store.de/de/blackboxx/tape-match-15m-1er-schachtel; Quelle: Produktseite im Shop
+Fakten der ganzen Kampagne:
+- campaign_window: 2026-12-29/2026-12-31; Quelle: Der Verkauf an Privatpersonen ist nur 29.–31.12. erlaubt, abgebrannt wird nur 31.12./1.1.
+- figure_anzahl-artikel: 29; Quelle: Es gibt 29 verschiedene Artikel mit insgesamt 37 Packungen.
+- figure_packungen: 37; Quelle: Es gibt 29 verschiedene Artikel mit insgesamt 37 Packungen.
+- figure_netto-artikelsumme-vor-rabatt: 447 €; Quelle: Netto-Artikelsumme vor Rabatt: ca. 447 €.
+- figure_rabatt: −22,37 €; Quelle: Rabattcode 5MESCYT: −22,37 € (5 % der Netto-Artikelsumme).
+- figure_zwischensumme-netto: 424,98 €; Quelle: Zwischensumme netto: 424,98 €, plus 80,77 € USt. (19 %).
+- figure_ust: 80,77 €; Quelle: Zwischensumme netto: 424,98 €, plus 80,77 € USt. (19 %).
+- figure_gesamtbetrag-inkl-steuern: 505,75 €; Quelle: Gesamtbetrag inkl. Steuern: 505,75 €.
+- figure_guthaben: 500,00 €; Quelle: Im Warenkorb ist ein Guthaben von 500,00 € verrechnet, offen bleiben 5,73 €.
+- figure_offener-betrag: 5,73 €; Quelle: Im Warenkorb ist ein Guthaben von 500,00 € verrechnet, offen bleiben 5,73 €.
+- figure_versand: 0 €; Quelle: Abholung im Store Grevenbroich kostet 0 € Versand.
+- figure_schuss-batterien-und-verbund: 365 Schuss; Quelle: Ca. 365 Schuss allein in Batterien und Verbund, plus 80 Böller.
+- figure_boeller: 80 Stück; Quelle: Ca. 365 Schuss allein in Batterien und Verbund, plus 80 Böller.
+- figure_preis-pro-schuss-albert-mini-batterien: 0,47 €; Quelle: Preis pro Schuss: Die Albert-Mini-Batterien liegen bei ca. 0,47 € pro Schuss.
+Technik-Platzhalter, die du nutzen darfst: KALIBER_ALBERT_CANDY_MOUNTAIN, EFFEKT_ALBERT_CANDY_MOUNTAIN, EFFEKTMASSE_ALBERT_CANDY_MOUNTAIN, HOEHE_ALBERT_CANDY_MOUNTAIN, KALIBER_FUNKE_SUPERBOELLER_2_TIGER_BOMB_SCHINKEN, EFFEKT_FUNKE_SUPERBOELLER_2_TIGER_BOMB_SCHINKEN, EFFEKTMASSE_FUNKE_SUPERBOELLER_2_TIGER_BOMB_SCHINKEN, HOEHE_FUNKE_SUPERBOELLER_2_TIGER_BOMB_SCHINKEN, KALIBER_FUNKE_HONEY_BADGER_5ER, EFFEKT_FUNKE_HONEY_BADGER_5ER, EFFEKTMASSE_FUNKE_HONEY_BADGER_5ER, HOEHE_FUNKE_HONEY_BADGER_5ER, KALIBER_FUNKE_BLAUER_BERBER_20ER, EFFEKT_FUNKE_BLAUER_BERBER_20ER, EFFEKTMASSE_FUNKE_BLAUER_BERBER_20ER, HOEHE_FUNKE_BLAUER_BERBER_20ER, KALIBER_ARGENTO_TITANBALL_GROSS_3ER, EFFEKT_ARGENTO_TITANBALL_GROSS_3ER, EFFEKTMASSE_ARGENTO_TITANBALL_GROSS_3ER, HOEHE_ARGENTO_TITANBALL_GROSS_3ER, KALIBER_ARGENTO_MARINA, EFFEKT_ARGENTO_MARINA, EFFEKTMASSE_ARGENTO_MARINA, HOEHE_ARGENTO_MARINA, KALIBER_ARGENTO_NEBULA, EFFEKT_ARGENTO_NEBULA, EFFEKTMASSE_ARGENTO_NEBULA, HOEHE_ARGENTO_NEBULA, KALIBER_ARGENTO_NOBILE, EFFEKT_ARGENTO_NOBILE, EFFEKTMASSE_ARGENTO_NOBILE, HOEHE_ARGENTO_NOBILE, KALIBER_SMARAGD, EFFEKT_SMARAGD, EFFEKTMASSE_SMARAGD, HOEHE_SMARAGD, KALIBER_AGATHIA, EFFEKT_AGATHIA, EFFEKTMASSE_AGATHIA, HOEHE_AGATHIA, KALIBER_MEPHISTO, EFFEKT_MEPHISTO, EFFEKTMASSE_MEPHISTO, HOEHE_MEPHISTO, KALIBER_ARGENTO_HARLEKIN, SHOTS_ARGENTO_HARLEKIN, EFFEKT_ARGENTO_HARLEKIN, EFFEKTMASSE_ARGENTO_HARLEKIN, HOEHE_ARGENTO_HARLEKIN, KALIBER_ORCHID, SHOTS_ORCHID, EFFEKT_ORCHID, EFFEKTMASSE_ORCHID, HOEHE_ORCHID, KALIBER_HYSTERIA, SHOTS_HYSTERIA, EFFEKT_HYSTERIA, EFFEKTMASSE_HYSTERIA, HOEHE_HYSTERIA, KALIBER_MEDUSA, SHOTS_MEDUSA, EFFEKT_MEDUSA, EFFEKTMASSE_MEDUSA, HOEHE_MEDUSA, KALIBER_VERONICA, EFFEKT_VERONICA, EFFEKTMASSE_VERONICA, HOEHE_VERONICA, KALIBER_ALBERT_COSMIC_CHICKEN, EFFEKT_ALBERT_COSMIC_CHICKEN, EFFEKTMASSE_ALBERT_COSMIC_CHICKEN, HOEHE_ALBERT_COSMIC_CHICKEN, KALIBER_BLACKBOXX_NEXUS, EFFEKT_BLACKBOXX_NEXUS, EFFEKTMASSE_BLACKBOXX_NEXUS, HOEHE_BLACKBOXX_NEXUS, KALIBER_ALBERT_ALPHA, EFFEKT_ALBERT_ALPHA, EFFEKTMASSE_ALBERT_ALPHA, HOEHE_ALBERT_ALPHA, KALIBER_AEON, EFFEKT_AEON, EFFEKTMASSE_AEON, HOEHE_AEON, KALIBER_AIDOS, EFFEKT_AIDOS, EFFEKTMASSE_AIDOS, HOEHE_AIDOS, KALIBER_ASOKA, EFFEKT_ASOKA, EFFEKTMASSE_ASOKA, HOEHE_ASOKA, KALIBER_ARGENTO_SHELLROCKETS_38_MM, EFFEKT_ARGENTO_SHELLROCKETS_38_MM, EFFEKTMASSE_ARGENTO_SHELLROCKETS_38_MM, HOEHE_ARGENTO_SHELLROCKETS_38_MM, KALIBER_BLACKBOXX_PYRODROHNE, EFFEKT_BLACKBOXX_PYRODROHNE, EFFEKTMASSE_BLACKBOXX_PYRODROHNE, HOEHE_BLACKBOXX_PYRODROHNE, KALIBER_PYROLAND_SCHRRECKSCHRAUBEN, EFFEKT_PYROLAND_SCHRRECKSCHRAUBEN, EFFEKTMASSE_PYROLAND_SCHRRECKSCHRAUBEN, HOEHE_PYROLAND_SCHRRECKSCHRAUBEN, KALIBER_PYROLAND_CRACKLING_BEAM, EFFEKT_PYROLAND_CRACKLING_BEAM, EFFEKTMASSE_PYROLAND_CRACKLING_BEAM, HOEHE_PYROLAND_CRACKLING_BEAM, KALIBER_LESLI_TWEET_TWEET_BOOM, EFFEKT_LESLI_TWEET_TWEET_BOOM, EFFEKTMASSE_LESLI_TWEET_TWEET_BOOM, HOEHE_LESLI_TWEET_TWEET_BOOM, KALIBER_ARGENTO_RAUCHBOMBE_PINK_38_MM, SHOTS_ARGENTO_RAUCHBOMBE_PINK_38_MM, EFFEKT_ARGENTO_RAUCHBOMBE_PINK_38_MM, EFFEKTMASSE_ARGENTO_RAUCHBOMBE_PINK_38_MM, HOEHE_ARGENTO_RAUCHBOMBE_PINK_38_MM, KALIBER_BLACKBOXX_TAPE_MATCH_15_M, SHOTS_BLACKBOXX_TAPE_MATCH_15_M, EFFEKT_BLACKBOXX_TAPE_MATCH_15_M, EFFEKTMASSE_BLACKBOXX_TAPE_MATCH_15_M, HOEHE_BLACKBOXX_TAPE_MATCH_15_M
+
+ENDE DER VORIGEN SZENE (Anschluss, nicht wiederholen):
+Das ist pure Gewalt.
+Aber haben wir uns bei der ganzen Action nicht total verkalkuliert?

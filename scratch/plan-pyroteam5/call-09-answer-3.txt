@@ -1,0 +1,15 @@
+{
+ "scene_id": "S05",
+ "title": "Ist der Tiger Bomb Schinken sein Geld wert?",
+ "intent": "beantwortet Ist der Tiger Bomb Schinken sein Geld wert?; zeigt: Für 62,98 € bekommen wir 80 echte Funke-Böller – das ist der zweitgrößte Posten.; Gefühl stolz 4/5.",
+ "function": "Produkt",
+ "graphics": "Titel: Funke Superböller 2 Tiger Bomb \"Schinken\" | Preis: {{fact:price_funke-superboeller-2-tiger-bomb-schinken}} | Inhalt: {{fact:shots_funke-superboeller-2-tiger-bomb-schinken}}",
+ "spoken": [
+  "Der Funke Superböller 2 Tiger Bomb \"Schinken\" kostet {{fact:price_funke-superboeller-2-tiger-bomb-schinken}}.",
+  "Dafür packen die Jungs dir genau {{fact:shots_funke-superboeller-2-tiger-bomb-schinken}} in den Karton.",
+  "Das ist der zweitgrößte Posten in unserer Liste.",
+  "[MEME: stolz | Koffer voller Böller auf dem Küchentisch ausbreiten]",
+  "Er wiegt mehr als ein kleiner Backstein.",
+  "Wer Schinken sagt, muss auch die kleinen Beilagen erwähnen."
+ ]
+}

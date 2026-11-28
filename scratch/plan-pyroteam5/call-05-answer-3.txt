@@ -1,0 +1,17 @@
+{
+ "scene_id": "S01",
+ "title": "Reichen 500 € für eine Show, die Grevenbroich erzittern lässt?",
+ "intent": "Einstieg und Hook: Den Warenkorb mit Fokus auf den Albert Candy Mountain vorstellen und die Leitfragen öffnen.",
+ "function": "Einstieg",
+ "graphics": "Warenkorb-Gesamtsumme 505,75 € und Albert Candy Mountain für 84,00 €",
+ "spoken": [
+  "Was geht ab Pyros.",
+  "Reicht das Budget am Ende wirklich für den Albert Candy Mountain?",
+  "Und wie viele Schuss bekommen wir insgesamt für unser Geld?",
+  "Der Albert Candy Mountain kostet {{fact:price_albert-candy-mountain}}.",
+  "Das ist der dickste Posten.",
+  "Manchmal gewinnt die Gier.",
+  "[MEME: gier | Blick auf den fetten Warenkorb]",
+  "Bevor wir zünden, müssen wir erst mal shoppen gehen."
+ ]
+}

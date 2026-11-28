@@ -1,0 +1,33 @@
+{
+ "scene_id": "S04",
+ "title": "Welche Effekte bringen den meisten Spaßfaktor?",
+ "intent": "Show fun/unique effects.",
+ "function": "product",
+ "graphics": "Overlays of Blackboxx Pyrodrohne, Pyroland Schrreckschrauben, Pyroland Crackling Beam, Lesli Tweet Tweet Boom!, Argento Rauchbombe Pink 38 mm with prices and durations.",
+ "spoken": [
+  "Meine Freunde, wer braucht schon normale Raketen, wenn er eine Drohne zünden kann?",
+  "[Blick in die Kamera]",
+  "Die Blackboxx Pyrodrohne kostet {{fact:price_blackboxx-pyrodrohne}}.",
+  "Sie macht genau das, was der Name verspricht.",
+  "Sie fliegt zwar nur {{fact:duration_blackboxx-pyrodrohne}} lang.",
+  "Das sind etwa fünf Herzschläge.",
+  "Aber {EFFEKT_BLACKBOXX_PYRODROHNE} ist einfach einzigartig.",
+  "[MEME: überraschung | Drohne fliegt unerwartet schnell weg]",
+  "Dazu packen wir die Pyroland Schrreckschrauben für {{fact:price_pyroland-schrreckschrauben}} ein.",
+  "Die Dinger spiralen mit Brumm-Geräusch hoch.",
+  "Oben zünden sie goldene Zirkusblitze.",
+  "Der Pyroland Crackling Beam für {{fact:price_pyroland-crackling-beam}} sieht aus wie ein Würfel.",
+  "Er spuckt ordentlich Crackling-Sterne aus.",
+  "Richtig schräg wird Lesli Tweet Tweet Boom! für {{fact:price_lesli-tweet-tweet-boom}}.",
+  "Erst Fontäne, dann Pfeifen, dann Knall.",
+  "Für die Optik am Tag nehmen wir die Argento Rauchbombe Pink 38 mm mit.",
+  "Das Teil nebelt euch für {{fact:duration_argento-rauchbombe-pink-38-mm}} komplett ein.",
+  "Alles wird pink.",
+  "Kostet {{fact:price_argento-rauchbombe-pink-38-mm}} und sieht auf Fotos fett aus.",
+  "[trocken]",
+  "Passt das noch in unsere {{fact:figure_gesamtbetrag-inkl-steuern}}?",
+  "Absolut.",
+  "Spaß beiseite.",
+  "Jetzt wird es laut und traditionell."
+ ]
+}

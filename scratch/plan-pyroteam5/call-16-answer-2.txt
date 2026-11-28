@@ -1,0 +1,28 @@
+{
+ "scene_id": "S12",
+ "title": "Zerreißt der Candy Mountain wirklich alles?",
+ "intent": "beantwortet „Zerreißt der Candy Mountain wirklich alles?“; zeigt: 100 Schuss in 35 Herzschlägen – das ist das ultimative Finale für 84,00 €.; Gefühl stolz 5/5.",
+ "function": "product",
+ "graphics": "100 Schuss in 35 Herzschlägen – das ist das ultimative Finale für 84,00 €.",
+ "spoken": [
+  "[schneller]",
+  "{{fact:shots_albert-candy-mountain}} Schuss hämmern in nur {{fact:duration_albert-candy-mountain}} gegen dein Trommelfell.",
+  "Das ist das Finale für unsere Show, meine Freunde.",
+  "Der Albert Candy Mountain ist ein MONSTER.",
+  "[trocken]",
+  "Er kostet {{fact:price_albert-candy-mountain}}.",
+  "[MEME: stolz | Ein Pyro präsentiert grinsend seinen teuren Verbund]",
+  "Dafür gibt es {{fact:shots_albert-candy-mountain}} Schuss pure Eskalation.",
+  "Das Kaliber von {{fact:kaliber_albert-candy-mountain}} Millimeter ist etwa so breit wie eine Zwei-Euro-Münze.",
+  "Trotzdem drückt das Teil ordentlich.",
+  "Zuerst kommen Goldblitze mit blauen Sternen.",
+  "Dann übernimmt das grüne Feuerwerk die Kontrolle.",
+  "{EFFEKT_ALBERT_CANDY_MOUNTAIN}",
+  "[2 s Pause]",
+  "[Blick in die Kamera]",
+  "Damit ist die Frage geklärt: Der Albert Candy Mountain zerreißt wirklich alles.",
+  "Ein Schuss kostet uns nur {{fact:price_per_shot_albert-candy-mountain}}.",
+  "Das ist pure Gewalt.",
+  "Aber haben wir uns bei der ganzen Action nicht total verkalkuliert?"
+ ]
+}

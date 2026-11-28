@@ -1,0 +1,24 @@
+{
+ "scene_id": "S10",
+ "title": "Das kosmische Huhn übernimmt",
+ "intent": "Das Cosmic Chicken brennt 24 Herzschläge lang und bereitet das Finale vor.",
+ "function": "Produktvorstellung",
+ "graphics": "Preiseinblendungen, Kalibervergleich mit Münzen, Timer für Brenndauer",
+ "spoken": [
+  "Was passiert eigentlich, wenn ein kosmisches Huhn die Kontrolle übernimmt?",
+  "[trocken]",
+  "Das Albert Cosmic Chicken kostet schmale {{fact:price_albert-cosmic-chicken}} und liefert {{fact:shots_albert-cosmic-chicken}} Schuss.",
+  "Das sind genau {{fact:duration_albert-cosmic-chicken}} Herzschläge.",
+  "[MEME: verwirrt | Ein Huhn im Weltraumhelm]",
+  "Das Kaliber ist mit {{fact:kaliber_albert-cosmic-chicken}} Millimetern etwa so groß wie eine zehn Cent Münze.",
+  "Jetzt kommt die Blackboxx Nexus.",
+  "Für {{fact:price_blackboxx-nexus}} bekommt ihr hier eine echte Crackling-Maschine.",
+  "Die {{fact:shots_blackboxx-nexus}} Schuss klingen, als würde der Himmel gleich zerreißen.",
+  "Dann kommt die Veronica.",
+  "Die Veronica kostet {{fact:price_veronica}} und bringt {{fact:shots_veronica}} Schuss in die Luft.",
+  "Mit {{fact:kaliber_veronica}} Millimetern ist das Kaliber so groß wie eine zwei Euro Münze.",
+  "Das ist pure Argento-Qualität.",
+  "Für unsere Show, meine Freunde.",
+  "Jetzt kommen die schweren Geschütze vor dem großen Knall."
+ ]
+}

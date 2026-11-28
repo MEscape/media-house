@@ -1,0 +1,22 @@
+{
+ "scene_id": "S05",
+ "title": "Ist der Tiger Bomb Schinken sein Geld wert?",
+ "intent": "Bewertung des Funke Superböller 2 Tiger Bomb Schinken im Hinblick auf das Budget.",
+ "function": "Produktvorstellung",
+ "graphics": "Einblendung: Funke Superböller 2 Tiger Bomb Schinken, Preis: {{fact:price_funke-superboeller-2-tiger-bomb-schinken}}, Menge: {{fact:shots_funke-superboeller-2-tiger-bomb-schinken}} Stück.",
+ "spoken": [
+  "Meine Freunde, jetzt wird es nostalgisch und verdammt laut.",
+  "Wir haben uns den Funke Superböller 2 Tiger Bomb Schinken gegönnt.",
+  "Stolze {{fact:price_funke-superboeller-2-tiger-bomb-schinken}} kostet das gute Stück.",
+  "Damit ist das Teil der zweitgrößte Posten in unserer Show.",
+  "Dafür bekommt ihr aber auch {{fact:shots_funke-superboeller-2-tiger-bomb-schinken}} handgedrehte Prachtexemplare.",
+  "Das Design der Tiger Bomb Edition ist einfach nur Zucker.",
+  "Aber der Inhalt zählt.",
+  "[sachlicher Ton]",
+  "EFFEKT_FUNKE_SUPERBOELLER_2_TIGER_BOMB_SCHINKEN.",
+  "Ein Böller kostet uns damit {{fact:price_per_shot_funke-superboeller-2-tiger-bomb-schinken}}.",
+  "Für echte Funke-Qualität ist das fast schon geschenkt.",
+  "[MEME: stolz | Jemand präsentiert stolz ein riesiges Paket Feuerwerk]",
+  "Wer Schinken sagt, muss auch die kleinen Beilagen erwähnen."
+ ]
+}

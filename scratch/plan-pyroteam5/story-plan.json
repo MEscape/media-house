@@ -1,0 +1,226 @@
+{
+  "promise": "Ich zeige euch heute, wie wir mit genau 505,75 € eine komplette Show bauen, bei der der Albert Candy Mountain am Ende alles abreißt.",
+  "stakes": "Wer jetzt abschaltet, verpasst die perfekte Einkaufsliste für Grevenbroich und riskiert, sein Budget für Schrott statt für echte Funke-Qualität auszugeben.",
+  "central_question": "Lässt sich mit einem 500 € Budget eine professionell strukturierte Show inklusive Premium-Finale realisieren?",
+  "mechanic": "Der Budget-Check: Nach jeder Kategorie (Opener, Aufbau, Höhepunkt, Finale) prüfen wir den Zwischenstand der 505,75 € und ordnen die Artikel in die Setlist ein.",
+  "payoff": "Die Erkenntnis, dass 505,75 € (abzüglich 500,00 € Guthaben) eine Show mit 365 Schuss und 80 Böllern ermöglichen, wenn man den Code 5MESCYT nutzt.",
+  "beats": [
+    {
+      "scene_id": "S01",
+      "function": "hook",
+      "covers": [
+        "Albert Candy Mountain"
+      ],
+      "question": "Reichen 500 € für eine Show, die Grevenbroich erzittern lässt?",
+      "reveal": "Der Albert Candy Mountain ist mit 84,00 € der Endgegner im Warenkorb.",
+      "emotion": "neugier",
+      "intensity": 3,
+      "opens": [
+        "L1: Reicht das Budget am Ende wirklich für den Candy Mountain?",
+        "L2: Wie viele Schuss bekommen wir insgesamt für unser Geld?"
+      ],
+      "closes": [],
+      "bridge": "Bevor wir zünden, müssen wir erst mal shoppen gehen."
+    },
+    {
+      "scene_id": "S02",
+      "function": "context",
+      "covers": [],
+      "question": "Woher kommt das Zeug und wie sparen wir?",
+      "reveal": "Wir bestellen im Shop für die Abholung in Grevenbroich und nutzen den Code 5MESCYT für 5 % Rabatt.",
+      "emotion": "ernst",
+      "intensity": 2,
+      "opens": [],
+      "closes": [],
+      "bridge": "Die Basis steht, jetzt kommen die ersten Schüsse für die Show."
+    },
+    {
+      "scene_id": "S03",
+      "function": "product",
+      "covers": [
+        "Albert Alpha",
+        "Aeon",
+        "Aidos",
+        "Asoka"
+      ],
+      "question": "Was taugen Batterien für nur 3,32 €?",
+      "reveal": "Diese Mini-Batterien kosten nur ca. 0,47 € pro Schuss und sind der perfekte Einstieg.",
+      "emotion": "humor",
+      "intensity": 2,
+      "opens": [],
+      "closes": [],
+      "bridge": "Nach dem Kleinkram brauchen wir etwas, das die Nachbarn verwirrt."
+    },
+    {
+      "scene_id": "S04",
+      "function": "product",
+      "covers": [
+        "Blackboxx Pyrodrohne",
+        "Pyroland Schrreckschrauben",
+        "Pyroland Crackling Beam",
+        "Lesli Tweet Tweet Boom!",
+        "Argento Rauchbombe Pink 38 mm"
+      ],
+      "question": "Welche Effekte bringen den meisten Spaßfaktor?",
+      "reveal": "Die Pyrodrohne fliegt nur 5 Herzschläge lang, aber der Effekt ist einzigartig.",
+      "emotion": "überraschung",
+      "intensity": 3,
+      "opens": [],
+      "closes": [],
+      "bridge": "Spaß beiseite, jetzt wird es laut und traditionell."
+    },
+    {
+      "scene_id": "S05",
+      "function": "product",
+      "covers": [
+        "Funke Superböller 2 Tiger Bomb \"Schinken\""
+      ],
+      "question": "Ist der Tiger Bomb Schinken sein Geld wert?",
+      "reveal": "Für 62,98 € bekommen wir 80 echte Funke-Böller – das ist der zweitgrößte Posten.",
+      "emotion": "stolz",
+      "intensity": 4,
+      "opens": [],
+      "closes": [],
+      "bridge": "Wer Schinken sagt, muss auch die kleinen Beilagen erwähnen."
+    },
+    {
+      "scene_id": "S06",
+      "function": "product",
+      "covers": [
+        "Funke Honey Badger 5er",
+        "Funke Blauer Berber 20er",
+        "Argento Titanball groß 3er"
+      ],
+      "question": "Welche Böller-Alternativen gibt es noch?",
+      "reveal": "Die Titanbälle sind mit 42 mm so groß wie ein Tischtennisball.",
+      "emotion": "humor",
+      "intensity": 2,
+      "opens": [],
+      "closes": [],
+      "bridge": "Genug am Boden gezündelt, wir gehen in die Luft."
+    },
+    {
+      "scene_id": "S07",
+      "function": "product",
+      "covers": [
+        "Argento Shellrockets 38 mm"
+      ],
+      "question": "Können Raketen mit Batterien mithalten?",
+      "reveal": "Das 6er-Sortiment der Shellrockets sorgt für die klassische Silvester-Stimmung.",
+      "emotion": "spannung",
+      "intensity": 3,
+      "opens": [],
+      "closes": [],
+      "bridge": "Jetzt bauen wir das Mittelfeld der Show auf."
+    },
+    {
+      "scene_id": "S08",
+      "function": "product",
+      "covers": [
+        "Argento Nobile",
+        "Smaragd",
+        "Agathia",
+        "Mephisto"
+      ],
+      "question": "Wie füllen wir die Show ohne das Budget zu sprengen?",
+      "reveal": "Diese 10-Schuss-Batterien bilden das solide Rückgrat unserer Setlist.",
+      "emotion": "ernst",
+      "intensity": 3,
+      "opens": [],
+      "closes": [],
+      "bridge": "Es wird bunter, wir legen noch eine Schippe drauf."
+    },
+    {
+      "scene_id": "S09",
+      "function": "product",
+      "covers": [
+        "Argento Harlekin",
+        "Orchid",
+        "Hysteria",
+        "Medusa"
+      ],
+      "question": "Welche mittlere Batterie ist der Preis-Leistungs-Killer?",
+      "reveal": "Hysteria ist mit ca. 1,29 € pro Schuss zwar teuer, aber der Effekt rechtfertigt es.",
+      "emotion": "skepsis",
+      "intensity": 3,
+      "opens": [],
+      "closes": [],
+      "bridge": "Wir nähern uns dem Siedepunkt der Show."
+    },
+    {
+      "scene_id": "S10",
+      "function": "product",
+      "covers": [
+        "Veronica",
+        "Albert Cosmic Chicken",
+        "Blackboxx Nexus"
+      ],
+      "question": "Was passiert, wenn das kosmische Huhn übernimmt?",
+      "reveal": "Das Cosmic Chicken brennt 24 Herzschläge lang und bereitet das Finale vor.",
+      "emotion": "humor",
+      "intensity": 4,
+      "opens": [],
+      "closes": [],
+      "bridge": "Jetzt kommen die schweren Geschütze vor dem großen Knall."
+    },
+    {
+      "scene_id": "S11",
+      "function": "product",
+      "covers": [
+        "Argento Marina",
+        "Argento Nebula"
+      ],
+      "question": "Sind 25 mm Kaliber genug für den Vor-Höhepunkt?",
+      "reveal": "Die Marina ist mit 25 mm so groß wie eine 2-Euro-Münze und drückt ordentlich.",
+      "emotion": "spannung",
+      "intensity": 4,
+      "opens": [],
+      "closes": [],
+      "bridge": "Alles bisher war nur das Vorspiel für diesen einen Moment."
+    },
+    {
+      "scene_id": "S12",
+      "function": "product",
+      "covers": [
+        "Albert Candy Mountain"
+      ],
+      "question": "Zerreißt der Candy Mountain wirklich alles?",
+      "reveal": "100 Schuss in 35 Herzschlägen – das ist das ultimative Finale für 84,00 €.",
+      "emotion": "stolz",
+      "intensity": 5,
+      "opens": [],
+      "closes": [
+        "L1"
+      ],
+      "bridge": "Aber haben wir uns bei der ganzen Action nicht total verkalkuliert?"
+    },
+    {
+      "scene_id": "S13",
+      "function": "comparison",
+      "covers": [
+        "Blackboxx Tape Match 15 m"
+      ],
+      "question": "Wie sieht die Endabrechnung aus?",
+      "reveal": "Wir landen bei 505,75 € inklusive Steuern; nach 500,00 € Guthaben bleiben nur 5,73 € offen.",
+      "emotion": "erleichterung",
+      "intensity": 4,
+      "opens": [],
+      "closes": [
+        "L2"
+      ],
+      "bridge": "Das war der Plan, jetzt seid ihr dran."
+    },
+    {
+      "scene_id": "S14",
+      "function": "cta",
+      "covers": [],
+      "question": "Was ist euer Favorit in dieser 500 € Show?",
+      "reveal": "Schreibt es in die Kommentare und nutzt den Code 5MESCYT für eure eigene Bestellung.",
+      "emotion": "stolz",
+      "intensity": 3,
+      "opens": [],
+      "closes": [],
+      "bridge": ""
+    }
+  ]
+}

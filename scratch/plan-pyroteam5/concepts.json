@@ -1,0 +1,62 @@
+[
+  {
+    "concept_id": "llm-1",
+    "logline": "Eine komplette Silvester-Show für fünfhundert Euro planen und den Albert Candy Mountain als Finale setzen.",
+    "hook": "Ich zeige euch heute, wie wir mit genau {{fact:figure_gesamtbetrag-inkl-steuern}} eine komplette Show bauen, bei der der Albert Candy Mountain am Ende alles abreißt.",
+    "red_thread": "Die Setlist-Mechanik: Wir ordnen die {{fact:figure_anzahl-artikel}} Artikel in Kategorien von der Eröffnung über den Mittelteil bis zum großen Finale ein.",
+    "retention": [
+      "Ein Budget-Check nach jeder Kategorie zeigt, wie viel von den {{fact:figure_gesamtbetrag-inkl-steuern}} noch übrig ist.",
+      "Die Neugier-Lücke beim Albert Candy Mountain, der mit {{fact:price_albert-candy-mountain}} fast ein Fünftel des Budgets frisst."
+    ],
+    "callback": "Die Vorfreude auf die Abholung in Grevenbroich, wo wir die {{fact:figure_packungen}} Packungen live sehen.",
+    "why_you": "Das Konzept passt perfekt zu MEsc, weil er gerne zeigt, wie man mit einem festen Budget das Maximum an Show-Wirkung für die Freunde herausholt.",
+    "evidence": [
+      "video:t_BTkcPy5sw"
+    ],
+    "titles": [
+      "Der perfekte Silvester-Warenkorb: 29 Artikel, 1 Finale",
+      "500 € Feuerwerk: So planst du die perfekte Show",
+      "Albert Candy Mountain als Finale? Mein 500 € Plan"
+    ]
+  },
+  {
+    "concept_id": "llm-2",
+    "logline": "Der ultimative Preis-Leistungs-Check: Welche Artikel im fünfhundert Euro Warenkorb sind echte Schnäppchen?",
+    "hook": "Wusstet ihr, dass die Hysteria mit {{fact:figure_preis-pro-schuss-hysteria}} pro Schuss fast dreimal so teuer ist wie die kleinen Batterien von Albert?",
+    "red_thread": "Der Value-Check: Wir vergleichen den Preis pro Schuss der {{fact:figure_schuss-batterien-und-verbund}} Schuss und suchen die Preis-Leistungs-Sieger.",
+    "retention": [
+      "Die Leiter vom günstigsten Schuss bei Albert Alpha mit {{fact:figure_preis-pro-schuss-albert-mini-batterien}} bis zum teuersten Premium-Effekt.",
+      "Die Enthüllung des Rabattcodes 5MESCYT, der uns satte {{fact:figure_rabatt}} spart."
+    ],
+    "callback": "Der Hinweis auf den Zuschauer-Code 5MESCYT, der den Warenkorb erst unter die magische Grenze drückt.",
+    "why_you": "MEsc ist bekannt für seine ehrliche Meinung und den Vergleich von Preisen, was hier durch die harten Fakten pro Schuss untermauert wird.",
+    "evidence": [
+      "video:9etWVDZnyOs"
+    ],
+    "titles": [
+      "Feuerwerk-Fehlkauf oder Jackpot? 500-€-Warenkorb",
+      "Preis-Check: Lohnt sich das 500 € Feuerwerk?",
+      "Mini-Batterie vs. Premium: Was ballert mehr für 500 €?"
+    ]
+  },
+  {
+    "concept_id": "llm-3",
+    "logline": "Die Masse-Challenge: Wie viel Feuerwerk bekommt man wirklich für fünfhundert Euro im Pyroteam-Store?",
+    "hook": "Wir schauen uns heute an, wie sich {{fact:figure_packungen}} Packungen Feuerwerk im Wert von {{fact:figure_gesamtbetrag-inkl-steuern}} anfühlen, wenn man sie alle auf einmal bestellt.",
+    "red_thread": "Der Mengen-Zähler: Wir gehen Packung für Packung durch, von den {{fact:figure_boeller}} Böllern bis zu den Argento Shellrockets 38 mm.",
+    "retention": [
+      "Ein visueller Zähler für die {{fact:figure_packungen}} Packungen, der bei jedem Klick im Shop mitläuft.",
+      "Die Spannung, ob die Funke Superböller 2 Tiger Bomb \"Schinken\" mit {{fact:price_funke-superboeller-2-tiger-bomb-schinken}} das Budget sprengen."
+    ],
+    "callback": "Die Erwähnung, dass wir am {{fact:campaign_window}} alles in Grevenbroich abholen und dann das echte Volumen sehen.",
+    "why_you": "Die Freunde lieben es, wenn MEsc eskaliert und zeigt, wie viel Schwarzpulver man für sein Geld im Warenkorb sammeln kann.",
+    "evidence": [
+      "video:d2ChnPz3FRg"
+    ],
+    "titles": [
+      "Wie viel Feuerwerk bekommst du für 500 €? 37 Packungen",
+      "Ich kaufe 80 Böller und 100 Schuss am Stück",
+      "500 € Eskalation: 29 verschiedene Artikel im Check"
+    ]
+  }
+]
