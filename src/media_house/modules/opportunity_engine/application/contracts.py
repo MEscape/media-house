@@ -52,6 +52,7 @@ from media_house.modules.opportunity_engine.domain.model import (
     Rejected,
 )
 from media_house.modules.opportunity_engine.domain.scenes import SceneCue
+from media_house.modules.opportunity_engine.domain.stills import StillIn
 
 
 class OpportunityPlanner(Protocol):
@@ -90,6 +91,7 @@ __all__ = [
     "Rejected",
     "RenderedText",
     "SceneCue",
+    "StillIn",
     "SuggestCommand",
     "SuggestFromWords",
     "SuggestResult",

@@ -18,6 +18,7 @@ facts, the words and the scene directions. Pure: no I/O.
 """
 
 import re
+from itertools import pairwise
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
@@ -45,12 +46,12 @@ HOLD: dict[str, float] = {
     "rank": 2.6, "packshot": 2.8, "cart": 2.9, "stat": 3.6, "bars": 3.6, "equation": 4.2,
     "stopwatch": 3.2, "barcode": 3.8, "spectrum": 3.8, "redaction": 2.8, "clock": 2.8,
     "stamp": 2.6, "date_chip": 2.6, "toast": 2.2, "silhouette": 2.4, "price_ladder": 3.4,
-    "spec_card": 4.0, "keyword": 2.6, "url_bar": 3.4, "source_tag": 3.0,
+    "spec_card": 4.0, "keyword": 2.6, "url_bar": 3.4, "source_tag": 3.0, "coupon": 4.2,
     "search": 5.5, "two_lane": 9.0, "matrix": 7.0, "scatter": 6.5, "waterfall": 6.0,
     "leaderboard": 6.5, "lineup": 4.2, "title": 3.0,
 }  # fmt: skip
 STAGE: dict[str, str] = {
-    "keyword": "band", "url_bar": "band", "source_tag": "band",
+    "keyword": "band", "url_bar": "band", "source_tag": "band", "coupon": "band",
     "search": "full", "two_lane": "full", "matrix": "full", "scatter": "full",
     "waterfall": "full", "leaderboard": "full", "lineup": "full", "title": "full",
 }  # fmt: skip
@@ -88,10 +89,12 @@ class SceneCue:
     products: tuple[str, ...] = ()
     side: str = ""
     opportunity_id: str = ""
+    #: The part's own stage when the composer's table does not know it (catalog parts).
+    stage_hint: str = ""
 
     @property
     def stage(self) -> str:
-        return STAGE.get(self.component, "side")
+        return STAGE.get(self.component) or self.stage_hint or "side"
 
     @property
     def lane(self) -> str:
@@ -123,6 +126,8 @@ class ComposeInput:
     #: Timeline windows where the edit already shows footage over the speaker (B-roll, screen
     #: recordings): a full-screen part would hide it.
     footage: tuple[tuple[float, float], ...] = ()
+    #: Discount codes the brief writes out (the written spelling is the truth, not the ASR's).
+    codes: tuple[str, ...] = ()
 
 
 # --- small helpers ----------------------------------------------------------------------------
@@ -220,6 +225,17 @@ class _Words:
                     got = "".join(self.bare[i : i + k])
                     if abs(len(got) - len(joined)) <= 2 and _distance(got, joined) <= 2:
                         return w
+            # a short name (4-7 letters) heard with one letter off ("Aion" for "Aeon",
+            # "Ahsoka" for "Asoka"): one word, one edit
+            if fuzzy and len(want) == 1 and 4 <= len(joined) < 8:
+                got = self.bare[i]
+                # four letters: only a swapped inner letter ("nice" must never be "Nico")
+                short = len(joined) == 4
+                if short and not (len(got) == 4 and got[0] == joined[0] and got[-1] == joined[-1]):
+                    continue
+                if got[:1] == joined[:1] or got[1:] == joined[1:]:
+                    if abs(len(got) - len(joined)) <= 1 and _distance(got, joined) <= 1:
+                        return w
         return None
 
     def find_any(self, phrases: Iterable[str], start: float, end: float) -> SpeechWord | None:
@@ -236,6 +252,96 @@ class _Words:
             if re.search(r"[.!?]$", w.text.strip()):
                 out.append([])
         return [s for s in out if s]
+
+
+#: A running basket total must reach this share of the table's prices to be shown.
+_BASKET_SHARE = 0.8
+#: The running basket card shows each time the total passes another step of this size.
+_BASKET_STEP = Decimal(50)
+#: A percentage said this close to a discount code is the code's discount.
+_CODE_PERCENT_WINDOW = 12.0
+#: A price may come this long before the name; a price card is never shorter than this.
+_PRICE_BEFORE = 6.0
+_MIN_CARD = 1.6
+_NEXT_GRACE = 1.2
+#: A rounded price ("um die 75 Euro") may differ this share from the table's price.
+_ROUNDED = Decimal("0.03")
+#: Words before a price that say it is each one's; how far after the name it may come.
+_SHARED = frozenset({"je", "jeweils", "alle", "beide", "jede", "jeder", "jedes", "each"})
+_SHARED_WINDOW = 30.0
+#: A product's price must follow its name within this many seconds.
+_PRICE_WINDOW = 25.0
+#: Table columns that hold how many of a product are in the order.
+_QUANTITY = frozenset({"menge", "anzahl", "stück", "stueck", "qty", "quantity"})
+
+
+def _spoken_address(
+    words: Sequence[SpeechWord], bare: Sequence[str], parts: Sequence[str]
+) -> list[float] | None:
+    """The times of the words that say the address, or ``None`` when they do not say it.
+
+    Every name part of the address has to be said, in order, and its ending ("de") as a word of
+    its own (or as the end of one written-together word): a sentence that merely starts with
+    "Feuerwerk..." is not the address "feuerwerk-vorbestellung.de"."""
+    *names, tld = parts
+    if (
+        len(bare[0]) >= len("".join(parts))
+        and bare[0].startswith(names[0])
+        and bare[0].endswith(tld)
+    ):
+        return [words[0].start, words[0].end]
+    said: list[float] = []
+    at = 0
+    for name in names:
+        hit = next((j for j in range(at, len(bare)) if bare[j].startswith(name)), None)
+        if hit is None:
+            return None
+        said.append(words[hit].start)
+        at = hit + 1
+    end = next((j for j in range(at, len(bare)) if bare[j] == tld), None)
+    if end is None:
+        return None
+    said.append(words[end].start)
+    return said
+
+
+def _site_title(url: str) -> str:
+    """The result title of an address: its last path part ("lidl.de/feuerwerk-vorbestellung" ->
+    "Feuerwerk Vorbestellung"), else the site's name without the ending ("pyroteam-store.de" ->
+    "Pyroteam Store")."""
+    host, _, path = url.partition("/")
+    words = path.rstrip("/").rsplit("/", 1)[-1] if path.strip("/") else host.rsplit(".", 1)[0]
+    return " ".join(w.capitalize() for w in re.split(r"[-_.]", words) if w)
+
+
+def _noun_after(cell: str, value: Decimal) -> str:
+    """The word right after ``value`` in a brief cell ("28 verschiedene, 36 Packungen", 36 ->
+    "Packungen"), "" when the cell has none."""
+    m = re.search(rf"(?<![\d,]){re.escape(de_number(value))}\s+([A-Za-zÄÖÜäöüß]+)", cell)
+    return m.group(1).capitalize() if m else ""
+
+
+def _says_price(n: SpeechNumber, fact: FactIn, approx: bool = False) -> bool:
+    """The spoken number is the product's price ("4,50 Euro", "4,50." or "Marina 2295"), or
+    rounds it when the speaker says so ("um die 75 Euro" for 74,95: the card shows 74,95)."""
+    if n.unit not in ("EUR", ""):
+        return False
+    if approx and n.unit == "EUR" and abs(n.value - fact.value) <= _ROUNDED * fact.value:
+        return True
+    return n.value == fact.value or (
+        n.unit == "" and n.value >= 100 and n.value == fact.value * 100
+    )
+
+
+#: Word starts that make a scene naming several products a comparison.
+_COMPARING = (
+    "vergleich", "nebeneinander", "gegenüber", "gegenueber", "günstigst", "guenstigst",
+    "teuerst", "beste", "besser", "unterschied", "gewinner", "sieger", "versus",
+)  # fmt: skip
+#: Words that number a block when they introduce it ("Batterie eins", "Platz drei").
+_ORDINALS = frozenset(
+    "eins zwei drei vier fünf fuenf sechs sieben acht neun zehn nummer platz rang".split()
+)
 
 
 @dataclass(slots=True)
@@ -328,7 +434,7 @@ class SceneComposer:
         if i is None:
             return False
         before = " ".join(self.w.bare[max(0, i - 3) : i])
-        return any(t in before.split() for t in _APPROX) or "an die" in before
+        return any(t in before.split() for t in _APPROX) or "an die" in before or "um die" in before
 
     @staticmethod
     def _match(p: _Product, n: SpeechNumber, approx: bool = False) -> FactIn | None:
@@ -404,11 +510,346 @@ class SceneComposer:
             ]
             self.notes.append(f"words {sc.scene_id} {sc.start:.1f}: {text[:1500]} | numbers {nums}")
         self.product_blocks()
+        self.product_prices()
+        self._honest_basket()
         self.from_plan()
         self.detectors()
         self.titles()
         self.cues = [c for c in (self._respect_footage(c) for c in self.cues) if c is not None]
         return tuple(schedule(self.cues, self.notes))
+
+    def _honest_basket(self) -> None:
+        """A running basket total is only shown when it ends near the real basket: products
+        whose price is never said would make "Warenkorb 109,35 €" look like the whole order
+        (the table says what every product costs)."""
+        running = [c for c in self.cues if c.component == "cart" and "add" in c.spec]
+        if not running:
+            return
+        shown = max(float(str(c.spec.get("to", 0))) for c in running)
+        table = sum(float(self._line_total(q) or 0) for q in self.products.values())
+        stated = [float(f.value) for f in self.d.facts if not f.entity and f.unit == "EUR"]
+        if stated and not any(abs(table - t) < 0.01 for t in stated):
+            # the table's quantities are another state of the order than the totals said
+            # (one more Medusa after the code): a running sum would contradict the speaker
+            self.cues = [c for c in self.cues if c not in running]
+            self.notes.append(
+                f"running basket dropped: the table adds up to {table:.2f}, no total the brief"
+                " states"
+            )
+            return
+        if table > 0 and shown < _BASKET_SHARE * table:
+            self.cues = [c for c in self.cues if c not in running]
+            self.notes.append(
+                f"running basket dropped: {shown:.2f} of {table:.2f} (prices not all said)"
+            )
+
+    # ---- every product the speaker prices (cart walks, hauls, any list of products) ----
+
+    @staticmethod
+    def _price_fact(p: _Product) -> FactIn | None:
+        return next(
+            (
+                f
+                for f in p.facts.values()
+                if f.unit == "EUR" and "pro" not in f.attribute.casefold().split()
+            ),
+            None,
+        )
+
+    def _line_total(self, p: _Product) -> Decimal | None:
+        """Price x quantity from the table ("Menge"/"Anzahl"); quantity 1 without one."""
+        price = self._price_fact(p)
+        if price is None:
+            return None
+        qty = next(
+            (
+                f.value
+                for f in p.facts.values()
+                if _bare(f.attribute) in _QUANTITY and f.unit in ("", "pcs")
+            ),
+            Decimal(1),
+        )
+        return price.value * qty
+
+    def _mentions(self) -> list[tuple[SpeechWord, _Product, bool]]:
+        """Every time a product is named: (word, product, strong). A weak mention is the one
+        distinctive word of a longer name ("Crackling-Deems" for "Crackling Beam"); it counts
+        only when the product's own price follows (checked by the caller)."""
+        out: list[tuple[SpeechWord, _Product, bool]] = []
+        tokens: dict[str, int] = {}
+        for q in self.products.values():
+            for token in {_bare(x) for x in q.name.split()}:
+                tokens[token] = tokens.get(token, 0) + 1
+        end = self.w.words[-1].end + 1 if self.w.words else 0.0
+        for p in self.products.values():
+            t = 0.0
+            while (hit := self.name_at(p.name, t, end)) is not None:
+                out.append((hit, p, True))
+                t = hit.start + 0.01
+        for p in self.products.values():
+            words = [_bare(x) for x in p.name.split()]
+            key = max(words, key=len)
+            if len(words) < 2 or len(key) < 6 or tokens.get(key, 0) > 1:
+                continue
+            strong = [h.start for h, q, _ in out if q is p]
+            for i, b in enumerate(self.w.bare):
+                at = self.w.words[i]
+                if b.startswith(key) and not any(abs(t0 - at.start) < 1.0 for t0 in strong):
+                    out.append((at, p, False))
+        return sorted(out, key=lambda m: m[0].start)
+
+    def product_prices(self) -> None:
+        """Each product whose price the speaker says gets its price card, once: the price must
+        follow the product's name before another product is named (at most 12 s) and equal the
+        table's price. The running basket adds price x quantity from the table and shows each
+        time the total passes another 50 euros, so it never claims a partial sum is the order."""
+        block_cards = [c for c in self.cues if c.component == "packshot" and "price" in c.spec]
+        priced = {pr for c in block_cards for pr in c.products}
+        # (time, product, card scene) of every priced product, block cards included
+        basket: list[tuple[float, _Product, str | None]] = [
+            (c.at + LEAD, self.products[c.products[0]], c.scene_id)
+            for c in block_cards
+            if c.products and c.products[0] in self.products
+        ]
+        mentions = self._mentions()
+        for i, (word, p, strong) in enumerate(mentions):
+            fact = self._price_fact(p)
+            if fact is None or p.name in priced:
+                continue
+            later = [
+                m
+                for m in mentions[i + 1 :]
+                if m[1] is not p and m[0].start > word.start and (m[2] or self._confirmed(m))
+            ]
+            until = min([word.start + _PRICE_WINDOW] + [m[0].start for m in later[:1]])
+            said = next(
+                (
+                    n
+                    for n in self.d.speech.numbers
+                    if word.start <= n.start < until and _says_price(n, fact, self._approx(n))
+                ),
+                None,
+            )
+            if said is None and strong:
+                # "Um die 75 Euro ... ein kompletter Schinken. Superböller ...": just before
+                earlier = [m for m in mentions[:i] if m[1] is not p and m[2]]
+                since = word.start - _PRICE_BEFORE
+                if earlier and earlier[-1][0].start >= since:
+                    since = word.start  # another product was named just before: its price
+                said = next(
+                    (
+                        n
+                        for n in self.d.speech.numbers
+                        if since <= n.start < word.start and n.unit == "EUR"
+                        and _says_price(n, fact, self._approx(n))
+                    ),
+                    None,
+                )  # fmt: skip
+            at = self._word_of(said) if said is not None else None
+            if at is None and strong:
+                at = self._shared_price(mentions, i, fact)
+                if at is not None:
+                    # "Alpha, Aeon, Aidos und Asoka. Die kosten je 4,50": the list shares the
+                    # price; it counts in the basket, the card goes to the product named last
+                    priced.add(p.name)
+                    basket.append((at.start, p, None))
+                    self.notes.append(f"{p.name}: shares the price said at {at.start:.1f}")
+                    continue
+            if at is None:
+                if strong:
+                    self.notes.append(f"{p.name} named at {word.start:.1f}: no price follows")
+                continue
+            priced.add(p.name)
+            basket.append((at.start, p, None))
+            how = "named" if strong else "named in part, its price confirms it"
+            nxt = next((m[0].start for m in later), None)
+            # the next product's page appears 1.5 s after it is named: the card is gone by then
+            room = HOLD["packshot"] if nxt is None else nxt + _NEXT_GRACE - at.start
+            hold = min(HOLD["packshot"], room)
+            if p.name in self.d.pictures and hold >= _MIN_CARD:
+                # the card leaves before the next product is named (its page or card follows)
+                self.add(
+                    "packshot",
+                    at,
+                    {"name": p.name, "price": money(fact.value)},
+                    priority=0.9,
+                    reason=f"product and its price ({how})",
+                    products=(p.name,),
+                    duration=hold,
+                )
+        self._running_basket(sorted(basket, key=lambda b: b[0]))
+
+    def _running_basket(self, basket: list[tuple[float, _Product, str | None]]) -> None:
+        total = Decimal(0)
+        for count, (t, p, scene) in enumerate(basket, start=1):
+            line = self._line_total(p) or Decimal(0)
+            before, total = total, total + line
+            if int(total // _BASKET_STEP) > int(before // _BASKET_STEP):
+                self.add(
+                    "cart",
+                    t + 2.9,
+                    {
+                        "title": "Warenkorb",
+                        "from": float(before),
+                        "to": float(total),
+                        "count_from": count - 1,
+                        "count_to": count,
+                        "add": {"name": p.name, "price": money(line)},
+                    },
+                    priority=0.7,
+                    reason="running basket total (table price x quantity)",
+                    scene=scene,
+                )
+
+    def _confirmed(self, mention: tuple[SpeechWord, _Product, bool]) -> bool:
+        """A weak mention (one word of the name) is a mention when that product's own price
+        follows within the window ("Crackling-Deems ... 4,50"), not a passing word
+        ("Cracklingwolke ... die kosten 2,95")."""
+        word, q, _ = mention
+        fact = self._price_fact(q)
+        return fact is not None and any(
+            word.start <= n.start < word.start + _PRICE_WINDOW and _says_price(n, fact)
+            for n in self.d.speech.numbers
+        )
+
+    def _shared_price(
+        self, mentions: list[tuple[SpeechWord, _Product, bool]], i: int, fact: FactIn
+    ) -> SpeechWord | None:
+        """The product's price said for several products after it, before any other price:
+        "Alpha, Aeon, Aidos und Asoka. Die kosten je 4,50", "die Agathia ... und die Mephisto.
+        Die kosten auch jeweils 9,95", or no figure at all: "Blauer Berber für den exakt
+        selben Preis" (the price said last, when it is this product's table price)."""
+        word = mentions[i][0]
+        prices = sorted(
+            (n for n in self.d.speech.numbers if n.unit in ("EUR", "") and n.start > word.start),
+            key=lambda n: n.start,
+        )
+        first = next((n for n in prices if n.unit == "EUR" or _says_price(n, fact)), None)
+        if (
+            first is not None
+            and first.start - word.start <= _SHARED_WINDOW
+            and _says_price(first, fact)
+        ):
+            before = {_bare(w.text) for w in self.w.between(first.start - 3.0, first.start)}
+            if before & _SHARED:
+                return self._word_of(first)
+        same = self.w.find_any(("selben Preis", "gleichen Preis", "denselben Preis"), word.start,
+                               word.start + _PRICE_WINDOW)  # fmt: skip
+        if same is not None:
+            said = [n for n in self.d.speech.numbers if n.unit == "EUR" and n.start < word.start]
+            if said and max(said, key=lambda n: n.start).value == fact.value:
+                return same
+        return None
+
+    def _other_named(self, p: _Product, named: SpeechWord | None, at: SpeechWord) -> bool:
+        if named is None or at.start <= named.start:
+            return False
+        return any(
+            q is not p and self.name_at(q.name, named.start + 0.3, at.start) is not None
+            for q in self.products.values()
+        )
+
+    def _compares(self, at: SpeechWord) -> bool:
+        """The speech around ``at`` compares ("mehr als", "die teuerste", "im Vergleich")."""
+        bare = [_bare(x.text) for x in self.w.between(at.start - 6.0, at.start + 4.0)]
+        pairs = set(pairwise(bare))
+        return any(b.startswith(_COMPARING) for b in bare) or bool(
+            pairs & {("mehr", "als"), ("weniger", "als")}
+        )
+
+    def _brief_totals(self, s: SpeechScene) -> None:
+        """A total or count the brief states ("Zwischensumme vor Rabattcode | 512,65 €",
+        "Artikel im Warenkorb | 28 verschiedene, 36 Packungen"), said by the speaker exactly or
+        rounded ("512 Euro ungefähr"): its card with the brief's figure and words. Once each."""
+        totals = [f for f in self.d.facts if not f.entity and f.unit in ("EUR", "")]
+        for n in self.d.speech.numbers:
+            if not s.start <= n.start < s.end or n.unit not in ("EUR", "", "pcs") or n.value < 10:
+                continue
+            word = self._word_of(n)
+            if word is None:
+                continue
+            near = {_bare(x.text) for x in self.w.between(n.start - 2.0, n.end + 1.5)}
+            rounded = bool(near & _APPROX) or "ungefähr" in near
+            euro = n.unit == "EUR"
+            fact = next(
+                (
+                    f
+                    for f in totals
+                    if (f.unit == "EUR") == euro
+                    and (
+                        f.value == n.value
+                        or (euro and rounded and abs(f.value - n.value) <= _ROUNDED * f.value)
+                    )
+                ),
+                None,
+            )
+            if fact is None:
+                continue
+            own = _noun_after(self.d.amounts.get(fact.attribute, ""), fact.value)
+            label = _short(fact.attribute) if euro else (own or _short(fact.attribute))
+            if any(c.component == "stat" and c.spec.get("label") == label for c in self.cues):
+                continue
+            if any(
+                c.component in ("stat", "cart") and abs(c.at - word.start) < 3.0 for c in self.cues
+            ):
+                continue
+            value: Json = de_number(fact.value, 2) if euro else int(fact.value)
+            self.add(
+                "stat",
+                word,
+                {"label": label, "value": value, "unit": "€" if euro else "", "approx": False,
+                 "eyebrow": "", "source": ""},
+                priority=0.88,
+                reason="a total the brief states, as the speaker says it",
+                scene=s.scene_id,
+                duration=3.4,
+            )  # fmt: skip
+
+    def _codes(self, s: SpeechScene) -> None:
+        """The speaker gives a discount code ("mit dem Code 5MES..."): the ticket with the
+        brief's spelling, typed while it is said, and the discount when a percentage is said
+        close by. The spoken token must start like the written code (the recogniser mangles
+        codes: "5MESKYOUTUBE" for 5MESCYT), or the brief must hold exactly one code."""
+        if not self.d.codes:
+            return
+        words = self.w.between(s.start, s.end)
+        for i, x in enumerate(words):
+            if not _bare(x.text).endswith("code"):
+                continue
+            nxt = words[i + 1 : i + 4]
+            token = next((w for w in nxt if re.search(r"\d", w.text) or w.text.isupper()), None)
+            if token is None:
+                continue
+            said = _bare(token.text).upper()
+            code = next((c for c in self.d.codes if said[:3] == c[:3].upper()), None)
+            if code is None and len(self.d.codes) == 1:
+                code = self.d.codes[0]
+            if code is None:
+                self.notes.append(
+                    f"code said at {token.start:.1f} ({token.text}) is not in the brief"
+                )
+                continue
+            spec: dict[str, Json] = {"code": code, "label": "Rabattcode"}
+            pct = next(
+                (
+                    n
+                    for n in self.d.speech.numbers
+                    if n.unit == "%" and abs(n.start - token.start) <= _CODE_PERCENT_WINDOW
+                ),
+                None,
+            )
+            if pct is not None:
+                spec["value"] = f"-{de_number(pct.value)} %"
+            self.add(
+                "coupon",
+                x,
+                spec,
+                priority=0.95,
+                reason="the discount code the speaker gives (brief spelling)",
+                scene=s.scene_id,
+                duration=4.2,
+                beats=[token.start, token.end],
+            )
 
     def _respect_footage(self, c: SceneCue) -> SceneCue | None:
         """A full-screen part over footage the edit shows hides that footage: the typed search
@@ -441,10 +882,29 @@ class SceneComposer:
         ]
         return sorted(rows, key=lambda r: (order[r[0]], r[0]))
 
+    def _ranked(self) -> bool:
+        """A ranking: the brief's table has a rank column ("Nr.", "Platz", "Rang", "Rank"), or
+        most product blocks are introduced with a number ("Batterie eins", "Platz 3")."""
+        if any(
+            _bare(a).startswith(("nr", "platz", "rang", "rank"))
+            for q in self.products.values()
+            for a in q.facts
+        ):
+            return True
+        counted = 0
+        for p in self.blocks:
+            s = p.scene
+            word = self.name_at(p.name, s.start, s.end) if s is not None else None
+            intro = self.w.between(word.start - 2.0, word.start) if word else []
+            if any(_bare(w.text) in _ORDINALS or _bare(w.text).isdigit() for w in intro):
+                counted += 1
+        return bool(self.blocks) and counted * 2 > len(self.blocks)
+
     def product_blocks(self) -> None:
         total = Decimal(0)
         count = 0
         n_blocks = self.n_blocks
+        ranked = self._ranked()
         for i, p in enumerate(self.blocks):
             s = p.scene
             assert s is not None
@@ -454,7 +914,8 @@ class SceneComposer:
             # the card lands on the introduction ("Batterie Nummer 1", "das Flaggschiff:")
             intro = self.w.between(name_word.start - 2.0, name_word.start) if name_word else []
             rank_at = intro[0] if intro else name_word
-            if rank_at is not None:
+            # a "2 / 5" card only where the table ranks the products (a cart walk is no ranking)
+            if rank_at is not None and ranked:
                 spec: dict[str, Json] = {"index": p.block, "total": n_blocks, "name": p.name}
                 if kind:
                     spec["chip"] = kind
@@ -483,6 +944,13 @@ class SceneComposer:
                     continue
                 a = f.attribute
                 kind_of = self.attribute_kind(p, f)
+                if self._other_named(p, name_word, word):
+                    # "Asoka ... Die Crackling Beams kosten 4,50": the figure is the later
+                    # product's, even when it equals this product's value
+                    self.notes.append(
+                        f"{a} at {word.start:.1f} belongs to a later product, not {p.name}"
+                    )
+                    continue
                 if kind_of == "price":
                     count += 1
                     before, total = total, total + f.value
@@ -496,22 +964,11 @@ class SceneComposer:
                             scene=sid,
                             products=(p.name,),
                         )
-                    self.add(
-                        "cart",
-                        word.start + 2.9,
-                        {
-                            "title": "Warenkorb",
-                            "from": float(before),
-                            "to": float(total),
-                            "count_from": count - 1,
-                            "count_to": count,
-                            "add": {"name": p.name, "price": money(f.value)},
-                        },
-                        priority=0.85,
-                        reason="running basket total (scoreboard)",
-                        scene=sid,
-                    )
+                    del before  # the running basket comes from product_prices (line totals)
                 elif kind_of == "count":
+                    if not ranked and not self._compares(word):
+                        self.notes.append(f"{a} {f.value} of {p.name}: no comparison said")
+                        continue
                     rows = self._all(a)
                     self.add(
                         "stat",
@@ -543,6 +1000,9 @@ class SceneComposer:
                         priority=0.85, reason="the computation the speaker walks through", scene=sid,
                         beats=[word.start, word.start + 1.0, (w2.start if w2 else word.start + 2.2)])  # fmt: skip
                 elif kind_of in ("per", "measure"):
+                    if not ranked and not self._compares(word):
+                        self.notes.append(f"{a} of {p.name}: no comparison said, no bars")
+                        continue
                     rows = self._all(a)
                     self.add("bars", word, {"title": a, "unit": UNIT_TEXT.get(f.unit, f.unit), "approx": kind_of == "per",
                              "bars": [{"label": nm, "value": float(v), "current": nm == p.name} for nm, v in rows]},
@@ -700,19 +1160,9 @@ class SceneComposer:
                     )
                     break
             break
-        if nxt is not None and nxt.name in self.d.pictures:
-            last = self.w.between(s.end - 3.0, s.end)
-            at = last[-1].start - 0.6 if last else s.end - 2.4
-            self.add(
-                "silhouette",
-                float(at),
-                {"label": "Als Nächstes", "name": nxt.name},
-                priority=0.7,
-                reason="hand-off to the next block",
-                scene=s.scene_id,
-                products=(nxt.name,),
-                duration=2.4,
-            )
+        # No silhouette teaser of the next product: a box-shaped product's silhouette is a plain
+        # black rectangle on screen (owner review 2026-11-17), and the block's own intro follows.
+        del nxt
 
     def _claims(self, s: SpeechScene) -> None:
         for w in (self.w.find_any(("Laut Lidl",), s.start, s.end),):
@@ -775,8 +1225,12 @@ class SceneComposer:
                 if any(_bare(x.text) == p.split()[0] for p in _OPEN_LOOPS):
                     _redaction(self, fake, s, x, {})
             self._urls(s, k)
+            self._codes(s)
+            self._brief_totals(s)
             self._parts_to_total(s)
-            if self.named(s) >= 3:  # a comparison of the products: the chart, then the table
+            # a comparison of the products (three named AND compared, not listed in passing):
+            # the chart, then the table
+            if self.named(s) >= 3 and any(_bare(x.text).startswith(_COMPARING) for x in words):
                 _scatter(self, fake, s, words[0], {})
                 _spectrum(self, fake, s, words[0], {})
                 scat = next(
@@ -877,17 +1331,12 @@ class SceneComposer:
             for i, x in enumerate(self.w.words):
                 if not s.start <= x.start < s.end or not self.w.bare[i].startswith(parts[0]):
                     continue
-                tail = "".join(self.w.bare[i : i + 8])
-                if parts[-1] not in tail:
+                said = _spoken_address(self.w.words[i : i + 8], self.w.bare[i : i + 8], parts)
+                if said is None:
                     continue
-                said = [
-                    y.start
-                    for y in self.w.words[i : i + 8]
-                    if any(p in _bare(y.text) for p in parts)
-                ]
                 first = not any(c.component in ("search", "url_bar") for c in self.cues)
                 if first:
-                    self.add("search", x, {"query": url, "result": {"title": parts[-1].capitalize(),
+                    self.add("search", x, {"query": url, "result": {"title": _site_title(url),
                              "url": url, "sub": ""}}, priority=0.9, reason="the address the speaker says, typed",
                              scene=s.scene_id, beats=[said[0], said[-1] + 0.6, said[-1] + 1.8])  # fmt: skip
                 else:
@@ -998,13 +1447,25 @@ class SceneComposer:
                 continue
             self.add(
                 "keyword",
-                s.start + 0.4,
+                self._card_moment(s, text),
                 {"text": text.strip(), "eyebrow": ""},
                 priority=0.7,
                 reason="on-screen title the brief asks for",
                 scene=sid,
                 duration=3.2,
             )
+
+    def _card_moment(self, s: SpeechScene, text: str) -> float:
+        """Where a card's words are said: the first word of the scene's sentence that shares the
+        most words with the card (at least two, or one long word); else the scene's start."""
+        want = {w for w in re.findall(r"\w+", text.casefold()) if len(w) > 3}
+        best, score = s.start + 0.4, 0
+        for sent in self.w.sentences(s.start, s.end):
+            said = {w for x in sent for w in re.findall(r"\w+", x.text.casefold())}
+            hit = len(want & said)
+            if hit > score and (hit >= 2 or any(len(w) > 6 for w in want & said)):
+                best, score = sent[0].start, hit
+        return best
 
 
 # --- plan component -> part (each checks its data; nothing without a source) ------------------
@@ -1756,12 +2217,11 @@ def _stat_number(
             continue  # the amount is already part of a basket or a computation
         after = cmp.w.between(word.start, word.start + 1.5)
         noun = next((x.text.strip(".,–- ") for x in after[1:] if x.text[:1].isupper()), "")
-        before = cmp.w.between(word.start - 0.8, word.start)
-        approx = any(_bare(x.text) in ("über", "rund", "fast") for x in before)
-        label = _short(fact.attribute) if euro else (noun or _short(fact.attribute))
-        value: Json = (
-            de_number(n.value, 2) if euro else f"über {int(n.value)}" if approx else int(n.value)
-        )
+        # the brief's own noun for this figure ("28 verschiedene, 36 Packungen" -> Packungen):
+        # the card states the fact, not the speaker's wording ("über 36 Artikel")
+        own = _noun_after(cell, n.value)
+        label = _short(fact.attribute) if euro else (own or noun or _short(fact.attribute))
+        value: Json = de_number(n.value, 2) if euro else int(n.value)
         cmp.add(
             "stat",
             word,

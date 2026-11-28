@@ -5,9 +5,13 @@ timeline and maps the chosen items to orders. The catalog, profile, rules and in
 the module is built with (``PlanningData``).
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from media_house.modules.opportunity_engine.application.beat_planner import (
+    BeatRequest,
+    SemanticBeatPlanner,
+)
 from media_house.modules.opportunity_engine.application.plan import (
     Inventory,
     PlanOpportunitiesCommand,
@@ -15,6 +19,17 @@ from media_house.modules.opportunity_engine.application.plan import (
     speech_from_truth,
 )
 from media_house.modules.opportunity_engine.application.suggestions import Suggestions, suggest
+from media_house.modules.opportunity_engine.domain.beats import (
+    Json,
+    Known,
+    PartInfo,
+    Sentence,
+    Word,
+    fold,
+    numbers_in,
+    ranks,
+    sentences,
+)
 from media_house.modules.opportunity_engine.domain.brief_tables import parse_brief_tables
 from media_house.modules.opportunity_engine.domain.compliance import ComplianceRules
 from media_house.modules.opportunity_engine.domain.model import (
@@ -30,12 +45,15 @@ from media_house.modules.opportunity_engine.domain.scenes import (
     SceneComposer,
     SceneCue,
 )
+from media_house.modules.opportunity_engine.domain.stills import StillIn, still_cues
 from media_house.modules.spoken_truth.application.contracts import (
     BuildSpokenTruthCommand,
+    Fact,
     SpokenTruthBuilder,
     WordIn,
     parse_facts,
 )
+from media_house.shared.concurrency import CancellationToken
 from media_house.shared.logging import get_logger
 
 _log = get_logger(__name__)
@@ -69,6 +87,10 @@ class SuggestCommand:
     pictures: tuple[str, ...] = ()
     #: Timeline windows where the edit shows footage over the speaker (start, end).
     footage: tuple[tuple[float, float], ...] = ()
+    #: Let the semantic beat planner fill what the composer leaves (a model call per chunk).
+    beats: bool = False
+    #: Supplied stills with their printed text (shown when talked about, zoomed on the subject).
+    stills: tuple[StillIn, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,9 +106,17 @@ class SuggestResult:
 
 
 class SuggestFromWords:
-    def __init__(self, builder: SpokenTruthBuilder, data: PlanningData) -> None:
+    def __init__(
+        self,
+        builder: SpokenTruthBuilder,
+        data: PlanningData,
+        beats: SemanticBeatPlanner | None = None,
+        parts: Mapping[str, PartInfo] | None = None,
+    ) -> None:
         self._builder = builder
         self._data = data
+        self._beats = beats
+        self._parts = parts or {}
 
     def suggest(self, cmd: SuggestCommand) -> SuggestResult:
         truth = self._builder.build(
@@ -110,7 +140,119 @@ class SuggestFromWords:
         )
         speech = speech_from_truth(truth, fps=cmd.fps)
         scenes, sounds = compose_scenes(plan, speech, cmd)
+        if cmd.beats and cmd.script_text is not None:
+            scenes = (*scenes, *self._semantic(cmd, scenes))
         return SuggestResult(plan, suggest(plan, speech), scenes, sounds)
+
+    def _semantic(self, cmd: SuggestCommand, scenes: Sequence[SceneCue]) -> list[SceneCue]:
+        """Rank cues the composer missed, then the beat planner's grounded parts, both only where
+        the composer left room."""
+        said = sentences([Word(w.text, w.start, w.end) for w in cmd.words])
+        facts = parse_facts(cmd.script_text or "")
+        entities = tuple(dict.fromkeys([*cmd.pictures, *(f.entity for f in facts if f.entity)]))
+        tables = parse_brief_tables(cmd.script_text or "", set(entities))
+        known = Known(
+            names=entities,
+            texts=tuple(t for _, t in tables.titles),
+            numbers=frozenset(numbers_in(" ".join(str(f.value) for f in facts))),
+        )
+        found: list[SceneCue] = []
+        for sc in still_cues(said, cmd.stills, entities, script=cmd.script_text or ""):
+            spec: dict[str, Json] = {
+                "regions": [
+                    {"x": r.x, "y": r.y, "w": r.w, "h": r.h, "label": r.label} for r in sc.regions
+                ],
+                "credit": sc.credit,
+                "beats": list(sc.beats),
+            }
+            found.append(SceneCue("photo_focus", sc.at + 0.1, 5.5 if sc.full else 4.0, spec,
+                                  0.78, sc.reason, products=(sc.key,), side="left",
+                                  stage_hint="full" if sc.full else "side"))  # fmt: skip
+        found += _comparisons(said, cmd.pictures, facts)
+        mentions = ranks(said, entities)
+        total = max((m.rank for m in mentions), default=0)
+        for m in mentions:
+            found.append(SceneCue("rank", m.word.start + 0.1, 2.6,
+                                  {"index": m.rank, "total": total, "name": m.entity},
+                                  0.8, "rank stated in speech (either word order)",
+                                  products=(), side="right"))  # fmt: skip
+        if self._beats is not None and self._parts:
+            request = BeatRequest(said, self._parts, known, source_id=cmd.source_id)
+            for b in self._beats.plan(request, CancellationToken()):
+                found.append(SceneCue(b.part, b.at, b.duration, dict(b.spec), 0.66,
+                                      f"semantic: {b.reason}", products=b.products,
+                                      side="right", stage_hint=b.stage))  # fmt: skip
+        return _room(scenes, found)
+
+
+#: A semantic cue keeps this far from any composed cue and from the previous semantic cue.
+_CLEAR = 2.5
+_FULL_APART = 12.0
+
+
+def _room(scenes: Sequence[SceneCue], extra: Sequence[SceneCue]) -> list[SceneCue]:
+    kept: list[SceneCue] = []
+    taken = list(scenes)
+    for c in sorted(extra, key=lambda c: c.at):
+        if any(abs(c.at - t.at) < _CLEAR or (c.at < t.end and t.at < c.end and
+               (t.lane == c.lane or "full" in (t.lane, c.lane))) for t in taken):  # fmt: skip
+            continue
+        if c.stage == "full" and any(
+            t.stage == "full" and abs(t.at - c.at) < _FULL_APART for t in taken
+        ):
+            continue
+        kept.append(c)
+        taken.append(c)
+    return kept
+
+
+#: Words that put two things side by side.
+_VERSUS_CUES = (
+    "gegen", "vs", "versus", "statt", "vergleich", "daneben", "gleiche", "gleichen", "aehnlich",
+    "wortgleich", "umbenannt", "lief als", "vorbild", "vorgaenger",
+)  # fmt: skip
+
+
+def _comparisons(
+    said: Sequence[Sentence], pictures: Sequence[str], facts: Sequence[Fact]
+) -> list[SceneCue]:
+    """Two pictured products named together with a comparison cue: a full-screen versus with
+    both pictures and the facts both have (verified numbers from the script's table only)."""
+    out: list[SceneCue] = []
+    used: set[frozenset[str]] = set()
+    names = [n for n in pictures if len(fold(n)) > 3]
+    by: dict[str, dict[str, Fact]] = {}
+    for f in facts:
+        if f.entity:
+            by.setdefault(f.entity, {})[f.attribute] = f
+    for i, s in enumerate(said):
+        window = " ".join(x.text for x in said[i : i + 2])
+        text = f" {fold(window)} "
+        if not any(f" {c} " in text for c in _VERSUS_CUES):
+            continue
+        here = [n for n in names if f" {fold(n)} " in text]
+        if len(here) < 2:
+            continue
+        a, b = here[0], here[1]
+        if frozenset((a, b)) in used:
+            continue
+        used.add(frozenset((a, b)))
+        shared = [k for k in by.get(a, {}) if k in by.get(b, {})][:4]
+        rows: list[Json] = [
+            {"label": k, "left": _fmt(by[a][k]), "right": _fmt(by[b][k])} for k in shared
+        ]
+        first = next(w for w in s.words if fold(w.text) in fold(a) or fold(w.text) in fold(b))
+        out.append(SceneCue("versus", first.start + 0.1, 5.0,
+                            {"left": {"name": a}, "right": {"name": b}, "rows": rows},
+                            0.85, f"{a} and {b} compared in speech", products=(a, b),
+                            stage_hint="full"))  # fmt: skip
+    return out
+
+
+def _fmt(f: Fact) -> str:
+    v = format(f.value.normalize(), "f").replace(".", ",")
+    unit = {"shots": "Schuss", "EUR": "€"}.get(f.unit, f.unit)
+    return f"{v} {unit}".strip()
 
 
 def compose_scenes(
@@ -136,6 +278,7 @@ def compose_scenes(
             urls=tables.urls,
             amounts=tables.amounts,
             footage=cmd.footage,
+            codes=tables.codes,
         )
     )
     cues = composer.compose()
