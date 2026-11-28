@@ -16,7 +16,12 @@ from media_house.modules.edit_plan_compiler.application.contracts import (
     TimelineSource,
 )
 from media_house.modules.editing_intelligence.application.contracts import EditPlan, TrackKind
-from media_house.modules.media_pipeline.application.edit_view import EditView, fr, rat
+from media_house.modules.media_pipeline.application.edit_view import (
+    EditView,
+    fr,
+    is_bookend,
+    rat,
+)
 
 
 def timeline_source(view: EditView, plan: EditPlan | None) -> TimelineSource:
@@ -34,6 +39,7 @@ def timeline_source(view: EditView, plan: EditPlan | None) -> TimelineSource:
                 audio=c.audio,
                 section_id=c.section_id,
                 beat_id=c.beat_id,
+                bookend=c.bookend,
             )
             for c in view.clips
         )
@@ -58,6 +64,7 @@ def timeline_source(view: EditView, plan: EditPlan | None) -> TimelineSource:
                 fade_out=p.fade_out,
                 linked=p.linked,
                 reuse_of=p.reuse_of,
+                bookend=is_bookend(p.decision_ids),
                 framing=tuple(
                     FramingRef(
                         recommendation_id=f.recommendation_id,

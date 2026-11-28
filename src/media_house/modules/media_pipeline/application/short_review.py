@@ -13,10 +13,12 @@ from fractions import Fraction
 from itertools import pairwise
 from pathlib import Path
 
-from media_house.core.application.ports import MediaAnalyzer, TimeSpan
+from media_house.core.application.ports import FrameSample, MediaAnalyzer, TimeSpan
 from media_house.core.domain import Rational
+from media_house.modules.media_pipeline.domain.composition import FaceBox, FramingSample
 from media_house.modules.media_pipeline.domain.short_gate import ShortFacts
 from media_house.modules.motion_graphics_engine.application.contracts import GraphicsPlan
+from media_house.modules.video_intelligence.application.contracts import FaceFinder
 from media_house.shared.concurrency import CancellationToken
 
 #: Samples per second of the picture (a change shorter than this can be missed: fine for a gate).
@@ -52,6 +54,7 @@ def measure_short(
     duration: Fraction,
     evidence: Path,
     cancellation: CancellationToken,
+    faces: FaceFinder | None = None,
 ) -> ShortFacts:
     times = [Fraction(i, _RATE) for i in range(1, int(duration * _RATE))]
     samples = analyzer.sample_frames(sources.video, times, into=evidence, cancellation=cancellation)
@@ -61,6 +64,7 @@ def measure_short(
             similarity = analyzer.compare_frames(before.path, after.path).similarity
             changes.append((float(after.requested), similarity))
     whole = analyzer.loudness(sources.video, span=None, cancellation=cancellation)
+    framing = _framing(faces, samples)
     return ShortFacts(
         duration_s=float(duration),
         changes=tuple(changes),
@@ -79,6 +83,22 @@ def measure_short(
         emoji=counts.emoji,
         required_parts=counts.required_parts,
         present_parts=counts.present_parts,
+        framing=framing,
+    )
+
+
+def _framing(faces: FaceFinder | None, samples: Sequence[FrameSample]) -> tuple[FramingSample, ...]:
+    """The speaker's face in every sampled frame of the delivered picture (as rendered)."""
+    if faces is None:
+        return ()
+    shown = [(s, s.path) for s in samples if s.path is not None]
+    boxes = faces.largest_faces([path for _, path in shown])
+    return tuple(
+        FramingSample(
+            float(s.requested),
+            None if b is None else FaceBox(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0),
+        )
+        for (s, _), b in zip(shown, boxes, strict=True)
     )
 
 
@@ -116,6 +136,8 @@ def full_screen(plan: GraphicsPlan) -> list[tuple[Fraction, Fraction]]:
         frames = g.frames
         if g.composition is None or not g.composition.full_frame or frames is None:
             continue
+        if g.request.content.variant == "overlay":
+            continue  # a transparent effect layer (money rain) fills the canvas, not the picture
         if frames.timeline_start is None:
             continue
         start = fraction(frames.timeline_start)

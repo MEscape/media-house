@@ -13,11 +13,17 @@ from dataclasses import dataclass
 from enum import StrEnum
 from itertools import pairwise
 
+from media_house.modules.media_pipeline.domain.composition import (
+    FramingSample,
+    judge_composition,
+)
+
 
 class Remedy(StrEnum):
     """What the next attempt changes when a rule fails."""
 
     REFRAME = "reframe"  # the picture does not fill the frame
+    RECENTER = "recenter"  # the speaker is off centre, cut or too small in the delivered frame
     MORE_MOTION = "more_motion"  # denser punch-ins, inserts and transitions
     MUSIC_UP = "music_up"
     MUSIC_DOWN = "music_down"
@@ -41,7 +47,10 @@ class ShortBar:
     #: Shorts: a talking head with only its captions changing is >= 0.96, a card's beat or entry
     #: about 0.94, a punch-in or cut <= 0.90.
     change_similarity: float = 0.95
-    letterbox_fraction: float = 0.04
+    #: A black bar over this share of the frame height is a letterbox. The lowest tenth or so is
+    #: left free on purpose (the platform draws its buttons and title there); footage of the wrong
+    #: shape leaves bars of a third or more.
+    letterbox_fraction: float = 0.15
     music_gap_lu: tuple[float, float] = (12.0, 22.0)
     sfx_below_dialogue_lu: tuple[float, float] = (0.0, 16.0)
     sfx_spread_lu: float = 8.0
@@ -75,6 +84,8 @@ class ShortFacts:
     #: Story parts the edit must carry (hook, every item, payoff) and those it does.
     required_parts: tuple[str, ...]
     present_parts: tuple[str, ...]
+    #: The speaker's face in each sampled frame of the delivered picture (empty: not measured).
+    framing: tuple[FramingSample, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,6 +151,13 @@ def judge_short(facts: ShortFacts, bar: ShortBar | None = None) -> ShortVerdict:
             still <= bar.longest_still_s,
             f"<={bar.longest_still_s}",
             Remedy.MORE_MOTION,
+        )
+    if facts.framing:
+        framing = judge_composition(facts.framing)
+        measured.extend((f"framing_{k}", v) for k, v in framing.measured)
+        found.extend(
+            GateFinding(f"framing_{f.code}", f.measured, f.limit, Remedy.RECENTER)
+            for f in framing.findings
         )
     if facts.dialogue_lufs is not None and facts.music_under_speech_lufs is not None:
         gap = facts.dialogue_lufs - facts.music_under_speech_lufs

@@ -6,12 +6,13 @@ stored, then states honestly whether it computed (``SUCCEEDED``), served a store
 tasks that need them as ``payload``, so downstream owners are never asked to find them again.
 """
 
+import re
 import tempfile
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from media_house.core.application.ports import Clock, MediaAnalyzer, TimeSpan
+from media_house.core.application.ports import Clock, MediaAnalyzer, ProcessRunner, TimeSpan
 from media_house.modules.asset_relationships.application.contracts import (
     DETECTOR_IDS,
     AnalyzeAssetCommand,
@@ -47,6 +48,11 @@ from media_house.modules.audio_visual_alignment.application.contracts import (
     AlignCommand,
     AlignmentDocument,
     AudioVisualAligner,
+)
+from media_house.modules.brochure_show.application.contracts import (
+    BrochureFile,
+    BrochureShowMaker,
+    Look,
 )
 from media_house.modules.broll_intelligence.application.contracts import (
     AnalyzeBrollCommand,
@@ -115,9 +121,19 @@ from media_house.modules.media_inspection.application.contracts import (
 )
 from media_house.modules.media_library.application.contracts import (
     AssetStatus,
+    AssetVault,
     JsonValue,
     MediaAssetDto,
     MediaLibrary,
+)
+from media_house.modules.media_pipeline.application.brochure_stage import (
+    BrochureSettings,
+    LibraryCutter,
+    LibraryGlow,
+    PipelineFaces,
+    StageOutcome,
+    run_stage,
+    stage_events,
 )
 from media_house.modules.media_pipeline.application.compile_source import timeline_source
 from media_house.modules.media_pipeline.application.edit_view import (
@@ -126,11 +142,15 @@ from media_house.modules.media_pipeline.application.edit_view import (
     no_speech_view,
     view_of,
 )
+from media_house.modules.media_pipeline.application.fx_inputs import fx_orders
 from media_house.modules.media_pipeline.application.layer4_inputs import (
     GraphicWish,
+    ShowPicture,
+    StillPicture,
     caption_timeline,
     direction_sounds,
     graphics_brief,
+    screen_click_events,
     soundtrack_timeline,
     sync_events,
     transition_sequence,
@@ -279,6 +299,7 @@ from media_house.modules.vfx_engine.application.contracts import (
     FORMAT_PROFILE as VFX_PROFILE_OF,
 )
 from media_house.modules.vfx_engine.application.contracts import (
+    PlanFx,
     PlanVfxCommand,
     VfxConfig,
     VfxPlan,
@@ -292,13 +313,17 @@ from media_house.modules.video_intelligence.application.contracts import (
     AnalyzerState,
     AnalyzeVideoCommand,
     DeviceKind,
+    FaceFinder,
     RuntimeConfig,
     VideoAnalysis,
     VideoAnalyzer,
 )
+from media_house.modules.visual_asset_generation.application.contracts import ImageAdjuster
 from media_house.modules.visual_style_engine.application.contracts import (
+    CURRENT_IDENTITY_VERSION,
     DEFAULT_OUTPUT,
     BrandAssetBinding,
+    FontFiles,
     ResolveStyleCommand,
     ResolveStyleResult,
     StyleConfig,
@@ -372,11 +397,24 @@ class StageSettings:
     #: the script allows only with the sponsor's approval. The edit cuts every decision that
     #: mostly covers such a span, as a recorded manual override (a replan keeps it).
     excluded_speech: tuple[tuple[str, float, float, str], ...] = ()
+    #: Screen recordings: (file name, start, end) source ranges never shown (other windows in
+    #: front, private pages), from ``screen_recording_intelligence``'s shop capture.
+    screen_skip: tuple[tuple[str, float, float], ...] = ()
+    #: Screen recordings: (file name, spoken product name, start, end) of each product page.
+    screen_pages: tuple[tuple[str, str, float, float], ...] = ()
+    #: Screen recordings: (asset id, recording second) of a click the viewer should hear (a
+    #: product put into the cart); heard only where the edit shows that moment.
+    screen_clicks: tuple[tuple[str, float], ...] = ()
     #: Footage asked for over named speech: (footage asset, over asset, over start s, over end s,
     #: footage start s, most seconds, note). The edit places it as cover, never judged.
     cover_wishes: tuple[tuple[str, str, float, float, float, float, str], ...] = ()
     #: Product pictures by product name ("Pure Impact" -> library asset id) for stickers/cards.
     product_images: tuple[tuple[str, str], ...] = ()
+    #: Pictures shown whenever their brand or product is named (asset vault, packshots, logos):
+    #: the showcase decision engine places them as full-screen cards or stickers with shine.
+    show_pictures: tuple[ShowPicture, ...] = ()
+    #: Supplied stills with their printed text (shown and zoomed when talked about).
+    stills: tuple[StillPicture, ...] = ()
     #: An editing profile name (``talking_head``, ``tutorial`` ...); ``None`` = the one named like
     #: the story's format.
     edit_profile: str | None = None
@@ -429,6 +467,18 @@ class StageSettings:
     opportunities: bool = False
     #: ``craft.feel`` of the graphics (``comic`` or ``clean``); ``None`` = the profile's own.
     graphics_feel: str | None = None
+    #: Overlay VFX style (``vfx_engine`` ``FX_STYLES``: off, clean, cinematic, creator_fun);
+    #: ``None`` = off. The effect decisions (money rain, confetti ...) become overlay scene parts.
+    fx_style: str | None = None
+    #: Overlay categories that are the channel's own topic (``vfx_engine`` FxContext.topic):
+    #: used only where a sentence is about exactly that picture.
+    fx_topic: tuple[str, ...] = ()
+    #: The shop or channel a Short is about, named on screen over its opening and its end.
+    brand: str = ""
+    brand_url: str = ""
+    #: The article pages of the shop recording (name, first, last second on screen), from the
+    #: recording's capture: a cover of a named article is that article's page.
+    shop_pages: tuple[tuple[str, float, float], ...] = ()
     opportunity_script: str = ""
     #: Per-module profiles; ``None`` = the module's own mapping of the style's format profile.
     graphics_profile: str | None = None
@@ -456,15 +506,32 @@ class StageSettings:
     focus_blur: float = 0.0
     #: Moving footage under full-frame cards (a library asset id).
     background_footage: str | None = None
+    #: The brochure show: the brochures (pdf path, tag, title), the plate behind it, the
+    #: retailer's logo, extra spellings, and a preview length (seconds; None = whole video).
+    brochures: tuple[tuple[str, str, str, tuple[str, ...]], ...] = ()
+    #: Recordings that play right after the sentence saying their phrase: (asset id, phrase).
+    edit_inserts: tuple[tuple[str, str], ...] = ()
+    #: Re-recorded or dropped passages: (replacement asset id or "", first phrase, last phrase).
+    edit_replaces: tuple[tuple[str, str, str], ...] = ()
+    #: Product names the edit knows (a brochure's products): they end a passage.
+    edit_entities: tuple[str, ...] = ()
+    brochure_plate: str | None = None
+    brochure_logo: str | None = None
+    brochure_known_names: tuple[str, ...] = ()
+    brochure_aliases: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    brochure_preview: float | None = None
+    brochure_out: str = ""
+    brochure_era: str = ""
     #: A gentle per-recording colour balance in Resolve (CDL).
     resolve_auto_grade: bool = False
     #: Graphics the owner's brief orders over named speech.
     graphic_wishes: tuple[GraphicWish, ...] = ()
     #: A short cut from the long edit: keep only the best (low, high) s highlight.
     edit_excerpt: tuple[float, float] | None = None
-    #: ``condensed``: the hook, every item's strongest phrases and the verdict of the whole
-    #: story; ``contiguous``: the single best stretch.
-    edit_excerpt_mode: str = ExcerptMode.CONDENSED.value
+    #: ``narrative``: whole thoughts that follow from one another; ``condensed``: the hook, every
+    #: item's strongest phrases and the verdict of the whole story; ``contiguous``: the single
+    #: best stretch.
+    edit_excerpt_mode: str = ExcerptMode.NARRATIVE.value
     #: Judge a delivered portrait video with the Short quality gate (``domain.short_gate``).
     short_gate: bool = True
     #: Bus level changes of the mix, ``(bus role, dB)`` (the quality gate's iterations set them).
@@ -536,6 +603,21 @@ class StageSettings:
     #: Video intelligence may download a model that is not on disk (pinned checksum). Off by
     #: default: without it a missing model makes that analyzer ``not_available``.
     allow_model_download: bool = False
+
+
+_CODE = re.compile(r"\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{5,}\b")
+
+
+def _codes_of(script: str) -> tuple[str, ...]:
+    """The codes (a discount code: capitals and digits, 5+ characters) the script names."""
+    return tuple(dict.fromkeys(_CODE.findall(script)))
+
+
+#: A Short's default framing cut (share tighter on every second clip) and camera-path turn (s).
+_SHORT_PUNCH = 0.09
+_SHORT_BEAT = 2.6
+#: A Short blurs the talking picture behind a floating screen recording (card).
+_SHORT_CARD_BLUR = 9.0
 
 
 def _portrait(shape: str | None) -> bool:
@@ -656,8 +738,21 @@ class ModuleExecutors:
         reactions: ReactionCollection | None = None,
         media_analyzer: MediaAnalyzer | None = None,
         opportunities: OpportunitySuggester | None = None,
+        fx_planner: PlanFx | None = None,
+        face_finder: FaceFinder | None = None,
+        brochure_show: BrochureShowMaker | None = None,
+        process_runner: ProcessRunner | None = None,
+        vault: AssetVault | None = None,
+        fonts: FontFiles | None = None,
+        image_adjuster: ImageAdjuster | None = None,
     ) -> None:
+        self._image_adjuster = image_adjuster
         self._library = library
+        self._brochure_show = brochure_show
+        self._process_runner = process_runner
+        self._vault = vault
+        self._fonts = fonts
+        self._face_finder = face_finder
         self._media_analyzer = media_analyzer
         self._clock = clock
         self._inspector = inspector
@@ -691,6 +786,7 @@ class ModuleExecutors:
         self._quality_analyzer = quality_analyzer
         self._settings = settings or StageSettings()
         self._opportunities = opportunities
+        self._fx_planner = fx_planner
         self._thumbnail_designer = thumbnail_designer
         self._reaction_suggester = reaction_suggester
         self._reactions = reactions
@@ -720,6 +816,7 @@ class ModuleExecutors:
             TaskKind.VFX: self.vfx,
             TaskKind.SOUND_DESIGN: self.sound_design,
             TaskKind.THUMBNAIL_DESIGN: self.thumbnail_design,
+            TaskKind.BROCHURE_STAGE: self.brochure_stage,
             TaskKind.TIMELINE: self.timeline,
             TaskKind.TIMELINE_BUILD: self.timeline_build,
             TaskKind.RESOLVE_EXECUTE: self.resolve_execute,
@@ -976,6 +1073,14 @@ class ModuleExecutors:
             case Err(error):
                 return _from_error(error)
 
+    def _product_pages(self) -> tuple[tuple[str, str, float, float], ...]:
+        """The article pages of the (one) shop screen recording of this edit."""
+        recordings = {asset for asset, *_ in self._settings.screen_windows}
+        if len(recordings) != 1:
+            return ()
+        (asset,) = recordings
+        return tuple((asset, name, start, end) for name, start, end in self._settings.shop_pages)
+
     def _members(self, asset_id: str) -> tuple[str, ...]:
         """The recordings a project stage of ``asset_id`` plans over: the whole project, in its
         order, for the anchor; only the recording itself otherwise."""
@@ -1183,7 +1288,8 @@ class ModuleExecutors:
         results (nothing is recomputed). The editing stage consumes the result of this run."""
         asset_id = job.id.asset_id
         s = self._settings
-        wanted = s.reframing_target or (s.output_format if s.reframing_keep_out else None)
+        # without a target of its own, the output is the target: a Short must fill 9:16
+        wanted = s.reframing_target or s.output_format
         if wanted is None:
             return TaskResult(
                 TaskStatus.SKIPPED_UNAVAILABLE,
@@ -1198,7 +1304,9 @@ class ModuleExecutors:
             self._members(asset_id),
             target,
             config=ReframingConfig(
-                profile=s.reframing_profile,
+                # a vertical Short cut from a wide recording needs the face held in the middle
+                profile=s.reframing_profile
+                or ("shorts_talking_head" if _portrait(wanted) and not s.story_format else None),
                 safe_areas=s.reframing_safe_areas,
                 keep_out=s.reframing_keep_out,
             ),
@@ -1261,6 +1369,18 @@ class ModuleExecutors:
                 target=target,
                 excerpt=self._settings.edit_excerpt,
                 excerpt_mode=ExcerptMode(self._settings.edit_excerpt_mode),
+                codes=_codes_of(self._settings.script_text),
+                brand=self._settings.brand,
+                product_pages=self._product_pages(),
+                inserts=self._settings.edit_inserts,
+                replaces=self._settings.edit_replaces,
+                entities=tuple(
+                    dict.fromkeys(
+                        [n for n, _ in self._settings.product_images]
+                        + [n for n, _, _ in self._settings.product_cards]
+                        + list(self._settings.edit_entities)
+                    )
+                ),
                 intro_asset_id=self._settings.intro_asset_id,
                 outro_asset_id=self._settings.outro_asset_id,
                 cover_wishes=tuple(
@@ -1405,6 +1525,11 @@ class ModuleExecutors:
             height=size[1] if size else None,
             config=StyleConfig(profile=s.format_profile, sponsored=s.sponsored),
             story_format=plan.target_format if plan else s.story_format,
+            # a Short is laid out on the portrait stage of the newest identity (centred stickers,
+            # full cards); a project style pinned to an older version would keep the old zones
+            identity_version=(
+                CURRENT_IDENTITY_VERSION if size is not None and size[1] > size[0] else None
+            ),
             brand_assets=tuple(BrandAssetBinding(slot, asset) for slot, asset in s.brand_assets),
         )
         match self._style_resolver.execute(command):
@@ -1496,9 +1621,25 @@ class ModuleExecutors:
             product_images=dict(s.product_images),
             wishes=s.graphic_wishes,
             product_cards=s.product_cards,
+            show_pictures=s.show_pictures,
+            stills=s.stills,
+            # a full-screen card may sit on the fireworks footage only when a clean one is bound
+            fire_plate=s.background_footage is not None,
+            brand=s.brand,
+            brand_url=s.brand_url,
             # the channel's own outro is the end screen; a Short ends on its payoff
             end_screen=False if s.outro_asset_id or s.edit_excerpt else None,
         )
+        overlays, _ = fx_orders(
+            basis.view,
+            self._transcripts(job),
+            self._fx_planner,
+            s.fx_style or "off",
+            brief.orders,
+            topic=s.fx_topic,
+        )
+        if overlays:
+            brief = replace(brief, orders=(*brief.orders, *overlays))
         profile = _pick(s.graphics_profile, GRAPHICS_PROFILE_OF, basis.style.style.profile)
         command = PlanGraphicsCommand(
             brief=brief,
@@ -1677,7 +1818,9 @@ class ModuleExecutors:
                 self._opportunities if s.opportunities else None,
                 s.opportunity_script,
                 sponsored=s.sponsored,
-            ),
+            )
+            + screen_click_events(basis.view, s.screen_clicks)
+            + (stage_events(stage) if (stage := self._stage(job)) is not None else ()),
         )
         style_profile = basis.style.style.profile
         # Music profiles share the channel's format names; ``None`` = by the story format.
@@ -1831,6 +1974,104 @@ class ModuleExecutors:
             return found.value[0].picture.id
         return None
 
+    def brochure_stage(self, job: TaskJob) -> TaskResult:
+        """Render the brochure show over the edit's talking clips (a library asset the
+        timeline places on the cover track)."""
+        s = self._settings
+        if not s.brochures:
+            return TaskResult(TaskStatus.SKIPPED_UNAVAILABLE, "no brochure PDF given (--brochure)")
+        if self._brochure_show is None:
+            return TaskResult(TaskStatus.SKIPPED_UNAVAILABLE, "the brochure show is not installed")
+        basis = self._basis(job)
+        if isinstance(basis, TaskResult):
+            return basis
+        bold = regular = None
+        if self._fonts is not None:
+            for role, face in (("headline", "bold"), ("body", "regular")):
+                try:
+                    found = self._fonts.locate(basis.style.style.type_style(role).face)
+                except KeyError:
+                    continue
+                if isinstance(found, Ok):
+                    if face == "bold":
+                        bold = found.value.path
+                    else:
+                        regular = found.value.path
+        out = Path(s.brochure_out) if s.brochure_out else self._library_folder() / "brochure_show"
+        settings = BrochureSettings(
+            files=tuple(
+                BrochureFile(Path(p), tag, title, cues) for p, tag, title, cues in s.brochures
+            ),
+            plate=Path(s.brochure_plate) if s.brochure_plate else None,
+            logo=Path(s.brochure_logo) if s.brochure_logo else None,
+            font_bold=bold,
+            font_regular=regular or bold,
+            out_dir=out,
+            known_names=s.brochure_known_names,
+            aliases=dict(s.brochure_aliases),
+            preview_seconds=s.brochure_preview,
+            era=s.brochure_era,
+            portrait=_portrait(s.output_format or s.reframing_target),
+            # a Short is short: fewer workers leave memory to the graphics rendered alongside
+            workers=3 if _portrait(s.output_format or s.reframing_target) else 6,
+        )
+        faces = (
+            PipelineFaces(self._process_runner, self._face_finder)
+            if self._process_runner is not None and self._face_finder is not None
+            else None
+        )
+        match run_stage(
+            view=basis.view,
+            transcripts=self._transcripts(job),
+            library=self._library,
+            maker=self._brochure_show,
+            settings=settings,
+            faces=faces,
+            vault=self._vault,
+            cutter=(
+                LibraryCutter(self._library, self._image_adjuster, job.ctx)
+                if self._image_adjuster is not None
+                else None
+            ),
+            glower=(
+                LibraryGlow(self._library, self._image_adjuster, job.ctx, Look().glow_rgb)
+                if self._image_adjuster is not None
+                else None
+            ),
+        ):
+            case Err(error):
+                return TaskResult(TaskStatus.FAILED, error)
+            case Ok(stage):
+                pass
+        r = stage.result
+        return TaskResult(
+            TaskStatus.REUSED if r.reused else TaskStatus.SUCCEEDED,
+            "",
+            facts={
+                "plan_asset_id": stage.asset_id,
+                "video": str(r.video),
+                "report": str(r.report),
+                "mentions": len(r.mentions),
+                "shots": len(r.plan.shots),
+                "focuses": len(r.plan.focuses),
+                "products": sum(len(b.items) for b in r.brochures),
+                "art": len(r.art),
+            },
+            payload=stage,
+        )
+
+    def _stage(self, job: TaskJob) -> StageOutcome | None:
+        return self._upstream(job, TaskKind.BROCHURE_STAGE, StageOutcome)
+
+    def _library_folder(self) -> Path:
+        """A folder beside the library's files for renders of this home."""
+        probe = self._library.search()
+        for asset in probe.items:
+            found = self._library.local_path(asset.id)
+            if isinstance(found, Ok):
+                return found.value.parent.parent
+        return Path.home() / "mh-brochure-show"
+
     def timeline(self, job: TaskJob) -> TaskResult:
         """Compile the edit and every Layer 4 plan of this run (the stored ones for the plans
         the run did not make) into the validated timeline specification. A Layer 4 plan that
@@ -1839,16 +2080,26 @@ class ModuleExecutors:
         if isinstance(basis, TaskResult):
             return basis
         s = self._settings
+        short = _portrait(s.output_format or s.reframing_target)
+        stage = self._upstream(job, TaskKind.BROCHURE_STAGE, StageOutcome)
         try:
             config = CompilerConfig(
                 derivative_policy=DerivativePolicy(s.timeline_derivatives or "original"),
                 jump_cut_zoom=s.jump_cut_zoom,
-                cut_punch=s.cut_punch,
-                camera_beat=s.camera_beat,
+                # a Short keeps its picture moving: a framing cut every other clip and a turn of
+                # the camera path every 2.6 s, unless the settings say otherwise
+                cut_punch=s.cut_punch or (_SHORT_PUNCH if short else 0.0),
+                camera_beat=(
+                    s.camera_beat if s.camera_beat is not None else (_SHORT_BEAT if short else None)
+                ),
                 screen_windows=s.screen_windows,
-                screen_style=s.screen_style,
+                # a Short shows a page cropped whole and full width (no browser bar, no taskbar)
+                screen_style="fill" if short and s.screen_style == "crop" else s.screen_style,
                 focus_blur=s.focus_blur,
+                card_blur=_SHORT_CARD_BLUR if short else 0.0,
                 background_footage=s.background_footage,
+                stage_plate=stage.asset_id if stage is not None else None,
+                stage_spans=stage.spans if stage is not None else (),
             )
         except ValueError:
             return TaskResult(
@@ -1910,7 +2161,11 @@ class ModuleExecutors:
         try:
             config = BuilderConfig(
                 conflict_policy=ConflictPolicy(s.timeline_conflict_policy or "review"),
-                fit_mode=FitMode(s.timeline_fit or "contain"),
+                # a Short fills its frame; only a long video may show a whole 16:9 picture inside
+                fit_mode=FitMode(
+                    s.timeline_fit
+                    or ("cover" if _portrait(s.output_format or s.reframing_target) else "contain")
+                ),
             )
         except ValueError:
             return TaskResult(
@@ -2081,6 +2336,7 @@ class ModuleExecutors:
                 duration=fraction(built.settings.duration),
                 evidence=Path(evidence),
                 cancellation=job.ctx.cancellation,
+                faces=self._face_finder,
             )
         return judge_short(measured)
 

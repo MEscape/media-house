@@ -3,21 +3,25 @@
 It owns no storage and no UI: it only orchestrates the contracts of the other modules.
 """
 
-from media_house.core.application.ports import Clock, MediaAnalyzer
+from media_house.core.application.ports import Clock, MediaAnalyzer, ProcessRunner
 from media_house.core.modules import Container
 from media_house.modules.asset_relationships.application.contracts import RelationshipDetection
 from media_house.modules.audio_improvement.application.contracts import AudioImprover
 from media_house.modules.audio_intelligence.application.contracts import AudioAnalyzer
 from media_house.modules.audio_mix_engine.application.contracts import AudioMixer, MixAttacher
 from media_house.modules.audio_visual_alignment.application.contracts import AudioVisualAligner
+from media_house.modules.brochure_show.application.contracts import BrochureShowMaker
 from media_house.modules.broll_intelligence.application.contracts import BrollAnalyzer
 from media_house.modules.caption_engine.application.contracts import CaptionPlanner
-from media_house.modules.content_intelligence.application.contracts import ContentAnalyzer
+from media_house.modules.content_intelligence.application.contracts import (
+    ContentAnalyzer,
+    TextEncoder,
+)
 from media_house.modules.continuity_intelligence.application.contracts import ContinuityAnalyzer
 from media_house.modules.edit_plan_compiler.application.contracts import TimelineCompiler
 from media_house.modules.editing_intelligence.application.contracts import EditPlanner
 from media_house.modules.media_inspection.application.contracts import MediaInspector
-from media_house.modules.media_library.application.contracts import MediaLibrary
+from media_house.modules.media_library.application.contracts import AssetVault, MediaLibrary
 from media_house.modules.media_pipeline.application.contracts import MediaPipeline
 from media_house.modules.media_pipeline.application.executors import ModuleExecutors
 from media_house.modules.media_pipeline.application.run_pipeline import RunPipeline
@@ -44,10 +48,14 @@ from media_house.modules.thumbnail_design.application.contracts import (
 )
 from media_house.modules.timeline_builder.application.contracts import TimelineBuilder
 from media_house.modules.transition_engine.application.contracts import TransitionPlanner
-from media_house.modules.vfx_engine.application.contracts import VfxPlanner
+from media_house.modules.vfx_engine.application.contracts import FxCatalogSource, PlanFx, VfxPlanner
 from media_house.modules.video_improvement.application.contracts import VideoImprover
-from media_house.modules.video_intelligence.application.contracts import VideoAnalyzer
-from media_house.modules.visual_style_engine.application.contracts import StyleResolver
+from media_house.modules.video_intelligence.application.contracts import FaceFinder, VideoAnalyzer
+from media_house.modules.visual_asset_generation.application.contracts import ImageAdjuster
+from media_house.modules.visual_style_engine.application.contracts import (
+    FontFiles,
+    StyleResolver,
+)
 
 
 class MediaPipelineModule:
@@ -95,8 +103,15 @@ class MediaPipelineModule:
                     thumbnail_designer=c.resolve(ThumbnailDesigner),
                     reaction_suggester=c.resolve(ReactionSuggester),
                     media_analyzer=c.resolve(MediaAnalyzer),
+                    face_finder=c.resolve(FaceFinder),
                     opportunities=c.resolve(OpportunitySuggester),
+                    fx_planner=PlanFx(c.resolve(FxCatalogSource), c.resolve(TextEncoder)),
                     reactions=c.resolve(ReactionCollection),
+                    brochure_show=c.resolve(BrochureShowMaker),
+                    process_runner=c.resolve(ProcessRunner),
+                    vault=c.resolve(AssetVault),
+                    fonts=c.resolve(FontFiles),
+                    image_adjuster=c.resolve(ImageAdjuster),
                 ),
                 gpu_pressure=c.resolve(GpuPressureTracker),
             ),

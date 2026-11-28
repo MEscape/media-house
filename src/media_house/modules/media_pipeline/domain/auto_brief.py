@@ -56,6 +56,12 @@ class Footage:
     spoken_words: int = 0
     #: Shot ranges (s) of its stored video analysis.
     shots: tuple[tuple[float, float], ...] = ()
+    #: Source ranges (s) that must never be shown: another window in front of a screen
+    #: recording, an account or checkout page (``screen_recording_intelligence`` finds them).
+    unusable: tuple[tuple[float, float], ...] = ()
+    #: Where a screen recording shows one product's page: (spoken name, start, end) source
+    #: seconds (a shop capture knows them); a line naming the product shows that page.
+    pages: tuple[tuple[str, float, float], ...] = ()
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -203,7 +209,10 @@ _NUMBERS: Final = MappingProxyType(
 )
 #: A sentence that turns the story ("Aber dieses Jahr ...") opens the premise.
 _TURN: Final = ("aber", "doch", "jetzt", "heute", "dieses jahr", "diesmal")
-_SHOW: Final = ("so sieht", "hier seht", "hier sieht", "schaut euch", "seht ihr hier")
+_SHOW: Final = (
+    "so sieht", "hier seht", "hier sieht", "schaut euch", "seht ihr hier", "schauen wir",
+    "in den warenkorb", "artikel für artikel",
+)  # fmt: skip
 _SCREEN_SCENE: Final = ("screen", "bildschirm", "website", "webseite", "onlineshop")
 _COMPARE: Final = ("vergleich", "nebeneinander", "gegenüber")
 #: File-name words that say what a clip is, not what it shows.
@@ -803,6 +812,10 @@ def _cover(inputs: BriefInputs, text: _Text) -> tuple[tuple[AutoCover, ...], tup
         if on_screen or shows:
             at = (on_screen or shows)[0]
             last = max(j for j in range(at, len(lines)) if lines[j].asset_id == lines[at].asset_id)
+            if inputs.screen_text.get(screens[0].asset_id) or screens[0].pages:
+                # with the page's text known the walkthrough runs to the end of the talk: it
+                # covers only the lines the page shows
+                last = len(lines) - 1
             why = "the speaker shows the screen" + (" (screen scene)" if on_screen else "")
             placed.append(_Placed(screens[0], at, 0.0, why, until=last))
             used.add(screens[0].asset_id)
@@ -882,6 +895,9 @@ def _cover(inputs: BriefInputs, text: _Text) -> tuple[tuple[AutoCover, ...], tup
         starts = _spread([line.start + length * p.anchor for p in group], line.end)
         for p, start, stop in zip(group, starts, [*starts[1:], line.end], strict=True):
             texts = inputs.screen_text.get(p.footage.asset_id, ())
+            if p.until is not None and p.footage.role is Role.SCREEN and p.footage.pages:
+                out.extend(_product_pages(p, lines[index : p.until + 1]))
+                continue
             if p.until is not None and p.footage.role is Role.SCREEN and texts:
                 out.extend(_walkthrough(p, lines[index : p.until + 1], texts))
                 continue
@@ -915,17 +931,135 @@ _STEP_LEAD = 0.6
 _STEP_REACH = 75.0
 
 
+#: Lines after a matched step that still show the page (a short aside); then the speaker.
+_HOLD_LINES = 1
+
+
+def _usable(t0: float, length: float, skip: Sequence[tuple[float, float]]) -> tuple[float, float]:
+    """``length`` seconds from ``t0``, moved past a range that must not be shown and cut before
+    the next one."""
+    for a, b in sorted(skip):
+        if a <= t0 < b:
+            t0 = b
+    nxt = min((a for a, _ in skip if a > t0), default=t0 + length)
+    return t0, min(t0 + length, nxt)
+
+
+#: A product page is shown this long after the page opens (it has loaded) ...
+_PAGE_SETTLE = 1.5
+#: ... and at most this long per line.
+_PAGE_MAX = 6.0
+
+
+def _names_in(text: str, name: str) -> bool:
+    """The line says the product's name: every word of it, in a row, each word as said or heard
+    with one letter off (5+ letters: "Schreckschrauben" for "Schrreckschrauben")."""
+    said, want = _words(text), _words(name)
+    if not want:
+        return False
+
+    def same(a: str, b: str) -> bool:
+        return a == b or (len(b) >= 5 and abs(len(a) - len(b)) <= 1 and _edits(a, b) <= 1)
+
+    if any(
+        all(same(said[i + k], w) for k, w in enumerate(want))
+        for i in range(len(said) - len(want) + 1)
+    ):
+        return True
+    # written as one word, said as two ("Superböller" / "Super Böller", "Titanball" / "Titan Balls")
+    joined = "".join(want)
+    return len(joined) >= 6 and any(
+        same(said[i] + said[i + 1], joined) for i in range(len(said) - 1)
+    )
+
+
+def _edits(a: str, b: str) -> int:
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def _product_pages(p: _Placed, said: Sequence[Line]) -> list[AutoCover]:
+    """A shop recording shown where a line names a product: that product's own page, from the
+    moment it has loaded, for the line (at most a few seconds); never a range that must not be
+    shown. Lines naming no product stay on the speaker. Each page shows once per product."""
+    out: list[AutoCover] = []
+    shown: set[str] = set()
+    for k, line in enumerate(said):
+        hit = next(
+            ((name, a, b) for name, a, b in p.footage.pages
+             if name not in shown and _names_in(line.text, name)),
+            None,
+        )  # fmt: skip
+        if hit is None:
+            continue
+        name, a, b = hit
+        same = k + 1 < len(said) and said[k + 1].asset_id == line.asset_id
+        length = min(_PAGE_MAX, (said[k + 1].start if same else line.end) - line.start)
+        first, last = _usable(a + _PAGE_SETTLE, length, p.footage.unusable)
+        last = min(last, b)
+        seconds = round(last - first, 3)
+        if seconds < 1.0:
+            continue
+        shown.add(name)
+        out.append(
+            AutoCover(
+                footage=p.footage.asset_id,
+                over=line.asset_id,
+                start=round(line.start, 3),
+                end=round(line.start + seconds, 3),
+                footage_start=round(first, 3),
+                seconds=seconds,
+                source=f"auto brief: {p.footage.name}: the line names {name}: its page",
+            )
+        )
+    return out
+
+
+#: A word seen in more than this share of a recording's stretches names no particular step
+#: ("Feuerwerk", "Batterie" on every product page of a shop).
+_EVERYWHERE = 0.25
+_STRETCH = 10.0
+
+
+def _everywhere(texts: Sequence[ScreenText]) -> frozenset[str]:
+    """Word stems the recording shows nearly all the time (they cannot place a step)."""
+    stretches: dict[int, set[str]] = {}
+    for t in texts:
+        stretches.setdefault(int(t.first // _STRETCH), set()).update(
+            w[:5] for w in _words(t.text) if len(w) >= 5
+        )
+    if len(stretches) < 4:
+        return frozenset()
+    counts: dict[str, int] = {}
+    for stems in stretches.values():
+        for w in stems:
+            counts[w] = counts.get(w, 0) + 1
+    return frozenset(w for w, n in counts.items() if n > _EVERYWHERE * len(stretches))
+
+
 def _walkthrough(p: _Placed, said: Sequence[Line], texts: Sequence[ScreenText]) -> list[AutoCover]:
-    """A screen recording shown over a spoken walkthrough, step by step: each line plays from the
-    moment the page first shows what the line names ("Warenkorb", the products, the address), in
-    order, never back in time; a line that names nothing on the page plays on from the last one.
-    The recorder's own opening (before the page) is skipped."""
+    """A screen recording shown over a spoken walkthrough, step by step: a line is covered when
+    the page shows what it names ("Warenkorb", a product, the address) at a moment after the last
+    step, in order, never back in time; the line after it may hold the page; other lines stay on
+    the speaker. Ranges the recording must never show (``Footage.unusable``: another window,
+    a private page) are skipped. The recorder's own opening (before the page) is skipped."""
+    skip = p.footage.unusable
     start_at = _in_point(p.footage, 0.0)
-    timed = sorted((t for t in texts if t.first >= start_at), key=lambda t: t.first)
+    timed = sorted(
+        (t for t in texts if t.first >= start_at and not any(a <= t.first < b for a, b in skip)),
+        key=lambda t: t.first,
+    )
+    common = _everywhere(timed)
     cursor = start_at
+    hold = 1  # the line that says "so sieht das aus" shows the page itself
     out: list[AutoCover] = []
     for k, line in enumerate(said):
-        want = {w[:5] for w in _words(line.text) if len(w) >= 5}
+        want = {w[:5] for w in _words(line.text) if len(w) >= 5} - common
         best: tuple[int, float] | None = None
         for t in timed:
             if t.first < cursor or t.first > cursor + _STEP_REACH:
@@ -933,14 +1067,24 @@ def _walkthrough(p: _Placed, said: Sequence[Line], texts: Sequence[ScreenText]) 
             hits = len(want & {w[:5] for w in _words(t.text) if len(w) >= 5})
             if hits and (best is None or hits > best[0]):
                 best = (hits, t.first)
+        # held into the pause before the next line of the same take, never across takes
+        same = k + 1 < len(said) and said[k + 1].asset_id == line.asset_id
+        length = (said[k + 1].start if same else line.end) - line.start
         if best is not None:
             cursor = max(cursor, best[1] - _STEP_LEAD)
+            hold = _HOLD_LINES
+        elif hold > 0:
+            hold -= 1
+        else:
+            continue  # the page shows nothing of this line: the speaker is seen
         # a step holds until the next line starts: the page stays on screen in the pauses
-        length = (said[k + 1].start if k + 1 < len(said) else line.end) - line.start
-        room = max(0.0, p.footage.duration - cursor) if p.footage.duration else length
-        seconds = round(min(length, room), 3)
-        if seconds <= 0:
-            break
+        first, last = _usable(cursor, length, skip)
+        if p.footage.duration:
+            last = min(last, p.footage.duration)
+        seconds = round(last - first, 3)
+        if seconds <= 0.3:
+            continue
+        cursor = first
         out.append(
             AutoCover(
                 footage=p.footage.asset_id,
@@ -950,7 +1094,7 @@ def _walkthrough(p: _Placed, said: Sequence[Line], texts: Sequence[ScreenText]) 
                 footage_start=round(cursor, 3),
                 seconds=seconds,
                 source=f"auto brief: {p.footage.name}: {p.why}, step "
-                + (f"at {cursor:.1f} s (the page shows what is said)" if best else "continues"),
+                + (f"at {cursor:.1f} s (the page shows what is said)" if best else "holds"),
             )
         )
         cursor += seconds
@@ -992,7 +1136,7 @@ def _in_point(footage: Footage, seconds: float, texts: Sequence[ScreenText] = ()
     if footage.role is Role.SCREEN:
         first = shots[0]
         return round(first[1], 3) if len(shots) > 1 and first[1] - first[0] < 5.0 else 0.0
-    words = {i: 0 for i in range(len(shots))}
+    words = dict.fromkeys(range(len(shots)), 0)
     for t in texts:
         if t.shot in words:
             words[t.shot] += 1

@@ -34,6 +34,8 @@ class TaskKind(StrEnum):
     SOUND_DESIGN = "sound_design"
     #: The YouTube thumbnails (A/B/C) of the video, from the owner's brief and reaction pictures.
     THUMBNAIL_DESIGN = "thumbnail_design"
+    #: The rendered brochure show (brochure, face cam, plate) placed over the talking clips.
+    BROCHURE_STAGE = "brochure_stage"
     # Layer 5: the timeline specification compiled from the edit and every Layer 4 plan.
     TIMELINE = "timeline"
     # Layer 5: the constructed timeline (tracks, clips, transitions, markers) built from it.

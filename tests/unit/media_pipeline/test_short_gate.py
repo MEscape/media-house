@@ -94,6 +94,11 @@ def test_letterboxed_frames_ask_for_a_reframe() -> None:
     assert verdict.remedies == (Remedy.REFRAME,)
 
 
+def test_the_free_strip_for_the_platform_buttons_is_no_letterbox() -> None:
+    findings = judge_short(_facts(letterbox=(0.0, 0.12, 0.12))).findings
+    assert all(f.code != "letterboxed_frames" for f in findings)
+
+
 def test_the_longest_still_counts_the_start_and_the_end() -> None:
     assert longest_still(((2.0, 0.5), (3.0, 0.99)), 10.0, 0.93) == 8.0
 
@@ -179,13 +184,41 @@ def test_each_remedy_turns_its_knob_one_bounded_step() -> None:
 
     assert nxt is not None
     assert nxt.mix_bus_gain_db == (("music", 3.0),)
-    assert nxt.camera_beat == 3.0
+    assert nxt.camera_beat == 2.1  # one step (0.5 s) tighter than the Short default of 2.6 s
+    assert nxt.cut_punch == 0.13  # and the framing cut one step stronger than the default
     assert dict(nxt.sound_overrides)["sfx.min_spacing_seconds"] == 0.8
     assert nxt.edit_excerpt == (35.0, 60.0)
     assert next_attempt(base, ("shorten",)).edit_excerpt == (35.0, 50.0)  # type: ignore[union-attr]
 
 
 def test_no_knob_left_means_no_next_attempt() -> None:
-    worn = StageSettings(mix_bus_gain_db=(("music", 9.0),), camera_beat=2.0)
+    worn = StageSettings(mix_bus_gain_db=(("music", 9.0),), camera_beat=2.0, cut_punch=0.2)
 
     assert next_attempt(worn, ("music_up", "more_motion", "reframe", "more_emoji")) is None
+
+
+def test_a_letterboxed_short_is_reframed_to_its_output_shape() -> None:
+    from media_house.modules.media_pipeline.application.executors import StageSettings
+    from media_house.modules.media_pipeline.application.short_iterate import next_attempt
+
+    s = StageSettings(output_format="9:16")
+    after = next_attempt(s, ("reframe",))
+    assert after is not None and after.reframing_target == "9:16"
+
+
+def test_an_off_centre_speaker_in_the_delivered_frames_fails_the_gate() -> None:
+    from media_house.modules.media_pipeline.domain.composition import FaceBox, FramingSample
+
+    off = tuple(FramingSample(i * 0.5, FaceBox(0.62, 0.12, 0.28, 0.17)) for i in range(20))
+    verdict = judge_short(_facts(framing=off))
+    assert "framing_face_off_centre" in {f.code for f in verdict.findings}
+    assert Remedy.RECENTER in verdict.remedies
+
+
+def test_a_well_framed_speaker_adds_no_finding() -> None:
+    from media_house.modules.media_pipeline.domain.composition import FaceBox, FramingSample
+
+    good = tuple(FramingSample(i * 0.5, FaceBox(0.36, 0.12, 0.28, 0.17)) for i in range(20))
+    assert not any(
+        f.code.startswith("framing_") for f in judge_short(_facts(framing=good)).findings
+    )

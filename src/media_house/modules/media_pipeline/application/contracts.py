@@ -19,7 +19,11 @@ from media_house.modules.media_pipeline.application.auto_brief import (
     decisions,
 )
 from media_house.modules.media_pipeline.application.executors import StageSettings
-from media_house.modules.media_pipeline.application.layer4_inputs import GraphicWish
+from media_house.modules.media_pipeline.application.layer4_inputs import (
+    GraphicWish,
+    ShowPicture,
+    StillPicture,
+)
 from media_house.modules.media_pipeline.application.report import (
     AssetReport,
     InputFailure,
@@ -69,7 +73,9 @@ __all__ = [
     "PipelineReport",
     "RunObserver",
     "RunPipelineCommand",
+    "ShowPicture",
     "StageSettings",
+    "StillPicture",
     "TaskId",
     "TaskKind",
     "TaskRecord",

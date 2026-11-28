@@ -27,6 +27,13 @@ from media_house.modules.content_intelligence.application.contracts import (
     CommerceKind,
     commerce_facts,
 )
+from media_house.modules.media_library.application.contracts import (
+    VaultEntry,
+    VaultKind,
+    fold,
+    mentions,
+    pick,
+)
 from media_house.modules.media_pipeline.application.edit_view import (
     EditView,
     ViewClip,
@@ -37,6 +44,7 @@ from media_house.modules.media_pipeline.application.edit_view import (
 from media_house.modules.media_pipeline.application.script_grounding import ground_concept
 from media_house.modules.motion_graphics_engine.application.contracts import (
     BriefSection,
+    Busy,
     ChartKind,
     EditorialGraphic,
     EventKind,
@@ -48,7 +56,9 @@ from media_house.modules.motion_graphics_engine.application.contracts import (
     ItemStatus,
     OnScreenText,
     ProductFacts,
+    Sighting,
     SlotValue,
+    plan_showcases,
     product_facts,
     rank_of,
 )
@@ -71,6 +81,7 @@ from media_house.modules.music_and_sound_design.application.contracts import (
 from media_house.modules.opportunity_engine.application.contracts import (
     GraphicSuggestion,
     OpportunitySuggester,
+    StillIn,
     SuggestCommand,
     TimedWord,
 )
@@ -101,7 +112,9 @@ from media_house.modules.vfx_engine.application.contracts import (
     VfxShots,
 )
 from media_house.modules.video_intelligence.application.contracts import VideoAnalysis
+from media_house.shared.logging import get_logger
 
+_log = get_logger(__name__)
 #: Editing's effect kinds as each consumer's vocabulary (kinds another module owns are not mapped).
 _VFX_REQUESTS = {"reframe": RequestKind.EMPHASIS, "music_cue": RequestKind.REVEAL}
 _EDIT_SOUND_EVENTS = {"transition": "section_change", "music_cue": "reveal"}
@@ -122,8 +135,22 @@ _SCENE_SOUNDS: dict[str, str | None] = {
     "stopwatch": "tick", "clock": "tick", "bars": "fly_in", "spectrum": "fly_in",
     "price_ladder": "fly_in", "spec_card": "fly_in", "date_chip": "notify", "toast": "notify",
     "redaction": "pop_in", "url_bar": "typing", "search": "typing", "keyword": "pop_in",
+    "coupon": "typing",
     "source_tag": None,
+    # VFX overlays (vfx_engine decides them; catalog/vfx_elements.json "sfx" says the same)
+    "fx_money_rain": "fx_cash", "fx_coin_burst": "fx_coins", "fx_confetti": "fx_party",
+    "fx_sparks": "fx_sparkle", "fx_firework": "fx_firework", "fx_shockwave": "fx_impact",
+    "fx_lightning": "fx_zap", "fx_glint": "fx_shine", "fx_glyphs": "pop_in", "fx_arrow": "fly_in",
+    "fx_speed_lines": "fly_in", "fx_smoke": None, "fx_lens_flare": None, "fx_spotlight": None,
+    "fx_delivery": "fx_vehicle",
 }  # fmt: skip
+#: A side sticker is left out this close to the product's own packshot card (seconds).
+_CARDED = Fraction(40)
+#: Parts whose drawing has a second action that makes its own sound: (seconds after the part
+#: starts, event kind). The delivery van stops, the parcel lands, then the doorbell rings.
+_SCENE_FOLLOW_UPS: dict[str, tuple[tuple[Fraction, str], ...]] = {
+    "fx_delivery": ((Fraction(7, 4), "fx_doorbell"),),
+}
 #: How far into its entry a graphic "appears" for the ear: a pop is heard when the shape starts
 #: to grow, not when it has settled (a share of start -> peak; the others land on arrival).
 _APPEARS = {"pop_in": 0.4, "price_reveal": 0.4}
@@ -296,6 +323,11 @@ def graphics_brief(
     script_text: str = "",
     opportunities: OpportunitySuggester | None = None,
     opportunity_script: str = "",
+    show_pictures: Sequence["ShowPicture"] = (),
+    fire_plate: bool = False,
+    stills: Sequence["StillPicture"] = (),
+    brand: str = "",
+    brand_url: str = "",
 ) -> GraphicsBrief:
     """Sections with their rank and product facts (content's ``commerce_facts`` of the words
     heard in them, each with the time it is spoken), editorial GRAPHIC requests, the text the
@@ -349,6 +381,7 @@ def graphics_brief(
         sponsored=sponsored,
         # the library's clean cut-out where one was made, else the supplied picture
         pictures={**(product_images or {}), **{name: cut for name, cut, _ in product_cards}},
+        stills=stills,
         footage=tuple(
             (float(fr(c.timeline_start)), float(fr(c.timeline_end)))
             for c in view.picture()
@@ -375,9 +408,18 @@ def graphics_brief(
             products=(),
             on_screen=on_screen_text(view, video),
             end_screen=end_screen,
+            brand=brand,
+            brand_url=brand_url,
             # the automatic brief's guesses are what the composer replaces; the owner's own
-            # wishes (no reason) stay
-            orders=_merged(wished(heard, [w for w in wishes if not w.reason]), scenes),
+            # wishes (no reason) stay; named brands and products are shown on top
+            orders=_showcased(
+                view,
+                heard,
+                _merged(wished(heard, [w for w in wishes if not w.reason]), scenes),
+                show_pictures,
+                fire_plate=fire_plate,
+                rapid=height > width,
+            ),
         )
     by_section = {s.section_id: s.product_id for s in sections}
     timeline_words = _timeline_words(heard)
@@ -414,15 +456,316 @@ def graphics_brief(
         products=tuple(products),
         on_screen=on_screen_text(view, video),
         end_screen=end_screen,
-        orders=_merged(
-            (
-                *spoken_urls(heard),
-                *card_orders(heard, product_cards, products),
-                *wished(heard, wishes),
+        brand=brand,
+        brand_url=brand_url,
+        orders=_showcased(
+            view,
+            heard,
+            _merged(
+                (
+                    *spoken_urls(heard),
+                    *card_orders(heard, product_cards, products),
+                    *wished(heard, wishes),
+                ),
+                opportunity_orders(heard, opportunities, opportunity_script, sponsored=sponsored),
             ),
-            opportunity_orders(heard, opportunities, opportunity_script, sponsored=sponsored),
+            show_pictures,
+            fire_plate=fire_plate,
+            rapid=height > width,
         ),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class StillPicture:
+    """A supplied still (shelf photo, brochure page, screenshot) with its printed text, shown when
+    it or a product printed in it is talked about. ``key`` names it in scene orders."""
+
+    key: str
+    image: str
+    name: str
+    texts: tuple[tuple[str, float, float, float, float], ...] = ()
+    credit: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class ShowPicture:
+    """A picture the edit SHOWS when its entity is named: a vault entry, a project packshot or a
+    brand logo (``image``: library asset id, the cut-out where one exists)."""
+
+    entity: str
+    image: str
+    aliases: tuple[str, ...] = ()
+    logo: bool = False
+    #: Season of the picture ("2025/26"): "letztes Jahr X" shows the older one.
+    era: str = ""
+
+
+#: Words just before a name that introduce it ("Neuheit eins: Plasma Pulse", "Platz 3").
+_INTRO_CUES = frozenset(
+    [
+        "neuheit",
+        "neuheiten",
+        "nummer",
+        "nr",
+        "platz",
+        "artikel",
+        "eins",
+        "zwei",
+        "drei",
+        "vier",
+        "fuenf",
+        "sechs",
+        "erste",
+        "zweite",
+        "dritte",
+        "vierte",
+        "fuenfte",
+        "letzte",
+        "naechste",
+        "heute",
+        "zuerst",
+    ]
+)
+#: A name this soon after a section starts introduces the section's subject.
+_SECTION_OPENING = Fraction(3)
+#: Graphic kinds (and variants) that fill the frame.
+_FULL_KINDS = {
+    (GraphicKind.SPEC_CARD, "showcase"), (GraphicKind.RANK_CARD, "intro"),
+    (GraphicKind.SCENE, "full"), (GraphicKind.PRODUCT_STICKER, "hero"),
+    (GraphicKind.PRODUCT_STICKER, "hero_fire"), (GraphicKind.COMPARISON_MATRIX, ""),
+}  # fmt: skip
+
+
+def _busy_of(o: GraphicOrder) -> Busy:
+    at = fr(o.at)
+    hold = fr(o.duration) if o.duration is not None else Fraction(3)
+    images: set[str] = set()
+    for key in ("image", "images", "left_image", "right_image"):
+        v = o.slots.get(key)
+        if isinstance(v, str) and v:
+            images.add(v)
+        elif isinstance(v, tuple):
+            images |= {str(i) for i in v if i}
+    full = (o.kind, o.variant) in _FULL_KINDS or (o.kind, "") in _FULL_KINDS
+    # a scene part beside the speaker can wait until a full-screen card is over
+    movable = o.kind is GraphicKind.SCENE and o.variant in {"side", "band", ""}
+    return Busy(
+        at - Fraction(1, 2), at + hold, full_frame=full, images=frozenset(images), movable=movable
+    )
+
+
+#: A side part pushed behind a full-screen card starts this long after the card.
+_AFTER_CARD = Fraction(1, 4)
+#: A side part cut short by a card keeps at least this much, else it waits for the card.
+_KEEP_AT_LEAST = Fraction(6, 5)
+
+
+def _make_way(
+    orders: Sequence[GraphicOrder], heroes: Sequence[tuple[Fraction, Fraction]]
+) -> list[GraphicOrder]:
+    """Side scene parts that would sit on top of a full-screen card (full-screen cards lie under
+    the small graphics) end before it, or start after it."""
+    out: list[GraphicOrder] = []
+    for o in orders:
+        b = _busy_of(o)
+        if not b.movable:
+            out.append(o)
+            continue
+        said = fr(o.at)
+        at, hold = said, (fr(o.duration) if o.duration is not None else Fraction(3))
+        for h0, h1 in sorted(heroes):
+            start, end = at - Fraction(1, 2), at + hold
+            if not (start < h1 and h0 < end):
+                continue
+            if at < h0 and h0 - at >= _KEEP_AT_LEAST:
+                hold = h0 - at - Fraction(1, 10)  # it was there first: it ends as the card comes
+            else:
+                at = h1 + _AFTER_CARD + Fraction(1, 2)  # it waits for the card
+        if at - said > _LATEST:
+            continue  # it would come long after its words: the full-screen card carried the moment
+        out.append(replace(o, at=rat(at), duration=rat(hold)))
+    return out
+
+
+#: A side part that waits for a full-screen card may arrive at most this late after its words.
+_LATEST = Fraction(3, 2)
+
+
+def showcase_orders(
+    view: EditView,
+    heard: Mapping[str, _Heard],
+    planned: Sequence[GraphicOrder],
+    pictures: Sequence[ShowPicture],
+    *,
+    fire_plate: bool,
+    rapid: bool = False,
+) -> tuple[tuple[GraphicOrder, ...], tuple[str, ...]]:
+    """Product stickers (with their shine) for every brand and product named in the edit that has
+    a picture, decided by ``plan_showcases`` around what is already planned; plus one note per
+    decision (why it is a full-screen card, a side sticker, a logo bug, or not shown)."""
+    words = _timeline_words(heard)
+    if not pictures or len(words) < 2:
+        return (), ()
+    entries = [
+        VaultEntry(key=p.image, kind=VaultKind.LOGO if p.logo else VaultKind.PACKSHOT,
+                   entity=p.entity, file=p.image, sha256=p.image, aliases=p.aliases, era=p.era)
+        for p in pictures
+    ]  # fmt: skip
+    starts = [fr(s.timeline_start) for s in view.sections]
+    sightings: list[Sighting] = []
+    for m in mentions([w for w, _ in words], entries):
+        entry = pick(m, prefer=(VaultKind.PACKSHOT, VaultKind.LOGO))
+        if entry is None:
+            continue
+        at = words[m.index][1]
+        before = {fold(w) for w, _ in words[max(0, m.index - 3) : m.index]}
+        intro = bool(before & _INTRO_CUES) or any(0 <= at - s0 <= _SECTION_OPENING for s0 in starts)
+        sightings.append(
+            Sighting(m.entity, at, entry.file, logo=entry.kind is VaultKind.LOGO, intro=intro,
+                     past=m.past)
+        )  # fmt: skip
+    busy = [_busy_of(o) for o in planned] + [
+        Busy(fr(c.timeline_start), fr(c.timeline_end), cover=True)
+        for c in view.picture()
+        if c.layer >= 1
+    ]
+    shows, skipped = plan_showcases(
+        sightings, busy, duration=fr(view.duration), fire_plate=fire_plate, rapid=rapid
+    )
+    # products the edit already presents as a packshot card (with its price), and when
+    carded = [
+        (fold(str(json.loads(str(o.slots.get("spec") or "{}")).get("name", ""))), fr(o.at))
+        for o in planned
+        if o.kind is GraphicKind.SCENE and o.slots.get("component") == "packshot"
+    ]
+    out: list[GraphicOrder] = []
+    for n, sh in enumerate(shows):
+        if sh.mode == "side" and any(
+            name == fold(sh.entity) and abs(at - sh.at) < _CARDED for name, at in carded
+        ):
+            continue  # the product's own card (with its price) is near: no second sticker
+        if sh.mode == "side":
+            # one product language: beside the speaker a product is the clean packshot part
+            # (cut-out, white edge, shine), the same as everywhere else in the video
+            out.append(
+                GraphicOrder(
+                    kind=GraphicKind.SCENE,
+                    at=rat(sh.at + Fraction(1, 4)),
+                    slots={
+                        "component": "packshot",
+                        "spec": json.dumps({"name": sh.entity}, ensure_ascii=False),
+                        "images": (sh.image,),
+                    },
+                    variant="side",
+                    duration=rat(sh.duration + Fraction(1, 2)),
+                    request_id=f"showcase:{n}:{fold(sh.entity).replace(' ', '-')}",
+                    priority=0.6,
+                    zone="callout_left",
+                    reason=f"showcase ({sh.entity}): {sh.reason}",
+                )
+            )
+            continue
+        variant = {"hero": "hero_fire" if sh.plate == "fire" else "hero", "logo": "glow"}.get(
+            sh.mode, "focus" if sh.blur else "glow"
+        )
+        slots: dict[str, SlotValue] = {"image": sh.image}
+        if sh.mode == "hero":
+            slots["title"] = sh.entity[:32]
+        out.append(
+            GraphicOrder(
+                kind=GraphicKind.PRODUCT_STICKER,
+                at=rat(sh.at + Fraction(1, 4)),
+                slots=slots,
+                variant=variant,
+                emphasis=0 if sh.mode == "logo" else None,
+                duration=rat(sh.duration),
+                request_id=f"showcase:{n}:{fold(sh.entity).replace(' ', '-')}",
+                priority=0.75 if sh.mode == "hero" else 0.6,
+                zone="callout_left" if sh.mode in {"side", "logo"} and not sh.blur else "",
+                reason=f"showcase ({sh.entity}): {sh.reason}",
+            )
+        )
+    notes = tuple(
+        [f"{float(sh.at):7.1f}s {sh.mode:4} {sh.entity}: {sh.reason}" for sh in shows]
+        + [f"{float(k.at):7.1f}s skip {k.entity}: {k.reason}" for k in skipped]
+    )
+    return tuple(out), notes
+
+
+def _showcased(
+    view: EditView,
+    heard: Mapping[str, _Heard],
+    orders: tuple[GraphicOrder, ...],
+    pictures: Sequence[ShowPicture],
+    *,
+    fire_plate: bool,
+    rapid: bool = False,
+) -> tuple[GraphicOrder, ...]:
+    shows, notes = showcase_orders(
+        view, heard, orders, pictures, fire_plate=fire_plate, rapid=rapid
+    )
+    for note in notes:
+        _log.info("Showcase decision", note=note)
+    heroes = [
+        (fr(o.at) - Fraction(1, 2), fr(o.at) + fr(o.duration or rat(Fraction(3))))
+        for o in shows
+        if o.variant in {"hero", "hero_fire"}
+    ]
+    placed = _make_way(orders, heroes)
+    if rapid:
+        # a Short has no free side beside the speaker: its scene parts (a counter, a product
+        # card, the code) are full-screen too, and brief
+        placed = [_full_screen(o) for o in placed]
+    return (*placed, *shows, *_chapter_cuts(view, (*placed, *shows)))
+
+
+#: A Short's scene part (full-screen) stays at most this long (s): fast cuts.
+_SHORT_PART_MAX = Fraction(11, 5)
+
+
+def _full_screen(o: GraphicOrder) -> GraphicOrder:
+    if o.kind is not GraphicKind.SCENE or o.variant not in {"side", "band", ""}:
+        return o
+    hold = min(fr(o.duration), _SHORT_PART_MAX) if o.duration is not None else _SHORT_PART_MAX
+    return replace(o, variant="full", zone="", duration=rat(hold))
+
+
+#: Chapter transitions: at most this many, this far apart, this long (centred on the cut).
+_CHAPTER_CUTS = 8
+_CHAPTER_APART = Fraction(30)
+_CUT_LENGTH = Fraction(7, 10)
+
+
+def _chapter_cuts(view: EditView, planned: Sequence[GraphicOrder]) -> tuple[GraphicOrder, ...]:
+    """A short push transition (an overlay that covers the frame at the cut and is transparent
+    before and after) where the story moves to its next chapter; never over a full-screen card."""
+    full = [_busy_of(o) for o in planned if _busy_of(o).full_frame]
+    out: list[GraphicOrder] = []
+    last = Fraction(-_CHAPTER_APART)
+    for s in view.sections[1:]:
+        cut = fr(s.timeline_start)
+        if cut - last < _CHAPTER_APART or len(out) >= _CHAPTER_CUTS:
+            continue
+        if any(b.start - 1 <= cut <= b.end + 1 for b in full):
+            continue
+        last = cut
+        out.append(
+            GraphicOrder(
+                kind=GraphicKind.SCENE,
+                at=rat(cut),
+                slots={
+                    "component": "trans_push",
+                    "spec": json.dumps({"cut": float(_CUT_LENGTH / 2), "direction": "left"}),
+                },
+                variant="overlay",
+                duration=rat(_CUT_LENGTH),
+                request_id=f"chapter-cut:{s.section_id}",
+                priority=0.5,
+                reason=f"chapter change: {s.label}"[:120],
+            )
+        )
+    return tuple(out)
 
 
 #: A suggestion this close to an order of the same kind is the same graphic.
@@ -448,6 +791,7 @@ def opportunity_scenes(
     sponsored: bool,
     pictures: Mapping[str, str],
     footage: tuple[tuple[float, float], ...] = (),
+    stills: Sequence["StillPicture"] = (),
 ) -> tuple[GraphicOrder, ...]:
     """The Opportunity Engine's scene parts for the words of this edit (data-filled from the
     script's verified facts), as ``scene`` orders. Empty without a suggester or a script."""
@@ -468,8 +812,11 @@ def opportunity_scenes(
             sponsored=sponsored,
             pictures=tuple(pictures),
             footage=footage,
+            beats=True,
+            stills=tuple(StillIn(s.key, s.name, s.texts, s.credit) for s in stills),
         )
     )
+    pictures = {**pictures, **{s.key: s.image for s in stills}}
     out: list[GraphicOrder] = []
     for n, c in enumerate(result.scenes):
         images = tuple(pictures[p] for p in c.products if p in pictures)
@@ -1007,6 +1354,7 @@ def soundtrack_timeline(
                 audio=ClipAudio(c.audio),
                 section_id=c.section_id,
                 layer=c.layer,
+                bookend=c.bookend,
             )
             for c in view.sound()
         ),
@@ -1101,6 +1449,16 @@ def _graphic_events(plan: GraphicsPlan) -> Iterable[SyncEvent]:
                 )
                 if kind is None:
                     continue
+                begun = starts.get(event.graphic_id)
+                for offset, follow in _SCENE_FOLLOW_UPS.get(part, ()) if begun is not None else ():
+                    assert begun is not None
+                    yield SyncEvent(
+                        event_id=f"{event.graphic_id}:{follow}:{index}",
+                        source=EventSource.GRAPHICS,
+                        kind=follow,
+                        timeline_at=rat(fr(begun) + offset),
+                        strength=max(event.strength, item.request.priority),
+                    )
             else:
                 entry = item.animation.motion.entry if item.animation else ""
                 kind = _GRAPHIC_REVEALS.get(request.kind) or _ENTRY_EVENTS.get(entry, entry)
@@ -1174,3 +1532,28 @@ __all__ = [
     "transition_sequence",
     "vfx_shots",
 ]
+
+
+def screen_click_events(
+    view: EditView, clicks: Sequence[tuple[str, float]]
+) -> tuple[SyncEvent, ...]:
+    """A click on the recorded screen (a product put into the cart) as a sound event, wherever
+    the edit shows that second of the recording (main picture or cover)."""
+    out: list[SyncEvent] = []
+    for clip in view.clips:
+        if not clip.picture:
+            continue
+        a, b = fr(clip.source_start), fr(clip.source_end)
+        for asset_id, second in clicks:
+            at = Fraction(second).limit_denominator(1000)
+            if asset_id == clip.asset_id and a <= at < b:
+                out.append(
+                    SyncEvent(
+                        event_id=f"click:{clip.clip_id}:{second:.2f}",
+                        source=EventSource.EDIT,
+                        kind="ui_click",
+                        timeline_at=rat(fr(clip.timeline_start) + at - a),
+                        strength=0.8,
+                    )
+                )
+    return tuple(out)

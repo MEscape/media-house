@@ -14,8 +14,10 @@ from media_house.modules.editing_intelligence.application.contracts import (
     EffectIntent,
     EffectKind,
     EffectRequest,
+    TrackKind,
 )
 from media_house.modules.media_inspection.application.contracts import InspectionResult
+from media_house.modules.media_pipeline.application.compile_source import timeline_source
 from media_house.modules.media_pipeline.application.edit_view import (
     EditView,
     fr,
@@ -149,9 +151,9 @@ def test_the_view_keeps_placement_ids_exact_times_and_section_spans() -> None:
     )
     assert [(s.section_id, s.timeline_start, s.timeline_end) for s in view.sections] == [
         ("sec0", R(0, 1), R(53, 25)),
-        ("sec1", R(53, 25), R(93, 25)),
+        ("sec1", R(53, 25), R(108, 25)),  # the last cut ends 0.6 s after its last word
     ]
-    assert view.duration == R(93, 25) and view.frame_rate == R(25, 1)
+    assert view.duration == R(108, 25) and view.frame_rate == R(25, 1)
 
 
 def test_the_bare_recording_is_one_clip_timeline_equal_to_source_at_the_inspected_rate() -> None:
@@ -301,7 +303,33 @@ def test_sound_plays_the_sound_track_and_syncs_to_every_visual_moment() -> None:
         ),
     )
     assert timeline.events == events and timeline.bridges[0].timeline_audio_at == R(52, 25)
-    assert timeline.sections[1].timeline_end == R(93, 25)
+    assert timeline.sections[1].timeline_end == R(108, 25)
+
+
+def test_an_outro_placed_as_a_picture_only_still_plays_its_own_sound() -> None:
+    """Nobody inspected the channel outro, so the edit placed its picture only: its sound is
+    still heard (sound design keeps music off it, the compiler places it as production sound)."""
+    plan = an_edit()
+    last = next(p for p in reversed(plan.placements) if p.track is TrackKind.VIDEO)
+    outro = replace(
+        last,
+        placement_id="clip:002:v",
+        source=replace(last.source, asset_id="outro"),
+        timeline_start=R(100, 1),
+        section_id=None,
+        beat_id=None,
+        decision_ids=("bookend:outro",),
+        linked=None,
+    )
+    plan = replace(plan, placements=(*plan.placements, outro))
+    view = view_of(plan, None)
+
+    sound = soundtrack_timeline(view).clips
+    compiled = {c.clip_id: c for c in timeline_source(view, plan).clips}
+
+    assert [c.clip_id for c in sound] == ["clip:000:a", "clip:001:a", "clip:002:v"]
+    assert [c.bookend for c in sound] == [False, False, True]
+    assert compiled["clip:002:v"].bookend and not compiled["clip:000:a"].bookend
 
 
 def test_every_spoken_price_is_its_own_timed_product_and_the_rank_has_its_time() -> None:

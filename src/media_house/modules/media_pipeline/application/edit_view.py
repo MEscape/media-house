@@ -55,10 +55,17 @@ class ViewClip:
     section_id: str | None = None
     beat_id: str | None = None
     beat_function: str | None = None
+    #: The channel's intro / outro the edit plays whole: mastered sound of its own, not speech.
+    bookend: bool = False
 
     @property
     def timeline_end(self) -> Rational:
         return rat(fr(self.timeline_start) + fr(self.source_end) - fr(self.source_start))
+
+
+def is_bookend(decision_ids: tuple[str, ...]) -> bool:
+    """A placement of the channel's intro / outro (editing's ``bookend:*`` decision)."""
+    return any(d.startswith("bookend:") for d in decision_ids)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -124,9 +131,17 @@ class EditView:
         return tuple(c for c in self.clips if c.picture)
 
     def sound(self) -> tuple[ViewClip, ...]:
-        """The clips whose sound the edit plays: the audio track, else the main picture."""
-        audio = tuple(c for c in self.clips if not c.picture)
-        return audio or tuple(c for c in self.clips if c.picture and c.layer == 0)
+        """The clips whose sound the edit plays: the audio track, else the main picture. A bookend
+        placed as a picture only (nobody inspected its streams) still plays its own sound."""
+        if not any(not c.picture for c in self.clips):
+            return tuple(c for c in self.clips if c.picture and c.layer == 0)
+        voiced = {c.asset_id for c in self.clips if c.bookend and not c.picture}
+        return tuple(
+            c
+            for c in self.clips
+            if not c.picture
+            or (c.bookend and c.audio == "source_sync" and c.asset_id not in voiced)
+        )
 
     def effects_of(self, *kinds: str) -> tuple[ViewEffect, ...]:
         return tuple(e for e in self.effects if e.kind in kinds)
@@ -151,6 +166,7 @@ def view_of(plan: EditPlan, story: StoryPlan | None) -> EditView:
                     section_id=p.section_id,
                     beat_id=p.beat_id,
                     beat_function=beats.get(p.beat_id) if p.beat_id else None,
+                    bookend=is_bookend(p.decision_ids),
                 )
                 for p in plan.placements
             ),

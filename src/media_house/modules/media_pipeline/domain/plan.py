@@ -34,7 +34,9 @@ owning module, not guessed:
   stored ones itself and only waits so they are not missed). It is opt-in: it means nothing
   without a chosen target format. It does NOT want the continuity analysis (that runs after the
   edit plan, which wants this): it reads a stored one if there is one.
-* ``edit_plan`` plans the edit from the story plan, so it NEEDS that; it WANTS the alignment, the
+* ``edit_plan`` plans the edit from the story plan, so it NEEDS that; it WANTS the content
+  analysis (a partial one is never stored, so only the in-memory result reaches the edit), the
+  alignment, the
   video analysis, the pacing analysis, the B-roll analysis, the framing analysis and the
   inspection (it reads stored ones itself, and only waits so they are not missed). It is opt-in:
   see ``DEFAULT_STAGES``.
@@ -62,6 +64,10 @@ owning module, not guessed:
 * ``thumbnail_design`` (CPU: cut-outs and compositing) WANTS the edit plan and the video analysis
   (the reaction moments it may pick from are read from the stored analyses). It needs a picture.
   Nothing waits for it: a thumbnail is a delivery of its own, never part of the timeline.
+* ``brochure_stage`` (CPU: PDF pages, decoding, compositing, encoding) renders the brochure show
+  of a brochure video over the edit's talking clips. It WANTS the edit plan (the clips and the
+  words they play) and the audio analysis (the transcripts), and the story plan it reads through
+  the edit view. Opt-in (``--stages brochure_stage`` with ``--brochure``); the timeline WANTS it.
 * ``timeline`` (Layer 5; LIGHT: it only reads stored results and verifies files) compiles the
   edit and every Layer 4 plan into the ``timeline_specification``. Like every Layer 4 task it
   NEEDS the style and the inspection and WANTS the edit plan; it also WANTS the story plan, the
@@ -182,6 +188,8 @@ STAGES: Mapping[TaskKind, Stage] = {
         Lane.LIGHT,
         needs=_k(TaskKind.STORY),
         wants=_k(
+            # a PARTIAL content analysis is never stored: the edit only gets it in memory
+            TaskKind.CONTENT_ANALYSIS,
             TaskKind.ALIGNMENT,
             TaskKind.VIDEO_ANALYSIS,
             TaskKind.PACING,
@@ -250,6 +258,7 @@ STAGES: Mapping[TaskKind, Stage] = {
         Lane.CPU,
         needs=_LAYER4_NEEDS,
         wants=_k(
+            TaskKind.BROCHURE_STAGE,
             TaskKind.EDIT_PLAN,
             TaskKind.STORY,
             TaskKind.PACING,
@@ -265,10 +274,17 @@ STAGES: Mapping[TaskKind, Stage] = {
         wants=_k(TaskKind.EDIT_PLAN, TaskKind.VIDEO_ANALYSIS),
         needs_video=True,
     ),
+    TaskKind.BROCHURE_STAGE: Stage(
+        Lane.CPU,
+        needs=_LAYER4_NEEDS,
+        wants=_k(TaskKind.EDIT_PLAN, TaskKind.STORY, TaskKind.AUDIO_ANALYSIS),
+        needs_video=True,
+    ),
     TaskKind.TIMELINE: Stage(
         Lane.LIGHT,
         needs=_LAYER4_NEEDS,
         wants=_k(
+            TaskKind.BROCHURE_STAGE,
             TaskKind.EDIT_PLAN,
             TaskKind.STORY,
             TaskKind.REFRAMING,

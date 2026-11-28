@@ -25,6 +25,7 @@ from media_house.modules.media_pipeline.domain.auto_brief import (
     Footage,
     Line,
     Product,
+    Role,
     ScreenText,
     auto_brief,
     role_of,
@@ -68,6 +69,9 @@ class AutoBriefCommand:
     script: str | None = None
     #: The run's settings (format, sponsorship, products, excluded speech).
     settings: StageSettings
+    #: The channel's shared brand folder (one place for the intro and outro of every video): an
+    #: ``intro*`` / ``outro*`` video in it is used when the project folder brings none of its own.
+    channel_dir: Path | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -77,6 +81,36 @@ class AutoBriefResult:
     names: dict[str, str]
     #: Files the library would not take (path, why).
     skipped: tuple[tuple[str, str], ...] = ()
+
+
+_BOOKENDS = ("intro", "outro")
+
+
+def _shared_channel(command: AutoBriefCommand) -> list[tuple[Path, Role]]:
+    """The intro / outro videos of the shared brand folder for every one the project folder
+    does not bring itself (a project's own ``06_gfx`` intro wins; none at all: the shared one)."""
+    folder = command.channel_dir
+    if folder is None or not folder.is_dir():
+        return []
+
+    def words(path: Path) -> set[str]:
+        return set(re.findall(r"[a-zäöüß]+", path.stem.casefold()))
+
+    own = {
+        word
+        for path in command.files
+        if role_of(path.parent.name) is Role.CHANNEL and path.suffix.casefold() in _VIDEOS
+        for word in words(path) & set(_BOOKENDS)
+    }
+    out: list[tuple[Path, Role]] = []
+    for word in _BOOKENDS:
+        found = sorted(
+            (p for p in folder.iterdir() if p.suffix.casefold() in _VIDEOS and word in words(p)),
+            key=lambda p: (len(words(p)), p.name),
+        )
+        if word not in own and found:
+            out.append((found[0], Role.CHANNEL))
+    return out
 
 
 class AutoBriefer:
@@ -100,8 +134,9 @@ class AutoBriefer:
         screen_text: dict[str, tuple[ScreenText, ...]] = {}
         names: dict[str, str] = {}
         skipped: list[tuple[str, str]] = []
-        for path in sorted(command.files):
-            role = role_of(path.parent.name)
+        entries = [(path, role_of(path.parent.name)) for path in sorted(command.files)]
+        entries += _shared_channel(command)
+        for path, role in entries:
             suffix = path.suffix.casefold()
             if role is None or suffix not in _PICTURES | _VIDEOS:
                 continue
@@ -128,6 +163,8 @@ class AutoBriefer:
                     duration=duration,
                     spoken_words=words,
                     shots=shots,
+                    unusable=tuple((a, b) for n, a, b in s.screen_skip if n == path.name),
+                    pages=tuple((k, a, b) for n, k, a, b in s.screen_pages if n == path.name),
                 )
             )
         brief = auto_brief(
