@@ -15,6 +15,7 @@ from media_house.modules.media_library.application.contracts import MediaLibrary
 from media_house.modules.reframing_intelligence.application.contracts import ReframingCatalog
 from media_house.modules.vfx_engine.application.contracts import (
     EffectRenderer,
+    FxCatalogSource,
     Inpainter,
     SubjectMatter,
     VfxCatalog,
@@ -23,6 +24,7 @@ from media_house.modules.vfx_engine.application.contracts import (
 from media_house.modules.vfx_engine.application.plan_vfx import PlanVfx
 from media_house.modules.vfx_engine.application.results import VfxResults
 from media_house.modules.vfx_engine.infrastructure.ffmpeg_renderer import FfmpegEffectRenderer
+from media_house.modules.vfx_engine.infrastructure.fx_catalog_file import JsonFxCatalog
 from media_house.modules.vfx_engine.infrastructure.unavailable import (
     UnavailableInpainter,
     UnavailableSubjectMatter,
@@ -36,6 +38,7 @@ class VfxEngineModule:
     name: str = "vfx_engine"
 
     def register(self, container: Container) -> None:
+        container.register_factory(FxCatalogSource, lambda _c: JsonFxCatalog())
         container.register_factory(
             EffectRenderer, lambda c: FfmpegEffectRenderer(c.resolve(ProcessRunner))
         )

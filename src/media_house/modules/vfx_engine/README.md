@@ -184,3 +184,12 @@ of 20 s -> 3 burst peaks from bangs (17.30 / 30.90 / 46.46 s); `luma_median` sta
 the night sky, so each peak is the bang time; the freeze frames show a visible burst in 2 of 3
 clips (the third holds the fading sparks of a burst). Previews: `docs/layer4/previews/vfx/`. Not validated on 4K, HDR,
 VFR or 10-bit camera sources, or with a real face tracker's output.
+
+## Overlay effects and keying (2026-11-17)
+
+`domain/fx_select.py` + `application/plan_fx.py`: which overlay element (money rain, confetti,
+sparks ...) fits which spoken sentence: semantic + lexical intent scores, catalog query, eight
+criteria, budget per style. Catalog: `catalog/vfx_elements.json`. The overlays are drawn by
+motion graphics (stage `overlay`). `domain/keying.py` + `infrastructure/ffmpeg_keyer.py`: key a
+green/blue-screen element once into a ProRes 4444 alpha overlay with a measured key colour and a
+matte verdict. Details and measurements: `docs/vfx/README.md`.

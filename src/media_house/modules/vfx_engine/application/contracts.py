@@ -21,6 +21,13 @@ height=...)``. Stored plans are read with ``VfxCatalog``.
 from typing import Protocol
 
 from media_house.modules.media_library.application.contracts import MediaAssetDto, MediaError
+from media_house.modules.vfx_engine.application.plan_fx import (
+    FxCatalogSource,
+    FxPlan,
+    PlanFx,
+    PlanFxCommand,
+    TextEmbedder,
+)
 from media_house.modules.vfx_engine.application.plan_vfx import (
     PlanVfxCommand,
     PlanVfxError,
@@ -47,6 +54,15 @@ from media_house.modules.vfx_engine.domain.facts import (
     VfxClip,
     VfxRequest,
     VfxShots,
+)
+from media_house.modules.vfx_engine.domain.fx_select import (
+    FX_SELECT_VERSION,
+    FX_STYLES,
+    FxContext,
+    FxDecision,
+    FxElement,
+    FxRejected,
+    FxSentence,
 )
 from media_house.modules.vfx_engine.domain.model import (
     Capability,
@@ -128,6 +144,8 @@ __all__ = [
     "DEFAULT_PROFILE",
     "DOCUMENT_TYPE",
     "FORMAT_PROFILE",
+    "FX_SELECT_VERSION",
+    "FX_STYLES",
     "PROFILES",
     "PROFILE_VERSION",
     "RENDER_OPERATION",
@@ -145,6 +163,13 @@ __all__ = [
     "EffectRenderer",
     "EffectStatus",
     "EffectType",
+    "FxCatalogSource",
+    "FxContext",
+    "FxDecision",
+    "FxElement",
+    "FxPlan",
+    "FxRejected",
+    "FxSentence",
     "Inpainter",
     "InputRecord",
     "Interpolation",
@@ -158,6 +183,8 @@ __all__ = [
     "NothingToTreat",
     "OutputRef",
     "Param",
+    "PlanFx",
+    "PlanFxCommand",
     "PlanVfxCommand",
     "PlanVfxError",
     "Provenance",
@@ -174,6 +201,7 @@ __all__ = [
     "StageReport",
     "StyleBinding",
     "SubjectMatter",
+    "TextEmbedder",
     "TimeMap",
     "TimeSegment",
     "Treatment",
