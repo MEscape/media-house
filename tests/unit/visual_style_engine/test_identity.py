@@ -156,7 +156,7 @@ def test_v2_adds_emoji_and_transitions_and_leaves_v1_untouched() -> None:
     assert face.coverage == EMOJI_GLYPHS and face.license == "OFL-1.1"
     assert v2.rule_for("transitions.prohibited").rule is RuleKind.MANDATORY  # type: ignore[union-attr]
     assert v2.rule_for("transitions.approved").rule is RuleKind.PREFERENCE  # type: ignore[union-attr]
-    assert CURRENT_IDENTITY_VERSION == 2
+    assert CURRENT_IDENTITY_VERSION >= 2
 
 
 def test_transition_tokens_refuse_a_name_both_approved_and_prohibited() -> None:
@@ -192,3 +192,17 @@ def test_story_formats_map_to_known_profiles() -> None:
 def test_the_default_tokens_are_the_identity_tokens() -> None:
     assert StyleTokens() == MESC_IDENTITY_V1.tokens
     assert Palette().accent_yellow == "#F4DE19"
+
+
+def test_v3_puts_a_shorts_callouts_in_the_middle_and_leaves_v2_untouched() -> None:
+    from media_house.modules.visual_style_engine.domain.identity import MESC_IDENTITY_V3
+
+    assert identity_digest(MESC_IDENTITY_V2) == IDENTITY_DIGESTS[2]
+    layout = MESC_IDENTITY_V3.layout_for("9:16")
+    assert layout is not None
+    left = next(z for z in layout.zones if z.name == "callout_left")
+    assert abs((left.x0 + left.x1) / 2 - 0.5) < 1e-9  # centred across the frame
+    assert left.x1 - left.x0 > 0.6  # wide enough for a packshot
+    old = MESC_IDENTITY_V2.layout_for("9:16")
+    assert old is not None
+    assert next(z for z in old.zones if z.name == "callout_left").x1 < 0.5

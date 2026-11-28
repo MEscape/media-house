@@ -244,6 +244,8 @@ def _layout_problems(zones: tuple[ZoneSpec, ...]) -> list[str]:
         for b in zones[i + 1 :]:
             if "card_safe" in (a.name, b.name) and ZoneKind.KEEP_OUT not in (a.kind, b.kind):
                 continue  # full-screen cards replace the picture; only keep-outs bind them
+            if (a.x0, a.y0, a.x1, a.y1) == (b.x0, b.y0, b.x1, b.y1):
+                continue  # the same stage under two names (a Short's centred callout)
             if _overlap(a, b):
                 found.append(f"zones {a.name} and {b.name} overlap")
     return found
