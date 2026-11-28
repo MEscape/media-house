@@ -10,6 +10,7 @@ from media_house.modules.audio_improvement.module import AudioImprovementModule
 from media_house.modules.audio_intelligence.module import AudioIntelligenceModule
 from media_house.modules.audio_mix_engine.module import AudioMixEngineModule
 from media_house.modules.audio_visual_alignment.module import AudioVisualAlignmentModule
+from media_house.modules.brochure_show.module import BrochureShowModule
 from media_house.modules.broll_intelligence.module import BrollIntelligenceModule
 from media_house.modules.caption_engine.module import CaptionEngineModule
 from media_house.modules.content_intelligence.module import ContentIntelligenceModule
@@ -71,6 +72,7 @@ def installed_modules() -> Sequence[ApplicationModule]:
         AssetRelationshipsModule(),
         MediaPipelineModule(),
         SpokenTruthModule(),
+        BrochureShowModule(),
         ScreenRecordingIntelligenceModule(),
         StoryArchitectureModule(),
         StyleGateModule(),

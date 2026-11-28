@@ -9,6 +9,7 @@ from media_house.modules.caption_engine.application.contracts import CaptionAdvi
 from media_house.modules.content_intelligence.application.contracts import (
     GpuPressureBridge,
     ImageFramePart,
+    PaidSpend,
     TaskProfile,
     TaskTextGenerator,
     json_object_validator,
@@ -29,7 +30,9 @@ from media_house.modules.video_intelligence.application.contracts import (
     VisionLanguageAnalyzer,
     VisionReply,
 )
+from media_house.modules.visual_asset_generation.application.contracts import PaidSpendSlot
 from media_house.shared.concurrency import CancellationToken
+from media_house.shared.configuration import AppSettings
 from media_house.shared.errors import ExternalSystemError, MediaHouseError
 from media_house.shared.logging import get_logger
 
@@ -234,10 +237,11 @@ class _ThumbnailCreativeBridge:
 
     def concepts(self, brief: Advice) -> Advice | None:
         return self._json(
-            TaskProfile.CREATIVE_LONGFORM,
+            TaskProfile.FAST_STRUCTURED,
             "You are the creative director of a German fireworks YouTube channel (MEsc). Write "
             "thumbnail words for three different concepts. Words must be German, punchy, true to "
-            "the title, 1-2 lines, max 3 words and 14 characters per line. 'accent' is the one "
+            "the title. Prefer ONE line of 1-2 words; never more than 3 words in total and 14 "
+            "characters per line. 'accent' is the one "
             "word (or part of a word) to colour. 'hook' is one sentence on the curiosity gap. "
             'Return JSON only: {"concepts": [{"lines": ["..."], "accent": "...", "hook": "..."}]}.',
             dict(brief),
@@ -285,6 +289,43 @@ class _ThumbnailCreativeBridge:
         if not isinstance(notes, list):
             return ()
         return tuple(str(n).strip() for n in notes[:4] if str(n).strip())
+
+    def look(
+        self, system: str, payload: Advice, pictures: Sequence[tuple[Path, int]]
+    ) -> Advice | None:
+        """One vision reviewer of the thumbnail review team. Sends the pictures only with the
+        owner's thumbnail permission (``ai.allow_thumbnail_upload``) or the global one."""
+        gen = _try_resolve(self._container, TaskTextGenerator)
+        settings = _try_resolve(self._container, AppSettings)
+        if gen is None or settings is None:
+            return None
+        consent = settings.ai.allow_thumbnail_upload
+        images = []
+        for path, side in pictures:
+            encoded = _jpeg_base64(path, side)
+            if encoded is None:
+                return None
+            images.append(ImageFramePart(mime_type="image/jpeg", data_base64=encoded))
+        try:
+            outcome = gen.generate_for_task(
+                TaskProfile.VISION_MULTIMODAL,
+                system,
+                json.dumps(payload, sort_keys=True, ensure_ascii=False),
+                CancellationToken(),
+                images=tuple(images),
+                validator=json_object_validator(required_keys=("scores", "issues")),
+                prompt_version="review-1",
+                schema_version="1",
+                media_consent=consent,
+            )
+            parsed = json.loads(outcome.text)
+        except (MediaHouseError, ValueError, TypeError) as exc:
+            _log.info("Thumbnail vision review skipped", error=str(exc))
+            return None
+        if not isinstance(parsed, dict):
+            return None
+        parsed["_model"] = outcome.provenance.model
+        return parsed
 
 
 def _jpeg_base64(path: Path, side: int = 768) -> str | None:
@@ -364,6 +405,13 @@ class AiBridgeModule:
             opp.advisor = _OpportunityAdvisorBridge(container)
         if (cap := _try_resolve(container, CaptionAdvisorSlot)) is not None:
             cap.advisor = _CaptionStylingBridge(container)
+        spend = _try_resolve(container, PaidSpend)
+        if spend is not None and (slot := _try_resolve(container, PaidSpendSlot)) is not None:
+            # one AI budget: paid pictures are gated by and booked into the router's ledger
+            slot.can_spend = spend.can_spend
+            slot.record = lambda provider, model, usd: spend.record_spend(
+                provider, model, "image_generation", usd
+            )
         if (thumb := _try_resolve(container, ThumbnailAdvisorSlot)) is not None:
             thumb.advisor = _ThumbnailCopyBridge(container)
             thumb.creative = _ThumbnailCreativeBridge(container)
