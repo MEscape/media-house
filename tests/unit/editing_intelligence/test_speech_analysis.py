@@ -179,3 +179,36 @@ def test_cancellation_is_never_converted_to_unavailable() -> None:
             EditingProfile(name="test"),
             JobContext.detached(),
         )
+
+
+def test_long_recording_runs_batched_windows_deterministically_and_discards_incomplete() -> None:
+    recording = talk([S(" ".join(f"word{i}" for i in range(900)))])  # 6 windows (>= 4 -> batched)
+
+    class _IndexAdvisor:
+        def identity(self) -> str:
+            return "idx/advisor"
+
+        def assess(
+            self, query: SpeechQuery, cancellation: CancellationToken
+        ) -> tuple[SpeechEdit, ...] | None:
+            cancellation.raise_if_cancelled()
+            first = str(min(int(w) for w in query.central_word_ids))
+            return (
+                SpeechEdit(
+                    first_word_id=first,
+                    last_word_id=first,
+                    classification=SpeechClassification.FILLER_WORD,
+                    confidence=0.95,
+                    reason=f"filler at {first}",
+                ),
+            )
+
+    proposals, reports = analyze_speech(
+        {"a1": recording.evidence},
+        _IndexAdvisor(),
+        EditingProfile(name="test"),
+        JobContext.detached(),
+    )
+    assert [p.first_word_id for p in proposals["a1"]] == ["0", "160", "320", "480", "640", "800"]
+    assert reports[0].state is StageState.OK
+    assert "6 contextual window(s)" in reports[0].detail

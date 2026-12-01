@@ -538,3 +538,44 @@ def test_semantic_intentional_pause_is_classified_and_preserved_in_full() -> Non
         for clip in plan.track(TrackKind.AUDIO)
     )
     _assert_word_coverage(recording, plan, set(range(len(recording.audio.words))))
+
+
+def test_semantic_repair_takes_precedence_over_overlapping_heuristic_marker_cut() -> None:
+    recording = talk(
+        [
+            S("Ja im Aldi gibt es 3,99 Kanonenschläge.", gap=0.4),
+            S("Falsch,", gap=0.4),
+            S("Ja im Aldi gibt es 1,99 Kubis.", gap=0.4),
+        ]
+    )
+    # 0..6 = wrong sentence, 7 = "Falsch,", 8..14 = corrected sentence.
+    edit = proposal(
+        first_word_id="0",
+        last_word_id="7",
+        classification=SpeechClassification.INCORRECT_STATEMENT,
+        confidence=0.95,
+        replacement_word_ids=("8", "9", "10", "11", "12", "13", "14"),
+        explicit_rejection=True,
+    )
+    plan = plan_edit(
+        story(recording, [Sec("speech", (0, 1, 2))]),
+        {recording.evidence.source.asset_id: recording.evidence},
+        EditConfig(
+            profile=EditingProfile(
+                name="semantic-priority",
+                cut_fillers=True,
+                cut_redundant=False,
+                detect_self_corrections=True,
+            )
+        ),
+        meta(),
+        speech_edits={recording.evidence.source.asset_id: (edit,)},
+    )
+    _assert_word_coverage(recording, plan, {8, 9, 10, 11, 12, 13, 14})
+    semantic_trims = [
+        trim
+        for decision in plan.decisions
+        for trim in decision.trims
+        if trim.classification == SpeechClassification.INCORRECT_STATEMENT.value
+    ]
+    assert semantic_trims and all(trim.validation == "PASSED" for trim in semantic_trims)

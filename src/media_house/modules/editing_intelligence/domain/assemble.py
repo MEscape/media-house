@@ -446,9 +446,10 @@ def _cuts(
             owner_of[word.index] = unit
             words.append(word)
     found: list[_Cut] = []
-    priority: list[_Cut] = _semantic_cuts(
+    semantic_priority: list[_Cut] = _semantic_cuts(
         words, owner_of, ctx, to_fraction(cut_in(ctx, first_extent).time)
     )
+    priority: list[_Cut] = []
     spoken = [(w.raw or w.text, w.start, w.end) for w in words]
     # Gaps nothing may cut into: heard laughter, and the pauses of a sentence a person keeps
     # whole (a pause belongs to the sentence that follows it). A person's SHORTEN of either
@@ -555,8 +556,18 @@ def _cuts(
         return c
 
     found = [_settled(_respect_kept(c), review, ctx, asm) for c in found if not shielded(c)]
+    semantic_priority = [
+        _settled(_respect_kept(c), review, ctx, asm) for c in semantic_priority if not shielded(c)
+    ]
     priority = [_settled(_respect_kept(c), review, ctx, asm) for c in priority if not shielded(c)]
-    # a restated figure's cut wins over the pause and filler cuts it overlaps, when it runs
+    # A runnable semantic repair wins over overlapping heuristic repair/restatement cuts.
+    priority = [
+        c
+        for c in priority
+        if not any(c.out < s.in_ and s.out < c.in_ for s in semantic_priority if _runs(s))
+    ]
+    priority = [*semantic_priority, *priority]
+    # a semantic or restated cut wins over overlapping pause and filler cuts, when it runs
     found = [
         c for c in found if not any(c.out < p.in_ and p.out < c.in_ for p in priority if _runs(p))
     ]

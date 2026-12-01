@@ -1,6 +1,7 @@
 """The experimental local-floor/hysteresis activity challenger (A11) on synthetic signals."""
 
 import numpy as np
+import pytest
 from numpy.typing import NDArray
 from scipy import signal as dsp
 
@@ -185,3 +186,28 @@ def test_pre_speech_edge_breath_is_dropped_while_quiet_voiced_word_survives() ->
     assert activity[124:142].sum() == 0.0
     assert activity[145:195].mean() == 1.0
     assert activity[260:300].mean() == 1.0
+
+
+def test_breath_events_are_emitted_for_rejected_inhales_and_not_clean_speech() -> None:
+    from media_house.modules.audio_intelligence.infrastructure.local_activity import (
+        measure_local_activity_with_breaths,
+    )
+
+    frames = 300
+    levels = np.full(frames, -64.0)
+    f0 = np.full(frames, np.nan)
+    conf = np.full(frames, np.nan)
+    levels[25:75], f0[25:75], conf[25:75] = -22.0, 150.0, 0.9
+    levels[145:195], f0[145:195], conf[145:195] = -22.0, 150.0, 0.9
+    nan = np.full(frames, np.nan)
+
+    _, clean_breaths = measure_local_activity_with_breaths(levels, nan, f0, conf, CONFIG)
+    assert clean_breaths == ()
+
+    levels[110:128] = -46.0  # 0.36 s unvoiced inhale in the gap
+    activity, breaths = measure_local_activity_with_breaths(levels, nan, f0, conf, CONFIG)
+    assert activity[110:128].sum() == 0.0
+    assert len(breaths) == 1
+    assert breaths[0].start == pytest.approx(110 * CONFIG.hop)
+    assert breaths[0].end == pytest.approx(128 * CONFIG.hop)
+    assert breaths[0].below_speech_db >= 18.0

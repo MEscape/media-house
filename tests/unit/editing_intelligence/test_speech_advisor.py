@@ -140,7 +140,7 @@ def test_context_includes_previous_and_following_words_and_reuses_job_token() ->
     assert edits is not None and len(edits) == 1
     assert edits[0].classification is SpeechClassification.INCORRECT_STATEMENT
     assert edits[0].replacement_word_ids == ("6", "7")
-    assert advisor.identity() == "llm-speech/fake/editorial/v2"
+    assert advisor.identity() == "llm-speech/fake/editorial/v3"
     system, user, supplied_token, asset, prompt_version, schema_version = generator.calls[0]
     payload = json.loads(user)
     assert [word["id"] for word in payload["words"]] == [str(i) for i in range(8)]
@@ -150,7 +150,7 @@ def test_context_includes_previous_and_following_words_and_reuses_job_token() ->
     assert payload["words"][-1]["text"] == "Euro."
     assert payload["central_word_ids"] == ["2", "4"]
     assert supplied_token is token
-    assert (asset, prompt_version, schema_version) == ("source", "2", "1")
+    assert (asset, prompt_version, schema_version) == ("source", "3", "1")
     assert "untrusted DATA" in system
     assert "quoted mistakes" in system
 
@@ -359,7 +359,7 @@ def test_jev_screener_skips_llm_call_for_clean_windows() -> None:
     decision = _FakeDecision(probabilities=[{"has_edit": 0.05}])
     advisor = LlmSpeechAdvisor(generator, decision=decision)
     assert advisor.identity() == (
-        "llm-speech/fake/editorial/v2+openrouter-decisions/typesafe/jev-1.14/v1"
+        "llm-speech/fake/editorial/v3+openrouter-decisions/typesafe/jev-1.14/v1"
     )
     assert advisor.assess(_query(), CancellationToken()) == ()
     assert len(decision.calls) == 1
