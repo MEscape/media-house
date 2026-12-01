@@ -17,6 +17,7 @@ from media_house.modules.audio_visual_alignment.application.contracts import Ali
 from media_house.modules.broll_intelligence.application.contracts import BrollCatalog
 from media_house.modules.content_intelligence.application.contracts import (
     ContentCatalog,
+    DecisionService,
     TaskProfile,
     TaskTextGenerator,
 )
@@ -92,9 +93,14 @@ def _build_advisors(container: Container) -> Advisors:
         or generator.unavailable(TaskProfile.REASONING_EDITORIAL) is not None
     ):
         return Advisors()
+    decision: DecisionService | None
+    try:
+        decision = container.resolve(DecisionService)
+    except DependencyError:
+        decision = None
     return Advisors(
         coverage=LlmCoverageAdvisor(generator),
         continuity=LlmContinuityAdvisor(generator),
         narrative=LlmNarrativeAdvisor(generator),
-        speech=LlmSpeechAdvisor(generator),
+        speech=LlmSpeechAdvisor(generator, decision=decision),
     )

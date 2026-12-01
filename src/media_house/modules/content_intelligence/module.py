@@ -22,6 +22,7 @@ from media_house.modules.content_intelligence.application.contracts import (
     AiStatusProvider,
     ContentAnalyzer,
     ContentCatalog,
+    DecisionService,
     GpuPressureBridge,
     PaidSpend,
     TaskTextGenerator,
@@ -49,6 +50,9 @@ from media_house.modules.content_intelligence.domain.config import LlmSettings, 
 from media_house.modules.content_intelligence.infrastructure.loopback_llm import (
     LoopbackChatModel,
     LoopbackServerDiscovery,
+)
+from media_house.modules.content_intelligence.infrastructure.openrouter_decisions import (
+    OpenRouterDecisionService,
 )
 from media_house.modules.content_intelligence.infrastructure.routed_llm import RoutedLanguageModel
 from media_house.modules.content_intelligence.infrastructure.spend_store import (
@@ -149,6 +153,10 @@ class ContentIntelligenceModule:
         container.register_factory(AiStatusProvider, lambda c: c.resolve(RouterTextGenerator))
         container.register_factory(PaidSpend, lambda c: c.resolve(AiRouter))
         container.register_factory(
+            DecisionService,
+            lambda c: _build_decision_service(c),
+        )
+        container.register_factory(
             TextGenerator,
             lambda c: (
                 ConfiguredTextGenerator(c.resolve(LanguageModel), self._generation)
@@ -196,6 +204,20 @@ def _build_router(c: Container) -> AiRouter:
         loopback_discovery=c.resolve(LoopbackDiscovery),
         spend_repo=spend_repo,
         cache=cache,
+    )
+
+
+def _build_decision_service(c: Container) -> OpenRouterDecisionService:
+    settings = c.resolve(AppSettings)
+    ai = settings.ai
+    spend_repo = c.resolve(SqliteSpendRepository)
+    cache = MediaLibraryAiCache(c.resolve(MediaLibrary), c.resolve(AppPaths), secondary=spend_repo)
+    return OpenRouterDecisionService(
+        secret=lambda name: _secret(settings, name),
+        policy_mode=ai.policy_mode,
+        preset=ai.preset,
+        cache=cache,
+        spend=c.resolve(PaidSpend),
     )
 
 

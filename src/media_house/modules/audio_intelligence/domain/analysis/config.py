@@ -29,7 +29,8 @@ from media_house.shared.errors import InvariantViolation
 MEASUREMENTS_OPERATION = "acoustic_measurements"
 #: Bump when frame extraction changes in a way that alters measured values.
 #: 2: time-local recording defects stored with the measurements.
-MEASUREMENTS_VERSION = 2
+#: 3: local_hysteresis (speech-band, speech-aware floor, breath rejection) is default activity.
+MEASUREMENTS_VERSION = 3
 #: Selectable speech-activity methods (``AcousticConfig.activity_detector``).
 ACTIVITY_DETECTORS = frozenset({"adaptive", "local_hysteresis"})
 ANALYSIS_OPERATION = "audio_intelligence"
@@ -52,9 +53,9 @@ class AcousticConfig:
     loudness_window: float = 0.4
     #: Speech activity = RMS this far above the estimated noise floor.
     activity_margin_db: float = 10.0
-    #: Speech-activity method: ``adaptive`` (production: whole-file floor) or the experimental
-    #: ``local_hysteresis`` challenger (sliding floor, hysteresis, durations, fricative rescue).
-    activity_detector: str = "adaptive"
+    #: Speech-activity method: ``local_hysteresis`` (production default: speech-band local floor,
+    #: hysteresis, fricative rescue, breath rejection) or legacy ``adaptive`` (block noise floor).
+    activity_detector: str = "local_hysteresis"
 
     def __post_init__(self) -> None:
         if not 0.005 <= self.hop <= 0.1:

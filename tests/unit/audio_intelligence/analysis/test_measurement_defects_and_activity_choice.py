@@ -42,8 +42,8 @@ def test_measurements_written_before_defects_still_load_without_any() -> None:
     assert measurements_from_json(json.dumps(document)).defects == ()
 
 
-def test_the_production_activity_stays_the_default() -> None:
-    assert AcousticConfig().activity_detector == "adaptive"
+def test_local_hysteresis_is_the_production_default() -> None:
+    assert AcousticConfig().activity_detector == "local_hysteresis"
 
 
 def test_an_unknown_activity_method_is_refused() -> None:
@@ -51,15 +51,15 @@ def test_an_unknown_activity_method_is_refused() -> None:
         AcousticConfig(activity_detector="neural")
 
 
-def test_choosing_the_challenger_changes_identity_and_measurement_fingerprint() -> None:
+def test_choosing_the_legacy_adaptive_method_changes_identity_and_measurement_fingerprint() -> None:
     extractor = AcousticExtractor(detectors=())
-    production, challenger = AcousticConfig(), AcousticConfig(activity_detector="local_hysteresis")
+    production, legacy = AcousticConfig(), AcousticConfig(activity_detector="adaptive")
 
-    assert extractor.identity(production)["activity"] == "adaptive-2"
-    assert extractor.identity(challenger)["activity"] == "local-hysteresis-1"
+    assert extractor.identity(production)["activity"] == "local-hysteresis-3"
+    assert extractor.identity(legacy)["activity"] == "adaptive-2"
     assert extractor.identity(production)["defects"] == "defects-1"
     assert AudioIntelligenceConfig(acoustic=production).measurements_fingerprint(
         extractor.identity(production)
-    ) != AudioIntelligenceConfig(acoustic=challenger).measurements_fingerprint(
-        extractor.identity(challenger)
+    ) != AudioIntelligenceConfig(acoustic=legacy).measurements_fingerprint(
+        extractor.identity(legacy)
     )

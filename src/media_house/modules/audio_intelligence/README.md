@@ -196,11 +196,12 @@ Layers of meaning, never collapsed into one score:
   `impulse` bangs excluded) as `AudioEvent`s with `strength` = severity and the detector's
   `confidence`, in prepared-audio time (add the audio offset for the source timeline).
   `infrastructure/defect_localizer.py`, versioned `defects-1`.
-* **Speech activity:** `AcousticConfig.activity_detector` = `adaptive` (production, whole-file
-  floor) or the experimental `local_hysteresis` challenger (`infrastructure/local_activity.py`:
-  3 s local floor, enter/exit hysteresis, fricative rescue, 100 ms bridging), kept off by default
-  until a labelled comparison accepts it (`scripts/speech_quality/bench_detectors.py`; Silero VAD
-  is an optional `vad`-extra comparator behind the `VoiceActivityDetector` port, never a cutter).
+* **Speech activity:** `AcousticConfig.activity_detector` defaults to `local_hysteresis`
+  (`infrastructure/local_activity.py`, `local-hysteresis-3`: 120–4500 Hz speech-band energy,
+  speech-aware edge-preserving local floor, floor-guarded voicing hysteresis, fricative rescue,
+  breath rejection, 100 ms bridging); legacy `adaptive` (`adaptive-2`) remains selectable for
+  comparison (`scripts/speech_quality/bench_detectors.py`, `bench_silence.py`; Silero VAD is an
+  optional `vad`-extra comparator behind the `VoiceActivityDetector` port, never a cutter).
 * **Not emotions:** terms are `arousal`, `expressiveness`, `emphasis`, `monotony` (acoustic
   descriptors). No happy/sad/angry, no irony claim; the evidence is kept for later layers.
 

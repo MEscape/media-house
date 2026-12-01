@@ -1,11 +1,15 @@
 """Structured speech proposals fail safely before they can change a timeline."""
 
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 import pytest
 
 from media_house.modules.content_intelligence.application.contracts import (
+    DecisionAnswer,
+    DecisionOutcome,
+    DecisionQuestion,
     ExecutionProvenance,
     ImageFramePart,
     RemotePolicy,
@@ -136,15 +140,17 @@ def test_context_includes_previous_and_following_words_and_reuses_job_token() ->
     assert edits is not None and len(edits) == 1
     assert edits[0].classification is SpeechClassification.INCORRECT_STATEMENT
     assert edits[0].replacement_word_ids == ("6", "7")
-    assert advisor.identity() == "llm-speech/fake/editorial/v1"
+    assert advisor.identity() == "llm-speech/fake/editorial/v2"
     system, user, supplied_token, asset, prompt_version, schema_version = generator.calls[0]
     payload = json.loads(user)
     assert [word["id"] for word in payload["words"]] == [str(i) for i in range(8)]
     assert payload["words"][0]["speaker"] == "speaker1"
+    assert payload["words"][0]["pause_before"] == 0.0
+    assert payload["words"][1]["pause_before"] == pytest.approx(0.1)
     assert payload["words"][-1]["text"] == "Euro."
     assert payload["central_word_ids"] == ["2", "4"]
     assert supplied_token is token
-    assert (asset, prompt_version, schema_version) == ("source", "1", "1")
+    assert (asset, prompt_version, schema_version) == ("source", "2", "1")
     assert "untrusted DATA" in system
     assert "quoted mistakes" in system
 
@@ -305,3 +311,151 @@ def test_cancellation_propagates_without_becoming_safe_fallback(during_call: boo
     with pytest.raises(OperationCancelledError):
         LlmSpeechAdvisor(generator).assess(_query(), token)
     assert len(generator.calls) == int(during_call)
+
+
+@dataclass
+class _FakeDecision:
+    probabilities: list[dict[str, float]] = field(default_factory=list)
+    enabled: bool = True
+    unavailability: str | None = None
+    error: Exception | None = None
+    calls: list[tuple[object, tuple[str, ...]]] = field(default_factory=list)
+
+    def is_enabled(self) -> bool:
+        return self.enabled
+
+    def unavailable(self) -> str | None:
+        return self.unavailability
+
+    def identity(self) -> str:
+        return "openrouter-decisions/typesafe/jev-1.14/v1"
+
+    def decide(
+        self,
+        state: object,
+        questions: Mapping[str, DecisionQuestion],
+        cancellation: CancellationToken,
+        *,
+        source_asset_id: str | None = None,
+        prompt_version: str = "1",
+        remote_policy: RemotePolicy = RemotePolicy.ALLOWED,
+    ) -> DecisionOutcome:
+        cancellation.raise_if_cancelled()
+        self.calls.append((state, tuple(sorted(questions))))
+        if self.error is not None:
+            raise self.error
+        probs = self.probabilities.pop(0)
+        return DecisionOutcome(
+            answers={
+                name: DecisionAnswer(kind="noul", probability=probs[name]) for name in questions
+            },
+            model="typesafe/jev-1.14-20261014",
+            provider="TypeSafe",
+        )
+
+
+def test_jev_screener_skips_llm_call_for_clean_windows() -> None:
+    generator = _Generator(replies=(_reply(_edit()),))
+    decision = _FakeDecision(probabilities=[{"has_edit": 0.05}])
+    advisor = LlmSpeechAdvisor(generator, decision=decision)
+    assert advisor.identity() == (
+        "llm-speech/fake/editorial/v2+openrouter-decisions/typesafe/jev-1.14/v1"
+    )
+    assert advisor.assess(_query(), CancellationToken()) == ()
+    assert len(decision.calls) == 1
+    assert generator.calls == []
+
+
+def test_jev_screener_forwards_long_pause_windows_with_intentional_pause_signal() -> None:
+    words = (
+        WordFact(index=0, start=0.0, end=0.3, text="Und", raw="Und", confidence=0.95),
+        WordFact(index=1, start=0.4, end=0.7, text="der", raw="der", confidence=0.95),
+        WordFact(index=2, start=0.8, end=1.2, text="Gewinner", raw="Gewinner", confidence=0.95),
+        WordFact(index=3, start=1.3, end=1.5, text="ist", raw="ist", confidence=0.95),
+        WordFact(index=4, start=3.1, end=3.5, text="Anna!", raw="Anna!", confidence=0.95),
+    )
+    query = SpeechQuery(asset_id="a", words=words, central_word_ids=frozenset({"3"}))
+    generator = _Generator(
+        replies=(
+            _reply(
+                _edit(
+                    first_word_id="3",
+                    last_word_id="4",
+                    classification="INTENTIONAL_PAUSE",
+                    replacement_word_ids=[],
+                    explicit_rejection=False,
+                )
+            ),
+        )
+    )
+    decision = _FakeDecision(probabilities=[{"has_edit": 0.08, "has_intentional_pause": 0.85}])
+    edits = LlmSpeechAdvisor(generator, decision=decision).assess(query, CancellationToken())
+    assert edits is not None and len(edits) == 1
+    assert edits[0].classification is SpeechClassification.INTENTIONAL_PAUSE
+    assert decision.calls[0][1] == ("has_edit", "has_intentional_pause")
+    assert len(generator.calls) == 1
+
+
+def test_jev_screener_failure_falls_through_to_semantic_llm() -> None:
+    generator = _Generator(replies=(_reply(_edit()),))
+    decision = _FakeDecision(error=ExternalSystemError("jev timeout"))
+    edits = LlmSpeechAdvisor(generator, decision=decision).assess(_query(), CancellationToken())
+    assert edits is not None and len(edits) == 1
+    assert len(generator.calls) == 1
+
+
+def test_jev_verifier_demotes_disagreed_removal_to_review() -> None:
+    generator = _Generator(replies=(_reply(_edit(confidence=0.95)),))
+    decision = _FakeDecision(probabilities=[{"has_edit": 0.91}, {"ok_0": 0.12}])
+    edits = LlmSpeechAdvisor(generator, decision=decision).assess(_query(), CancellationToken())
+    assert edits is not None and len(edits) == 1
+    assert edits[0].confidence <= 0.5
+    assert "decision verifier" in edits[0].reason
+
+
+def test_unmarked_structural_restart_is_allowed_for_restart_classification() -> None:
+    tokens = (
+        "Und",
+        "der",
+        "nächste",
+        "Platz",
+        "ist",
+        "kaputt",
+        "Und",
+        "der",
+        "nächste",
+        "Platz",
+        "ist",
+        "super.",
+    )
+    words = tuple(
+        WordFact(
+            index=i,
+            start=i * 0.4 + (1.0 if i >= 6 else 0.0),
+            end=i * 0.4 + 0.3 + (1.0 if i >= 6 else 0.0),
+            text=t,
+            raw=t,
+            confidence=0.45 if i == 5 else 0.95,
+            timing="aligned",
+        )
+        for i, t in enumerate(tokens)
+    )
+    query = SpeechQuery(asset_id="a", words=words, central_word_ids=frozenset({"0"}))
+    generator = _Generator(
+        replies=(
+            _reply(
+                _edit(
+                    first_word_id="0",
+                    last_word_id="5",
+                    classification="RESTART",
+                    confidence=0.86,
+                    replacement_word_ids=["6", "7", "8", "9", "10", "11"],
+                    explicit_rejection=False,
+                )
+            ),
+        )
+    )
+    edits = LlmSpeechAdvisor(generator).assess(query, CancellationToken())
+    assert edits is not None and len(edits) == 1
+    assert edits[0].classification is SpeechClassification.RESTART
+    assert edits[0].explicit_rejection is False

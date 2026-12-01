@@ -49,6 +49,15 @@ from media_house.modules.content_intelligence.domain.config import (
     ProfileSettings,
     Thresholds,
 )
+from media_house.modules.content_intelligence.domain.decisions import (
+    DEFAULT_DECISION_MODEL,
+    ChoiceQuestion,
+    DecisionAnswer,
+    DecisionOutcome,
+    DecisionQuestion,
+    DecisionQuestions,
+    NoulQuestion,
+)
 from media_house.modules.content_intelligence.domain.errors import (
     ContentIntelligenceError,
     InvalidAnalysis,
@@ -240,6 +249,27 @@ class TaskTextGenerator(Protocol):
     ) -> TextGenerationOutcome: ...
 
 
+class DecisionService(Protocol):
+    """Typed decision-model service (e.g. OpenRouter ``typesafe/jev-1.14``) for fast screening."""
+
+    def is_enabled(self) -> bool: ...
+
+    def unavailable(self) -> str | None: ...
+
+    def identity(self) -> str: ...
+
+    def decide(
+        self,
+        state: object,
+        questions: DecisionQuestions,
+        cancellation: CancellationToken,
+        *,
+        source_asset_id: str | None = None,
+        prompt_version: str = "1",
+        remote_policy: RemotePolicy = RemotePolicy.ALLOWED,
+    ) -> DecisionOutcome: ...
+
+
 class PaidSpend(Protocol):
     """The AI spend budget for paid work outside the text router (e.g. image generation)."""
 
@@ -267,6 +297,7 @@ class GpuPressureBridge(Protocol):
 
 
 __all__ = [
+    "DEFAULT_DECISION_MODEL",
     "PROCESSING_VERSION",
     "PROFILES",
     "SCHEMA_VERSION",
@@ -281,6 +312,7 @@ __all__ = [
     "AudioUse",
     "Boundary",
     "CacheLayer",
+    "ChoiceQuestion",
     "CircuitFailureKind",
     "CommerceFact",
     "CommerceKind",
@@ -290,6 +322,11 @@ __all__ = [
     "ContentCatalog",
     "ContentConfig",
     "ContentIntelligenceError",
+    "DecisionAnswer",
+    "DecisionOutcome",
+    "DecisionQuestion",
+    "DecisionQuestions",
+    "DecisionService",
     "Designation",
     "DeviceCapabilities",
     "EmbeddingSettings",
@@ -311,6 +348,7 @@ __all__ = [
     "LlmScope",
     "LlmSettings",
     "Method",
+    "NoulQuestion",
     "Observation",
     "Opportunity",
     "OpportunityKind",
