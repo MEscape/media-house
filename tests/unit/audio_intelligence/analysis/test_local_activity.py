@@ -108,3 +108,80 @@ def test_empty_input_gives_empty_activity() -> None:
     empty = np.zeros(0)
 
     assert len(measure_local_activity(empty, empty, empty, empty, CONFIG)) == 0
+
+
+def test_steady_voiced_speech_without_pauses_stays_active() -> None:
+    frames = 150
+    level = np.full(frames, -20.0)
+    f0 = np.full(frames, 150.0)
+    conf = np.full(frames, 0.9)
+    nan = np.full(frames, np.nan)
+
+    activity = measure_local_activity(level, nan, f0, conf, CONFIG)
+
+    assert activity.mean() == 1.0
+
+
+def test_voiced_tonal_background_in_gaps_does_not_hold_speech_active() -> None:
+    frames = 400  # 8 s
+    level = np.full(frames, -38.0)
+    level[50:120] = -22.0
+    level[260:330] = -22.0
+    # Tonal hum / harmonic music makes every frame voiced, including the 2.8 s gap.
+    f0 = np.full(frames, 120.0)
+    conf = np.full(frames, 0.9)
+    nan = np.full(frames, np.nan)
+
+    activity = measure_local_activity(level, nan, f0, conf, CONFIG)
+
+    assert activity[50:120].mean() == 1.0
+    assert activity[260:330].mean() == 1.0
+    assert activity[125:255].mean() == 0.0
+
+
+def test_abrupt_background_noise_step_produces_no_false_speech() -> None:
+    rng = np.random.default_rng(7)
+    levels = np.concatenate((np.full(500, -70.0), np.full(500, -45.0)))
+    levels += rng.normal(0.0, 0.3, len(levels))
+    nan = np.full(len(levels), np.nan)
+
+    activity = measure_local_activity(levels, nan, nan, nan, CONFIG)
+
+    assert activity.sum() == 0.0
+
+
+def test_continuous_voiced_speech_is_not_learned_as_background() -> None:
+    levels = np.concatenate((np.full(100, -75.0), np.full(500, -30.0)))
+    voiced = np.arange(len(levels)) >= 100
+    f0 = np.where(voiced, 150.0, np.nan)
+    conf = np.where(voiced, 0.9, np.nan)
+    nan = np.full(len(levels), np.nan)
+
+    activity = measure_local_activity(levels, nan, f0, conf, CONFIG)
+
+    assert activity[voiced].mean() == 1.0
+    assert activity[~voiced].sum() == 0.0
+
+
+def test_pre_speech_edge_breath_is_dropped_while_quiet_voiced_word_survives() -> None:
+    frames = 350  # 7 s
+    levels = np.full(frames, -70.0)
+    f0 = np.full(frames, np.nan)
+    conf = np.full(frames, np.nan)
+    # Normal voiced word [25, 75), 1.4 s gap with 0.36 s unvoiced breath ending 60 ms before word 2
+    levels[25:75] = -22.0
+    f0[25:75], conf[25:75] = 150.0, 0.9
+    levels[124:142] = -46.0  # unvoiced breath (0.36 s), 3 frames (60 ms) before next word
+    levels[145:195] = -22.0
+    f0[145:195], conf[145:195] = 150.0, 0.9
+    # Quiet voiced word (-16 dB below normal, still voiced) [260, 300)
+    levels[260:300] = -38.0
+    f0[260:300], conf[260:300] = 150.0, 0.9
+    nan = np.full(frames, np.nan)
+
+    activity = measure_local_activity(levels, nan, f0, conf, CONFIG)
+
+    assert activity[25:75].mean() == 1.0
+    assert activity[124:142].sum() == 0.0
+    assert activity[145:195].mean() == 1.0
+    assert activity[260:300].mean() == 1.0

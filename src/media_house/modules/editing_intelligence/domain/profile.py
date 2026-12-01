@@ -65,8 +65,10 @@ class EditingProfile:
     #: Boundary confidence below which a cut is only a suggestion.
     min_auto_confidence: float = 0.6
     #: Semantic repair proposals use the existing routed AI service when it is available.
+    #: Calibrated against Claude Haiku 5.5 on the speech-edit benchmark (0.80-0.98 for real
+    #: repairs, 0 false positives on guards; 0.92 previously demoted 94% of valid repairs).
     semantic_analysis: bool = True
-    semantic_confidence: float = 0.92
+    semantic_confidence: float = 0.80
     detect_self_corrections: bool = True
     detect_failed_takes: bool = True
     remove_repetitions: bool = True
@@ -235,6 +237,7 @@ _PROFILES: tuple[EditingProfile, ...] = (
         protected_functions=frozenset({"hook", "payoff", "caveat", "question", "answer"}),
         pause_max=1.6,
         pause_keep=0.8,
+        semantic_confidence=0.88,
         cut_fillers=False,
         cut_redundant=False,
         cover_appetite=0.3,
@@ -246,6 +249,7 @@ _PROFILES: tuple[EditingProfile, ...] = (
         protected_functions=frozenset({"hook", "payoff", "caveat", "question", "answer"}),
         pause_max=1.8,
         pause_keep=0.9,
+        semantic_confidence=0.88,
         cut_fillers=False,
         cut_redundant=False,
         cover_appetite=0.2,
@@ -259,6 +263,7 @@ _PROFILES: tuple[EditingProfile, ...] = (
         ),
         pause_max=2.0,
         pause_keep=1.0,
+        semantic_confidence=0.88,
         cut_fillers=False,
         cover_appetite=0.8,
         jump_cuts_ok=False,

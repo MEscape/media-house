@@ -1,0 +1,392 @@
+{
+ "decider": "jev+llm:anthropic/claude-haiku-5.5@low",
+ "answers": {
+  "aldi_wrong_price_falsch": [
+   {
+    "first_word_id": "0",
+    "last_word_id": "10",
+    "classification": "INCORRECT_STATEMENT",
+    "confidence": 0.9,
+    "reason": "The speaker states a wrong price and product ('3,99 kubische Kanonenschläge') and then explicitly rejects it three times with 'Falsch, falsch, falsch'. The retained corrected statement follows ('Ja, im Aldi gibt's Kubis für 1,99 Euro').",
+    "replacement_word_ids": [
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18"
+    ],
+    "explicit_rejection": true
+   }
+  ],
+  "battery_hours_wording_changes": [
+   {
+    "first_word_id": "5",
+    "last_word_id": "12",
+    "classification": "INCORRECT_STATEMENT",
+    "confidence": 0.93,
+    "reason": "The speaker states 'Er hält zwölf Stunden' and then rejects it with 'Nee, das stimmt nicht.' The retained correction, 'Im Test hat er nur acht Stunden durchgehalten', replaces the rejected claim.",
+    "replacement_word_ids": [
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20"
+    ],
+    "explicit_rejection": true
+   }
+  ],
+  "number_moment_nein": [
+   {
+    "first_word_id": "3",
+    "last_word_id": "6",
+    "classification": "INCORRECT_STATEMENT",
+    "confidence": 0.93,
+    "reason": "The speaker states \"49 Euro\" and then explicitly rejects it with \"Moment, nein,\" before giving the corrected price \"39 Euro\". The retained sentence \"Das Set kostet 39 Euro.\" keeps the valid information.",
+    "replacement_word_ids": [
+     "7",
+     "8"
+    ],
+    "explicit_rejection": true
+   }
+  ],
+  "number_words_quatsch": [
+   {
+    "first_word_id": "4",
+    "last_word_id": "6",
+    "classification": "INCORRECT_STATEMENT",
+    "confidence": 0.93,
+    "reason": "The speaker states 'neunzehn Euro' and then rejects it themselves with 'Quatsch' before giving the corrected price 'neunundzwanzig Euro'. The retained words state the price the speaker stands by.",
+    "replacement_word_ids": [
+     "7",
+     "8"
+    ],
+    "explicit_rejection": true
+   }
+  ],
+  "product_name_ups": [
+   {
+    "first_word_id": "6",
+    "last_word_id": "10",
+    "classification": "INCORRECT_STATEMENT",
+    "confidence": 0.9,
+    "reason": "The speaker names the wrong camera ('Kanon Ar fünf') and then explicitly rejects it ('Ups, falsch'), replacing it with 'Sony Alpha sieben'. The rejected phrase and the rejection marker are removed, and the retained corrected words are cited.",
+    "replacement_word_ids": [
+     "11",
+     "12",
+     "13"
+    ],
+    "explicit_rejection": true
+   }
+  ],
+  "person_name_slip": [
+   {
+    "first_word_id": "3",
+    "last_word_id": "5",
+    "classification": "INCORRECT_STATEMENT",
+    "confidence": 0.93,
+    "reason": "The speaker says the wrong name 'Peter', then rejects it with 'äh, nein' and gives the correct name 'Paul'. The rejected words are removed and the retained replacement 'Paul' (id 6) is kept.",
+    "replacement_word_ids": [
+     "6"
+    ],
+    "explicit_rejection": true
+   }
+  ],
+  "correction_far_ahead_new_words": [
+   {
+    "first_word_id": "0",
+    "last_word_id": "12",
+    "classification": "INCORRECT_STATEMENT",
+    "confidence": 0.93,
+    "reason": "The speaker explicitly rejects the earlier claim of travelling to Hamburg by train ('also nein, das war Quatsch') and then states the correct version: flying to Hamburg. The rejected span is removed and the retained corrected statement is cited.",
+    "replacement_word_ids": [
+     "13",
+     "14",
+     "15",
+     "16",
+     "17"
+    ],
+    "explicit_rejection": true
+   }
+  ],
+  "explicit_rejection_after_pause": [
+   {
+    "first_word_id": "0",
+    "last_word_id": "7",
+    "classification": "INCORRECT_STATEMENT",
+    "confidence": 0.93,
+    "reason": "The speaker first states the device has two connectors, then explicitly rejects it ('Das war falsch') and gives the corrected count 'es hat drei'. The rejected statement and rejection phrase are removed, and the retained correction is cited.",
+    "replacement_word_ids": [
+     "8",
+     "9",
+     "10"
+    ],
+    "explicit_rejection": true
+   }
+  ],
+  "abandoned_berlin": [
+   {
+    "first_word_id": "0",
+    "last_word_id": "8",
+    "classification": "INCORRECT_STATEMENT",
+    "confidence": 0.85,
+    "reason": "The speaker first states a plan (\"Ich glaube, dass wir morgen nach Berlin fahren können...\") and then explicitly rejects it (\"Nein, das stimmt gar nicht\"). The retained words state the corrected plan (\"Wir fahren erst am Freitag\").",
+    "replacement_word_ids": [
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18"
+    ],
+    "explicit_rejection": true
+   }
+  ],
+  "abandoned_mid_clause": [
+   {
+    "first_word_id": "7",
+    "last_word_id": "11",
+    "classification": "RESTART",
+    "confidence": 0.91,
+    "reason": "The speaker starts 'drücken wir den...', breaks off, and explicitly rejects it with 'ach, warte'. The retained corrected clause 'dann stecken wir den Akku ein' follows.",
+    "replacement_word_ids": [
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17"
+    ],
+    "explicit_rejection": true
+   }
+  ],
+  "failed_intro_nochmal": [
+   {
+    "first_word_id": "0",
+    "last_word_id": "10",
+    "classification": "FAILED_TAKE",
+    "confidence": 0.95,
+    "reason": "The speaker starts an opening ('Willkommen zurück auf meinem Kanal. Heute schauen wir uns...'), explicitly rejects it with 'Nein, nochmal.', and then delivers a complete retake of the same opening that continues to the end of the sentence.",
+    "replacement_word_ids": [
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25"
+    ],
+    "explicit_rejection": true
+   }
+  ],
+  "three_takes": [
+   {
+    "first_word_id": "0",
+    "last_word_id": "6",
+    "classification": "FAILED_TAKE",
+    "confidence": 0.94,
+    "reason": "The first attempt at the greeting is abandoned after 'zu...' and explicitly rejected with 'Moment, nochmal.' The retained take begins at word 16.",
+    "replacement_word_ids": [
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22"
+    ],
+    "explicit_rejection": true
+   },
+   {
+    "first_word_id": "7",
+    "last_word_id": "15",
+    "classification": "FAILED_TAKE",
+    "confidence": 0.95,
+    "reason": "The second attempt ('Hallo und herzlich willkommen zu...') is explicitly rejected by the speaker with 'Nee, das war schlecht.' The successful take starts at word 16.",
+    "replacement_word_ids": [
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22"
+    ],
+    "explicit_rejection": true
+   }
+  ],
+  "retake_after_flub_without_marker": [
+   {
+    "first_word_id": "0",
+    "last_word_id": "13",
+    "classification": "RESTART",
+    "confidence": 0.85,
+    "reason": "The speaker breaks off a flubbed opening ('Produckt', 'nerlich gefreut gefunden habe') and immediately restarts the same opening phrase ('Und der nächste Platz geht an ein'). The retained restart at 14-21 is the successful take, so the failed attempt 0-13 can be removed without loss.",
+    "replacement_word_ids": [
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21"
+    ],
+    "explicit_rejection": false
+   }
+  ],
+  "english_failed_intro": [
+   {
+    "first_word_id": "0",
+    "last_word_id": "11",
+    "classification": "FAILED_TAKE",
+    "confidence": 0.94,
+    "reason": "The speaker explicitly rejects the first take with 'Cut, again.' after an incomplete opening ('looking at...'). The full retake that follows (words 12-26) is the retained version, so the failed take and its cut/again markers are removed.",
+    "replacement_word_ids": [
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26"
+    ],
+    "explicit_rejection": true
+   }
+  ],
+  "english_number_correction": [
+   {
+    "first_word_id": "3",
+    "last_word_id": "9",
+    "classification": "INCORRECT_STATEMENT",
+    "confidence": 0.95,
+    "reason": "The speaker explicitly rejects the earlier price ('forty nine dollars') with 'no wait, I mean' and states the corrected price 'thirty nine dollars'. The rejected span is removed and the retained correction is cited.",
+    "replacement_word_ids": [
+     "10",
+     "11",
+     "12"
+    ],
+    "explicit_rejection": true
+   }
+  ],
+  "triple_sehr_aeh": [
+   {
+    "first_word_id": "7",
+    "last_word_id": "7",
+    "classification": "FILLER_WORD",
+    "confidence": 0.92,
+    "reason": "The standalone hesitation 'äh...' is a filler between 'gute...' and 'eine wirklich hervorragende Lösung'. Removing it leaves the sentence intact. The repeated 'sehr, sehr sehr' is deliberate emphasis and is preserved.",
+    "replacement_word_ids": [],
+    "explicit_rejection": false
+   }
+  ],
+  "filler_aeh_aehm": [
+   {
+    "first_word_id": "1",
+    "last_word_id": "1",
+    "classification": "FILLER_WORD",
+    "confidence": 0.93,
+    "reason": "Hesitation filler 'äh' between 'Also' and 'wir' with no content value.",
+    "replacement_word_ids": [],
+    "explicit_rejection": false
+   },
+   {
+    "first_word_id": "4",
+    "last_word_id": "4",
+    "classification": "FILLER_WORD",
+    "confidence": 0.94,
+    "reason": "Hesitation filler 'ähm' between 'starten' and 'mit' with no content value.",
+    "replacement_word_ids": [],
+    "explicit_rejection": false
+   },
+   {
+    "first_word_id": "9",
+    "last_word_id": "9",
+    "classification": "FILLER_WORD",
+    "confidence": 0.93,
+    "reason": "Hesitation filler 'äh' between 'und' and 'schauen' with no content value.",
+    "replacement_word_ids": [],
+    "explicit_rejection": false
+   }
+  ],
+  "stutter_phrase_repeat": [
+   {
+    "first_word_id": "0",
+    "last_word_id": "0",
+    "classification": "UNINTENTIONAL_REPETITION",
+    "confidence": 0.9,
+    "reason": "Immediate word stutter 'Wir wir'. The first occurrence is redundant, and the retained 'wir' (id 1) carries the same content.",
+    "replacement_word_ids": [
+     "1"
+    ],
+    "explicit_rejection": false
+   },
+   {
+    "first_word_id": "3",
+    "last_word_id": "4",
+    "classification": "UNINTENTIONAL_REPETITION",
+    "confidence": 0.82,
+    "reason": "Immediate phrase stutter 'das Gerät das Gerät'. The first 'das Gerät' is redundant with no intervening content, and the retained occurrence (ids 5-6) completes the sentence.",
+    "replacement_word_ids": [
+     "5",
+     "6"
+    ],
+    "explicit_rejection": false
+   }
+  ],
+  "false_start_same_words": [
+   {
+    "first_word_id": "0",
+    "last_word_id": "4",
+    "classification": "RESTART",
+    "confidence": 0.86,
+    "reason": "The speaker breaks off after 'die...' and immediately restarts the same opening phrase 'Heute zeige ich euch die' without an explicit rejection. The retained restart is words 5-9, which carry the complete sentence.",
+    "replacement_word_ids": [
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ],
+    "explicit_rejection": false
+   }
+  ],
+  "guard_opinion_changed": [],
+  "guard_contradicting_sources": [],
+  "guard_falsch_liegen": [],
+  "guard_quoted_mistake": [],
+  "guard_deliberate_repetition": [],
+  "guard_dramatic_pause": [],
+  "guard_other_speaker_disagrees": [],
+  "guard_rhetorical_contrast": [],
+  "guard_ranking_numbers": [],
+  "guard_nein_as_answer": [],
+  "guard_thinking_pause": [],
+  "guard_english_opinion": []
+ }
+}

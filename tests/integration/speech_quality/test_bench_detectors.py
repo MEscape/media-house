@@ -53,7 +53,7 @@ def test_each_detector_is_timed_scored_and_recorded(tmp_path: Path) -> None:
         assert scores["confusion"] == {"tp": 1, "fp": 1, "fn": 0, "tn": 0}
         decisions = json.loads((out / f"decisions_{name}.json").read_text(encoding="utf-8"))
         assert set(decisions["clips"]) == {"clip_01", "clip_02"}
-    assert detectors["local_hysteresis"]["identity"]["activity"] == "local-hysteresis-1"
+    assert detectors["local_hysteresis"]["identity"]["activity"] == "local-hysteresis-3"
     assert json.loads((out / "manifest.json").read_text(encoding="utf-8"))["clips"] == 2
 
 

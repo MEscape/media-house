@@ -49,6 +49,7 @@ from media_house.modules.editing_intelligence.domain.semantic import (
     REMOVE_CLASSIFICATIONS,
     SpeechClassification,
     reliable_words,
+    removal_boundary_problem,
     validate_speech_edits,
 )
 from media_house.modules.editing_intelligence.domain.speech import (
@@ -636,10 +637,9 @@ def _semantic_cuts(
             continue
         executable = checked.executable and ctx.audio.audio.word_level
         validation = checked.validation
-        if before is not None and (before.end > first.start or not reliable_words([before])):
-            executable, validation = False, "unsafe preceding word boundary"
-        if last.end > after.start or not reliable_words([after]):
-            executable, validation = False, "unsafe following word boundary"
+        boundary_problem = removal_boundary_problem(words, checked.first, checked.last)
+        if boundary_problem is not None:
+            executable, validation = False, boundary_problem
         # The old take ends in its own gap. The corrected take receives its own lead-in.
         low_out = exact(before.end) if before else run_start
         high_out = exact(first.start)

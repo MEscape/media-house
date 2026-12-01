@@ -32,6 +32,8 @@ from media_house.modules.audio_intelligence.infrastructure.defect_localizer impo
 from media_house.modules.audio_intelligence.infrastructure.local_activity import (
     FRICATIVE_BAND_HZ,
     LOCAL_ACTIVITY_VERSION,
+    SPEECH_BAND_HIGH_HZ,
+    SPEECH_BAND_LOW_HZ,
     measure_local_activity,
     smooth_runs,
 )
@@ -386,6 +388,21 @@ def measure_band_level(signal: AudioSignal, config: AcousticConfig, frames: int)
     return np.asarray(np.maximum(10 * np.log10(level + _EPSILON), SILENCE_FLOOR_DB))
 
 
+def measure_speech_band_level(signal: AudioSignal, config: AcousticConfig, frames: int) -> Floats:
+    """Per-frame RMS (dBFS) in the speech band (120-4500 Hz); NaN if sample rate is too low."""
+    upper = min(SPEECH_BAND_HIGH_HZ, 0.45 * signal.sample_rate)
+    if upper <= SPEECH_BAND_LOW_HZ * 1.5:
+        return np.full(frames, math.nan)
+    sos = dsp.butter(
+        4, [SPEECH_BAND_LOW_HZ, upper], "bandpass", fs=signal.sample_rate, output="sos"
+    )
+    filtered = dsp.sosfilt(sos, signal.samples.astype(np.float64))
+    hop = max(1, round(config.hop * signal.sample_rate))
+    centres = ((np.arange(frames) + 0.5) * hop).astype(int)
+    level = _windowed_mean_square(filtered**2, centres, hop)
+    return np.asarray(np.maximum(10 * np.log10(level + _EPSILON), SILENCE_FLOOR_DB))
+
+
 def measure_activity(
     rms_db: Floats,
     f0: Floats,
@@ -516,7 +533,10 @@ class AcousticExtractor:
             speech = measure_activity(rms_db, pitch.f0, pitch.confidence, config)
         else:
             band = measure_band_level(signal, config, frames)
-            speech = measure_local_activity(rms_db, band, pitch.f0, pitch.confidence, config)
+            speech_band = measure_speech_band_level(signal, config, frames)
+            speech = measure_local_activity(
+                rms_db, band, pitch.f0, pitch.confidence, config, speech_band_db=speech_band
+            )
         defects = localize_defects(
             signal.samples,
             signal.sample_rate,

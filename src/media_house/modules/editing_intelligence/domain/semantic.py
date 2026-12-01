@@ -61,6 +61,26 @@ _LOCAL_REPAIR = frozenset(
         SpeechClassification.UNINTENTIONAL_REPETITION,
     }
 )
+#: Classifications that may remove an unmarked retake/restart when the replacement clearly
+#: restarts the same opening phrase after a flub or break.
+_RESTART_CLASSIFICATIONS = frozenset(
+    {
+        SpeechClassification.FAILED_TAKE,
+        SpeechClassification.RESTART,
+        SpeechClassification.ABANDONED_SENTENCE,
+    }
+)
+#: Recognition confidence asked of a word, by the part it plays in a removal.
+#:
+#: A recogniser is least sure of exactly the words a speaker gets wrong: a garbled product name,
+#: a slip, a half-said number. Requiring the usual 0.7 of every word in the removed take (the
+#: first release of this check) made the commonest repairs "needs review" and left the wrong
+#: take in the video. The removed words only need real, finite, aligned times and enough
+#: confidence not to be recogniser noise; the words that stay carry the evidence that a corrected
+#: version exists; the words beside the cut (``removal_boundary_problem``) keep the full 0.7
+#: because the cut lands against their edges.
+REMOVED_WORD_CONFIDENCE = 0.3
+REPLACEMENT_WORD_CONFIDENCE = 0.5
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -113,6 +133,42 @@ def speech_windows(
     )
 
 
+def _norm_token(word: WordFact) -> str:
+    return "".join(ch for ch in (word.text or word.raw).casefold() if ch.isalnum())
+
+
+def is_structural_restart(span: Sequence[WordFact], replacement: Sequence[WordFact]) -> bool:
+    """True when ``replacement`` clearly restarts the opening phrase of a flubbed/broken ``span``.
+
+    Language-agnostic structural evidence for unmarked retakes (speaker stumbles, pauses, and
+    re-delivers the sentence without saying a verbal rejection marker like 'cut' or 'nochmal').
+    """
+    if len(span) < 3 or len(replacement) < 2:
+        return False
+    left = [_norm_token(w) for w in span[:6]]
+    right = [_norm_token(w) for w in replacement[:6]]
+    left = [t for t in left if t]
+    right = [t for t in right if t]
+    if len(left) < 2 or len(right) < 2:
+        return False
+    best_run = 0
+    for i in range(min(2, len(left))):
+        for j in range(min(3, len(right))):
+            k = 0
+            while i + k < len(left) and j + k < len(right) and left[i + k] == right[j + k]:
+                k += 1
+            if k > best_run:
+                best_run = k
+    if best_run < 2:
+        return False
+    return (
+        best_run >= 3
+        or (span[-1].raw or "").rstrip().endswith("...")
+        or (replacement[0].start - span[-1].end) >= 0.4
+        or any(w.confidence is not None and w.confidence < 0.65 for w in span)
+    )
+
+
 def reliable_words(words: Sequence[WordFact], minimum: float = 0.7) -> bool:
     return bool(words) and all(
         w.timing == "aligned"
@@ -124,6 +180,38 @@ def reliable_words(words: Sequence[WordFact], minimum: float = 0.7) -> bool:
         and minimum <= w.confidence <= 1
         for w in words
     )
+
+
+def removal_boundary_problem(words: Sequence[WordFact], first: int, last: int) -> str | None:
+    """Why the cut around ``words[first:last + 1]`` cannot be placed safely, else ``None``.
+
+    The cut lands in the gaps next to the removed words, so the words beside the span must have
+    trustworthy edges. The removed words themselves are judged by ``validate_speech_edits``.
+    """
+    before = words[first - 1] if first else None
+    after = words[last + 1] if last + 1 < len(words) else None
+    if before is not None and (before.end > words[first].start or not reliable_words([before])):
+        return "unsafe preceding word boundary"
+    if after is None:
+        return "the removal would leave no retained speech after it"
+    if words[last].end > after.start or not reliable_words([after]):
+        return "unsafe following word boundary"
+    return None
+
+
+def executable_removal_positions(
+    words: Sequence[WordFact], proposals: Sequence[SpeechEdit], minimum: float
+) -> frozenset[int]:
+    """Word positions an edit would really cut from ``words``: validated and safely bounded."""
+    gone: set[int] = set()
+    for checked in validate_speech_edits(words, proposals, minimum):
+        if (
+            checked.executable
+            and checked.proposal.classification in REMOVE_CLASSIFICATIONS
+            and removal_boundary_problem(words, checked.first, checked.last) is None
+        ):
+            gone.update(range(checked.first, checked.last + 1))
+    return frozenset(gone)
 
 
 def validate_speech_edits(
@@ -173,9 +261,18 @@ def validate_speech_edits(
                 reason = "replacement must name subsequent retained words"
             elif category is not SpeechClassification.FILLER_WORD and not replacement:
                 reason = "removal needs a retained replacement"
-            elif category not in _LOCAL_REPAIR and not proposal.explicit_rejection:
+            elif (
+                category not in _LOCAL_REPAIR
+                and not proposal.explicit_rejection
+                and not (
+                    category in _RESTART_CLASSIFICATIONS and is_structural_restart(span, referenced)
+                )
+            ):
                 reason = "no explicit rejection of the earlier take"
-            elif not reliable_words(evidence):
+            elif not (
+                reliable_words(span, REMOVED_WORD_CONFIDENCE)
+                and (not referenced or reliable_words(referenced, REPLACEMENT_WORD_CONFIDENCE))
+            ):
                 reason = "missing, estimated or low-confidence word timing"
             elif any(a.end > b.start for a, b in pairwise(span)):
                 reason = "overlapping word timestamps"
