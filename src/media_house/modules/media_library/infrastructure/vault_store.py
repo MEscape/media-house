@@ -47,6 +47,7 @@ class _Entry(BaseModel):
     tags: list[str] = Field(default_factory=list)
     licence: str = ""
     source: str = ""
+    credit: str = ""
     commercial_use: bool | None = None
     notes: str = ""
     added: str = ""
@@ -108,7 +109,8 @@ class JsonVaultStore:
             VaultEntry(
                 key=e.key, kind=e.kind, entity=e.entity, file=e.file, sha256=e.sha256,
                 aliases=tuple(e.aliases), brand=e.brand, era=e.era, tags=tuple(e.tags),
-                licence=e.licence, source=e.source, commercial_use=e.commercial_use,
+                licence=e.licence, source=e.source, credit=e.credit,
+                commercial_use=e.commercial_use,
                 notes=e.notes, added=e.added, uses=e.uses, last_used=e.last_used,
                 prepared=tuple(e.prepared),
             )
@@ -126,6 +128,7 @@ class JsonVaultStore:
                     "key": e.key, "kind": e.kind.value, "entity": e.entity, "file": e.file,
                     "sha256": e.sha256, "aliases": list(e.aliases), "brand": e.brand, "era": e.era,
                     "tags": list(e.tags), "licence": e.licence, "source": e.source,
+                    "credit": e.credit,
                     "commercial_use": e.commercial_use, "notes": e.notes, "added": e.added,
                     "uses": e.uses, "last_used": e.last_used, "prepared": list(e.prepared),
                 }

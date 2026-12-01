@@ -79,6 +79,8 @@ class VaultEntry:
     tags: tuple[str, ...] = ()
     licence: str = ""
     source: str = ""
+    #: Who made it, when a third party did (a small on-screen credit whenever it is used).
+    credit: str = ""
     #: None = not cleared yet (shown in the UI, never used in a commercial render without it
     #: unless the run allows uncleared material).
     commercial_use: bool | None = None

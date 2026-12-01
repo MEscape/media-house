@@ -15,6 +15,7 @@ from media_house.modules.media_library.domain.values import (
     MediaType,
     StorageKey,
 )
+from media_house.shared.errors import Result, ValidationError
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,3 +75,22 @@ class ThumbnailGenerator(Protocol):
     def render(self, source: Path, destination: Path, *, max_size: int) -> None:
         """Write a preview of ``source`` to ``destination`` fitting a ``max_size`` box."""
         ...
+
+
+@dataclass(frozen=True, slots=True)
+class FetchedClip:
+    """A third-party video fetched from a URL and already cut to the wanted part."""
+
+    path: Path
+    title: str
+    creator: str
+    source_url: str
+    duration_seconds: float
+
+
+class ClipFetcher(Protocol):
+    def fetch(
+        self, url: str, start: float | None, end: float | None
+    ) -> Result[FetchedClip, ValidationError]:
+        """Download ``url`` (only the ``start``..``end`` seconds when given) into a temp file.
+        Never disables certificate checks; an error comes back as ``Err`` with a user message."""

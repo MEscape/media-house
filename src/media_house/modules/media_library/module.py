@@ -49,6 +49,7 @@ from media_house.modules.media_library.infrastructure.vault_store import (
     JsonVaultStore,
     vault_root,
 )
+from media_house.modules.media_library.infrastructure.ytdlp_clips import YtDlpClipFetcher
 from media_house.modules.media_library.presentation.contributor import MediaLibraryUiContributor
 from media_house.modules.media_library.presentation.viewmodels.asset_vault_viewmodel import (
     AssetVaultViewModel,
@@ -175,6 +176,7 @@ class MediaLibraryModule:
                 JsonVaultStore(vault_root(c.resolve(AppSettings).library.vault_dir)),
                 c.resolve(MediaLibrary),
                 FileCandidateReader(),
+                YtDlpClipFetcher(),
             ),
         )
 

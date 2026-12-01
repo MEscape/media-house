@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from media_house.modules.media_library.application.dto import ImportResultDto, MediaAssetDto
+from media_house.modules.media_library.application.ports import ClipFetcher
 from media_house.modules.media_library.domain.values import JsonValue
 from media_house.modules.media_library.domain.vault import (
     KNOWN_BRANDS,
@@ -100,6 +101,7 @@ class AddToVault:
     source: str = ""
     commercial_use: bool | None = None
     notes: str = ""
+    credit: str = ""
 
 
 def _aliases(entity: str, brand: str, given: Iterable[str]) -> tuple[str, ...]:
@@ -116,10 +118,17 @@ def _aliases(entity: str, brand: str, given: Iterable[str]) -> tuple[str, ...]:
 class AssetVault:
     """Add, find, sync and recommend vault assets."""
 
-    def __init__(self, store: VaultStore, library: _Library, reader: CandidateReader) -> None:
+    def __init__(
+        self,
+        store: VaultStore,
+        library: _Library,
+        reader: CandidateReader,
+        fetcher: ClipFetcher | None = None,
+    ) -> None:
         self._store = store
         self._library = library
         self._reader = reader
+        self._fetcher = fetcher
 
     @property
     def root(self) -> Path:
@@ -155,6 +164,7 @@ class AssetVault:
             tags=tuple(dict.fromkeys(command.tags)),
             licence=command.licence,
             source=command.source or str(command.path),
+            credit=command.credit,
             commercial_use=command.commercial_use,
             notes=command.notes,
             added=same.added if same else datetime.now(UTC).date().isoformat(),
@@ -164,6 +174,43 @@ class AssetVault:
         self._store.save([e for e in entries if e.sha256 != sha] + [entry])
         self._import(entry)
         return Ok(entry)
+
+    def add_clip(
+        self,
+        url: str,
+        *,
+        entity: str,
+        start: float | None = None,
+        end: float | None = None,
+        tags: Sequence[str] = (),
+        aliases: Sequence[str] = (),
+        era: str = "",
+    ) -> Result[VaultEntry, ValidationError]:
+        """Fetch a third-party video by URL, cut ``start``..``end`` (seconds), keep it in the vault
+        as footage with its creator as the credit; it is then found by name like any vault asset."""
+        if self._fetcher is None:
+            return Err(
+                ValidationError("no clip fetcher is configured", user_message="Clip-Abruf fehlt.")
+            )
+        fetched = self._fetcher.fetch(url, start, end)
+        if isinstance(fetched, Err):
+            return fetched
+        clip = fetched.value
+        return self.add(
+            AddToVault(
+                path=clip.path,
+                kind=VaultKind.FOOTAGE,
+                entity=entity,
+                aliases=tuple(aliases),
+                era=era,
+                tags=("third-party", *tags),
+                licence="third party: used with a visible credit, rights holder not asked",
+                source=url,
+                commercial_use=None,
+                notes=clip.title,
+                credit=clip.creator,
+            )
+        )
 
     def update(self, key: str, **changes: object) -> Result[VaultEntry, ValidationError]:
         entries = self._store.load()
