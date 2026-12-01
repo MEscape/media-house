@@ -45,7 +45,8 @@ def test_recorded_jev_plus_haiku_v2_dramatically_beats_legacy_v1_baseline() -> N
     ).totals()
 
     assert isinstance(baseline["recall"], float) and baseline["recall"] < 0.15
-    assert isinstance(upgraded["recall"], float) and upgraded["recall"] >= 0.90
+    assert isinstance(upgraded["recall"], float) and upgraded["recall"] >= 0.98
+    assert upgraded["exact_cases"] == "30/31"
     assert upgraded["precision"] == 1.0
     assert upgraded["harm_words"] == 0
     assert upgraded["guards_untouched"] == "12/12"

@@ -55,7 +55,7 @@ def test_choosing_the_legacy_adaptive_method_changes_identity_and_measurement_fi
     extractor = AcousticExtractor(detectors=())
     production, legacy = AcousticConfig(), AcousticConfig(activity_detector="adaptive")
 
-    assert extractor.identity(production)["activity"] == "local-hysteresis-3"
+    assert extractor.identity(production)["activity"] == "local-hysteresis-4"
     assert extractor.identity(legacy)["activity"] == "adaptive-2"
     assert extractor.identity(production)["defects"] == "defects-1"
     assert AudioIntelligenceConfig(acoustic=production).measurements_fingerprint(

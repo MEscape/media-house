@@ -27,6 +27,7 @@ Per frame (the shared ``hop`` grid):
 Changing any constant here changes the measured values: bump ``LOCAL_ACTIVITY_VERSION``.
 """
 
+from dataclasses import dataclass
 from itertools import pairwise
 
 import numpy as np
@@ -37,7 +38,20 @@ from media_house.modules.audio_intelligence.domain.analysis.config import Acoust
 
 type Floats = NDArray[np.float64]
 
-LOCAL_ACTIVITY_VERSION = "local-hysteresis-3"
+LOCAL_ACTIVITY_VERSION = "local-hysteresis-4"
+
+
+@dataclass(frozen=True, slots=True)
+class DetectedBreath:
+    """An unvoiced low-level breath rejected from the speech mask."""
+
+    start: float
+    end: float
+    peak_db: float
+    below_speech_db: float
+    strength: float
+
+
 #: Speech-band passband (Hz) used to reject mains hum, rumble and out-of-band hiss.
 SPEECH_BAND_LOW_HZ = 120.0
 SPEECH_BAND_HIGH_HZ = 4500.0
@@ -177,8 +191,23 @@ def measure_local_activity(
     ``band_db`` is the high-band level (NaN = unknown); ``speech_band_db`` is optional speech-band
     RMS (falls back to ``rms_db`` when omitted or non-finite).
     """
+    speech, _ = measure_local_activity_with_breaths(
+        rms_db, band_db, f0, confidence, config, speech_band_db=speech_band_db
+    )
+    return speech
+
+
+def measure_local_activity_with_breaths(
+    rms_db: Floats,
+    band_db: Floats,
+    f0: Floats,
+    confidence: Floats,
+    config: AcousticConfig,
+    speech_band_db: Floats | None = None,
+) -> tuple[Floats, tuple[DetectedBreath, ...]]:
+    """Speech activity mask plus the low-level unvoiced breaths rejected from it."""
     if len(rms_db) == 0:
-        return np.zeros(0, dtype=np.float64)
+        return np.zeros(0, dtype=np.float64), ()
     levels = (
         speech_band_db
         if speech_band_db is not None and np.isfinite(speech_band_db).all()
@@ -190,7 +219,7 @@ def measure_local_activity(
     global_floor, global_peak = np.percentile(levels, [10, 95])
     if float(global_peak - global_floor) < _MIN_DYNAMIC_DB:
         active = voiced & (rms_db > _ABSOLUTE_VOICED_FLOOR_DB)
-        return smooth_runs(active, max_gap=max_gap, max_speck=max_speck).astype(np.float64)
+        return smooth_runs(active, max_gap=max_gap, max_speck=max_speck).astype(np.float64), ()
     floor = speech_aware_floor(levels, voiced, config.hop)
     audible = levels > _MIN_ACTIVE_DBFS
     enter = audible & (
@@ -215,14 +244,20 @@ def measure_local_activity(
         active = _rescue(active, fricative, max(1, round(_RESCUE_MAX_S / config.hop)))
     # Drop breaths before bridging so pre-speech inhales do not merge into the next word,
     # and once more after bridging in case an inhale had a brief internal dip.
-    active = _drop_breaths(active, levels, voiced, config.hop)
+    active, breaths_pre = _drop_breaths(active, levels, floor, voiced, config.hop)
     smoothed = smooth_runs(active, max_gap=max_gap, max_speck=max_speck)
-    return _drop_breaths(smoothed, levels, voiced, config.hop).astype(np.float64)
+    final, breaths_post = _drop_breaths(smoothed, levels, floor, voiced, config.hop)
+    all_breaths = tuple(sorted((*breaths_pre, *breaths_post), key=lambda b: (b.start, b.end)))
+    return final.astype(np.float64), all_breaths
 
 
 def _drop_breaths(
-    active: NDArray[np.bool_], rms_db: Floats, voiced: NDArray[np.bool_], hop: float
-) -> NDArray[np.bool_]:
+    active: NDArray[np.bool_],
+    rms_db: Floats,
+    floor: Floats,
+    voiced: NDArray[np.bool_],
+    hop: float,
+) -> tuple[NDArray[np.bool_], list[DetectedBreath]]:
     """Deactivate short unvoiced runs far quieter than the voiced speech around them (breaths).
 
     Conservative: requires at least ``_BREATH_MIN_S`` (so short unvoiced consonant bursts survive
@@ -230,6 +265,7 @@ def _drop_breaths(
     run with voiced frames above ``_BREATH_MAX_VOICED_SHARE``.
     """
     result = active.copy()
+    detected: list[DetectedBreath] = []
     context = max(1, round(_BREATH_CONTEXT_S / hop))
     shortest = max(1, round(_BREATH_MIN_S / hop))
     longest = round(_BREATH_MAX_S / hop)
@@ -244,9 +280,20 @@ def _drop_breaths(
         if not near.any():
             continue
         reference = float(np.percentile(rms_db[lo:hi][near], 90))
-        if float(rms_db[start:end].max()) < reference - _BREATH_BELOW_DB:
+        peak = float(rms_db[start:end].max())
+        if peak < reference - _BREATH_BELOW_DB:
             result[start:end] = False
-    return result
+            rise = max(0.0, peak - float(np.median(floor[start:end])))
+            detected.append(
+                DetectedBreath(
+                    start=start * hop,
+                    end=end * hop,
+                    peak_db=peak,
+                    below_speech_db=reference - peak,
+                    strength=min(1.0, max(0.0, rise / 20.0)),
+                )
+            )
+    return result, detected
 
 
 def _rescue(

@@ -89,7 +89,7 @@ def test_challenger_activity_constants_are_pinned_to_its_version() -> None:
         local._BREATH_CONTEXT_S,
         local._BREATH_MAX_VOICED_SHARE,
     ) == (
-        "local-hysteresis-3",
+        "local-hysteresis-4",
         120.0,
         4500.0,
         6.0,

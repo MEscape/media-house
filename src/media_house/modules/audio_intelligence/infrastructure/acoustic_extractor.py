@@ -17,6 +17,7 @@ from numpy.typing import NDArray
 from scipy import signal as dsp
 
 from media_house.modules.audio_intelligence.domain.analysis.acoustic import (
+    BREATH,
     IMPULSE,
     SILENCE_FLOOR_DB,
     AcousticMeasurements,
@@ -34,7 +35,7 @@ from media_house.modules.audio_intelligence.infrastructure.local_activity import
     LOCAL_ACTIVITY_VERSION,
     SPEECH_BAND_HIGH_HZ,
     SPEECH_BAND_LOW_HZ,
-    measure_local_activity,
+    measure_local_activity_with_breaths,
     smooth_runs,
 )
 from media_house.modules.audio_intelligence.infrastructure.wav_io import read_mono_pcm16
@@ -534,8 +535,23 @@ class AcousticExtractor:
         else:
             band = measure_band_level(signal, config, frames)
             speech_band = measure_speech_band_level(signal, config, frames)
-            speech = measure_local_activity(
+            speech, breaths = measure_local_activity_with_breaths(
                 rms_db, band, pitch.f0, pitch.confidence, config, speech_band_db=speech_band
+            )
+            detected.extend(
+                AudioEvent(
+                    kind=BREATH,
+                    start=round(b.start, 4),
+                    end=round(b.end, 4),
+                    strength=round(b.strength, 4),
+                    confidence=0.75,
+                    source=f"{BREATH}/{LOCAL_ACTIVITY_VERSION}",
+                    details={
+                        "peak_dbfs": round(b.peak_db, 2),
+                        "below_speech_db": round(b.below_speech_db, 2),
+                    },
+                )
+                for b in breaths
             )
         defects = localize_defects(
             signal.samples,

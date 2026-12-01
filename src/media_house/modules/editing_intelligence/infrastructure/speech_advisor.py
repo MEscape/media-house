@@ -35,7 +35,7 @@ from media_house.shared.errors import MediaHouseError, OperationCancelledError
 from media_house.shared.logging import get_logger
 
 _log = get_logger(__name__)
-_PROMPT_VERSION = "2"
+_PROMPT_VERSION = "3"
 _SCREEN_VERSION = "1"
 _VERIFY_VERSION = "1"
 #: Minimum gap (s) in a window before also asking Jev whether an intentional pause is present.
@@ -128,6 +128,11 @@ _SYSTEM = (
     "explicit_rejection=true OR an obvious unmarked restart where the speaker flubs or breaks "
     "off and immediately restarts the same opening phrase in replacement_word_ids "
     "(explicit_rejection=false). "
+    "CRITICAL: always include the speaker's own rejection/meta-commentary phrase (e.g. 'Falsch', "
+    "'Nein, das stimmt gar nicht.', 'Moment, nein,', 'Nochmal.', 'Cut, again.') and any brief "
+    "aside immediately superseded by a full restated sentence INSIDE the removed span "
+    "(first_word_id..last_word_id), NEVER in replacement_word_ids, so the final edited video "
+    "flows directly into the intended statement without leaking the correction remark. "
     "For immediate word/phrase stutters (e.g. 'wir wir'), remove the redundant occurrence and "
     "cite the retained one. "
     "Do not remove the successful correction or take: SELF_CORRECTION and RETAKE describe the "

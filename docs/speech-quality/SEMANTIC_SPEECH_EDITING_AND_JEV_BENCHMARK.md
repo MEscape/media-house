@@ -52,12 +52,11 @@ All deciders were scored through production `executable_removal_positions` on th
 | Oracle (new boundary-safe gate) | **1.0000** | **1.0000** | **0** | **31/31** | **31/31** | **12/12** | **19/19** | - |
 | Deterministic Rules (`find_repair`) | 0.0724 | 1.0000 | 0 | 13/31 | 31/31 | 12/12 | 1/19 | 0 |
 | **Baseline** (`LlmSpeechAdvisor` v1, Haiku 5.5 `@low`, `0.92`, legacy gate) | 0.0816 | 1.0000 | 0 | 13/31 | 31/31 | 12/12 | 1/19 | 31 / 31 |
-| **Upgraded** (Jev 1.14 + `LlmSpeechAdvisor` v2, Haiku 5.5 `@low`, `0.80`, new gate) | **0.9276** | **1.0000** | **0** | **27/31** | **31/31** | **12/12** | **15/19** (19/19 partial+) | **21 / 31** (10/12 guards skipped) |
+| Round 1 (Jev 1.14 + `LlmSpeechAdvisor` v2, Haiku 5.5 `@low`, `0.80`, new gate) | 0.9276 | 1.0000 | 0 | 27/31 | 31/31 | 12/12 | 15/19 | 21 / 31 |
+| **Upgraded** (Jev 1.14 + `LlmSpeechAdvisor` v3, Haiku 5.5 `@low`, `0.80`, new gate) | **0.9868** | **1.0000** | **0** | **30/31** | **31/31** | **12/12** | **18/19** (19/19 partial+) | **22 / 31** |
 
-Notes on the 4 non-exact cases in the upgraded run (all 4 had **0 harmed words**):
-- `explicit_rejection_after_pause` and `abandoned_berlin`: removed the wrong/abandoned statement cleanly while conservatively keeping the speaker's short transition phrase (`"es hat drei"` / `"Nein, das stimmt gar nicht."`).
-- `abandoned_mid_clause`: kept `"dann"` (`id=6`) and cut `"drücken wir den ... ach, warte,"` (`7..11`).
-- `triple_sehr_aeh`: cut `"äh"` and conservatively preserved `"sehr, sehr, sehr"` as deliberate emphasis.
+Notes on the single non-exact case in the upgraded v3 run (with **0 harmed words**):
+- `triple_sehr_aeh`: cut `"äh"` and conservatively preserved `"sehr, sehr, sehr"` as deliberate emphasis. All rejection-phrase leakage cases (`abandoned_berlin`, `explicit_rejection_after_pause`, `abandoned_mid_clause`) are now 100% exact.
 
 ## 5. How to Rerun
 
