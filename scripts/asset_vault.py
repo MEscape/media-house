@@ -7,6 +7,8 @@ let Media House recommend which files of a project deserve a place.
         [--era 2026/27] [--alias "ALDI"] [--tag fireworks] [--licence "..."] [--commercial yes]
     uv run python scripts/asset_vault.py recommend PROJECT_DIR [--script S.md] [--season 2026/27]
         [--accept] [--min 0.55]
+    uv run python scripts/asset_vault.py fetch URL --entity "Gaoo Hammer Single Shots" [--start 12 --end 18]
+        [--alias "Gaohammer"] [--tag explosion]     # third-party clip: fetched, cut, kept with its credit
     uv run python scripts/asset_vault.py sync --home H      # tag every entry into a home's library
     uv run python scripts/asset_vault.py remove KEY
 
@@ -75,6 +77,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     ad.add_argument("--commercial", default="", help="yes / no (empty = not cleared)")
     ad.add_argument("--notes", default="")
 
+    fe = sub.add_parser("fetch", help="fetch a third-party video by URL, cut a part, keep it with credit")
+    fe.add_argument("url")
+    fe.add_argument("--entity", required=True, help="what the clip shows (the spoken name)")
+    fe.add_argument("--start", type=float, default=None, help="first second to keep")
+    fe.add_argument("--end", type=float, default=None, help="last second to keep")
+    fe.add_argument("--alias", action="append", default=[])
+    fe.add_argument("--tag", action="append", default=[])
+    fe.add_argument("--era", default="")
+
     rc = sub.add_parser("recommend", help="which files of a project to keep")
     rc.add_argument("folder", type=Path)
     rc.add_argument("--script", type=Path, action="append", default=[])
@@ -124,6 +135,19 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"! {made.error.user_message}")
                 return 1
             print(f"kept {made.value.key} -> {made.value.file}")
+            return 0
+        if args.cmd == "fetch":
+            got = vault.add_clip(
+                args.url, entity=args.entity, start=args.start, end=args.end,
+                tags=tuple(args.tag), aliases=tuple(args.alias), era=args.era,
+            )  # fmt: skip
+            if isinstance(got, Err):
+                print(f"! {got.error.user_message}")
+                return 1
+            e = got.value
+            print(f"kept {e.key} -> {e.file}")
+            print(f"  credit: {e.credit}")
+            print(f"  source: {e.source}")
             return 0
         if args.cmd == "recommend":
             text = "\n".join(s.read_text(encoding="utf-8") for s in args.script)

@@ -936,11 +936,16 @@ def parse_keep_out(texts: Sequence[str] | None) -> tuple[KeepOut, ...]:
 
 
 def import_product_images(
-    app: Application, folder: Path, settings: StageSettings, script: Path | None = None
+    app: Application,
+    folder: Path,
+    settings: StageSettings,
+    script: Path | None = None,
+    cut_all: bool = False,
 ) -> StageSettings:
     """Import every picture of the folder (stored once) and name it after its file. With a
     script, every product its fact tables name gets a full-screen intro and data card (its
-    picture cut out by the library's own cut-out operation, reused when stored)."""
+    picture cut out by the library's own cut-out operation, reused when stored). ``cut_all``
+    (a take without a script): every picture is cut out, the take names the facts."""
     library = app.container.resolve(MediaLibrary)
     named: list[tuple[str, str]] = []
     for path in sorted(folder.iterdir()):
@@ -954,8 +959,12 @@ def import_product_images(
         named.append((name, imported.value.asset.id))
     print(f"product pictures: {', '.join(n for n, _ in named) or 'none'}")
     cards: list[tuple[str, str, tuple[tuple[str, str], ...]]] = []
-    if script is not None:
-        rows = fact_rows(script.read_text(encoding="utf-8"), [n for n, _ in named])
+    if script is not None or cut_all:
+        rows = (
+            fact_rows(script.read_text(encoding="utf-8"), [n for n, _ in named])
+            if script is not None
+            else {n: () for n, _ in named}
+        )
         adjuster = app.container.resolve(ImageAdjuster)
         for name, asset_id in named:
             if name not in rows:
@@ -2051,7 +2060,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if pictures is None and auto and folder is not None:
             pictures = next((d for d in sorted(folder.iterdir()) if d.name.endswith("_pck")), None)
         if pictures is not None:
-            settings = import_product_images(app, pictures, settings, args.script)
+            settings = import_product_images(
+                app, pictures, settings, args.script, cut_all=bool(merged.opportunities)
+            )
         settings = import_show_pictures(
             app, settings, folder, args.show_images, use_vault=not args.no_vault,
             script=args.script, output=args.output,
