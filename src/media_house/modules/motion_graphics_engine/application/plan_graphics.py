@@ -47,6 +47,7 @@ from media_house.modules.motion_graphics_engine.domain.serialization import (
     plan_from_json,
     plan_to_json,
 )
+from media_house.modules.motion_graphics_engine.domain.skins import SKINS_VERSION
 from media_house.modules.motion_graphics_engine.domain.values import (
     COMPILER_VERSION,
     DOCUMENT_TYPE,
@@ -169,6 +170,7 @@ class PlanGraphics:
                         COMPILER_VERSION,
                         SCHEMA_VERSION,
                         VOCABULARY_VERSION,
+                        SKINS_VERSION,  # a skin's scene code is part of what is drawn
                     ],
                 }
             )

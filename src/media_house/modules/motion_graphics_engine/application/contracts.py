@@ -127,6 +127,7 @@ from media_house.modules.motion_graphics_engine.domain.profile import (
 )
 from media_house.modules.motion_graphics_engine.domain.scene_parts import (
     SCENE_PARTS,
+    SHORTS_LOOK,
     ScenePart,
 )
 from media_house.modules.motion_graphics_engine.domain.showcase import (
@@ -207,6 +208,7 @@ __all__ = [
     "RENDER_OPERATION",
     "RESULT_OPERATION",
     "SCENE_PARTS",
+    "SHORTS_LOOK",
     "SCHEMA_VERSION",
     "STORY_FORMAT_PROFILE",
     "Anchor",

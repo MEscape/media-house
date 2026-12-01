@@ -206,9 +206,11 @@ def plan_showcases(
     return out, skipped
 
 
-#: Rapid fire (a Short): every named article is a full-screen card of this length (s), cut in as
-#: its name is said and cut out as the next one comes; shorter than the shortest is not worth it.
-_RAPID_HOLD = Fraction(11, 10)
+#: Rapid fire (a Short): every named article is a full-screen card of at most this length (s),
+#: cut in as its name is said and cut out as the next one comes; shorter is not worth it.
+#: Long enough to read the name and the price and to see the product move (the owner, 2026-11-30:
+#: the 1.1 s flashes were "too short, especially the pop-out").
+_RAPID_HOLD = Fraction(17, 5)
 _RAPID_MIN = Fraction(1, 2)
 #: The last article of an edit stays up until the video ends when that is at most this far off
 #: (the closing line about it is spoken over its card).
@@ -226,7 +228,6 @@ def _rapid(
     out: list[Showcase] = []
     skipped: list[Skipped] = []
     shown: dict[str, Fraction] = {}
-    last_plate = ""
     ordered = sorted((s for s in sightings if not s.logo), key=lambda s: (s.at, s.entity))
     covers = [b for b in busy if b.cover or b.full_frame]
     for i, s in enumerate(ordered):
@@ -239,7 +240,7 @@ def _rapid(
             hold = min(_RAPID_HOLD, later[0] - s.at)
         else:
             left = duration - s.at  # the last article: its card stays for the line about it
-            hold = left if _RAPID_HOLD < left <= _RAPID_LAST_MAX else _RAPID_HOLD
+            hold = min(left if left <= _RAPID_LAST_MAX else _RAPID_HOLD, left)
         if hold < _RAPID_MIN:
             skipped.append(Skipped(s.entity, s.at, "the next article is named right away"))
             continue
@@ -247,8 +248,7 @@ def _rapid(
         if any(_overlaps(s.at, end, b.start, b.end) for b in covers):
             skipped.append(Skipped(s.entity, s.at, "full-screen card or cover footage here"))
             continue
-        plate = _plate(s, last_plate, fire_plate)
-        last_plate = plate
+        plate = "grid"  # a Short always sits on the black grid: never footage, never alternating
         out.append(
             Showcase(s.entity, s.image, s.at, hold, "hero", plate, False,
                      f"rapid fire: every named article is a full-screen card ({plate} plate)")

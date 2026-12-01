@@ -635,6 +635,17 @@ _EMOJI_FACE: Final = FontFace(
     version="2.051",
     coverage=EMOJI_GLYPHS,
 )
+_EMOJI_FACE_FLUENT: Final = FontFace(
+    key="fluent_3d_emoji",
+    family="Fluent Emoji 3D",
+    weight=400,
+    style="normal",
+    resource="fluent_emoji/FluentEmoji3D.ttf",
+    sha256="c8ef43d9b2a60c4f5212e9b02d5786a6e8db95eb1bf1f77398c6da07d03d579a",
+    license="MIT",
+    version="2026-11-30",
+    coverage=EMOJI_GLYPHS,
+)
 _V2_TOKEN_RULES: Final = (
     _t(
         "emoji",
@@ -694,8 +705,9 @@ MESC_IDENTITY_V2: Final = replace(
 )
 
 #: A Short's stickers and figures sit in the MIDDLE of the frame (below the chin, above the
-#: captions, which sit a little lower than a landscape-derived layout puts them; both "sides" are the same centred stage, one pops at a time) and a full-screen card
-#: uses the whole width and height the platform's own buttons leave free.
+#: captions, which sit a little lower than a landscape-derived layout puts them; both "sides" are
+#: the same centred stage, one pops at a time) and a full-screen card uses the whole width and
+#: height the platform's own buttons leave free.
 _STAGE: Final = {
     "callout_left": (0.14, 0.40, 0.86, 0.61),
     "callout_right": (0.14, 0.40, 0.86, 0.61),
@@ -721,8 +733,15 @@ MESC_IDENTITY_V3: Final = replace(
     MESC_IDENTITY_V2, version=3, layouts=tuple(_centred(layout) for layout in _LAYOUTS)
 )
 
+MESC_IDENTITY_V4: Final = replace(
+    MESC_IDENTITY_V3,
+    version=4,
+    tokens=StyleTokens(emoji=Emoji(face="fluent_3d_emoji"), transitions=Transitions()),
+    faces=(*_FACES, _EMOJI_FACE, _EMOJI_FACE_FLUENT),
+)
+
 IDENTITIES: Final = MappingProxyType(
-    {i.version: i for i in (MESC_IDENTITY_V1, MESC_IDENTITY_V2, MESC_IDENTITY_V3)}
+    {i.version: i for i in (MESC_IDENTITY_V1, MESC_IDENTITY_V2, MESC_IDENTITY_V3, MESC_IDENTITY_V4)}
 )
 CURRENT_IDENTITY_VERSION: Final = max(IDENTITIES)
 #: sha256 of each released identity's canonical content (``validation.identity_digest``).
@@ -731,5 +750,6 @@ IDENTITY_DIGESTS: Final = MappingProxyType(
         1: "a394236163c04499c2b077e5ff0d785ff9d1724a3f19632afcdb01e27c1f93f5",
         2: "39887916a9c5cb843368dae5517a977a4e8b3cd84d8bc0965614a875bff39c57",
         3: "3d73c23d21b542233bd405ee430a2d1f97e865e07d284854f3754b1b0e3ca833",
+        4: "b329e93e0afe655c4f63aa77152c5fc75b0af8bc288e0e47ae79e32ce23809be",
     }
 )

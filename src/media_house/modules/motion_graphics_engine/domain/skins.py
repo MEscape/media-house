@@ -35,7 +35,7 @@ from media_house.modules.motion_graphics_engine.domain.values import (
 )
 
 #: Bump when a skin's scene code or params change: it is part of the render identity.
-SKINS_VERSION = 9  # 9: larger full-screen parts; 8: a Short part is a full-screen card on the dark grid; 7: lower stage; 6: VFX overlays draw on a tall canvas in portrait; 5: a portrait scene part draws in the planner's centred zone; 4: a portrait frame has no side, parts sit in the middle; money rain fills the height; 3  # 3: channel ground with ember glow, light search window on it, coupon, delivery
+SKINS_VERSION = 12  # 12: Shorts parts family + starburst price on the hero card; 11: a Short hero card: wide product box; 10: a Short's hero card carries rank and price and leaves the caption band free; 9: larger full-screen parts; 8: a Short part is a full-screen card on the dark grid; 7: lower stage; 6: VFX overlays draw on a tall canvas in portrait; 5: a portrait scene part draws in the planner's centred zone; 4: a portrait frame has no side, parts sit in the middle; money rain fills the height; 3  # 3: channel ground with ember glow, light search window on it, coupon, delivery
 
 _DEFAULT_COLOURS = {
     "red": "#C4131A",

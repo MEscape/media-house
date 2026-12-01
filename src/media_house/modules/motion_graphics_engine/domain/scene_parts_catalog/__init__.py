@@ -14,6 +14,7 @@ from media_house.modules.motion_graphics_engine.domain.scene_parts_catalog impor
     interface,
     paper,
     process,
+    shorts,
     typography,
 )
 
@@ -25,4 +26,5 @@ CATALOG_PARTS: tuple[ScenePart, ...] = (
     *process.PARTS,
     *creator.PARTS,
     *fx.PARTS,
+    *shorts.PARTS,
 )

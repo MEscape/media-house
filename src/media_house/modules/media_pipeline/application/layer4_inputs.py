@@ -11,6 +11,7 @@ import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from fractions import Fraction
+from typing import Any
 
 from media_house.core.domain import Rational
 from media_house.modules.audio_intelligence.application.contracts import AudioIntelligenceTimeline
@@ -43,6 +44,8 @@ from media_house.modules.media_pipeline.application.edit_view import (
 )
 from media_house.modules.media_pipeline.application.script_grounding import ground_concept
 from media_house.modules.motion_graphics_engine.application.contracts import (
+    SCENE_PARTS,
+    SHORTS_LOOK,
     BriefSection,
     Busy,
     ChartKind,
@@ -84,6 +87,8 @@ from media_house.modules.opportunity_engine.application.contracts import (
     StillIn,
     SuggestCommand,
     TimedWord,
+    join_split_numbers,
+    speech_brief,
 )
 from media_house.modules.transition_engine.application.contracts import (
     AudioBridgeMark,
@@ -136,6 +141,11 @@ _SCENE_SOUNDS: dict[str, str | None] = {
     "price_ladder": "fly_in", "spec_card": "fly_in", "date_chip": "notify", "toast": "notify",
     "redaction": "pop_in", "url_bar": "typing", "search": "typing", "keyword": "pop_in",
     "coupon": "typing",
+    # the Shorts family (scene_parts_catalog/shorts.py)
+    "calendar_flip": "reveal", "stamp_slam": "drop", "keyword_slam": "drop",
+    "facts_board": "reveal", "cta_vote": "reveal", "doc_cross": "fly_in",
+    "hero_lines": "drop", "ribbon_minis": "fly_in", "brochure_page": "reveal",
+    "wipe_slab": "fly_in",
     "source_tag": None,
     # VFX overlays (vfx_engine decides them; catalog/vfx_elements.json "sfx" says the same)
     "fx_money_rain": "fx_cash", "fx_coin_burst": "fx_coins", "fx_confetti": "fx_party",
@@ -387,6 +397,7 @@ def graphics_brief(
             for c in view.picture()
             if c.layer >= 1
         ),
+        profile="shorts_dense" if height > width else "",
     )
     if scenes:
         # The Opportunity Engine composed the graphics of the whole timeline from the verified
@@ -415,7 +426,11 @@ def graphics_brief(
             orders=_showcased(
                 view,
                 heard,
-                _merged(wished(heard, [w for w in wishes if not w.reason]), scenes),
+                _merged(
+                    wished(heard, [w for w in wishes if not w.reason]),
+                    scenes,
+                    Fraction(1, 2) if height > width else _SAME_MOMENT,
+                ),
                 show_pictures,
                 fire_plate=fire_plate,
                 rapid=height > width,
@@ -592,6 +607,38 @@ def _make_way(
 _LATEST = Fraction(3, 2)
 
 
+#: A scene part of the same product within this long (s) of a card is the card's price / place.
+_CARRIED = Fraction(4)
+
+
+def _scene_specs(
+    planned: Sequence[GraphicOrder], component: str
+) -> list[tuple[Fraction, dict[str, Any]]]:
+    return [
+        (fr(o.at), json.loads(str(o.slots.get("spec") or "{}")))
+        for o in planned
+        if o.kind is GraphicKind.SCENE and o.slots.get("component") == component
+    ]
+
+
+def _said_price(planned: Sequence[GraphicOrder], entity: str, at: Fraction) -> int | None:
+    """The price (cents) a packshot scene of this product states near ``at`` ("8,99 €" -> 899)."""
+    for when, spec in _scene_specs(planned, "packshot"):
+        digits = re.fullmatch(r"\s*(\d+)(?:,(\d{1,2}))?\s*€?\s*", str(spec.get("price", "")))
+        if digits and fold(str(spec.get("name", ""))) == fold(entity) and abs(when - at) < _CARRIED:
+            return int(digits[1]) * 100 + int((digits[2] or "0").ljust(2, "0"))
+    return None
+
+
+def _said_rank(planned: Sequence[GraphicOrder], at: Fraction) -> int | None:
+    """The place a rank scene names just before ``at`` ("Platz 3" -> 3)."""
+    for when, spec in _scene_specs(planned, "rank"):
+        index = spec.get("index")
+        if isinstance(index, int) and Fraction(-1) <= at - when < _CARRIED:
+            return index
+    return None
+
+
 def showcase_orders(
     view: EditView,
     heard: Mapping[str, _Heard],
@@ -672,6 +719,11 @@ def showcase_orders(
         slots: dict[str, SlotValue] = {"image": sh.image}
         if sh.mode == "hero":
             slots["title"] = sh.entity[:32]
+            # the card carries what is said about the product: its price and its place
+            if (cents := _said_price(planned, sh.entity, sh.at)) is not None:
+                slots["price"] = cents
+            if (rank := _said_rank(planned, sh.at)) is not None:
+                slots["rank"] = rank
         out.append(
             GraphicOrder(
                 kind=GraphicKind.PRODUCT_STICKER,
@@ -712,23 +764,58 @@ def _showcased(
         for o in shows
         if o.variant in {"hero", "hero_fire"}
     ]
-    placed = _make_way(orders, heroes)
-    if rapid:
-        # a Short has no free side beside the speaker: its scene parts (a counter, a product
-        # card, the code) are full-screen too, and brief
-        placed = [_full_screen(o) for o in placed]
-    return (*placed, *shows, *_chapter_cuts(view, (*placed, *shows)))
+    carried = {
+        (fold(str(o.slots.get("title", ""))), fr(o.at)) for o in shows if "price" in o.slots
+    }
+    placed = [
+        o
+        for o in _make_way(orders, heroes)
+        if not (
+            o.slots.get("component") == "packshot"
+            and any(
+                fold(str(json.loads(str(o.slots.get("spec") or "{}")).get("name", ""))) == name
+                and abs(fr(o.at) - at) < _CARRIED
+                for name, at in carried
+            )
+        )
+    ]  # a hero card that shows the price replaces the packshot that said it
+    wipes = _scene_wipes((*placed, *shows)) if rapid else ()
+    return (*placed, *shows, *wipes, *_chapter_cuts(view, (*placed, *shows)))
 
 
-#: A Short's scene part (full-screen) stays at most this long (s): fast cuts.
-_SHORT_PART_MAX = Fraction(11, 5)
+#: A Short's scene change: a slab wipe covers the frame at the start of every full-screen scene.
+_WIPE_LENGTH = Fraction(3, 5)
+#: No second wipe this close to the last one (s).
+_WIPE_APART = Fraction(3, 2)
 
 
-def _full_screen(o: GraphicOrder) -> GraphicOrder:
-    if o.kind is not GraphicKind.SCENE or o.variant not in {"side", "band", ""}:
-        return o
-    hold = min(fr(o.duration), _SHORT_PART_MAX) if o.duration is not None else _SHORT_PART_MAX
-    return replace(o, variant="full", zone="", duration=rat(hold))
+def _scene_wipes(planned: Sequence[GraphicOrder]) -> tuple[GraphicOrder, ...]:
+    """A wipe (``wipe_slab``) whose cover moment is the start of each full-screen scene or card, so
+    the speaker never just jumps to a card; one per scene, never two within ``_WIPE_APART``."""
+    starts = sorted(fr(o.at) for o in planned if _busy_of(o).full_frame)
+    out: list[GraphicOrder] = []
+    last = Fraction(-100)
+    for s in starts:
+        if s - last < _WIPE_APART:
+            continue
+        last = s
+        at = max(Fraction(0), s - _WIPE_LENGTH / 2)
+        out.append(
+            GraphicOrder(
+                kind=GraphicKind.SCENE,
+                at=rat(at),
+                slots={
+                    "component": "wipe_slab",
+                    "spec": json.dumps({"cut": float(s - at), "direction": "right"}),
+                },
+                variant="overlay",
+                duration=rat(_WIPE_LENGTH),
+                request_id=f"wipe:{float(s):.2f}",
+                priority=0.55,
+                reason="scene change of a Short: a wipe covers the cut to the full-screen scene",
+            )
+        )
+    return tuple(out)
 
 
 #: Chapter transitions: at most this many, this far apart, this long (centred on the cut).
@@ -773,12 +860,22 @@ _SAME_MOMENT = Fraction(5, 2)
 
 
 def _merged(
-    owned: Sequence[GraphicOrder], suggested: Sequence[GraphicOrder]
+    owned: Sequence[GraphicOrder],
+    suggested: Sequence[GraphicOrder],
+    gap: Fraction = _SAME_MOMENT,
 ) -> tuple[GraphicOrder, ...]:
-    """The owner's orders and the legacy planners' first; a suggestion only fills what they left."""
+    """The owner's orders and the legacy planners' first; a suggestion only fills what they left
+    (two scene parts clash only when they are the same part within ``gap``)."""
     kept = list(owned)
+
+    def same(a: GraphicOrder, b: GraphicOrder) -> bool:
+        if a.kind is not b.kind or abs(fr(a.at) - fr(b.at)) >= gap:
+            return False
+        scene = a.kind is GraphicKind.SCENE
+        return not scene or a.slots.get("component") == b.slots.get("component")
+
     for o in suggested:
-        if not any(k.kind is o.kind and abs(fr(k.at) - fr(o.at)) < _SAME_MOMENT for k in kept):
+        if not any(same(k, o) for k in kept):
             kept.append(o)
     return tuple(kept)
 
@@ -792,18 +889,24 @@ def opportunity_scenes(
     pictures: Mapping[str, str],
     footage: tuple[tuple[float, float], ...] = (),
     stills: Sequence["StillPicture"] = (),
+    profile: str = "",
 ) -> tuple[GraphicOrder, ...]:
     """The Opportunity Engine's scene parts for the words of this edit (data-filled from the
-    script's verified facts), as ``scene`` orders. Empty without a suggester or a script."""
-    if suggester is None or not script_text:
+    script's verified facts), as ``scene`` orders. Without a script the take is the script
+    (``speech_brief``: what is said, the prices said for the pictured products). Empty without a
+    suggester."""
+    if suggester is None:
         return ()
     words = _timeline_words(heard)
     if len(words) < 2:
         return ()
-    timed = tuple(
-        TimedWord(w, float(t), float(words[i + 1][1]) if i + 1 < len(words) else float(t) + 0.3)
-        for i, (w, t) in enumerate(words)
+    timed = join_split_numbers(
+        tuple(
+            TimedWord(w, float(t), float(words[i + 1][1]) if i + 1 < len(words) else float(t) + 0.3)
+            for i, (w, t) in enumerate(words)
+        )
     )
+    script_text = script_text or speech_brief(timed, tuple(pictures))
     result = suggester.suggest(
         SuggestCommand(
             "edit",
@@ -814,6 +917,7 @@ def opportunity_scenes(
             footage=footage,
             beats=True,
             stills=tuple(StillIn(s.key, s.name, s.texts, s.credit) for s in stills),
+            profile=profile,
         )
     )
     pictures = {**pictures, **{s.key: s.image for s in stills}}
@@ -822,8 +926,11 @@ def opportunity_scenes(
         images = tuple(pictures[p] for p in c.products if p in pictures)
         if len(images) != len(c.products):
             continue  # a part that draws a picture we do not have is not drawn
+        # a Short draws a quiet part with the loud look of the same spec (date chip -> flip)
+        component = SHORTS_LOOK.get(c.component, c.component) if profile else c.component
+        stage = SCENE_PARTS[component].stage.value if component != c.component else c.stage
         slots: dict[str, SlotValue] = {
-            "component": c.component,
+            "component": component,
             "spec": json.dumps(c.spec, ensure_ascii=False, sort_keys=True),
         }
         if images:
@@ -833,11 +940,11 @@ def opportunity_scenes(
                 kind=GraphicKind.SCENE,
                 at=rat(Fraction(str(c.at))),
                 slots=slots,
-                variant=c.stage,
+                variant=stage,
                 duration=rat(Fraction(str(round(c.duration, 3)))),
-                request_id=f"scene:{n}:{c.component}:{c.opportunity_id or 'detector'}",
+                request_id=f"scene:{n}:{component}:{c.opportunity_id or 'detector'}",
                 priority=round(min(0.95, c.priority), 3),
-                zone="callout_left" if c.side == "left" and c.stage == "side" else "",
+                zone="callout_left" if c.side == "left" and stage == "side" else "",
                 reason=c.reason,
             )
         )

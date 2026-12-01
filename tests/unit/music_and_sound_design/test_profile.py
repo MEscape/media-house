@@ -173,3 +173,13 @@ def test_every_visual_style_format_profile_has_a_sound_profile() -> None:
 
     assert set(STYLE_PROFILES) <= set(PROFILES)
     assert PROFILES["shorts_versus"].problems() == []
+
+
+def test_a_short_names_every_price_with_the_till_and_keeps_effects_well_under_the_voice() -> None:
+    short = SoundDesignConfig(profile="shorts_haul", short_form=True).resolve()
+    long_form = SoundDesignConfig(profile="shorts_haul").resolve()
+
+    price = next(r for r in short.sfx.rules if r.source == "graphics" and r.kind == "price_reveal")
+    assert price.categories == ("cash_register",) and price.role == "register"
+    assert short.mix.sfx_below_speech_lu >= 10.0
+    assert short.mix.sfx_below_speech_lu > long_form.mix.sfx_below_speech_lu

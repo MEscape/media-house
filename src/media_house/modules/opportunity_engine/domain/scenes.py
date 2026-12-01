@@ -49,11 +49,13 @@ HOLD: dict[str, float] = {
     "spec_card": 4.0, "keyword": 2.6, "url_bar": 3.4, "source_tag": 3.0, "coupon": 4.2,
     "search": 5.5, "two_lane": 9.0, "matrix": 7.0, "scatter": 6.5, "waterfall": 6.0,
     "leaderboard": 6.5, "lineup": 4.2, "title": 3.0,
+    "cta_vote": 4.2, "ribbon_minis": 3.2, "facts_board": 4.2, "calendar_flip": 2.6,
 }  # fmt: skip
 STAGE: dict[str, str] = {
     "keyword": "band", "url_bar": "band", "source_tag": "band", "coupon": "band",
     "search": "full", "two_lane": "full", "matrix": "full", "scatter": "full",
     "waterfall": "full", "leaderboard": "full", "lineup": "full", "title": "full",
+    "cta_vote": "full", "facts_board": "full", "ribbon_minis": "band",
 }  # fmt: skip
 #: Stage-direction words -> the sound library category they ask for.
 DIRECTION_SOUNDS: tuple[tuple[tuple[str, ...], str], ...] = (
@@ -1217,7 +1219,8 @@ class SceneComposer:
                 continue
             fake = _fake(s, words[0])
             _stamp(self, fake, s, words[0], {})
-            _question(self, fake, s, words[0], {})
+            if not (k == len(scenes) - 1 and self._cta(s)):
+                _question(self, fake, s, words[0], {})
             _toast(self, fake, s, words[0], {})
             _source(self, fake, s, words[0], {})
             _clock(self, fake, s, words[0], {})
@@ -1256,6 +1259,74 @@ class SceneComposer:
             self._picks(s, words)
             if k == len(scenes) - 1:
                 self._callback(s, words)
+        self._ribbon()
+
+    def _named_pictured(self, before: float) -> list[str]:
+        """The products with a supplied picture the speech names before ``before``, in the order
+        they are first named."""
+        found = [
+            (hit.start, p.name)
+            for p in self.products.values()
+            if p.name in self.d.pictures
+            and (hit := self.name_at(p.name, 0.0, before)) is not None
+        ]
+        return [name for _, name in sorted(found)]
+
+    def _closing_question(self, s: SpeechScene) -> list[SpeechWord] | None:
+        """The last sentence of the take when it is a short question to the viewer."""
+        sentences = self.w.sentences(s.start, s.end)
+        last = sentences[-1] if sentences else []
+        text = " ".join(x.text for x in last).strip()
+        if text.endswith("?") and 2 <= len(last) <= 9 and not any(ch.isdigit() for ch in text):
+            return last
+        return None
+
+    def _cta(self, s: SpeechScene) -> bool:
+        """The take ends on a question and two or more pictured products were named before it:
+        the question with those products as the choices (``cta_vote``)."""
+        sent = self._closing_question(s)
+        names = self._named_pictured(sent[0].start) if sent else []
+        if not sent or len(names) < 2:
+            return False
+        words = [x.text for x in sent]
+        half = (len(words) + 1) // 2
+        lines = [" ".join(words)]
+        if len(words) > 3:
+            lines = [" ".join(words[:half]), " ".join(words[half:])]
+        self.add(
+            "cta_vote",
+            sent[0],
+            {"lines": [ln.rstrip("?,.!") + ("?" if ln is lines[-1] else "") for ln in lines],
+             "items": [{"name": n} for n in names[:4]]},
+            priority=0.88,
+            reason="the question to the viewer, the named products as the choices",
+            scene=s.scene_id,
+            products=tuple(names[:4]),
+            duration=max(3.6, sent[-1].end - sent[0].start + 1.6),
+        )
+        return True
+
+    def _ribbon(self) -> None:
+        """The speech counts the products ("drei Artikel") and pictured products follow: the count
+        as a ribbon with their pictures peeking in."""
+        for n in self.d.speech.numbers:
+            if n.unit != "pcs" or not 2 <= n.value <= 4 or (w := self._word_of(n)) is None:
+                continue
+            names = self._named_pictured(n.start + 40.0)
+            names = [x for x in names if self.name_at(x, n.start, n.start + 40.0) is not None]
+            if len(names) < 2:
+                continue
+            self.add(
+                "ribbon_minis",
+                w,
+                {"text": n.text.rstrip(".,!?"), "items": [{} for _ in names[:4]]},
+                priority=0.8,
+                reason="the products are counted, the pictures of the products to come",
+                scene=n.scene_id,
+                products=tuple(names[:4]),
+                duration=3.4,
+            )
+            return
 
     def _legal(self, s: SpeechScene) -> None:
         """A legal line the speaker says (age limit, days of use): shown with a minimum hold,

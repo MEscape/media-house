@@ -29,7 +29,7 @@ from media_house.modules.visual_style_engine.domain.values import ADDED_IN, Conf
 type JsonValue = str | int | float | bool | list[JsonValue] | dict[str, JsonValue] | None
 
 FACE_KEYS: Final = ("bangers_400", "poppins_400", "poppins_700", "poppins_800", "anton_400")
-EMOJI_FACE_KEYS: Final = ("noto_color_emoji",)
+EMOJI_FACE_KEYS: Final = ("fluent_3d_emoji", "noto_color_emoji")
 #: The transition vocabulary the identity speaks about (transition_engine's kind names).
 TRANSITION_NAMES: Final = (
     "hard_cut",

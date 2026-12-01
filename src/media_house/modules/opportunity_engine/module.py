@@ -91,6 +91,7 @@ def _suggester(
         profile=load_profile(root / "catalog/profiles/ranking_sponsored_dense.json"),
         rules=load_rules(root / "compliance/lidl_kw46.json"),
         inventory=load_inventory(root / "catalog/inventory_lidl_kw46.json"),
+        profiles={"shorts_dense": load_profile(root / "catalog/profiles/shorts_dense.json")},
     )
     return SuggestFromWords(builder, data, SemanticBeatPlanner(generator, cache), _parts())
 

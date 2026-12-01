@@ -22,6 +22,7 @@ from media_house.modules.motion_graphics_engine.domain.scene_part_model import (
     part,
 )
 from media_house.modules.motion_graphics_engine.domain.scene_parts_catalog import CATALOG_PARTS
+from media_house.modules.motion_graphics_engine.domain.scene_parts_catalog.shorts import SHORTS_LOOK
 
 _p = part
 
@@ -66,7 +67,15 @@ SCENE_PARTS: dict[str, ScenePart] = {
 # The catalog parts (``scene_parts_catalog/``): one module per family, same design system.
 SCENE_PARTS.update({p.name: p for p in CATALOG_PARTS if p.name not in SCENE_PARTS})
 
-__all__ = ["SCENE_PARTS", "ScenePart", "Stage", "scene_problems", "scene_spec", "skin_of"]
+__all__ = [
+    "SCENE_PARTS",
+    "SHORTS_LOOK",
+    "ScenePart",
+    "Stage",
+    "scene_problems",
+    "scene_spec",
+    "skin_of",
+]
 
 
 def skin_of(component: str) -> str:

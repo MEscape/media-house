@@ -30,7 +30,7 @@ from media_house.shared.concurrency import CancellationToken
 from media_house.shared.logging import get_logger
 
 _log = get_logger(__name__)
-PROMPT_VERSION = "1"
+PROMPT_VERSION = "2"
 #: A chunk of speech the model reads at once.
 _CHUNK_SECONDS = 32.0
 _CHUNK_SENTENCES = 10
@@ -54,6 +54,17 @@ Answer ONLY JSON: {"beats":[{"sentence":<int>,"part":"<name>","anchor":"<words>"
 "spec":{...},"why":"<short>"}]}"""
 
 
+#: A Short (``Profile.dense_beats``): the same grounding rules, a part for nearly every sentence.
+_SYSTEM_SHORT = _SYSTEM.replace(
+    """- Skip sentences that are filler, greetings or already obvious. At most one part per sentence,
+  and leave breathing room: not every sentence needs a part.""",  # noqa: E501 (must equal _SYSTEM)
+    """- This is a 9:16 Short that lives on a visual change every 1-2 seconds: give nearly EVERY
+  sentence a part (skip only a bare filler word), prefer a different part than the sentence
+  before, use full-screen parts for the main fact of a scene and side or band parts for
+  support. At most one part per sentence.""",
+)
+
+
 @dataclass(frozen=True, slots=True)
 class BeatRequest:
     sentences: Sequence[Sentence]
@@ -61,6 +72,7 @@ class BeatRequest:
     known: Known
     forbidden: frozenset[str] = frozenset()
     source_id: str = ""
+    dense: bool = False
 
 
 def _catalog_text(parts: Mapping[str, PartInfo]) -> str:
@@ -129,7 +141,7 @@ class SemanticBeatPlanner:
                 f"CATALOG:\n{catalog}\n\nNAMES: {names}\n\nBRIEF:\n{brief}\n\nSENTENCES:\n{listing}"
             )
             key = hashlib.sha256(
-                f"{PROMPT_VERSION}|{catalog}|{names}|{brief}|{listing}".encode()
+                f"{PROMPT_VERSION}|{request.dense}|{catalog}|{names}|{brief}|{listing}".encode()
             ).hexdigest()
             text = self._cache.get(key) if self._cache is not None else None
             if text is None:
@@ -138,7 +150,7 @@ class SemanticBeatPlanner:
                 try:
                     outcome = self._generator.generate_for_task(
                         TaskProfile.FAST_STRUCTURED,
-                        _SYSTEM,
+                        _SYSTEM_SHORT if request.dense else _SYSTEM,
                         user,
                         cancellation,
                         validator=lambda t: (

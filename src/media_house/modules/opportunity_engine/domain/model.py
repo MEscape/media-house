@@ -158,6 +158,12 @@ class Profile:
     #: Items whose adjusted value is below this are not placed (density control); the idle
     #: pass is exempt.
     min_value: float = 0.0
+    #: A model-proposed scene keeps this far (s) from a composed one, a full-screen one this far
+    #: from the previous full-screen scene; ``dense_beats``: the model is asked for a part for
+    #: nearly every sentence (a Short) instead of the odd one.
+    scene_clear_s: float = 2.5
+    scene_full_apart_s: float = 12.0
+    dense_beats: bool = False
 
 
 # --- signals and opportunities -----------------------------------------------------------------

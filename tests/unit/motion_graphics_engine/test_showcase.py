@@ -3,6 +3,7 @@
 from fractions import Fraction as F  # noqa: N817
 
 from media_house.modules.motion_graphics_engine.domain.showcase import (
+    _RAPID_HOLD,
     Busy,
     Sighting,
     plan_showcases,
@@ -76,7 +77,8 @@ def test_rapid_fire_makes_every_named_article_a_short_full_screen_card() -> None
     ]
     shows, skipped = plan_showcases(seen, [], duration=Fraction(40), fire_plate=False, rapid=True)
     assert [s.entity for s in shows] == ["Aeon", "Asoka", "Alpha"]
-    assert all(s.mode == "hero" and s.duration <= Fraction(11, 10) for s in shows)
+    assert all(s.mode == "hero" and s.duration <= _RAPID_HOLD for s in shows)
+    assert all(s.plate == "grid" for s in shows)  # a Short always sits on the black grid
     assert shows[0].duration == Fraction(1)  # cut out as the next article's card comes
     assert [s.entity for s in skipped] == ["Aeon"]
 
@@ -88,8 +90,8 @@ def test_rapid_fire_keeps_the_last_article_up_until_the_video_ends() -> None:
 
     seen = [Sighting("Aeon", Fraction(10), "img-a"), Sighting("Knight", Fraction(54), "img-k")]
     shows, _ = plan_showcases(seen, [], duration=Fraction(56), fire_plate=False, rapid=True)
-    assert shows[0].duration <= Fraction(11, 10)  # a middle article is a flash
+    assert shows[0].duration <= _RAPID_HOLD  # a middle article never outstays the hold
     assert shows[1].duration == Fraction(2)  # the last one stays for the line about it
     far = [Sighting("Knight", Fraction(30), "img-k")]
     (only,), _ = plan_showcases(far, [], duration=Fraction(56), fire_plate=False, rapid=True)
-    assert only.duration == Fraction(11, 10)  # not for half a minute
+    assert only.duration == _RAPID_HOLD  # not for half a minute

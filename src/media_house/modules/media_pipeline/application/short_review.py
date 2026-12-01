@@ -138,6 +138,8 @@ def full_screen(plan: GraphicsPlan) -> list[tuple[Fraction, Fraction]]:
             continue
         if g.request.content.variant == "overlay":
             continue  # a transparent effect layer (money rain) fills the canvas, not the picture
+        if plan.height > plan.width and g.request.content.variant in {"hero", "hero_fire"}:
+            continue  # a Short's product card leaves the caption band free: captions stay on
         if frames.timeline_start is None:
             continue
         start = fraction(frames.timeline_start)

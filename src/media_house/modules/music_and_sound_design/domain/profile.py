@@ -942,6 +942,14 @@ def for_shorts(profile: SoundProfile) -> SoundProfile:
         else r
         for r in profile.sfx.rules
     )
+    # money named in a Short is always the till (not a pop): every price reveal sounds the same, every time
+    rules = tuple(
+        replace(r, purpose="money named: the till", categories=("cash_register",), role="register",
+                prefer=(), avoid=(), max_seconds=1.6, gain_db=-6.0)
+        if r.source == _G.value and r.kind == "price_reveal"
+        else r
+        for r in rules
+    )  # fmt: skip
     if not any(r.source == _G.value and r.kind == "cut" for r in rules):
         # a graphic that simply appears is a moment too
         rules += (
@@ -952,7 +960,7 @@ def for_shorts(profile: SoundProfile) -> SoundProfile:
     return replace(
         profile,
         mix=replace(
-            profile.mix, bed_below_speech_lu=15.0, duck_depth_db=8.0, sfx_below_speech_lu=6.0
+            profile.mix, bed_below_speech_lu=15.0, duck_depth_db=8.0, sfx_below_speech_lu=10.0
         ),
         sfx=replace(
             profile.sfx,

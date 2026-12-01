@@ -239,6 +239,8 @@ PRESETS: dict[GraphicKind, Preset] = {
                 ),
                 Slot(name="captions", type=SlotType.LIST, max_chars=18, max_items=5),
                 _t("title", 32, note="gallery title, e.g. 'BISHER'"),
+                Slot(name="price", type=SlotType.MONEY, help="hero: the price said for it"),
+                Slot(name="rank", type=SlotType.RANK, help="hero: its place in a ranking"),
             ),
             # hero / hero_fire: full-screen card (grid plate / fireworks plate); focus: large in
             # the middle of the talking picture, which blurs behind it (showcase.py decides)
@@ -623,7 +625,14 @@ def _content(order: GraphicOrder, variant: str) -> GraphicContent:
                 body=tuple(str(c).strip() for c in captions) if isinstance(captions, tuple) else (),
                 headline=_text(s.get("title")),
             )
-        return _with(base, image_asset_ids=image, headline=_text(s.get("title")))
+        price, rank = s.get("price"), s.get("rank")
+        return _with(
+            base,
+            image_asset_ids=image,
+            headline=_text(s.get("title")),
+            price_cents=price if isinstance(price, int) else None,
+            rank=rank if isinstance(rank, int) else None,
+        )
     if kind in (K.FEATURE_LIST, K.STEP_LIST):
         items = s.get("items", ())
         return _with(

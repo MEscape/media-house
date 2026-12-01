@@ -700,8 +700,8 @@ class _Compiler:
         slight tilt), holds, and flies out (up, shrinking, fading) as its group ends."""
         start = _f(emoji.local_start)
         room = self.duration - start
-        fly_in = min(Fraction(1, 4), room * Fraction(2, 5))
-        fly_out = min(Fraction(1, 5), room * Fraction(3, 10))
+        fly_in = min(Fraction(3, 10), room * Fraction(2, 5))
+        fly_out = min(Fraction(1, 4), room * Fraction(3, 10))
         # gone one frame before the clip ends, so its last drawn frame shows it left
         gone = max(self.duration - 1 / self.fps, start + fly_in + fly_out)
         peak, settle, out = start + fly_in * Fraction(3, 5), start + fly_in, gone - fly_out
@@ -710,14 +710,20 @@ class _Compiler:
         lift = element.rect.height * 0.6
         # leaving moves from its first frame (the style's exit easing barely moves in 5 frames)
         eid, leave = element.id, self.m.move_easing
-        self.tween(eid, Prop.SCALE, start, peak, 0.2, 1.25, "enter")
+        self.tween(eid, Prop.SCALE, start, peak, 0.3, 1.18, "enter")
         self.key(eid, Prop.SCALE, settle, 1.0, self.m.move_easing)
         self.tween(eid, Prop.SCALE, out, gone, 1.0, 0.4, leave)
-        self.tween(eid, Prop.OPACITY, start, start + fly_in * Fraction(2, 5), 0.0, 1.0, "linear")
+        self.tween(eid, Prop.OPACITY, start, start + fly_in * Fraction(1, 3), 0.0, 1.0, "linear")
         self.tween(eid, Prop.OPACITY, out, gone, 1.0, 0.0, "linear")
-        self.tween(eid, Prop.ROTATION, start, settle, -3 * tilt, tilt, "enter")
-        self.tween(eid, Prop.ROTATION, out, gone, tilt, 3 * tilt, leave)
+        self.tween(eid, Prop.ROTATION, start, settle, -2 * tilt, tilt, "enter")
         self.tween(eid, Prop.Y, start, settle, lift, 0.0, "enter")
+        # a long hold breathes (slow float and sway) instead of freezing between fly-in and fly-out
+        hold = out - settle
+        if hold >= Fraction(2, 5):
+            mid = settle + hold / 2
+            self.key(eid, Prop.ROTATION, mid, tilt * 0.4, self.m.move_easing)
+            self.key(eid, Prop.Y, mid, -element.rect.height * 0.03, self.m.move_easing)
+        self.tween(eid, Prop.ROTATION, out, gone, tilt, 2 * tilt, leave)
         self.tween(eid, Prop.Y, out, gone, 0.0, -lift, leave)
         self.event(EventKind.EMPHASIS, start, 0.5, eid)
 

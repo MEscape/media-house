@@ -27,6 +27,10 @@ from media_house.modules.opportunity_engine.application.plan import (
     PlanOpportunitiesUseCase,
     speech_from_truth,
 )
+from media_house.modules.opportunity_engine.application.speech_brief import (
+    join_split_numbers,
+    speech_brief,
+)
 from media_house.modules.opportunity_engine.application.suggestions import (
     EditSuggestion,
     FootageSuggestion,
@@ -100,6 +104,8 @@ __all__ = [
     "check_numbers",
     "compose_scenes",
     "evaluate",
+    "join_split_numbers",
+    "speech_brief",
     "speech_from_truth",
     "suggest",
 ]

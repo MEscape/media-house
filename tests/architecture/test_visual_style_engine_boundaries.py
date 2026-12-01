@@ -142,4 +142,5 @@ def test_bundled_fonts_ship_with_their_licence() -> None:
 
     assert families
     for family in families:
-        assert (family / "OFL.txt").is_file(), family.name
+        # OFL fonts ship OFL.txt; the Fluent emoji pack is MIT and ships LICENSE.txt
+        assert (family / "OFL.txt").is_file() or (family / "LICENSE.txt").is_file(), family.name

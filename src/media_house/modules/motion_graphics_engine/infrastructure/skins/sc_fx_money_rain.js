@@ -1,5 +1,7 @@
-/* sc_fx_money_rain: banknotes rain over the footage.  Spec: {amount?, denominations?: [..],
-   currency?: "€", side?: "both"|"left"|"right", clear_center?: true}
+/* sc_fx_money_rain: banknotes rain over the footage.  Spec: {amount?, style?: "usd"|"eur", denominations?: [..],
+   currency?: "$", side?: "both"|"left"|"right", clear_center?: true}
+   style "usd" (default): stylised US dollar notes: cream margin, light-green field with guilloche lines, a "$"
+   medallion, 1/5/20/50/100 in the corners (no real note design).  style "eur": the coloured euro-like notes.
    Generic stylised notes printed on both sides (colour field, guilloche lines, medallion, value,
    currency sign; no real note design), three depth layers (far = small, slow, dimmer), each note
    tumbles in 3D (flips over its long axis), sways and drifts down.  The middle of the frame (the
@@ -8,8 +10,9 @@
 SKINS.sc_fx_money_rain = (P, K, tl) => {
   const S = UI.spec, rnd = K.rng((P.seed || 7) + 311);
   const { ctx, t } = FX.layer(tl, { fadeIn: 0.05, inAt: Math.max(0, UI.time().imp - 0.35) });
-  const am = FX.amount(0.6), cur = String(S.currency || "€"), clear = S.clear_center !== false;
-  const dens = (Array.isArray(S.denominations) && S.denominations.length ? S.denominations : [50, 100, 200, 20]).map(String);
+  const usd = String(S.style || "usd") !== "eur";
+  const am = FX.amount(0.6), cur = String(S.currency || (usd ? "$" : "€")), clear = S.clear_center !== false;
+  const dens = (Array.isArray(S.denominations) && S.denominations.length ? S.denominations : usd ? [1, 5, 20, 50, 100] : [50, 100, 200, 20]).map(String);
   const COL = { "5": ["#7F8C99", "#C9D1D8"], "10": ["#B5484B", "#EBA9A8"], "20": ["#3F67AA", "#A9C2EA"], "50": ["#CF7425", "#F6C894"],
     "100": ["#2F8A4B", "#A4DCB0"], "200": ["#C9A12C", "#F4E2A0"], "500": ["#7E4C9B", "#D0B2E2"] };
   const side = String(S.side || "both");
@@ -31,7 +34,37 @@ SKINS.sc_fx_money_rain = (P, K, tl) => {
     if (i < n * 0.55) { const m = notes[notes.length - 1]; m.s0 = start; m.y0 = -60 + rnd() * FX.H * 0.95; }
   }
   notes.sort((a, b) => a.z - b.z);                                        // far first
+  function printUsd(n2, w, h, back) {
+    const rr = (x, y, ww, hh, r) => FX.rrect(ctx, x, y, ww, hh, r);
+    rr(-w / 2, -h / 2, w, h, h * 0.05); ctx.fillStyle = "#e4edd0"; ctx.fill();                   // cream margin
+    const iw = w * 0.93, ih = h * 0.82, g1 = ctx.createLinearGradient(-iw / 2, -ih / 2, iw / 2, ih / 2);
+    g1.addColorStop(0, back ? "#4f9a5b" : "#9fcf93"); g1.addColorStop(0.5, back ? "#3d8449" : "#82bb78"); g1.addColorStop(1, back ? "#4f9a5b" : "#9fcf93");
+    rr(-iw / 2, -ih / 2, iw, ih, h * 0.04); ctx.fillStyle = g1; ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.strokeStyle = "rgba(20,70,35,.28)"; ctx.lineWidth = Math.max(0.8, h * 0.012);
+    for (let k = 0; k < 9; k++) {                                                              // guilloche lines
+      ctx.beginPath();
+      for (let x = -iw / 2; x <= iw / 2; x += iw / 48) {
+        const y = -ih * 0.42 + k * ih * 0.105 + Math.sin((x / iw) * 16 + k * 0.9) * ih * 0.045;
+        x === -iw / 2 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.lineWidth = Math.max(1.5, h * 0.03); ctx.strokeStyle = "#245c34"; rr(-iw / 2, -ih / 2, iw, ih, h * 0.04); ctx.stroke();
+    ctx.lineWidth = Math.max(1, h * 0.012); rr(-iw / 2 + h * 0.07, -ih / 2 + h * 0.07, iw - h * 0.14, ih - h * 0.14, h * 0.03); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, h * 0.32, h * 0.36, 0, 0, 6.283); ctx.fillStyle = "#eaf2d9"; ctx.fill();
+    ctx.lineWidth = Math.max(1.5, h * 0.025); ctx.stroke();
+    ctx.fillStyle = "#245c34"; ctx.textBaseline = "middle"; ctx.textAlign = "center";
+    ctx.font = `800 ${Math.round(h * 0.42)}px ${UI.F.black}`; ctx.fillText(cur, 0, h * 0.03);
+    ctx.font = `800 ${Math.round(h * 0.25)}px ${UI.F.black}`;
+    ctx.textAlign = "left"; ctx.fillText(n2.d, -iw / 2 + h * 0.14, -ih / 2 + h * 0.22);
+    ctx.textAlign = "right"; ctx.fillText(n2.d, iw / 2 - h * 0.14, ih / 2 - h * 0.22);
+    ctx.beginPath(); ctx.arc(-iw * 0.34, 0, h * 0.12, 0, 6.283); ctx.arc(iw * 0.34, 0, h * 0.12, 0, 6.283);
+    ctx.fillStyle = "rgba(234,242,217,.55)"; ctx.fill();
+  }
   function print(n2, w, h, back) {
+    if (usd) return printUsd(n2, w, h, back);
     const [c0, c1] = n2.c;
     const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
     g.addColorStop(0, back ? c0 : c1); g.addColorStop(0.5, back ? c1 : c0); g.addColorStop(1, back ? c0 : c1);
@@ -66,7 +99,7 @@ SKINS.sc_fx_money_rain = (P, K, tl) => {
       if (u < 0) continue;
       const y = m.y0 + m.v * u, x = m.x + Math.sin(u * m.ws + m.ph) * m.sway;
       if (y > FX.H + 140) continue;
-      const w = 176 * m.z * tall ** 0.5, h = 84 * m.z * tall ** 0.5, fl = Math.cos(u * m.flip + m.ph);
+      const w = (usd ? 236 : 176) * m.z * tall ** 0.5, h = (usd ? 100 : 84) * m.z * tall ** 0.5, fl = Math.cos(u * m.flip + m.ph);
       ctx.save(); ctx.translate(x, y); ctx.rotate(m.rot + Math.sin(u * 1.3 + m.ph) * 0.45 + m.rs * u * 0.3);
       ctx.scale(1, Math.max(0.08, Math.abs(fl)));
       ctx.globalAlpha = m.z < 0.6 ? 0.6 : m.z < 0.9 ? 0.88 : 1;

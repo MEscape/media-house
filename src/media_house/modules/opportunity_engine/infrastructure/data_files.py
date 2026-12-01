@@ -53,6 +53,9 @@ def load_profile(path: Path) -> Profile:
         allowed_gates=frozenset(d.get("allowed_gates", ())),
         repeat_gap_s=float(d.get("repeat_gap_s", 8.0)),
         min_value=float(d.get("min_value", 0.0)),
+        scene_clear_s=float(d.get("scene_clear_s", 2.5)),
+        scene_full_apart_s=float(d.get("scene_full_apart_s", 12.0)),
+        dense_beats=bool(d.get("dense_beats", False)),
     )
 
 

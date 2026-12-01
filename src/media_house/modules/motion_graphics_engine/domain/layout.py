@@ -1568,23 +1568,50 @@ class _Builder:
 
     def _sticker_hero(self) -> None:
         """Full-screen showcase of one cut-out: the picture large in the middle on its own ground
-        (grid plate, or a light vignette over the fireworks footage), the name under it."""
+        (grid plate, or a light vignette over the fireworks footage), the name under it. A
+        Short's card also carries its rank and price, and leaves the caption band between the
+        picture and the name free."""
         fire = self.variant == "hero_fire"
         z = self._ground(opacity=_FIRE_GROUND_OPACITY if fire else None, grid=not fire)
+        c, d = self.request.content, self.d
         image = self.image(0)
-        title = str(self.request.content.headline or "")
+        title = str(c.headline or "")
         text = (
             self.part(f"{self.id}.title", title.upper(), "title", z.width, "white", lines=1,
-                      align="center", size_px=self.d.title_px * 3 // 2)
+                      align="center", size_px=d.title_px * 3 // 2)
             if title else None
         )  # fmt: skip
-        room = z.height - (text.height + self.d.sm if text else 0)
+        price = (
+            self.part(f"{self.id}.price", c.price_text, "value", z.width, "black", lines=1)
+            if c.price_text
+            else None
+        )
+        if self.portrait:
+            if c.rank:
+                self._rank_badge(c.rank, z.left, z.top)
+            high = self.style.height * 40 // 100
+            box = Rect(left=z.left, top=z.top, width=z.width, height=high)
+            self._image(f"{self.id}.image", image, box, 2, rotation=self.tilt() / 2, sticker=True,
+                        glow=True)  # fmt: skip
+            top = z.top + self.style.height * 47 // 100  # under the caption band
+            if text is not None:
+                self.add_text(f"{self.id}.title", text, z.left + (z.width - text.width) // 2,
+                              top, 4, shadow_px=self.g.hard_shadow_px,
+                              shadow_opacity=self.g.hard_shadow_opacity)  # fmt: skip
+                top += text.height + d.md
+            if price is not None:
+                chip = Rect(left=z.left + (z.width - price.width) // 2 - d.md, top=top,
+                            width=price.width + 2 * d.md, height=price.height + 2 * d.sm)
+                self.panel(f"{self.id}.chip", chip, "highlight", 3)
+                self.add_text(f"{self.id}.price", price, chip.left + d.md, top + d.sm, 5)
+            return
+        room = z.height - (text.height + d.sm if text else 0)
         box = Rect(left=z.left + z.width // 8, top=z.top, width=z.width * 3 // 4, height=room)
         self._image(f"{self.id}.image", image, box, 2, rotation=self.tilt() / 2, sticker=True,
                     glow=True)  # fmt: skip
         if text is not None:
             self.add_text(f"{self.id}.title", text, z.left + (z.width - text.width) // 2,
-                          z.top + room + self.d.sm, 4, shadow_px=self.g.hard_shadow_px,
+                          z.top + room + d.sm, 4, shadow_px=self.g.hard_shadow_px,
                           shadow_opacity=self.g.hard_shadow_opacity)  # fmt: skip
 
     def _silhouette_teaser(self) -> None:

@@ -530,3 +530,26 @@ def test_a_name_labels_only_the_price_said_with_it_and_a_count_is_no_product(
     )
 
     assert [(p.name, p.price_cents) for p in brief.products] == [("", 1599)]
+
+
+def _scene(component: str, at: int) -> Any:
+    from media_house.modules.motion_graphics_engine.application.contracts import (
+        GraphicKind,
+        GraphicOrder,
+    )
+
+    return GraphicOrder(
+        kind=GraphicKind.SCENE,
+        at=Rational(at, 1),
+        slots={"component": component},
+        request_id=component,
+    )
+
+
+def test_two_different_scene_parts_close_together_both_stay_but_the_same_part_twice_does_not() -> (
+    None
+):
+    from media_house.modules.media_pipeline.application.layer4_inputs import _merged
+
+    kept = _merged((_scene("stamp", 10),), (_scene("date_chip", 10), _scene("stamp", 11)))
+    assert [o.request_id for o in kept] == ["stamp", "date_chip"]

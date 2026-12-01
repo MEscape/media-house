@@ -6,18 +6,20 @@ SKINS.sc_keyword = (P, K, tl) => {
   const S = UI.spec, T = UI.T, t = UI.time(0.3);
   const text = String(S.text == null ? "" : S.text).trim().replace(/\s+/g, " ");
   const eyebrow = S.eyebrow != null ? String(S.eyebrow).trim().toUpperCase() : "";
-  const W = 1690, H = 238, inner = W - 64;
+  const tall = P.h > P.w;  /* a Short: a narrow, taller line box so the words stack large */
+  const W = tall ? 640 : 1690, H = tall ? 460 : 238, inner = W - 64;
   const R = UI.room(W, H, "left", "bottom"), G = R.g;
 
   /* size: one line as large as fits (<= 92), else two balanced lines (<= 78), else smaller */
   const words = text.split(" ").filter(Boolean);
   const eyeH = eyebrow ? 36 : 0, room2 = H - eyeH - 16;
-  let size = UI.fitSize(text, inner, 92, 40, UI.F.bold), lines = [words];
+  const big = tall ? 108 : 92;
+  let size = UI.fitSize(text, inner, big, 40, UI.F.bold), lines = [words];
   if (size < 64 && words.length > 1) {
     let best = null;
     for (let k = 1; k < words.length; k++) {
       const a = words.slice(0, k).join(" "), b = words.slice(k).join(" ");
-      const sz = Math.min(UI.fitSize(a, inner, 78, 36, UI.F.bold), UI.fitSize(b, inner, 78, 36, UI.F.bold), Math.floor(room2 / 2 / 1.12));
+      const sz = Math.min(UI.fitSize(a, inner, tall ? 96 : 78, 36, UI.F.bold), UI.fitSize(b, inner, tall ? 96 : 78, 36, UI.F.bold), Math.floor(room2 / 2 / 1.12));
       if (!best || sz > best.sz) best = { sz, lines: [words.slice(0, k), words.slice(k)] };
     }
     if (best.sz > size) { size = best.sz; lines = best.lines; }

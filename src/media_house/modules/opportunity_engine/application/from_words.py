@@ -6,7 +6,7 @@ the module is built with (``PlanningData``).
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from media_house.modules.opportunity_engine.application.beat_planner import (
     BeatRequest,
@@ -72,6 +72,8 @@ class PlanningData:
     profile: Profile
     rules: ComplianceRules
     inventory: AssetInventory
+    #: Further profiles by name (``SuggestCommand.profile``), e.g. ``shorts_dense``.
+    profiles: Mapping[str, Profile] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,6 +93,8 @@ class SuggestCommand:
     beats: bool = False
     #: Supplied stills with their printed text (shown when talked about, zoomed on the subject).
     stills: tuple[StillIn, ...] = ()
+    #: Planning profile by name ("" = the default); a portrait Short asks for ``shorts_dense``.
+    profile: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,7 +134,7 @@ class SuggestFromWords:
             PlanOpportunitiesCommand(
                 truth=truth,
                 catalog=self._data.catalog,
-                profile=self._data.profile,
+                profile=self._data.profiles.get(cmd.profile, self._data.profile),
                 rules=self._data.rules,
                 inventory=Inventory(self._data.inventory),
                 script_text=cmd.script_text,
@@ -141,10 +145,13 @@ class SuggestFromWords:
         speech = speech_from_truth(truth, fps=cmd.fps)
         scenes, sounds = compose_scenes(plan, speech, cmd)
         if cmd.beats and cmd.script_text is not None:
-            scenes = (*scenes, *self._semantic(cmd, scenes))
+            profile = self._data.profiles.get(cmd.profile, self._data.profile)
+            scenes = (*scenes, *self._semantic(cmd, scenes, profile))
         return SuggestResult(plan, suggest(plan, speech), scenes, sounds)
 
-    def _semantic(self, cmd: SuggestCommand, scenes: Sequence[SceneCue]) -> list[SceneCue]:
+    def _semantic(
+        self, cmd: SuggestCommand, scenes: Sequence[SceneCue], profile: Profile
+    ) -> list[SceneCue]:
         """Rank cues the composer missed, then the beat planner's grounded parts, both only where
         the composer left room."""
         said = sentences([Word(w.text, w.start, w.end) for w in cmd.words])
@@ -177,29 +184,49 @@ class SuggestFromWords:
                                   0.8, "rank stated in speech (either word order)",
                                   products=(), side="right"))  # fmt: skip
         if self._beats is not None and self._parts:
-            request = BeatRequest(said, self._parts, known, source_id=cmd.source_id)
+            request = BeatRequest(
+                said, self._parts, known, source_id=cmd.source_id, dense=profile.dense_beats
+            )
             for b in self._beats.plan(request, CancellationToken()):
                 found.append(SceneCue(b.part, b.at, b.duration, dict(b.spec), 0.66,
                                       f"semantic: {b.reason}", products=b.products,
                                       side="right", stage_hint=b.stage))  # fmt: skip
-        return _room(scenes, found)
+        return _room(scenes, found, profile.scene_clear_s, profile.scene_full_apart_s)
 
 
-#: A semantic cue keeps this far from any composed cue and from the previous semantic cue.
-_CLEAR = 2.5
-_FULL_APART = 12.0
-
-
-def _room(scenes: Sequence[SceneCue], extra: Sequence[SceneCue]) -> list[SceneCue]:
+def _room(
+    scenes: Sequence[SceneCue], extra: Sequence[SceneCue], clear: float, full_apart: float
+) -> list[SceneCue]:
+    """The extra cues that fit: each keeps ``clear`` s from any kept cue, a full-screen one
+    ``full_apart`` s from the previous full-screen scene."""
     kept: list[SceneCue] = []
     taken = list(scenes)
     for c in sorted(extra, key=lambda c: c.at):
-        if any(abs(c.at - t.at) < _CLEAR or (c.at < t.end and t.at < c.end and
-               (t.lane == c.lane or "full" in (t.lane, c.lane))) for t in taken):  # fmt: skip
-            continue
-        if c.stage == "full" and any(
-            t.stage == "full" and abs(t.at - c.at) < _FULL_APART for t in taken
-        ):
+        crowded = next(
+            (
+                t
+                for t in taken
+                if abs(c.at - t.at) < clear
+                or (
+                    c.at < t.end
+                    and t.at < c.end
+                    and (t.lane == c.lane or "full" in (t.lane, c.lane))
+                )
+            ),
+            None,
+        )
+        if crowded is None and c.stage == "full":
+            crowded = next(
+                (t for t in taken if t.stage == "full" and abs(t.at - c.at) < full_apart), None
+            )
+        if crowded is not None:
+            _log.info(
+                "Scene left out",
+                part=c.component,
+                at=round(c.at, 2),
+                lane=c.lane,
+                blocked_by=f"{crowded.component}@{crowded.at:.1f}/{crowded.lane}",
+            )
             continue
         kept.append(c)
         taken.append(c)
