@@ -72,12 +72,17 @@ params over a picture; not a product).
 | "3 Artikel" ribbon + minis | `ribbon_minis` (band) | composer: a spoken count and 2+ pictured products named after it |
 | crossed-out form + banner | `doc_cross` (full) | beat planner ("kein Schein nötig") |
 | hero lines over colour bars | `hero_lines` (full) | beat planner / open composer rule |
-| brochure page 3D + marker | `brochure_page` (full) | open: needs the supplied page + the circled block |
+| brochure page 3D + marker + shop chip | `brochure_page` (full) | a page in the project's `NN_arc` folder whose file name the sentence says ("Aldi Süd ... Jugendfeuerwerk"): `stills.py` rule 0, circled by OCR; any `photo_focus` is drawn as it in a Short |
+| logo sticker | `logo_pop` (overlay) | `layer4_inputs._logo_pops`: a named brand with a supplied logo, once per 20 s |
 | scene wipe | `wipe_slab` (overlay) | `layer4_inputs._scene_wipes`: before every full-screen scene of a Short; sound `fly_in` |
 
+Also in the pipeline now: the till on every hero-card price (`price_reveal` event), sounds of different kinds
+stack (`spacing_per_kind`: pop + whoosh + impact together, same kind 0.7 s apart), dollar rain on money named in a
+highlight (`fx_select`), overlay effects on by default in a Short (`creator_fun`), a closing graphic is shortened
+instead of dropped when the take ends first, no channel intro/outro/end screen on a Short, the `Motion gap` log.
+
 Still open from the prototype: emoji stickers at the prototype's size and the keyword VFX layer
-(`catalog/keyword_fx.json`), the third-party clip with its credit, `facts_board` / `hero_lines` / `brochure_page`
-composer rules.
+(`catalog/keyword_fx.json`), the third-party clip with its credit, `facts_board` / `hero_lines` composer rules.
 
 ## Acceptance
 

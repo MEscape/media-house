@@ -48,3 +48,8 @@ When building video, audio, or media processing pipelines, adhere to the followi
 * Is media inspection data being reused instead of re-calculated?
 * Are results stable, deterministic, and correctly cached?
 * Do the architectural tests pass (`uv run pytest tests/architecture`)?
+
+## 6. Shorts: maximum motion, through the pipeline, catalog grows with every Short
+* A Short is made with `scratch/run_pipeline.py` (Resolve timeline, catalog look, black grid): never a side script (the owner rejected `scripts/gfx_short/`).
+* Aim for the density of the hand-cut prototypes: a graphic or change every 1-2 s, calendar/brochure/logo/product cards with rank and counting price, slam words, stamps, wipes, pops, till on every price, dollar rain on a money highlight, a closing vote. Checklist and the "how to add a part" loop: `docs/shorts-engine/new-scene-part.md`.
+* After a run read the `Motion gap` log lines and the contact sheet. Where the catalog has no part for a moment, **build the part** (skin `sc_*.js` + `scene_parts_catalog/shorts.py` + preview with `scratch/preview_skin.py` + sound + rule + test) instead of leaving the moment bare. Extend the catalog on your own initiative; do not wait to be asked.

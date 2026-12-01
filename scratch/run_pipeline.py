@@ -1509,12 +1509,26 @@ def screen_skip(folder: Path) -> tuple[tuple[str, float, float], ...]:
     return tuple(out)
 
 
-def project_folder(config: RunConfig, script: Path | None) -> Path | None:
-    """The configured project folder, else the one the script's ``00_*`` folder sits in."""
+def _is_portrait(shape: str | None) -> bool:
+    """``W:H`` taller than wide (``9:16``): a Short."""
+    width, _, height = (shape or "").partition(":")
+    try:
+        return float(height) > float(width)
+    except ValueError:
+        return False
+
+
+def project_folder(
+    config: RunConfig, script: Path | None, recordings: Path | None = None
+) -> Path | None:
+    """The configured project folder, else the one the script's ``00_*`` folder sits in, else the
+    one whose ``NN_cam`` folder the recordings come from (the project template's layout)."""
     if config.project_folder is not None:
         return config.project_folder.expanduser()
     if script is not None and script.parent.name.startswith("00_"):
         return script.parent.parent
+    if recordings is not None and recordings.is_dir() and recordings.name.endswith("_cam"):
+        return recordings.parent
     return None
 
 
@@ -1553,7 +1567,10 @@ def auto_brief(
             recordings=tuple(recordings),
             script=script.read_text(encoding="utf-8") if script is not None else None,
             settings=settings,
-            channel_dir=(
+            # the channel's intro / outro belong to long videos: a Short ends on its payoff
+            channel_dir=None
+            if _is_portrait(config.output_format)
+            else (
                 config.channel_dir or Path.home() / "Documents" / "MediaHouseAssets" / "brand"
             ).expanduser(),
         )
@@ -2060,7 +2077,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             insert_files(args.input, merged.inserts),
             replace_files(args.input, merged.replaces, merged.drops),
         )
-        folder = project_folder(merged, args.script)
+        folder = project_folder(merged, args.script, args.input[0] if args.input else None)
         auto = folder is not None and merged.auto_brief is not False
         pictures = args.product_images
         if pictures is None and auto and folder is not None:
