@@ -1,0 +1,78 @@
+{
+  "name": "shorts_dense",
+  "note": "Portrait Shorts: something new on screen every 1.4 s, short holds, more parts at once, cards are not discounted. Selected by the graphics brief for a 9:16 delivery (docs/shorts-engine/graphics-first-design.md).",
+  "capabilities": [
+    "word_anchors",
+    "ui_kit",
+    "text_anim",
+    "chart_primitives",
+    "ledger",
+    "persistent_state",
+    "footage_asset",
+    "sound",
+    "physics",
+    "mask",
+    "screen_event_timeline",
+    "ocr",
+    "none"
+  ],
+  "max_event_graphics_at_once": 2,
+  "max_accents_at_once": 3,
+  "max_persistent": 2,
+  "max_idle_s": 1.4,
+  "hold_s": {
+    "persistent": 6.0,
+    "event_graphic": 2.4,
+    "accent": 0.9,
+    "footage": 1.6,
+    "edit_move": 0.35,
+    "sound": 0.4
+  },
+  "lead_frames": 3,
+  "repeat_gap_s": 3.0,
+  "min_value": 0.35,
+  "closed_card_list": [
+    "cam_disclosure_label",
+    "cam_url_cta_card",
+    "cre_speech_thought_bubbles",
+    "dat_stamp_slam",
+    "pap_sticky_notes",
+    "tx_lower_third",
+    "tx_pinned_comment_card",
+    "tx_quote_card",
+    "tx_rank_chapter_card",
+    "tx_source_tag_footnote",
+    "tx_toast_notification",
+    "ui_chat_bubbles",
+    "ui_social_popup"
+  ],
+  "card_like": [
+    "ui_chat_bubbles",
+    "ui_social_popup",
+    "tx_quote_card",
+    "tx_pinned_comment_card",
+    "cre_speech_thought_bubbles",
+    "pap_sticky_notes",
+    "tx_toast_notification",
+    "dat_stamp_slam",
+    "tx_source_tag_footnote",
+    "tx_lower_third",
+    "tx_rank_chapter_card"
+  ],
+  "gated": [
+    "trn_dynamic_swipes_wipes",
+    "trn_liquid_morph",
+    "trn_shape_mask_wipe",
+    "cam_whip_pan",
+    "cre_glitch_transition",
+    "cre_film_burn_light_leak"
+  ],
+  "allowed_gates": [
+    "cam_whip_pan",
+    "cre_glitch_transition",
+    "cre_film_burn_light_leak"
+  ],
+  "scene_clear_s": 0.7,
+  "scene_full_apart_s": 3.5,
+  "dense_beats": true
+}

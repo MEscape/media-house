@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "note": "High-frequency Shorts kit: what a spoken keyword triggers. Paths are relative to ~/Documents/MediaHouseAssets. 'overlay' = vfx/overlays/<name>.mp4 (black background, blend Screen). 'sfx' = sfx tier/category (core = daily, special = niche). 'broll' = a category of broll/index.json. 'camera' = punch move on the speaker. 'caption' = caption treatment. Data only: not yet read by an engine module.",
+  "pacing": {
+    "fx_beat_min_gap_s": 1.2,
+    "broll_cut_every_s": [1.6, 2.8],
+    "overlay_bursts_max_per_10s": 3,
+    "same_fx_min_repeat_gap_s": 6,
+    "sfx_ducks_music_db": -6,
+    "note": "A beat = one overlay, one SFX and optionally one B-roll cut on the same frame. Never stack two loud overlays; weight 3 effects need a quiet 2 s around them."
+  },
+  "keywords": [
+    {
+      "id": "loud",
+      "words": ["laut", "lauter", "lauteste", "lautester", "knall", "knallt", "boom", "krach", "bumm", "ohrenbetäubend"],
+      "weight": 3,
+      "overlay": ["shockwave", "impact_flash"],
+      "sfx": ["core/impact", "core/cinematic_hit"],
+      "broll": ["ears_covered", "explosion_fire", "sound_loud"],
+      "emoji": ["1f4a5", "1f50a", "1f92f"],
+      "camera": "punch_in_shake",
+      "caption": "shake_scale_pop"
+    },
+    {
+      "id": "wrong",
+      "words": ["falsch", "fehler", "fehlkauf", "nie", "niemals", "vorsicht", "achtung", "gefährlich", "verboten", "illegal", "stopp"],
+      "weight": 3,
+      "overlay": ["alarm_pulse"],
+      "sfx": ["core/fail_buzzer", "core/glitch"],
+      "broll": ["warning_alarm", "reaction_negative"],
+      "emoji": ["1f6ab", "26a0", "274c"],
+      "camera": "snap_zoom",
+      "caption": "red_stamp"
+    },
+    {
+      "id": "wow",
+      "words": ["krass", "wahnsinn", "unglaublich", "schock", "schockierend", "verrückt", "heftig", "mega", "irre"],
+      "weight": 3,
+      "overlay": ["speed_lines", "impact_flash"],
+      "sfx": ["core/impact", "core/whoosh"],
+      "broll": ["reaction_shocked", "reaction_surprised"],
+      "emoji": ["1f92f", "1f631", "1f632"],
+      "camera": "punch_in",
+      "caption": "shake_scale_pop"
+    },
+    {
+      "id": "price",
+      "words": ["gratis", "kostenlos", "rabatt", "sparen", "spart", "preis", "euro", "billig", "günstig", "angebot", "sonderpreis"],
+      "weight": 2,
+      "overlay": ["flare_sweep"],
+      "sfx": ["core/cash_register", "core/pop"],
+      "broll": ["money_price", "shopping"],
+      "emoji": ["1f4b0", "1f4b8", "1f911"],
+      "camera": "none",
+      "caption": "gold_highlight"
+    },
+    {
+      "id": "new",
+      "words": ["neu", "neuheit", "jetzt", "endlich", "exklusiv", "premiere", "erster"],
+      "weight": 2,
+      "overlay": ["flare_sweep", "vignette_punch"],
+      "sfx": ["core/correct_success", "core/riser"],
+      "broll": ["unboxing"],
+      "emoji": ["2728", "1f195", "1f525"],
+      "camera": "push_in",
+      "caption": "pop_highlight"
+    },
+    {
+      "id": "fire",
+      "words": ["feuerwerk", "rakete", "raketen", "batterie", "böller", "fontäne", "funken", "zünden", "zündschnur", "pyro", "silvester", "f1"],
+      "weight": 2,
+      "overlay": ["sparks_burst", "light_leak_fire"],
+      "sfx": ["special/fireworks", "core/whoosh"],
+      "broll": ["fireworks", "explosion_fire", "crowd_party"],
+      "emoji": ["1f386", "1f9e8", "1f525"],
+      "camera": "push_in",
+      "caption": "pop_highlight"
+    },
+    {
+      "id": "speed",
+      "words": ["schnell", "rasant", "turbo", "blitz", "sofort", "rennen", "formel"],
+      "weight": 2,
+      "overlay": ["speed_lines"],
+      "sfx": ["core/whoosh"],
+      "broll": ["speed_motion"],
+      "emoji": ["1f3ce", "26a1", "1f4a8"],
+      "camera": "whip_pan",
+      "caption": "slide_fast"
+    },
+    {
+      "id": "secret",
+      "words": ["geheimnis", "geheim", "trick", "tipp", "wusstest", "insider", "versteckt"],
+      "weight": 1,
+      "overlay": ["vignette_punch", "light_leak_cool"],
+      "sfx": ["core/riser", "core/pop"],
+      "broll": ["thinking", "phone_scroll"],
+      "emoji": ["1f440", "1f92b", "1f4a1"],
+      "camera": "slow_push",
+      "caption": "whisper_fade"
+    },
+    {
+      "id": "but",
+      "words": ["aber", "leider", "trotzdem", "doch", "allerdings", "plötzlich"],
+      "weight": 1,
+      "overlay": ["vignette_punch"],
+      "sfx": ["core/record_scratch"],
+      "broll": ["thinking"],
+      "emoji": ["1f914"],
+      "camera": "snap_zoom",
+      "caption": "pop_highlight"
+    },
+    {
+      "id": "countdown",
+      "words": ["drei", "zwei", "eins", "countdown", "sekunden", "gleich", "gleich geht's los"],
+      "weight": 2,
+      "overlay": ["vignette_punch"],
+      "sfx": ["core/countdown_beeps"],
+      "broll": ["countdown_time"],
+      "emoji": ["23f1", "1f4a3"],
+      "camera": "slow_push",
+      "caption": "big_number"
+    },
+    {
+      "id": "win",
+      "words": ["gewinner", "sieger", "beste", "bester", "platz eins", "testsieger", "jackpot"],
+      "weight": 2,
+      "overlay": ["sparks_burst", "flare_sweep"],
+      "sfx": ["core/correct_success", "special/crowd_cheer_applause"],
+      "broll": ["reaction_positive", "crowd_party"],
+      "emoji": ["1f3c6", "1f947", "1f389"],
+      "camera": "push_in",
+      "caption": "gold_highlight"
+    },
+    {
+      "id": "funny",
+      "words": ["lustig", "witz", "lachen", "peinlich", "fail", "absurd"],
+      "weight": 1,
+      "overlay": ["impact_flash"],
+      "sfx": ["core/laugh", "core/pop"],
+      "broll": ["reaction_laugh"],
+      "emoji": ["1f602", "1f923", "1f480"],
+      "camera": "none",
+      "caption": "pop_highlight"
+    },
+    {
+      "id": "package",
+      "words": ["paket", "lieferung", "karton", "auspacken", "unboxing", "inhalt"],
+      "weight": 1,
+      "overlay": ["flare_sweep"],
+      "sfx": ["special/box_cardboard_tape", "core/pop"],
+      "broll": ["unboxing"],
+      "emoji": ["1f4e6", "1f381"],
+      "camera": "push_in",
+      "caption": "pop_highlight"
+    }
+  ],
+  "transitions": [
+    {"id": "flash_cut", "overlay": "impact_flash", "sfx": "core/whoosh", "use": "hard topic change on a beat"},
+    {"id": "fire_leak", "overlay": "light_leak_fire", "sfx": "core/riser", "use": "into pyro / firework footage"},
+    {"id": "warm_leak", "overlay": "light_leak_warm", "sfx": "core/whoosh", "use": "soft change, price or product"},
+    {"id": "cool_leak", "overlay": "light_leak_cool", "sfx": "core/whoosh", "use": "into a fact, test or screen recording"},
+    {"id": "glitch_rgb", "ffmpeg": "rgbashift=rh=-8:bh=8,noise=alls=18:allf=t", "sfx": "core/glitch", "use": "wrong / fake / shock cut"},
+    {"id": "whip_pan", "ffmpeg": "xfade=transition=slideleft:duration=0.18", "sfx": "core/whoosh", "use": "fast scene hop"},
+    {"id": "zoom_punch", "ffmpeg": "xfade=transition=zoomin:duration=0.2", "sfx": "core/impact", "use": "reveal on a spoken keyword"},
+    {"id": "radial_wipe", "ffmpeg": "xfade=transition=radial:duration=0.25", "sfx": "core/pop", "use": "list item to list item"}
+  ]
+}

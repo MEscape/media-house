@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "note": "Search terms per B-roll category for scripts/fetch_stock_broll.py (Pexels / Pixabay API). Reaction clips are portrait-first (Shorts fill 9:16). Add a category by adding a key.",
+  "categories": {
+    "reaction_shocked": ["shocked man", "man shocked face", "man mouth open amazed", "surprised man phone"],
+    "reaction_surprised": ["surprised woman", "man surprised reaction", "wow face reaction"],
+    "reaction_laugh": ["man laughing", "friends laughing", "woman laughing hard"],
+    "reaction_negative": ["man disappointed", "facepalm", "man angry shouting", "thumbs down"],
+    "reaction_positive": ["thumbs up man", "man celebrating", "friends cheering", "high five"],
+    "ears_covered": ["covering ears loud", "man covers ears noise", "headphones ear protection"],
+    "unboxing": ["unboxing package", "opening cardboard box", "opening parcel hands", "gift box opening"],
+    "shopping": ["supermarket shelf", "shopping cart supermarket", "grocery store aisle", "paying cashier"],
+    "money_price": ["euro banknotes", "counting cash", "price tag discount", "sale sign"],
+    "countdown_time": ["countdown timer", "stopwatch", "clock ticking close up"],
+    "explosion_fire": ["explosion", "fireball", "sparks flying", "burning flames black background"],
+    "fireworks": ["fireworks display", "fireworks night sky", "sparkler", "firework launch"],
+    "crowd_party": ["crowd cheering", "new year party", "concert crowd lights"],
+    "phone_scroll": ["scrolling smartphone", "man looking at phone surprised", "typing on phone"],
+    "warning_alarm": ["red alarm light", "warning sign", "police lights", "danger sign"],
+    "thinking": ["man thinking", "confused man", "question marks"],
+    "speed_motion": ["fast car racing", "speed motion blur", "formula one car"],
+    "sound_loud": ["loud speaker bass", "sound waves", "microphone loud", "decibel meter"]
+  }
+}
