@@ -88,7 +88,9 @@ owning module, not guessed:
   takes the built timeline in memory. Opt-in and in no group: it renders audio files, so a run only
   does it when asked (``--stages audio_mix``). A timeline with no sound to mix is
   ``skipped_unavailable``. Nothing waits for it and it needs neither Resolve nor
-  ``resolve_execute``: the mix is independent of any editing application.
+  ``resolve_execute``: the mix is independent of any editing application. It WANTS
+  ``audio_improvement`` (of every recording in a project run): the dialogue it plays is the
+  enhanced asset that task selected (sample-aligned, ``dialogue_source``), else the original.
 * ``quality_control`` (Layer 6; CPU: it reads the timeline and its stored results) NEEDS
   ``timeline_build`` and nothing else: the audio mix and the Resolve binding it reports on are read
   from the library when they exist (nothing waits for ``audio_mix`` or ``resolve_execute``). Opt-in
@@ -97,8 +99,8 @@ owning module, not guessed:
   is an assessment. Nothing waits for it.
 * Inspection joins every non-empty run (see ``plan_asset``): it is cheap, cached, and the only
   authority on which streams exist. A stage only WANTS it, so a failed inspection never blocks.
-* Improvement stages create new assets nothing downstream reads: analyses run on the original,
-  so improvement never delays them.
+* Improvement stages create new assets; only the audio mix reads the selected improved dialogue.
+  Analyses run on the original, so improvement never delays them.
 """
 
 from collections.abc import Iterable, Mapping, Sequence
@@ -300,8 +302,18 @@ STAGES: Mapping[TaskKind, Stage] = {
     TaskKind.RESOLVE_EXECUTE: Stage(
         Lane.LIGHT, needs=_k(TaskKind.TIMELINE_BUILD), wants=_k(TaskKind.AUDIO_MIX)
     ),
-    TaskKind.AUDIO_MIX: Stage(Lane.CPU, needs=_k(TaskKind.TIMELINE_BUILD)),
-    TaskKind.QUALITY_CONTROL: Stage(Lane.CPU, needs=_k(TaskKind.TIMELINE_BUILD)),
+    # the analysis gives the confirmed-silent regions room tone under a dialogue join comes from
+    TaskKind.AUDIO_MIX: Stage(
+        Lane.CPU,
+        needs=_k(TaskKind.TIMELINE_BUILD),
+        wants=_k(TaskKind.AUDIO_IMPROVEMENT, TaskKind.AUDIO_ANALYSIS),
+    ),
+    # after the render and the delivery when they run: join sync is measured on that render
+    TaskKind.QUALITY_CONTROL: Stage(
+        Lane.CPU,
+        needs=_k(TaskKind.TIMELINE_BUILD),
+        wants=_k(TaskKind.RESOLVE_EXECUTE, TaskKind.DELIVER),
+    ),
     # a portrait delivery is judged by the Short quality gate, which reads these plans
     TaskKind.DELIVER: Stage(
         Lane.CPU,
@@ -430,10 +442,22 @@ def link_project(plans: Sequence[AssetPlan]) -> tuple[TaskSpec, ...]:
     member_results = frozenset(
         spec.id for plan in members for spec in plan.specs if spec.id.kind in _MEMBER_RESULTS
     )
+    # the mix plays each member's selected dialogue, so it alone waits for their improvement
+    member_improved = frozenset(
+        spec.id
+        for plan in members
+        for spec in plan.specs
+        if spec.id.kind is TaskKind.AUDIO_IMPROVEMENT
+    )
+
+    def wants(spec: TaskSpec) -> frozenset[TaskId]:
+        extra = member_improved if spec.id.kind is TaskKind.AUDIO_MIX else frozenset()
+        return spec.wants | member_results | extra
+
     linked = tuple(
         spec
         if spec.id.kind in PER_ASSET_KINDS
-        else TaskSpec(spec.id, spec.lane, spec.needs, spec.wants | member_results)
+        else TaskSpec(spec.id, spec.lane, spec.needs, wants(spec))
         for spec in anchor.specs
     )
     return linked + tuple(spec for plan in members for spec in plan.specs)

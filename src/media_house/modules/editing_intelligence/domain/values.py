@@ -25,7 +25,9 @@ from media_house.shared.errors import InvariantViolation
 SCHEMA_VERSION = 1
 #: Bump when any rule, threshold or formula changes so stored plans are not reused.
 #: 57: validated contextual speech repairs, explained pauses and conservative trim execution.
-EDITOR_VERSION = 57
+#: 58: integrated speech-quality review workflow (proposals/verdicts/pause classes) with
+#:     validated contextual semantic speech repairs, closing holds and away-cuts.
+EDITOR_VERSION = 58
 # 56: the last cut of an edit keeps a closing tail (closing_hold); 55: a word the aligner
 # stretched over the time the speaker turned away ends where they turned; 54: a re-recorded or
 # dropped passage (replaces) leaves the edit; 53: a correction is read from the punctuated words
@@ -59,7 +61,7 @@ EDITOR_VERSION = 57
 # sum, code CTA; 24: a Short keeps what each sentence points back to; 23: silence between runs
 # of missed speech is cut; 22: activity in a pause is speech only when voiced or at speech level
 #: Bump when a member is added to an enum below (readers refuse unknown members).
-VOCABULARY_VERSION = 5
+VOCABULARY_VERSION = 6
 DOCUMENT_TYPE = "edit_plan"
 RESULT_OPERATION = "edit_plan"
 
@@ -139,6 +141,14 @@ class TrimKind(StrEnum):
     PAUSE = "pause"
     FILLER = "filler"
     SPEECH = "speech"
+
+
+class ReviewVerdict(StrEnum):
+    """A person's verdict on one proposed removal (a trim or a whole-sentence cut)."""
+
+    APPROVE = "approve"  # the removal runs as proposed
+    REJECT = "reject"  # the material stays
+    ADJUST = "adjust"  # the removal runs with the person's own boundaries (trims only)
 
 
 class SignalName(StrEnum):

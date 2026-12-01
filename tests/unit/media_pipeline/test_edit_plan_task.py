@@ -3,16 +3,22 @@
 from dataclasses import replace
 
 from media_house.modules.editing_intelligence.application.contracts import (
+    ConformCut,
     DurationMode,
     EditResult,
     PlanState,
 )
 from media_house.modules.media_pipeline.application.edit_view import fr
-from media_house.modules.media_pipeline.application.executors import StageSettings
+from media_house.modules.media_pipeline.application.executors import (
+    ExcludedSpeech,
+    StageSettings,
+    conform_cuts,
+)
 from media_house.modules.media_pipeline.application.run_pipeline import DEFAULT_STAGES
 from media_house.modules.media_pipeline.application.tasks import TaskResult
 from media_house.modules.media_pipeline.domain.plan import plan_asset
 from media_house.modules.media_pipeline.domain.values import TaskId, TaskKind, TaskStatus
+from media_house.modules.production_project.application.contracts import RetakeKind
 from media_house.shared.errors import Ok
 from tests.support.asset_dto import make_asset
 from tests.support.edit_fakes import S, Sec, edit, story, talk
@@ -139,7 +145,9 @@ def test_excluded_speech_is_cut_by_a_recorded_override_and_the_edit_is_planned_a
     start, end = float(fr(spoken.subject.start)), float(fr(spoken.subject.end))
     owner = Recorder(Ok(edit_result()))
     ex = executors(
-        StageSettings(excluded_speech=((spoken.asset_id, start, end, "needs approval"),)),
+        StageSettings(
+            excluded_speech=(ExcludedSpeech(spoken.asset_id, start, end, "needs approval"),)
+        ),
         edit_planner=owner,
     )
 
@@ -156,3 +164,36 @@ def test_without_excluded_speech_the_edit_is_planned_once() -> None:
     owner = Recorder(Ok(edit_result()))
     executors(edit_planner=owner).edit_plan(job(K.EDIT_PLAN))
     assert len(owner.commands) == 1
+
+
+def test_retakes_go_to_the_editor_as_conform_cuts_not_as_overrides() -> None:
+    owner = Recorder(Ok(edit_result()))
+    retakes = (
+        ExcludedSpeech("a", 1.0, 2.0, "said again at 3.0 s", RetakeKind.EXACT),
+        ExcludedSpeech("a", 4.0, 5.0, "said again at 6.0 s", RetakeKind.POSSIBLE),
+    )
+    executors(StageSettings(excluded_speech=retakes), edit_planner=owner).edit_plan(
+        job(K.EDIT_PLAN)
+    )
+
+    (only,) = owner.commands  # no override pass: nothing but retakes was excluded
+    assert [(c.start, c.exact) for c in only.config.conform_cuts] == [(1.0, True), (4.0, False)]
+    assert only.overrides == ()
+
+
+def test_a_retake_is_known_by_its_kind_never_by_the_wording_of_its_reason() -> None:
+    worded = ExcludedSpeech("a", 1.0, 2.0, "exact retake: typed by hand, no kind")
+    typed = ExcludedSpeech("a", 4.0, 5.0, "the presenter said it again", RetakeKind.EXACT)
+
+    assert conform_cuts((worded, typed)) == (
+        ConformCut(asset_id="a", start=4.0, end=5.0, reason=typed.reason, exact=True),
+    )
+
+
+def test_the_run_policy_reaches_the_editor() -> None:
+    owner = Recorder(Ok(edit_result()))
+    settings = StageSettings(edit_accept_review_trims=True)
+    executors(settings, edit_planner=owner).edit_plan(job(K.EDIT_PLAN))
+    executors(edit_planner=owner).edit_plan(job(K.EDIT_PLAN))
+
+    assert [c.config.accept_review_trims for c in owner.commands] == [True, False]

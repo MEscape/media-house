@@ -53,8 +53,12 @@ class TestStructure:
             and clip.origin_ref == "a:aW"
             and clip.provenance is Provenance.COMPILED
         )
-        assert (clip.start_sample, clip.end_sample) == (192000, 384000)
-        assert (clip.source_in, clip.source_out) == (Rational(20, 1), Rational(24, 1))
+        # the dialogue join at 4 s is a real crossfade (removed source on both sides): the
+        # incoming clip starts 5 ms (240 samples) early, reading 5 ms more of its file
+        assert (clip.start_sample, clip.end_sample) == (192000 - 240, 384000)
+        assert (clip.source_in, clip.source_out) == (Rational(3999, 200), Rational(24, 1))
+        [join] = spec.joins
+        assert join.at_sample == 192000 and join.in_clip == "a:aW"
         assert spec.timebase.sample_rate == 48000 and spec.timebase.duration_samples == 384000
 
     def test_one_stem_per_bus_that_stops_before_the_master(self) -> None:
@@ -100,8 +104,10 @@ class TestInstructionsFromTheTimeline:
         assert out is not None and inc is not None
         # the window is 50 ms before and after the cut at sample 192000; the clips meet there,
         # so each fades over its own 50 ms
-        assert out.fade_out == Rational(1, 20) and out.fade_curve == "equal_power"
-        assert inc.fade_in == Rational(1, 20) and inc.fade_curve == "equal_power"
+        assert out.fade_out == Rational(1, 20) and out.fade_out_curve == "equal_power"
+        assert inc.fade_in == Rational(1, 20) and inc.fade_in_curve == "equal_power"
+        # the far ends are not part of the crossfade: they keep their own (linear) shape
+        assert out.fade_in_curve == inc.fade_out_curve == "linear"
         [x] = spec.crossfades
         assert x.at_sample == 192000 and x.clip_ids == ("a:aV", "a:aW")
 
@@ -258,8 +264,11 @@ class TestTimebase:
         assert frame_to_sample(30, Rational(30000, 1001), 48000) == 48048
         assert frame_to_sample(30 * 1000, Rational(30000, 1001), 48000) == 48048000
 
-    def test_seconds_round_half_to_even_on_the_exact_value(self) -> None:
+    def test_seconds_round_half_up_on_the_exact_value(self) -> None:
         assert seconds_to_sample(Fraction(1, 3), 48000) == 16000
+        # exact half-sample ties go up, the one rule of every timing layer (not half-to-even)
+        assert seconds_to_sample(Fraction(1, 96000), 48000) == 1
+        assert seconds_to_sample(Fraction(5, 96000), 48000) == 3
 
 
 class TestDocument:

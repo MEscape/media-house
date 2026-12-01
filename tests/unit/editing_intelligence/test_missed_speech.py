@@ -67,7 +67,7 @@ def test_audio_facts_preserve_timing_and_speaker_for_noncontiguous_word_ids() ->
     result = timeline([[("First.", 0.0, 0.4), ("Second.", 0.6, 1.0)]])
     first, second = result.transcript.words
     first = replace(first, index=12, timing=WordTiming.INTERPOLATED, speaker="speaker-a")
-    second = replace(second, index=41, timing=WordTiming.ALIGNED, speaker="speaker-b")
+    second = replace(second, index=41, timing=WordTiming.FORCED_ALIGNED, speaker="speaker-b")
     segment = replace(result.transcript.segments[0], words=(first, second))
     result = replace(
         result,

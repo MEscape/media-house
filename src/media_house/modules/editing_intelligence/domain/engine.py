@@ -21,8 +21,10 @@ from fractions import Fraction
 
 from media_house.core.domain import Rational
 from media_house.modules.editing_intelligence.domain.assemble import (
+    BY_POLICY,
     Assembly,
     Piece,
+    Review,
     Timeline,
     apply_assembly,
     assemble,
@@ -63,7 +65,9 @@ from media_house.modules.editing_intelligence.domain.model import (
     ManualOverride,
     PacingNote,
     Placement,
+    PlanRequest,
     Provenance,
+    ReviewApproval,
     ShortPart,
     Signal,
     SourceRecord,
@@ -72,6 +76,7 @@ from media_house.modules.editing_intelligence.domain.model import (
     StructuralProposal,
     TargetRecord,
     Timebase,
+    approval_fingerprint,
 )
 from media_house.modules.editing_intelligence.domain.narrative import (
     NarrativeReport,
@@ -115,6 +120,7 @@ from media_house.modules.editing_intelligence.domain.values import (
     PlacementRole,
     PlanState,
     Precision,
+    ReviewVerdict,
     Severity,
     SignalBasis,
     SignalName,
@@ -155,6 +161,12 @@ class PlanMeta:
     overrides: tuple[ManualOverride, ...] = ()
     advisors: tuple[tuple[str, str], ...] = ()
     stages: tuple[StageReport, ...] = ()
+    #: A person's verdicts on proposed removals, and the evidence fingerprint they are checked
+    #: against (``Provenance.inputs_fingerprint``).
+    approvals: tuple[ReviewApproval, ...] = ()
+    inputs_fingerprint: str = ""
+    #: How the plan was asked for (stored on it, so a review replans it exactly).
+    request: PlanRequest | None = None
 
 
 class _Ids:
@@ -259,6 +271,7 @@ def plan_edit(
         ),
         overrides={o.decision_id: o for o in meta.overrides},
         pacing_tighten=pacing.tighten_sections() if pacing else frozenset(),
+        conform_cuts=config.conform_cuts,
     )
     decisions = judge(units, jc)
     close_dependencies(units, decisions, jc)
@@ -306,8 +319,20 @@ def plan_edit(
         chosen = condensed or highlight_window(units, decisions, *config.excerpt)
         _keep_only(units, decisions, chosen)
     opening = None if config.excerpt is not None else _cold_open(story, units, contexts, config)
+    fresh = {
+        a.key: a
+        for a in meta.approvals
+        if a.fingerprint == approval_fingerprint(a.key, meta.inputs_fingerprint)
+    }
+    manual = {d.decision_id: d.action for d in decisions.values() if d.origin is Origin.MANUAL}
+    review = Review(
+        approvals=fresh,
+        accept=config.accept_review_trims,
+        keep_whole=frozenset(i for i, a in manual.items() if a is Action.KEEP),
+        shorten=frozenset(i for i, a in manual.items() if a is Action.SHORTEN),
+    )
 
-    def build() -> _Built:
+    def build(settings: Review = review) -> _Built:
         kept = [
             u
             for u in units
@@ -315,7 +340,7 @@ def plan_edit(
         ]
         if play_rank:
             kept.sort(key=lambda u: play_rank.get(u.decision_id, len(play_rank)))
-        asm = assemble(kept, contexts, profile)
+        asm = assemble(kept, contexts, profile, settings)
         if config.excerpt is not None and asm.pieces:
             head = asm.pieces[0]
             # the sound before the first word may not push the short over its longest length
@@ -336,15 +361,18 @@ def plan_edit(
             units,
             decisions,
             jc,
-            lambda: build().timeline.total,
+            # the length if every proposal ran: what the proposed cuts are chosen against
+            lambda: build(replace(review, accept=True)).timeline.total,
             exact(target.high),
             config.allow_structural,
             proposal_id,
         )
         proposals.extend(result.proposals)
+    reviewed = _settle_cuts(decisions, review)
     built = build()
     final = dict(decisions)
     apply_assembly(final, built.asm, profile)
+    reviewed |= built.asm.reviewed
 
     extra = _reorder_decisions(story, units, final, evidence)
     if opening is not None:
@@ -563,12 +591,15 @@ def plan_edit(
             profile=profile.name,
             profile_version=profile.version,
             configuration_fingerprint=meta.configuration_fingerprint,
+            inputs_fingerprint=meta.inputs_fingerprint,
             advisors=meta.advisors,
         ),
         warnings=meta.warnings,
         limitations=LIMITATIONS,
         overrides=meta.overrides,
+        approvals=meta.approvals,
         short_parts=short_parts,
+        request=meta.request,
     )
     validation = validate(
         draft,
@@ -596,7 +627,23 @@ def plan_edit(
         for o in meta.overrides
         if o.decision_id not in final
     )
-    all_issues = (*all_issues, *unknown_overrides)
+    stale_reviews = tuple(
+        Issue(
+            issue_id=issue_id(),
+            kind=IssueKind.MANUAL_OVERRIDE_RISK,
+            severity=Severity.WARNING,
+            detail=f"a person's review ({a.verdict.value}) of {a.key} is ignored: "
+            + (
+                "the evidence changed since it was given"
+                if a.key not in fresh
+                else "no proposed removal of this plan matches it"
+            ),
+            subject=a.key,
+        )
+        for a in meta.approvals
+        if a.key not in fresh or a.key not in reviewed
+    )
+    all_issues = (*all_issues, *unknown_overrides, *stale_reviews)
     met = None
     if target is not None and target.mode is not DurationMode.NONE:
         met = not any(
@@ -686,7 +733,9 @@ def choose_timebase(config: EditConfig, evidence: Mapping[str, AssetEvidence]) -
 def _keep_only(
     units: Sequence[EditUnit], decisions: dict[str, Decision], chosen: Sequence[EditUnit]
 ) -> None:
-    """A short: every sentence outside the chosen stretch is cut (nothing kept if none fits)."""
+    """A short: every sentence outside the chosen stretch is cut (nothing kept if none fits).
+    Leaving a sentence out of the short is the short's own choice, so that cut runs unreviewed
+    (also for a sentence the editor had only proposed to cut)."""
     keep = {u.decision_id for u in chosen}
     for u in units:
         d = decisions[u.decision_id]
@@ -701,7 +750,9 @@ def _keep_only(
                 warnings=(),
             )
             continue
-        if u.decision_id in keep or d.action is Action.CUT:
+        if u.decision_id in keep or (
+            d.action is Action.CUT and d.executability is not Executability.NEEDS_REVIEW
+        ):
             continue
         decisions[u.decision_id] = replace(
             d,
@@ -1003,23 +1054,60 @@ def _story_issues(
                 "followed, nothing more is inferred",
             )
         )
-    review = [
-        d
+    pending = sum(
+        (d.proposal is not None and not d.review)
+        + sum(not t.applied and not t.review for t in d.trims)
         for d in decisions.values()
-        if d.executability is Executability.NEEDS_REVIEW
-        and d.action in (Action.CUT, Action.SHORTEN)
-    ]
-    if review:
+    )
+    if pending:
         out.append(
             Issue(
                 issue_id=issue_id(),
                 kind=IssueKind.PACING,
                 severity=Severity.RECOMMENDATION,
-                detail=f"{len(review)} cut(s) and trim(s) are suggestions that need a person's "
-                "check before they run",
+                detail=f"{pending} cut(s) and trim(s) are proposals: they run only after a "
+                "person approves them (the timeline still plays their material)",
             )
         )
     return out
+
+
+def _settle_cuts(decisions: dict[str, Decision], review: Review) -> set[str]:
+    """A whole-sentence cut that needs review runs only when a person approved it or the run
+    policy accepts it; otherwise the sentence stays in the timeline and the cut is a proposal.
+    Returns the keys of the person's verdicts that matched a cut."""
+    used: set[str] = set()
+    for decision_id, d in decisions.items():
+        if (
+            d.action is not Action.CUT
+            or d.origin is not Origin.AUTOMATIC
+            or d.executability is not Executability.NEEDS_REVIEW
+            or d.review
+        ):
+            continue
+        key = d.review_key
+        approval = None if key is None else review.approvals.get(key)
+        if key is not None and approval is not None:
+            used.add(key)
+        if approval is not None and approval.verdict is ReviewVerdict.APPROVE:
+            decisions[decision_id] = replace(d, review="approved by a person")
+        elif approval is None and review.accept:
+            decisions[decision_id] = replace(d, review=BY_POLICY)
+        else:
+            rejected = approval is not None and approval.verdict is ReviewVerdict.REJECT
+            decisions[decision_id] = replace(
+                d,
+                action=Action.KEEP,
+                proposal=Action.CUT,
+                review="rejected by a person" if rejected else "",
+                rationale=(
+                    *d.rationale,
+                    "kept: a person rejected the cut"
+                    if rejected
+                    else "kept until a person approves the proposed cut",
+                ),
+            )
+    return used
 
 
 def _unresolved_decisions(

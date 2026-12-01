@@ -175,20 +175,33 @@ def test_a_sentence_of_only_filler_is_cut_and_is_safe_to_run() -> None:
 
 
 def test_removing_content_is_a_suggestion_not_an_executable_decision() -> None:
-    _, plan = plan_for(
-        [
-            S("the screen is bright and sharp"),
-            S("as I said the screen is bright", repeats="nothing_new"),
-            S("the speaker is loud"),
-        ],
-        [Sec("a", (0,), "essential"), Sec("b", (1,), "optional"), Sec("c", (2,), "essential")],
+    sentences = [
+        S("the screen is bright and sharp"),
+        S("as I said the screen is bright", repeats="nothing_new"),
+        S("the speaker is loud"),
+    ]
+    sections = [
+        Sec("a", (0,), "essential"),
+        Sec("b", (1,), "optional"),
+        Sec("c", (2,), "essential"),
+    ]
+    _, plan = plan_for(sentences, sections)
+    _, accepted = plan_for(
+        sentences, sections, config=EditConfig(profile="talking_head", accept_review_trims=True)
     )
 
+    # a proposal: the sentence still plays until a person approves the cut
     cut = plan.decision("dec:0:u001")
-    assert cut is not None and cut.action is Action.CUT
-    assert cut.executability is Executability.NEEDS_REVIEW
+    assert cut is not None and cut.action is Action.KEEP and cut.proposal is Action.CUT
+    assert cut.executability is Executability.NEEDS_REVIEW and cut.review == ""
     assert "meaning preservation is not established" in cut.warnings[0]
     assert (cut.value(SignalName.NARRATIVE_RISK) or 0) > 0.3
+    assert any("dec:0:u001" in p.decision_ids for p in audio(plan))
+    # the run policy accepts it: cut as before, with its provenance
+    ran = accepted.decision("dec:0:u001")
+    assert ran is not None and ran.action is Action.CUT and ran.proposal is None
+    assert ran.review == "accepted by run policy"
+    assert not any("dec:0:u001" in p.decision_ids for p in audio(accepted))
 
 
 def test_a_recorded_copy_of_kept_material_is_safe_to_remove() -> None:
@@ -226,7 +239,7 @@ def test_a_greeting_is_a_suggestion_in_a_profile_that_trims_it() -> None:
     )
 
     greeting = plan.decision("dec:0:u000")
-    assert greeting is not None and greeting.action is Action.CUT
+    assert greeting is not None and greeting.proposal is Action.CUT
     assert greeting.executability is Executability.NEEDS_REVIEW
 
 
@@ -242,7 +255,7 @@ def test_a_false_start_restated_by_the_next_sentence_is_cut() -> None:
         fmt="short",
     )
 
-    assert decision(plan, "dec:0:u000").action is Action.CUT
+    assert decision(plan, "dec:0:u000").proposal is Action.CUT
     assert decision(plan, "dec:0:u001").action is Action.KEEP
 
 

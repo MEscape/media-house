@@ -30,6 +30,12 @@ from media_house.modules.audio_intelligence.application.transcribe_audio import 
 )
 from media_house.modules.audio_intelligence.domain.analysis.acoustic import (
     BREATH,
+    DEFECT_CLICK,
+    DEFECT_CLIPPING,
+    DEFECT_DROPOUT,
+    DEFECT_HUM,
+    DEFECT_KINDS,
+    DEFECT_LEVEL_STEP,
     ENERGY_DROP,
     ENERGY_SPIKE,
     IMPULSE,
@@ -59,6 +65,10 @@ from media_house.modules.audio_intelligence.domain.analysis.features import (
     WordAcoustics,
 )
 from media_house.modules.audio_intelligence.domain.analysis.pauses import Pause
+from media_house.modules.audio_intelligence.domain.analysis.quiet import (
+    SilentRegion,
+    confirmed_silences,
+)
 from media_house.modules.audio_intelligence.domain.analysis.rhythm import (
     RhythmConfig,
     RhythmWindow,
@@ -172,6 +182,12 @@ __all__ = [
     "BREATH",
     "BROLL",
     "CUT",
+    "DEFECT_CLICK",
+    "DEFECT_CLIPPING",
+    "DEFECT_DROPOUT",
+    "DEFECT_HUM",
+    "DEFECT_KINDS",
+    "DEFECT_LEVEL_STEP",
     "ENERGY_DROP",
     "ENERGY_SPIKE",
     "IMPULSE",
@@ -224,6 +240,7 @@ __all__ = [
     "ScoringConfig",
     "SegmentAcoustics",
     "Severity",
+    "SilentRegion",
     "TimelineSegment",
     "TimelineWord",
     "TranscribeAudioCommand",
@@ -239,6 +256,7 @@ __all__ = [
     "WordAcoustics",
     "WordSignals",
     "WordTiming",
+    "confirmed_silences",
     "estimate_rhythm",
     "from_json",
     "timeline_from_json",

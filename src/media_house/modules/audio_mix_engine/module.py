@@ -49,6 +49,7 @@ class AudioMixEngineModule:
                 c.resolve(BuiltTimelineCatalog),
                 c.resolve(MixStore),
                 c.resolve(Clock),
+                c.resolve(AudioBackend),
             ),
         )
         container.register_factory(

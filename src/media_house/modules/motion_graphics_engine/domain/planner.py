@@ -80,6 +80,10 @@ class PlannedRequests:
     issues: tuple[QcIssue, ...]
 
 
+#: A graphic that would end after the take is shortened to the time left when that is at least this.
+_ENDS_AT_LEAST = Fraction(8, 5)
+
+
 def _f(r: Rational) -> Fraction:
     return Fraction(r.numerator, r.denominator)
 
@@ -730,7 +734,14 @@ class _Planner:
             end = self.brief.timeline_duration
             start = _start(request)
             if end is not None and start + _f(request.timing.local_duration) > _f(end):
-                continue
+                room = _f(end) - start
+                if room < _ENDS_AT_LEAST:
+                    continue  # no room left at all
+                # the take ends first: the graphic is cut short to end with it (a closing card
+                # must not vanish because its natural length reaches past the last frame)
+                request = replace(
+                    request, timing=replace(request.timing, local_duration=_r(room))
+                )
             self.requests.append(request)
 
     def no_twin_figures(self) -> None:

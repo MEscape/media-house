@@ -1369,4 +1369,6 @@ def _area_of(gap: Gap) -> Area:
         return Area.EFFECT
     if gap.operation.startswith("audio"):
         return Area.AUDIO
+    if gap.operation.startswith("sync"):
+        return Area.SYNC
     return Area.SETTING

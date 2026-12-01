@@ -36,6 +36,7 @@ from media_house.modules.production_project.domain.compliance import Finding
 from media_house.modules.production_project.domain.concepts import StoryConcept
 from media_house.modules.production_project.domain.conform import (
     Conformance,
+    RetakeKind,
     SegmentMatch,
     Take,
     TranscriptLine,
@@ -268,6 +269,7 @@ __all__ = [
     "ProjectSummary",
     "Reconciliation",
     "Resolution",
+    "RetakeKind",
     "RewriteProposal",
     "RiskAction",
     "RiskDecision",

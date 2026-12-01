@@ -105,7 +105,7 @@ def test_a_silence_while_looking_away_is_cut_to_a_stub_not_the_usual_breath() ->
 
     def kept(away: tuple[tuple[float, float], ...]) -> float:
         ctx = context(audio([left, right], [pause]), away)
-        cut = _pause_cut(left, right, owner, ctx, PROFILE, Assembly())
+        cut = _pause_cut(left, right, owner, owner, ctx, PROFILE, Assembly())
         assert cut is not None
         return float(cut.out - cut.in_) + 9.6  # seconds of the gap that remain
 

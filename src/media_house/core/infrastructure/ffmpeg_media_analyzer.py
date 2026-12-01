@@ -66,6 +66,8 @@ _FLOOR = 4.0
 _CEILING = 251.0
 _BLACK_PIXEL = 16.0
 _BORDER_ROW = 12.0
+#: Sound is decoded at about this rate for an envelope (enough for a speech envelope).
+_ENVELOPE_SAMPLE_RATE = 16000
 
 
 def _exact(text: str) -> Fraction | None:
@@ -107,7 +109,7 @@ class FfmpegMediaAnalyzer:
             found = _VERSION.search(version.stdout)
             identity = f"ffmpeg {found.group(1) if found else 'unknown'} r{ADAPTER_REVISION}"
             operations = {op for op, needs in _NEEDS.items() if set(needs) <= have}
-            operations |= {"decode", "sample_frames", "compare_frames"}
+            operations |= {"decode", "sample_frames", "compare_frames", "audio_envelope"}
             self._capabilities = AnalyzerCapabilities(identity, frozenset(operations))
         return self._capabilities
 
@@ -248,6 +250,30 @@ class FfmpegMediaAnalyzer:
             decoded_until=Fraction(int(micro[-1]), 1_000_000) if micro else None,
             errors=errors or ((f"exit code {result.exit_code}",) if result.exit_code != 0 else ()),
         )
+
+    def audio_envelope(
+        self, path: Path, *, span: TimeSpan, rate: int, cancellation: CancellationToken
+    ) -> tuple[float, ...]:
+        if rate <= 0 or (span.end is not None and span.end <= span.start):
+            return ()
+        if not self._streams(path, cancellation).has_audio:
+            return ()
+        block = -(-_ENVELOPE_SAMPLE_RATE // rate)
+        length = ["-t", _decimal(span.end - span.start)] if span.end is not None else []
+        with tempfile.TemporaryDirectory(prefix="mh-envelope-") as scratch:
+            target = Path(scratch) / "sound.f32"
+            # first_pts=0 pads a stream that starts after the seek point, so value 0 IS span.start
+            self._run(
+                ["-nostdin", "-hide_banner", "-loglevel", "error", "-ss", _decimal(span.start),
+                 "-i", str(path), "-vn", "-ac", "1",
+                 "-af", f"aresample={block * rate}:async=1:first_pts=0", *length,
+                 "-f", "f32le", "-y", str(target)],
+                cancellation, "decode the sound",
+            )  # fmt: skip
+            samples = np.fromfile(target, dtype="<f4").astype(np.float64)
+        whole = len(samples) // block * block
+        blocks = samples[:whole].reshape(-1, block)
+        return tuple(float(v) for v in np.sqrt(np.mean(blocks * blocks, axis=1)))
 
     # --- pictures ---------------------------------------------------------------------------
     def sample_frames(

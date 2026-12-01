@@ -109,6 +109,10 @@ class TimelineSource:
     clips: tuple[SourceClip, ...]
     sections: tuple[SourceSection, ...] = ()
     bridges: tuple[SourceBridge, ...] = ()
+    #: Removals the edit only proposes (waiting for a person's review): the clips still play them.
+    pending_proposals: int = 0
+    #: Removals the clips would execute although nobody approved them: never compiled.
+    unapproved_edits: tuple[str, ...] = ()
 
     def picture(self) -> tuple[SourceClip, ...]:
         return tuple(c for c in self.clips if c.picture)
@@ -118,6 +122,11 @@ class TimelineSource:
 
     def check(self) -> None:
         """Malformed input is the caller's mapping error, not an editorial finding."""
+        if self.unapproved_edits:
+            raise InvalidCompileSource(
+                "removals that need a person's approval would run unapproved: "
+                + "; ".join(self.unapproved_edits)
+            )
         seen: set[str] = set()
         for clip in self.clips:
             if clip.clip_id in seen:

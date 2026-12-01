@@ -11,6 +11,7 @@ import statistics
 import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
+from enum import StrEnum
 
 from media_house.modules.production_project.domain.script import (
     Exclusion,
@@ -135,13 +136,30 @@ class SegmentMatch:
         return self.exclusion is not Exclusion.NONE
 
 
+class RetakeKind(StrEnum):
+    #: The kept take says the same (word overlap >= ``EXACT_OVERLAP``) and is complete: the
+    #: attempt may be cut unreviewed.
+    EXACT = "exact"
+    #: Inferred (a reworded or broken-off retake, the lines before one): needs review.
+    POSSIBLE = "possible"
+
+
 @dataclass(frozen=True, slots=True)
 class Take:
     """Speech that is not the take to use: a retake, a false start, or a line that contradicts
-    the script it speaks (``reason`` says which)."""
+    the script it speaks (``reason`` says which, for a person)."""
 
     line: TranscriptLine
     reason: str
+    #: A retake or false start (abandoned speech); ``None``: not one (a contradiction).
+    retake: RetakeKind | None = None
+
+
+#: How a retake's reason starts, for a person (``Take.retake`` is what code reads).
+EXACT_RETAKE = "exact retake"
+POSSIBLE_RETAKE = "possible retake"
+EXACT_OVERLAP = 0.8
+_LABEL = {RetakeKind.EXACT: EXACT_RETAKE, RetakeKind.POSSIBLE: POSSIBLE_RETAKE}
 
 
 @dataclass(frozen=True, slots=True)
@@ -321,8 +339,14 @@ def retakes(
     * a BROKEN-OFF sentence ("... würde ich so mal hin...") that the next line restarts from its
       last words: both go, a half sentence spliced to its restart is not a sentence.
 
-    Only the earlier attempt is ever rejected; the last take stands."""
-    out: dict[TranscriptLine, str] = {}
+    Only the earlier attempt is ever rejected; the last take stands. A retake is EXACT
+    (``Take.retake``; its reason starts with ``EXACT_RETAKE`` for a person) when the kept take
+    shares at least ``EXACT_OVERLAP`` of the words and is complete (not broken off nor itself
+    abandoned); the lines between the attempt and the retake, a reworded retake and a broken-off
+    sentence are POSSIBLE retakes."""
+    out: dict[TranscriptLine, tuple[RetakeKind, str]] = {}
+    #: An abandoned attempt's kept take (exact retakes and false starts).
+    kept_by: dict[TranscriptLine, TranscriptLine] = {}
     by_asset: dict[str, list[TranscriptLine]] = {}
     for line in lines:
         by_asset.setdefault(line.asset_id, []).append(line)
@@ -335,22 +359,45 @@ def retakes(
                 later = recorded[j]
                 if later.start - line.end > window_seconds:
                     break
-                if len(stems) >= 2 and dice(stems, _stems(later.text)) >= similar_at:
-                    for k in range(i, j):
-                        out.setdefault(recorded[k], f"retake: said again at {later.start:.1f} s")
+                overlap = dice(stems, _stems(later.text)) if len(stems) >= 2 else 0.0
+                if overlap >= similar_at:
+                    said = f"said again at {later.start:.1f} s (word overlap {overlap:.2f})"
+                    exact = overlap >= EXACT_OVERLAP and _complete(later)
+                    kind = RetakeKind.EXACT if exact else RetakeKind.POSSIBLE
+                    out.setdefault(line, (kind, said))
+                    kept_by.setdefault(line, later)
+                    for k in range(i + 1, j):
+                        out.setdefault(
+                            recorded[k], (RetakeKind.POSSIBLE, f"before the retake, {said}")
+                        )
                     break
             if i + 1 >= len(recorded):
                 continue
             nxt = recorded[i + 1]
             following = _words(nxt.text)
             if 0 < len(words) <= 3 and following[: len(words)] == words and len(following) > 3:
-                out.setdefault(line, "false start: the next line begins with it")
+                kind = RetakeKind.EXACT if _complete(nxt) else RetakeKind.POSSIBLE
+                out.setdefault(line, (kind, "false start, the next line begins with it"))
+                kept_by.setdefault(line, nxt)
             elif _ELLIPSIS.search(line.text.strip()) and len(following) >= 2:
                 tail = words[-6:]
                 if any(tail[k : k + 2] == following[:2] for k in range(len(tail) - 1)):
-                    out.setdefault(line, "broken off and restarted in the next line")
-                    out.setdefault(nxt, "the restart of a broken-off sentence")
-    return tuple(Take(line, reason) for line, reason in out.items())
+                    out.setdefault(
+                        line, (RetakeKind.POSSIBLE, "broken off and restarted in the next line")
+                    )
+                    out.setdefault(
+                        nxt, (RetakeKind.POSSIBLE, "the restart of a broken-off sentence")
+                    )
+    # a kept take that is itself abandoned later proves nothing: its attempt needs review
+    for line, kept in kept_by.items():
+        if kept in out and out[line][0] is RetakeKind.EXACT:
+            out[line] = (RetakeKind.POSSIBLE, out[line][1])
+    return tuple(Take(line, f"{_LABEL[kind]}: {why}", kind) for line, (kind, why) in out.items())
+
+
+def _complete(line: TranscriptLine) -> bool:
+    """The line is a whole sentence: not broken off ("...")."""
+    return not _ELLIPSIS.search(line.text.strip())
 
 
 def contradiction(spoken: str, script_text: str) -> str:

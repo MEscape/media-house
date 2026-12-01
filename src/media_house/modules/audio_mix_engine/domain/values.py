@@ -7,10 +7,20 @@ A vocabulary addition bumps ``VOCABULARY_VERSION`` and is additive; a change of 
 from enum import StrEnum
 
 #: 2: music and effects are levelled against the dialogue; the voice make-up is calibrated.
-ENGINE_VERSION = 2
-SCHEMA_VERSION = 1
-VOCABULARY_VERSION = 1
-PROFILE_VERSION = 2
+#: 3: dialogue joins: a short overlapping crossfade only where removed source is there to overlap,
+#:    else per-side fades; optional room tone; one half-up rounding rule for every endpoint.
+#: 4: a clip's fade-in and fade-out each keep their own shape (a crossfade on one end no longer
+#:    makes the other end's fade equal-power).
+#: 5: a clip is cut from its file's audio stream counted from the stream's own first sample (the
+#:    stream's offset on the container clock is subtracted); an enhanced dialogue's room-tone floor
+#:    is measured on the enhanced file.
+ENGINE_VERSION = 5
+#: 2: a clip carries ``fade_in_curve`` and ``fade_out_curve`` instead of one ``fade_curve``.
+SCHEMA_VERSION = 2
+#: 2: join kinds and room-tone outcomes.
+VOCABULARY_VERSION = 2
+#: 3: the profile carries a join policy.
+PROFILE_VERSION = 3
 
 SPEC_DOCUMENT_TYPE = "audio_mix_specification"
 SPEC_OPERATION = "audio_mix_specification"
@@ -25,6 +35,9 @@ SUPPORTED_BUILT_SCHEMAS = frozenset({1})
 
 MASTER = "master"
 
+#: The shapes a clip's fade can have.
+FADE_CURVES = frozenset({"linear", "equal_power"})
+
 
 class BusRole(StrEnum):
     DIALOGUE = "dialogue"
@@ -33,6 +46,10 @@ class BusRole(StrEnum):
     SFX = "sfx"
     AMBIENCE = "ambience"
     MASTER = "master"
+
+
+#: The shapes a clip's fade can have.
+FADE_CURVES = frozenset({"linear", "equal_power"})
 
 
 class Severity(StrEnum):
@@ -83,3 +100,22 @@ class DependencyState(StrEnum):
 class Interpolation(StrEnum):
     LINEAR = "linear"
     SMOOTH = "smooth"  # raised cosine
+
+
+class JoinKind(StrEnum):
+    """What a join between two abutting dialogue clips actually is in the rendered mix."""
+
+    CROSSFADE = "crossfade"  # both clips extended into removed source and overlapped
+    FADES = "fades"  # no overlap: each side fades on its own
+    HARD_CUT = "hard_cut"  # no overlap and no fade on at least one side
+    CONTINUOUS = "continuous"  # the source runs on unbroken: nothing to hide
+
+
+class RoomTone(StrEnum):
+    """Whether room tone was laid under a join, and why (not)."""
+
+    ADDED = "added"
+    NOT_NEEDED = "not_needed"  # the noise floors on both sides are close
+    UNKNOWN = "unknown"  # no noise-floor facts for a side
+    DISABLED = "disabled"  # the profile turns it off
+    NO_QUIET_REGION = "no_quiet_region"  # no confirmed-silent region long enough

@@ -1,6 +1,8 @@
 """The FFmpeg graph text: what is asked of the tool, readable without running it."""
 
+import itertools
 from dataclasses import replace
+from fractions import Fraction
 from pathlib import Path
 
 from media_house.modules.audio_mix_engine.application.ports import MixRequest, StemRequest
@@ -16,7 +18,10 @@ from tests.unit.audio_mix_engine.audio_support import RATE, bus, clip
 
 
 def request(
-    *clips: object, rates: dict[str, int | None] | None = None, **kw: object
+    *clips: object,
+    rates: dict[str, int | None] | None = None,
+    offsets: dict[str, Fraction | None] | None = None,
+    **kw: object,
 ) -> StemRequest:
     base = StemRequest(
         bus=bus(),
@@ -26,6 +31,7 @@ def request(
         trims={},
         sources={"s": Path("s.wav"), "t": Path("t.wav")},
         source_rates=rates or {"s": RATE, "t": RATE},
+        source_offsets=offsets or {"s": Fraction(0), "t": Fraction(0)},
         sample_rate=RATE,
         timebase_rate=RATE,
         duration_samples=RATE * 10,
@@ -40,6 +46,38 @@ def test_a_clip_is_cut_by_sample_when_the_files_rate_is_known_and_by_time_when_n
 
     assert "atrim=start_sample=96000:end_sample=144000" in known
     assert "atrim=start=2.000000:end=3.000000" in unknown
+
+
+class TestContainerClock:
+    """Source ranges are on the file's container clock; a decoder counts samples from the audio
+    stream's first one, which sits at the stream's offset on that clock."""
+
+    def test_a_late_stream_is_cut_from_its_own_first_sample(self) -> None:
+        _, graph = stem_graph(
+            request(clip("a", "s", 0.0, 1.0, src_in=2.0), offsets={"s": Fraction(1, 2)})
+        )
+
+        assert "atrim=start_sample=72000:end_sample=120000" in graph
+
+    def test_a_stream_starting_before_the_origin_is_cut_later_in_its_samples(self) -> None:
+        # priming: the first decoded sample sits 1024 samples before the container's zero
+        early = Fraction(-1024, RATE)
+        _, graph = stem_graph(request(clip("a", "s", 0.0, 1.0, src_in=2.0), offsets={"s": early}))
+
+        assert "atrim=start_sample=97024:end_sample=145024" in graph
+
+    def test_a_clip_starting_before_the_stream_hears_silence_until_it_starts(self) -> None:
+        _, graph = stem_graph(
+            request(clip("a", "s", 0.0, 1.0, src_in=0.25), offsets={"s": Fraction(1, 2)})
+        )
+
+        assert "atrim=start_sample=0:end_sample=36000,asetpts=PTS-STARTPTS," in graph
+        assert "adelay=delays=12000S:all=1,aresample=" in graph  # 0.25 s, in the file's samples
+
+    def test_an_unknown_offset_cuts_by_the_container_timestamps(self) -> None:
+        _, graph = stem_graph(request(clip("a", "s", 0.0, 1.0, src_in=2.0), offsets={"s": None}))
+
+        assert "atrim=start=2.000000:end=3.000000" in graph
 
 
 def test_the_clip_is_delayed_to_its_place_in_samples_and_padded_to_its_length() -> None:
@@ -69,6 +107,18 @@ def test_fades_follow_the_clips_curve() -> None:
 
     assert "afade=t=in:st=0:d=0.500000:curve=tri" in linear
     assert "afade=t=out:st=1.500000:d=0.500000:curve=qsin" in equal
+
+
+def test_each_end_of_a_clip_fades_in_its_own_shape() -> None:
+    # a crossfade on the outgoing end only: the clip's own fade-in stays linear
+    one_end = replace(
+        clip("a", "s", 0.0, 2.0, fade_in=0.5, fade_out=0.25), fade_out_curve="equal_power"
+    )
+
+    _, graph = stem_graph(request(one_end))
+
+    assert "afade=t=in:st=0:d=0.500000:curve=tri" in graph
+    assert "afade=t=out:st=1.750000:d=0.250000:curve=qsin" in graph
 
 
 def test_sources_are_inputs_once_in_a_stable_order() -> None:
@@ -194,3 +244,25 @@ def test_a_mono_delivery_folds_the_stereo_mix_down() -> None:
     )
 
     assert "pan=mono|c0=0.5*c0+0.5*c1" in graph
+
+
+def test_consecutive_clips_on_another_rate_share_their_boundary_sample() -> None:
+    """A06: each clip's place and length come from its quantized endpoints, so pieces laid end to
+    end at a 96 kHz timebase rendered at 48 kHz (ties at every boundary) leave no gap or overlap."""
+    import re
+
+    pieces = [
+        replace(clip(f"p{k}", "s", 0.0, 1.0), start_sample=3 * k + 1, end_sample=3 * k + 4)
+        for k in range(200)
+    ]
+    _, graph = stem_graph(request(*pieces, timebase_rate=96000, sample_rate=48000))
+
+    placed = []
+    for line in graph.split(";\n")[:-1]:
+        delay = re.search(r"adelay=delays=(\d+)S", line)
+        length = re.search(r"apad=whole_len=(\d+)", line)
+        assert length is not None
+        placed.append((int(delay.group(1)) if delay else 0, int(length.group(1))))
+    assert placed[0] == (1, 1)  # 0.5 -> 1 and 2.0 -> 2: the length is 2 - 1, not round(1.5)
+    for (start, length), (following, _) in itertools.pairwise(placed):
+        assert start + length == following

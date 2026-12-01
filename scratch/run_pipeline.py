@@ -152,6 +152,7 @@ from media_house.modules.media_pipeline.application.contracts import (
     AssetReport,
     AutoBriefCommand,
     AutoBriefer,
+    ExcludedSpeech,
     GraphicWish,
     Lane,
     MediaPipeline,
@@ -1192,9 +1193,12 @@ def conform_to_script(
     print()
     placed = [by_id[a] for a in result.order if a not in result.unplaced]
     excluded = tuple(
-        (m.line.asset_id, m.line.start, m.line.end, f"script: {m.exclusion.value}")
+        ExcludedSpeech(m.line.asset_id, m.line.start, m.line.end, f"script: {m.exclusion.value}")
         for m in result.excluded
-    ) + tuple((t.line.asset_id, t.line.start, t.line.end, t.reason) for t in result.rejected)
+    ) + tuple(
+        ExcludedSpeech(t.line.asset_id, t.line.start, t.line.end, t.reason, t.retake)
+        for t in result.rejected
+    )
     for phrase in drop or []:
         line = _line_saying(lines, phrase)
         if line is None:
@@ -1203,7 +1207,9 @@ def conform_to_script(
         print(
             f"  - cut {by_id[line.asset_id].name} {line.start:.1f}-{line.end:.1f}s (dropped): {line.text[:70]}"
         )
-        excluded += ((line.asset_id, line.start, line.end, f"owner: drop {phrase!r}"),)
+        excluded += (
+            ExcludedSpeech(line.asset_id, line.start, line.end, f"owner: drop {phrase!r}"),
+        )
     wishes = cover_wishes(library, lines, cover, by_id)
     return placed, dataclasses.replace(settings, excluded_speech=excluded, cover_wishes=wishes)
 

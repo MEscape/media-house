@@ -10,13 +10,16 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import pytest
+from scipy.io import wavfile
 
 from media_house.bootstrap.application import Application, StartupOptions
 from media_house.modules.audio_mix_engine.application.contracts import (
     AudioMixCreator,
     AudioMixer,
     CreateSpecCommand,
+    DialogueSource,
     MixCatalog,
     MixConfig,
     MixOverrides,
@@ -41,6 +44,7 @@ from media_house.shared.configuration import Environment
 from media_house.shared.errors import Err, Ok
 from tests.integration.media_pipeline.test_layer4_pipeline import no_speech_clip
 from tests.integration.music_and_sound_design.conftest import build_library
+from tests.support.media_factories import ffmpeg
 
 pytestmark = [
     pytest.mark.integration,
@@ -128,7 +132,12 @@ def test_the_dialogue_is_levelled_gently_and_recorded(world: World) -> None:
 
     levels = done.result.dialogue_levels
     assert levels and all(abs(lv.trim_db) <= 6.0 for lv in levels)
-    assert any(r.stage == "dialogue levelling" for r in done.result.processing)
+    # one "levelling" record since ef3c892: it covers the dialogue AND the music and effects
+    # placed against it, so the dialogue part is its first clause
+    assert any(
+        r.stage == "levelling" and r.detail.startswith(f"dialogue {len(levels)} clips toward")
+        for r in done.result.processing
+    )
 
 
 def test_the_music_is_ducked_under_the_voice_from_the_sound_designs_instructions(
@@ -182,7 +191,10 @@ def test_a_dialogue_revision_re_renders_the_dialogue_and_the_mix_but_not_the_mus
 
 
 def test_a_new_loudness_target_re_renders_only_the_final_mix(world: World) -> None:
-    first = world.mix()
+    # From youtube, not the clip's default (shorts): since ef3c892 a delivery may carry its own
+    # balance (Shorts: music closer under the voice for a phone speaker), which re-levels the
+    # music stem by design. Two deliveries with the same balance differ only in the target.
+    first = world.mix(MixConfig(delivery="youtube"))
 
     broadcast = world.mix(MixConfig(delivery="broadcast_r128"))
 
@@ -221,3 +233,50 @@ def test_a_recording_without_a_built_timeline_is_refused_with_the_reason(world: 
     )
 
     assert isinstance(other, Err)
+
+
+def dominant_hz(path: Path) -> float:
+    rate, data = wavfile.read(path)
+    mono = np.asarray(data, dtype=np.float64).reshape(len(data), -1).mean(axis=1)
+    spectrum = np.abs(np.fft.rfft(mono))
+    return float(np.fft.rfftfreq(len(mono), 1 / rate)[int(np.argmax(spectrum))])
+
+
+def test_the_selected_enhanced_dialogue_is_what_the_mix_plays(world: World, tmp_path: Path) -> None:
+    library = world.app.container.resolve(MediaLibrary)
+    before = library.get(world.anchor)
+    tone = tmp_path / "enhanced.wav"  # the recording plays 440 Hz; its "enhanced" twin 1 kHz
+    ffmpeg("-f", "lavfi", "-i", "sine=frequency=1000:duration=4:sample_rate=48000",
+           "-c:a", "pcm_s24le", str(tone))  # fmt: skip
+    derived = library.register_derived(
+        world.anchor, tone, operation="audio_improvement", config={"test": "enhanced"}
+    )
+    assert isinstance(derived, Ok)
+    enhanced_id = derived.value.asset.id
+
+    original = world.mix()
+    chosen = world.app.container.resolve(AudioMixer).execute(
+        RenderMixCommand(
+            anchor_asset_id=world.anchor,
+            dialogue_sources=(DialogueSource(world.anchor, enhanced_id, "selected"),),
+        ),
+        CTX,
+    )
+
+    assert isinstance(chosen, Ok)
+    done = chosen.value
+
+    def heard(result: MixRenderResult) -> float:
+        path = library.local_path(stem_ids(result)["dialogue"])
+        assert isinstance(path, Ok)
+        return dominant_hz(path.value)
+
+    assert heard(original) == pytest.approx(440.0, abs=5.0)
+    assert heard(done) == pytest.approx(1000.0, abs=5.0)  # the derived asset is what is heard
+    assert stem_ids(done)["music"] == stem_ids(original)["music"]  # only the dialogue changed
+    assert any(
+        r.stage == "dialogue source" and enhanced_id in r.detail for r in done.result.processing
+    )
+    after = library.get(world.anchor)
+    assert isinstance(before, Ok) and isinstance(after, Ok)
+    assert after.value.checksum == before.value.checksum  # the recording is untouched

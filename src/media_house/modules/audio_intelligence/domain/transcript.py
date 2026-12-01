@@ -25,9 +25,15 @@ from media_house.modules.audio_intelligence.domain.text import (
 
 
 class WordTiming(StrEnum):
-    """How trustworthy a word's start/end are."""
+    """Where a word's start/end come from, i.e. how far they can be trusted for cutting.
 
-    ALIGNED = "aligned"  # measured by forced alignment
+    Only ``FORCED_ALIGNED`` is a measurement of the audio. Its stored value stays ``"aligned"``
+    so transcripts written before provider times were told apart keep loading unchanged (see
+    ``serialization`` for how such an old ``"aligned"`` word of a provider transcript is read).
+    """
+
+    FORCED_ALIGNED = "aligned"  # measured by forced alignment (WhisperX wav2vec2)
+    PROVIDER = "provider"  # the recogniser's own word times (hosted ASR), not forced-aligned
     INTERPOLATED = "interpolated"  # aligner skipped it; spread between timed neighbours
     SEGMENT_ESTIMATE = "segment_estimate"  # no word timing at all; spread across the segment
 
@@ -48,13 +54,22 @@ class TranscriptWord:
     end: float
     confidence: float | None = None
     speaker: str | None = None
-    timing: WordTiming = WordTiming.ALIGNED
+    timing: WordTiming = WordTiming.FORCED_ALIGNED
     #: Hints only (not emotion detection): ``uppercase``, ``long_duration``.
     emphasis_hints: tuple[str, ...] = ()
+    #: The times before snapping to measured speech moved them; ``None`` = not refined
+    #: (``start``/``end`` are then the times the engine delivered).
+    raw_start: float | None = None
+    raw_end: float | None = None
 
     @property
     def duration(self) -> float:
         return self.end - self.start
+
+    @property
+    def refined(self) -> bool:
+        """Whether snapping to measured speech moved this word's edges."""
+        return self.raw_start is not None
 
     @property
     def emphasis_hint(self) -> bool:

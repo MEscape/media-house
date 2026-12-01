@@ -307,3 +307,11 @@ def test_every_emoji_stem_is_unique_and_case_folded() -> None:
     triggers = [r.trigger for r in PROFILES["shorts_haul"].emoji.vocabulary]
     assert len(triggers) == len(set(triggers))
     assert all(t == t.casefold() for t in triggers)
+
+
+def test_a_long_emoji_stem_also_matches_the_tail_of_a_german_compound() -> None:
+    from media_house.modules.caption_engine.domain.expression import _matches
+
+    assert _matches("jugendfeuerwerk", "feuerwerk") and _matches("feuerwerksshow", "feuerwerk")
+    assert not _matches("kasten", "kaufen") and not _matches("topf", "tops")
+    assert not _matches("beschuss", "schuss"), "short stems still match the start only"

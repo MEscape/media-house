@@ -154,6 +154,19 @@ class MediaAnalyzer(Protocol):
         """Decode every stream to the end into nowhere; the cost is the whole file."""
         ...
 
+    def audio_envelope(
+        self,
+        path: Path,
+        *,
+        span: TimeSpan,
+        rate: int,
+        cancellation: CancellationToken,
+    ) -> tuple[float, ...]:
+        """The level (RMS, linear) of the sound mixed down to mono, ``rate`` values per second,
+        the first one starting at ``span.start`` on the file's clock (a stream that starts later
+        is padded with silence). Empty if the file has no audio."""
+        ...
+
     def sample_frames(
         self,
         path: Path,

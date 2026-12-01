@@ -1,5 +1,6 @@
 """The edit (or the bare recording) as each Layer 4 module's own input: exact times, shared ids."""
 
+import json
 from dataclasses import replace
 from fractions import Fraction
 from types import SimpleNamespace
@@ -553,3 +554,15 @@ def test_two_different_scene_parts_close_together_both_stay_but_the_same_part_tw
 
     kept = _merged((_scene("stamp", 10),), (_scene("date_chip", 10), _scene("stamp", 11)))
     assert [o.request_id for o in kept] == ["stamp", "date_chip"]
+
+
+def test_a_stretch_with_no_graphic_gets_the_spoken_punchline_as_a_slam() -> None:
+    from media_house.modules.media_pipeline.application.layer4_inputs import _gap_slams
+
+    spoken = [("Die", Fraction(1)), ("hat", Fraction(11, 10)), ("richtig", Fraction(3, 2)),
+              ("abgeliefert.", Fraction(2))]
+    orders = _gap_slams((), spoken, Fraction(5))
+    assert len(orders) == 1
+    spec = json.loads(str(orders[0].slots["spec"]))
+    assert spec["text"] == "richtig abgeliefert"  # only spoken words, the telling ones, in order
+    assert _gap_slams((), [], Fraction(5)) == ()  # a bare pause stays bare

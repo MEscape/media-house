@@ -55,6 +55,8 @@ def _encode(value: object) -> Any:
         return value.isoformat()
     if isinstance(value, tuple | list):
         return [_encode(v) for v in value]
+    if isinstance(value, frozenset):
+        return sorted(_encode(v) for v in value)
     return value
 
 
@@ -80,7 +82,20 @@ def _decode(tp: Any, value: Any, where: str, shapes: dict[type[Any], _Shape]) ->
             if len(options) == len(typing.get_args(tp)):
                 raise ValueError(f"{where}: null is not allowed")
             return None
-        return _decode(options[0], value, where, shapes)
+        if len(options) == 1:
+            return _decode(options[0], value, where, shapes)
+        # several kinds (a profile's name or the profile itself): the first that reads
+        for option in options[:-1]:
+            try:
+                return _decode(option, value, where, shapes)
+            except (TypeError, ValueError):
+                continue
+        return _decode(options[-1], value, where, shapes)
+    if origin is frozenset:
+        if not isinstance(value, list):
+            raise TypeError(f"{where}: expected a list")
+        (item,) = typing.get_args(tp)
+        return frozenset(_decode(item, v, f"{where}[{i}]", shapes) for i, v in enumerate(value))
     if origin is tuple:
         args = typing.get_args(tp)
         if not isinstance(value, list):

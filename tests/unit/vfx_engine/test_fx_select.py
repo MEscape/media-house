@@ -217,3 +217,13 @@ def test_an_effect_never_serves_a_side_meaning_of_the_sentence() -> None:
     )  # fmt: skip
     assert not kept
     assert any(r.element_id == "zap" and "side meaning" in r.why for r in rejected)
+
+
+def test_money_named_in_the_speakers_highlight_is_a_money_moment_even_when_cheap():
+    said = (
+        FxSentence("Die dicken Brummer für 8,99 Euro.", 0, 2),
+        FxSentence("Und mein persönliches Highlight für gerade mal 1,99 Euro.", 3, 6),
+    )
+    plain, highlight = moments(said, [{}, {}])
+    assert highlight.intents["money_high"] >= 0.85
+    assert plain.intents.get("money_high", 0.0) < 0.85

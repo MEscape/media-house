@@ -21,6 +21,8 @@ from media_house.modules.asset_relationships.application.contracts import (
 from media_house.modules.audio_improvement.application.contracts import (
     AudioImprover,
     ImproveAudioCommand,
+    ImprovementResult,
+    ProcessingStage,
 )
 from media_house.modules.audio_intelligence.application.contracts import (
     AnalyzeAudioCommand,
@@ -28,16 +30,19 @@ from media_house.modules.audio_intelligence.application.contracts import (
     AudioIntelligenceConfig,
     AudioIntelligenceTimeline,
     TranscriptionConfig,
+    confirmed_silences,
 )
 from media_house.modules.audio_mix_engine.application.contracts import (
     AttachMixCommand,
     AudioMixer,
+    DialogueSource,
     JobState,
     MixAttacher,
     MixConfig,
     MixOverrides,
     MixRenderResult,
     NothingToMix,
+    QuietRegion,
     RenderMixCommand,
 )
 from media_house.modules.audio_mix_engine.application.contracts import (
@@ -103,6 +108,7 @@ from media_house.modules.editing_intelligence.application.contracts import (
 )
 from media_house.modules.editing_intelligence.application.contracts import (
     Action,
+    ConformCut,
     CoverWish,
     DurationMode,
     EditConfig,
@@ -212,6 +218,7 @@ from media_house.modules.pacing_intelligence.application.contracts import (
 from media_house.modules.pacing_intelligence.application.contracts import (
     TargetDuration as PacingTarget,
 )
+from media_house.modules.production_project.application.contracts import RetakeKind
 from media_house.modules.proxy_manager.application.contracts import (
     EnsureProxyCommand,
     ProxyDto,
@@ -348,23 +355,129 @@ _UNAVAILABLE_CODES = (
 )
 _DEGRADED = {"not_available", "failed"}
 _NO_AUDIO = TaskResult(TaskStatus.SKIPPED_UNAVAILABLE, "the inspection found no audio stream")
+_DIALOGUE_SOURCES = ("auto", "original", "enhanced")
+#: The improved audio is decoded from the source's first audio stream; the mix plays the first
+#: audio stream of what it is given.
+_STREAM_MAP = "0:a:0 -> 0:a:0"
 
 
-def excluded_cuts(
-    plan: EditPlan, excluded: Sequence[tuple[str, float, float, str]]
-) -> tuple[ManualOverride, ...]:
+@dataclass(frozen=True, slots=True)
+class _DialogueChoice:
+    use: DialogueSource | None
+    reason: str
+    warning: str = ""
+
+
+def _dialogue_choice(
+    setting: str,
+    result: ImprovementResult,
+    source_rate: int | None,
+    source_offset: float | None = None,
+) -> _DialogueChoice:
+    """The audio the delivered dialogue plays. The enhanced asset only when it is PROVEN
+    sample-aligned with the original's stream (measured shift, unchanged duration, same rate, and
+    any leading pad exactly the inspected stream offset, so the asset starts at the container's
+    origin and the mix cuts it from there), so word timings measured on the original address the
+    same sound; with ``auto`` only when the improvement's binding checks also accepted it."""
+    if setting == "original":
+        return _DialogueChoice(None, "dialogue_source=original")
+    p = result.provenance
+    checks = {c.name: c for c in result.checks}
+    unproven = [
+        f"{name}: {checks[name].detail}" if name in checks else f"{name}: not checked"
+        for name in ("sample_aligned", "timing_preserved")
+        if name not in checks or not checks[name].passed
+    ]
+    tolerance = 1 / p.sample_rate if p.sample_rate else 0.0  # the pad is whole samples
+    if p.leading_pad_seconds and (
+        source_offset is None or abs(p.leading_pad_seconds - source_offset) > tolerance
+    ):
+        inspected = "not inspected" if source_offset is None else f"inspected {source_offset:.4f} s"
+        unproven.append(f"timestamp offset {p.leading_pad_seconds:.4f} s, stream {inspected}")
+    if source_rate is not None and p.sample_rate != source_rate:
+        unproven.append(f"sample rate {p.sample_rate} Hz, source {source_rate} Hz")
+    if unproven:
+        reason = "enhanced audio not proven sample-aligned (" + "; ".join(unproven) + ")"
+        return _DialogueChoice(None, reason, reason if setting == "enhanced" else "")
+    verdict = f"{result.delivery.verdict.value}: " + "; ".join(result.delivery.reasons)
+    if setting == "auto" and not result.delivery.accepted:
+        return _DialogueChoice(None, f"original kept, enhanced audio {verdict}")
+    reason = f"dialogue_source={setting}, enhanced audio {verdict}"
+    warning = "" if result.delivery.accepted else f"enhanced audio used although {verdict}"
+    use = DialogueSource(result.source_asset.id, result.asset.id, reason, p.leading_pad_seconds)
+    return _DialogueChoice(use, reason, warning)
+
+
+def _lineage(result: ImprovementResult, choice: _DialogueChoice) -> dict[str, JsonValue]:
+    """Exactly how the improved asset relates to its source, and which one the dialogue plays."""
+    p = result.provenance
+    record = p.record(ProcessingStage.NOISE_REDUCTION)
+    latency: JsonValue = None
+    if record is not None and "latency_samples" in record.parameters:
+        latency = {
+            "samples": record.parameters["latency_samples"],
+            "source": record.parameters.get("latency_source", "unknown"),
+        }
+    return {
+        "improved_asset_id": result.asset.id,
+        "parent_asset_id": result.source_asset.id,
+        "delivery_verdict": result.delivery.verdict.value,
+        "delivery_reasons": list(result.delivery.reasons),
+        "stream_map": _STREAM_MAP,
+        "sample_rate": p.sample_rate,
+        "timestamp_offset_seconds": p.leading_pad_seconds,
+        "latency_correction": latency,
+        "dialogue_source": "original" if choice.use is None else "enhanced",
+        "dialogue_asset_id": result.source_asset.id if choice.use is None else choice.use.asset_id,
+        "dialogue_reason": choice.reason,
+    }
+
+
+@dataclass(frozen=True, slots=True)
+class ExcludedSpeech:
+    """Speech that must not be in the video: ``asset_id`` ``[start, end)`` seconds."""
+
+    asset_id: str
+    start: float
+    end: float
+    #: Why, for a person (the script's exclusion, the conform's retake reason, a hand entry).
+    reason: str
+    #: The script conform found it abandoned (``Take.retake``); ``None``: excluded for another
+    #: reason, cut by a recorded override.
+    retake: RetakeKind | None = None
+
+
+def conform_cuts(excluded: Sequence[ExcludedSpeech]) -> tuple[ConformCut, ...]:
+    """The excluded spans the script conform found abandoned (a retake, a false start): the editor
+    cuts an exact retake itself and proposes a possible one for review."""
+    return tuple(
+        ConformCut(
+            asset_id=e.asset_id,
+            start=e.start,
+            end=e.end,
+            reason=e.reason,
+            exact=e.retake is RetakeKind.EXACT,
+        )
+        for e in excluded
+        if e.retake is not None
+    )
+
+
+def excluded_cuts(plan: EditPlan, excluded: Sequence[ExcludedSpeech]) -> tuple[ManualOverride, ...]:
     """A CUT override for every not-yet-cut decision whose source range lies mostly (over half)
-    inside an excluded span of the same recording."""
+    inside an excluded span of the same recording. Retakes are not overrides (``conform_cuts``)."""
     out: list[ManualOverride] = []
     for d in plan.decisions:
         if d.subject is None or d.action is Action.CUT:
             continue
         start, end = float(fr(d.subject.start)), float(fr(d.subject.end))
-        for asset_id, a, b, reason in excluded:
-            inside = min(end, b) - max(start, a)
-            if asset_id == d.asset_id and end > start and inside / (end - start) > 0.5:
+        for e in excluded:
+            if e.retake is not None:
+                continue
+            inside = min(end, e.end) - max(start, e.start)
+            if e.asset_id == d.asset_id and end > start and inside / (end - start) > 0.5:
                 out.append(
-                    ManualOverride(decision_id=d.decision_id, action=Action.CUT, note=reason)
+                    ManualOverride(decision_id=d.decision_id, action=Action.CUT, note=e.reason)
                 )
                 break
     return tuple(out)
@@ -393,10 +506,10 @@ class StageSettings:
     #: A project run: these recordings, in this order, make ONE video; the first is the anchor
     #: the story, edit and every later stage are planned on. Empty = every asset is its own video.
     project_assets: tuple[str, ...] = ()
-    #: Speech that must not be in the video (asset id, start s, end s, reason), e.g. a sentence
-    #: the script allows only with the sponsor's approval. The edit cuts every decision that
-    #: mostly covers such a span, as a recorded manual override (a replan keeps it).
-    excluded_speech: tuple[tuple[str, float, float, str], ...] = ()
+    #: Speech that must not be in the video, e.g. a sentence the script allows only with the
+    #: sponsor's approval. The edit cuts every decision that mostly covers such a span, as a
+    #: recorded manual override (a replan keeps it); a retake goes to the editor (``conform_cuts``).
+    excluded_speech: tuple[ExcludedSpeech, ...] = ()
     #: Screen recordings: (file name, start, end) source ranges never shown (other windows in
     #: front, private pages), from ``screen_recording_intelligence``'s shop capture.
     screen_skip: tuple[tuple[str, float, float], ...] = ()
@@ -418,6 +531,9 @@ class StageSettings:
     #: An editing profile name (``talking_head``, ``tutorial`` ...); ``None`` = the one named like
     #: the story's format.
     edit_profile: str | None = None
+    #: Run policy: apply every removal that needs review (``EditConfig.accept_review_trims``); the
+    #: proposals stay recorded in the plan. ``None`` = not set (the automatic brief may set it).
+    edit_accept_review_trims: bool | None = None
     #: A target length for the edit in seconds (an upper bound); ``None`` = the story's own.
     edit_target_seconds: float | None = None
     #: Treat the target as a hard constraint instead of a preference.
@@ -572,6 +688,11 @@ class StageSettings:
     #: Which version of a recording the timeline points at: ``original`` (default) or
     #: ``prefer_improved`` (the stored improved audio / video where one exists).
     timeline_derivatives: str | None = None
+    #: Which audio the delivered dialogue plays when audio improvement ran: ``original``,
+    #: ``enhanced`` (whenever it is proven sample-aligned) or ``auto`` (enhanced only when it is
+    #: also accepted by the improvement's binding checks; else the original). Analysis always
+    #: reads the original.
+    dialogue_source: str = "auto"
     #: What happens when a new specification changes what a person changed in the built timeline
     #: (``preserve`` / ``replace`` / ``review``, default ``review``), and how a source whose shape
     #: differs meets the frame (``contain`` / ``cover`` / ``stretch`` / ``none``).
@@ -896,10 +1017,18 @@ class ModuleExecutors:
             case Err(error):
                 return _from_error(error)
 
-    # --- improvement (derives new assets; nothing downstream reads them) --------------------
+    # --- improvement (derives new assets; the mix may play the improved dialogue) ----------
     def improve_audio(self, job: TaskJob) -> TaskResult:
+        """Improve the recording and decide which audio the delivered dialogue plays (the
+        payload: a ``DialogueSource`` when it is the enhanced asset, else ``None``)."""
         if self._lacks_audio(job):
             return _NO_AUDIO
+        setting = self._settings.dialogue_source
+        if setting not in _DIALOGUE_SOURCES:
+            return TaskResult(
+                TaskStatus.FAILED,
+                f"unknown dialogue_source {setting!r} (auto, original or enhanced)",
+            )
         profile = self._settings.audio_improvement_profile
         command = (
             ImproveAudioCommand(job.id.asset_id)
@@ -908,13 +1037,24 @@ class ModuleExecutors:
         )
         match self._audio_improver.execute(command, job.ctx):
             case Ok(result):
+                inspected = self._upstream(job, TaskKind.INSPECT, InspectionResult)
+                choice = _dialogue_choice(
+                    setting, result, self._source_rate(job), audio_start(inspected)
+                )
                 return TaskResult(
                     TaskStatus.SUCCEEDED if result.created else TaskStatus.REUSED,
-                    warnings=tuple(result.warnings),
-                    facts={"improved_asset_id": result.asset.id},
+                    warnings=(*result.warnings, *((choice.warning,) if choice.warning else ())),
+                    facts=_lineage(result, choice),
+                    payload=choice.use,
                 )
             case Err(error):
                 return _from_error(error)
+
+    def _source_rate(self, job: TaskJob) -> int | None:
+        """The sample rate of the recording's first audio stream, as inspected (never probed)."""
+        found = self._upstream(job, TaskKind.INSPECT, InspectionResult)
+        stream = found.inspection.audio_stream() if found is not None else None
+        return stream.sample_rate if stream is not None else None
 
     def improve_video(self, job: TaskJob) -> TaskResult:
         command = ImproveVideoCommand(
@@ -934,6 +1074,9 @@ class ModuleExecutors:
 
     # --- analysis -------------------------------------------------------------------------
     def analyze_audio(self, job: TaskJob) -> TaskResult:
+        """Analysis reads the ORIGINAL recording, never the enhanced asset: word timings are
+        measured once on the source, and the enhanced dialogue is only played when it is proven
+        sample-aligned with it (``_dialogue_choice``), so those timings stay valid 1:1."""
         if self._lacks_audio(job):
             return _NO_AUDIO
         transcription = TranscriptionConfig(
@@ -1381,6 +1524,8 @@ class ModuleExecutors:
                         + list(self._settings.edit_entities)
                     )
                 ),
+                accept_review_trims=bool(self._settings.edit_accept_review_trims),
+                conform_cuts=conform_cuts(self._settings.excluded_speech),
                 intro_asset_id=self._settings.intro_asset_id,
                 outro_asset_id=self._settings.outro_asset_id,
                 cover_wishes=tuple(
@@ -1628,13 +1773,15 @@ class ModuleExecutors:
             brand=s.brand,
             brand_url=s.brand_url,
             # the channel's own outro is the end screen; a Short ends on its payoff
-            end_screen=False if s.outro_asset_id or s.edit_excerpt else None,
+            end_screen=(
+                False if s.outro_asset_id or s.edit_excerpt or _portrait(s.output_format) else None
+            ),
         )
         overlays, _ = fx_orders(
             basis.view,
             self._transcripts(job),
             self._fx_planner,
-            s.fx_style or "off",
+            s.fx_style or ("creator_fun" if _portrait(s.output_format) else "off"),
             brief.orders,
             topic=s.fx_topic,
         )
@@ -2373,12 +2520,26 @@ class ModuleExecutors:
         if built is None:
             return TaskResult(TaskStatus.FAILED, "the build task delivered no built timeline")
         s = self._settings
+        recordings = tuple(dict.fromkeys((job.id.asset_id, *s.project_assets)))
+        chosen = tuple(
+            d
+            for a in recordings
+            if (d := job.payload_as(TaskId(a, TaskKind.AUDIO_IMPROVEMENT), DialogueSource))
+        )
+        analyses = {
+            a: t
+            for a in recordings
+            if (t := job.payload_as(TaskId(a, TaskKind.AUDIO_ANALYSIS), AudioIntelligenceTimeline))
+        }
         config = MixConfig(
             profile=s.mix_profile,
             delivery=s.mix_delivery,
             overrides=MixOverrides(bus_gain_db=s.mix_bus_gain_db),
+            quiet_regions=mix_quiet_regions(built, analyses),
+            audio_offsets=self._audio_offsets(built),
         )
-        match self._audio_mixer.execute(RenderMixCommand(timeline=built, config=config), job.ctx):
+        command = RenderMixCommand(timeline=built, config=config, dialogue_sources=chosen)
+        match self._audio_mixer.execute(command, job.ctx):
             case Err(NothingToMix() as nothing):
                 return TaskResult(TaskStatus.SKIPPED_UNAVAILABLE, nothing.user_message)
             case Err(error):
@@ -2402,6 +2563,10 @@ class ModuleExecutors:
                     "master_trim_db": r.master_trim_db,
                     "stems": len(r.stems),
                     "stems_reused": r.reused_stems,
+                    "dialogue_sources": [
+                        {"original_asset_id": d.original_asset_id, "asset_id": d.asset_id}
+                        for d in chosen
+                    ],
                     "errors": len(errors),
                     "warnings": len(warnings),
                 }
@@ -2431,6 +2596,33 @@ class ModuleExecutors:
                     payload=done,  # the clip levels the Resolve timeline plays at
                 )
 
+    def _audio_offsets(self, built: BuiltTimeline) -> tuple[tuple[str, float], ...]:
+        """Where each sound source's audio stream starts on its container clock, from its stored
+        inspection (never probed here; the mix engine probes a source not listed)."""
+        found = []
+        for source in sorted(built.sources, key=lambda x: x.source_id):
+            if source.media_type in {"audio", "video"}:
+                start = audio_start(self._inspector.find(source.source_id))
+                if start is not None:
+                    found.append((source.source_id, start))
+        return tuple(found)
+
+    def _preview(self, job: TaskJob, built: BuiltTimeline) -> tuple[str | None, str | None]:
+        """The rendered delivery of THIS timeline version (the picture with the final mix, else
+        the baked render) and its version, for the checks that need sound and picture; nothing
+        when no render of this version exists."""
+        asset = job.id.asset_id
+        render = job.upstream.get(TaskId(asset, TaskKind.RESOLVE_EXECUTE))
+        current = built.build.build_hash
+        if render is None or render.facts.get("render_build_hash") != current:
+            return None, None
+        delivery = job.upstream.get(TaskId(asset, TaskKind.DELIVER))
+        for result, key in ((delivery, "delivery_asset_id"), (render, "render_asset_id")):
+            found = result.facts.get(key) if result and result.status.delivered else None
+            if isinstance(found, str):
+                return found, current
+        return None, None
+
     def quality_control(self, job: TaskJob) -> TaskResult:
         """Check the built timeline and report what is wrong, with evidence. It changes nothing
         and approves nothing; a report with export-blocking findings is ``partial`` (the run found
@@ -2438,8 +2630,12 @@ class ModuleExecutors:
         built = self._upstream(job, TaskKind.TIMELINE_BUILD, BuiltTimeline)
         if built is None:
             return TaskResult(TaskStatus.FAILED, "the build task delivered no built timeline")
+        preview, preview_hash = self._preview(job, built)
         command = AnalyzeQualityCommand(
-            anchor_asset_id=built.anchor_asset_id, timeline_id=built.timeline_id
+            anchor_asset_id=built.anchor_asset_id,
+            timeline_id=built.timeline_id,
+            preview_asset_id=preview,
+            preview_timeline_hash=preview_hash,
         )
         match self._quality_analyzer.execute(command, job.ctx):
             case Err(error):
@@ -2597,6 +2793,7 @@ class ModuleExecutors:
                 record = result.report.render
                 facts["render_outcome"] = result.report.outcome.value
                 facts["render_asset_id"] = result.output.id if result.output else None
+                facts["render_build_hash"] = result.report.build_hash
                 facts["render_status"] = record.status if record else ""
                 facts["render_reused"] = result.reused
                 ok = result.output is not None and result.report.outcome in (
@@ -2652,3 +2849,42 @@ class ModuleExecutors:
     @staticmethod
     def _upstream[T](job: TaskJob, kind: TaskKind, expected: type[T]) -> T | None:
         return job.payload_as(TaskId(job.id.asset_id, kind), expected)
+
+
+def audio_start(found: InspectionResult | None) -> float | None:
+    """Where the first audio stream starts on its container's clock (seconds), as inspected."""
+    if found is None or not found.inspection.status.usable:
+        return None
+    stream = found.inspection.audio_stream()
+    if stream is None or stream.start_time is None:
+        return None
+    return stream.start_time - (found.inspection.container.start_time or 0.0)
+
+
+def mix_quiet_regions(
+    built: BuiltTimeline,
+    analyses: Mapping[str, AudioIntelligenceTimeline],
+) -> tuple[tuple[str, tuple[QuietRegion, ...]], ...] | None:
+    """Confirmed-silent regions and their noise floor for room tone under dialogue joins, per
+    recording, from the run's analysis (stored, never re-run).
+
+    Only a file the analysis heard qualifies: an improved derivative gets nothing. A recording
+    whose dialogue plays its enhanced asset keeps its regions (that asset is sample-aligned with
+    it); the mix engine measures the enhanced floor inside them. Analysis times are on the
+    recording's container clock (its audio offset already added), the clock of the timeline's
+    source ranges, so they are used as they are: the bed is cut from its file exactly like the
+    dialogue clips are. ``None``: no facts for any source."""
+    found: list[tuple[str, tuple[QuietRegion, ...]]] = []
+    for source in sorted(built.sources, key=lambda x: x.source_id):
+        timeline = analyses.get(source.source_id)
+        if (
+            timeline is None
+            or source.source_id != source.original_asset_id
+            or timeline.metadata.source_asset_id != source.source_id
+        ):
+            continue
+        regions = tuple(
+            QuietRegion(r.start, r.end, r.floor_db) for r in confirmed_silences(timeline)
+        )
+        found.append((source.source_id, regions))
+    return tuple(found) or None

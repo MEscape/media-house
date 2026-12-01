@@ -12,18 +12,36 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import ClassVar
 
+import numpy as np
+from scipy.io import wavfile
+
 from media_house.modules.audio_improvement.application.ports import EngineIdentity
 from media_house.modules.audio_improvement.domain.values import Parameter, ProcessingStage
+from media_house.modules.audio_improvement.infrastructure.alignment import impulse_latency
 from media_house.modules.audio_improvement.infrastructure.ffmpeg_tool import FfmpegTool
+from media_house.modules.audio_improvement.infrastructure.ffmpeg_transcoder import read_wav
 from media_house.shared.concurrency import CancellationToken
+from media_house.shared.errors import ExternalSystemError
+from media_house.shared.logging import get_logger
+
+_log = get_logger(__name__)
 
 #: Mains harmonics notched out when hum is reported (all sit below the Nyquist of 16 kHz audio).
 _HUM_HARMONICS = 3
 _HUM_NOTCH_Q = 30
 #: afftdn reduction range (dB): strength 0..1 maps linearly onto it.
 _NR_MIN_DB, _NR_MAX_DB = 6.0, 30.0
-#: Fixed processing delay of afftdn (measured at 8-96 kHz: 25 ms at every sample rate).
-_AFFTDN_LATENCY_SECONDS = 0.025
+#: afftdn's processing delay when it cannot be measured (FFmpeg 6-9: 25 ms at 8-96 kHz).
+_AFFTDN_FALLBACK_LATENCY_SECONDS = 0.025
+#: The latency probe: one second with impulses at irregular times (no spacing mimics a lag).
+_PROBE_SECONDS = 1.0
+_PROBE_IMPULSES = (0.05, 0.13, 0.22, 0.31, 0.43)
+_PROBE_AMPLITUDE = 0.5
+_PROBE_MAX_LAG_SECONDS = 0.5
+#: Measured latencies (samples) by (FFmpeg version, filter chain, sample rate).
+#: shortcut: kept per process (a probe costs one short FFmpeg run); persist it in the Media
+#: Library if probing ever shows up in profiles.
+_LATENCY: dict[tuple[str, str, int], int] = {}
 #: afftdn accepts a noise floor in this range (dB).
 _NF_LIMITS = (-80.0, -20.0)
 #: acompressor accepts a linear threshold in this range.
@@ -68,9 +86,10 @@ class FfmpegFilterStage(ABC):
         destination: Path,
         params: Mapping[str, Parameter],
         cancellation: CancellationToken,
-    ) -> None:
+    ) -> Mapping[str, Parameter] | None:
         rate = self._tool.probe_audio(source, cancellation).sample_rate
         self._tool.filter_audio(source, destination, self.graph(params, rate), cancellation)
+        return None
 
 
 class FfmpegDeclipper(FfmpegFilterStage):
@@ -86,8 +105,77 @@ class FfmpegNoiseReducer(FfmpegFilterStage):
 
     stage = ProcessingStage.NOISE_REDUCTION
     engine = "ffmpeg-afftdn"
+    #: 2: the latency is measured on the installed FFmpeg (fixed 25 ms only as a fallback).
+    revision = "2"
 
-    def graph(self, params: Mapping[str, Parameter], sample_rate: int) -> str:
+    def process(
+        self,
+        source: Path,
+        destination: Path,
+        params: Mapping[str, Parameter],
+        cancellation: CancellationToken,
+    ) -> Mapping[str, Parameter] | None:
+        rate = self._tool.probe_audio(source, cancellation).sample_rate
+        if not params.get("broadband"):
+            self._tool.filter_audio(source, destination, self.graph(params, rate), cancellation)
+            return None
+        delay, how = self.latency(params, rate, destination.parent, cancellation)
+        self._tool.filter_audio(source, destination, self.graph(params, rate, delay), cancellation)
+        return {"latency_samples": float(delay), "latency_source": how}
+
+    def graph(
+        self, params: Mapping[str, Parameter], sample_rate: int, delay: int | None = None
+    ) -> str:
+        """The filter graph; ``delay`` is afftdn's latency in samples (``None``: the fallback)."""
+        parts = self._chain(params)
+        if params.get("broadband"):
+            if delay is None:
+                delay = int(_AFFTDN_FALLBACK_LATENCY_SECONDS * sample_rate)
+            # afftdn delays its output and would cut the end of the audio: feed it that much
+            # silence and drop the delayed start, so every sample stays in place.
+            *notches, denoiser = parts
+            parts = [*notches, f"apad=pad_len={delay}", denoiser, f"atrim=start_sample={delay}"]
+        return ",".join(parts) or "anull"
+
+    def latency(
+        self,
+        params: Mapping[str, Parameter],
+        sample_rate: int,
+        workdir: Path,
+        cancellation: CancellationToken,
+    ) -> tuple[int, str]:
+        """``(afftdn latency in samples, "probe" | "fallback")``: an impulse train run through the
+        exact chain on the installed FFmpeg, cached per FFmpeg version, chain and sample rate."""
+        chain = ",".join(self._chain(params))
+        key = (self._tool.version, chain, sample_rate)
+        if key in _LATENCY:
+            return _LATENCY[key], "probe"
+        stimulus = np.zeros(int(_PROBE_SECONDS * sample_rate), dtype=np.float32)
+        for at in _PROBE_IMPULSES:
+            stimulus[int(at * sample_rate)] = _PROBE_AMPLITUDE
+        probe_in, probe_out = workdir / "latency_probe_in.wav", workdir / "latency_probe_out.wav"
+        try:
+            wavfile.write(probe_in, sample_rate, stimulus)
+            self._tool.filter_audio(probe_in, probe_out, chain, cancellation)
+            response, _ = read_wav(probe_out)
+            lag = impulse_latency(
+                stimulus.astype(np.float64),
+                response.mean(axis=1),
+                int(_PROBE_MAX_LAG_SECONDS * sample_rate),
+            )
+        except (ExternalSystemError, OSError, ValueError) as exc:
+            _log.warning("afftdn latency probe failed; fixed fallback used", reason=str(exc))
+            lag = None
+        finally:
+            probe_in.unlink(missing_ok=True)
+            probe_out.unlink(missing_ok=True)
+        if lag is None:
+            return int(_AFFTDN_FALLBACK_LATENCY_SECONDS * sample_rate), "fallback"
+        _LATENCY[key] = lag
+        return lag, "probe"
+
+    def _chain(self, params: Mapping[str, Parameter]) -> list[str]:
+        """Hum notches and the broadband denoiser, without the latency compensation."""
         parts: list[str] = []
         if "hum_hz" in params:
             hum = _number(params, "hum_hz")
@@ -97,15 +185,8 @@ class FfmpegNoiseReducer(FfmpegFilterStage):
             ]
         if params.get("broadband"):
             reduction = _NR_MIN_DB + (_NR_MAX_DB - _NR_MIN_DB) * _number(params, "strength")
-            # afftdn delays its output by a fixed time and would cut the end of the audio: feed it
-            # that much silence and drop the delayed start, so every sample stays in place.
-            delay = int(_AFFTDN_LATENCY_SECONDS * sample_rate)
-            parts += [
-                f"apad=pad_len={delay}",
-                f"afftdn=nr={reduction:.1f}:{self._noise_model(params)}",
-                f"atrim=start_sample={delay}",
-            ]
-        return ",".join(parts) or "anull"
+            parts.append(f"afftdn=nr={reduction:.1f}:{self._noise_model(params)}")
+        return parts
 
     @staticmethod
     def _noise_model(params: Mapping[str, Parameter]) -> str:

@@ -8,8 +8,14 @@ of another kind.
 from collections.abc import Callable, Collection
 from itertools import pairwise
 
+from media_house.modules.audio_mix_engine.domain.joins import is_room_tone
 from media_house.modules.audio_mix_engine.domain.spec import AudioMixSpecification, SpecIssue
-from media_house.modules.audio_mix_engine.domain.values import MASTER, BusRole, Severity
+from media_house.modules.audio_mix_engine.domain.values import (
+    FADE_CURVES,
+    MASTER,
+    BusRole,
+    Severity,
+)
 
 E, W, I = Severity.ERROR, Severity.WARNING, Severity.INFO  # noqa: E741
 
@@ -98,6 +104,9 @@ def validate_spec(spec: AudioMixSpecification) -> tuple[SpecIssue, ...]:
             add("clip_range", E, f"{c.clip_id} plays no part of its file", c.clip_id)
         if c.speed.numerator <= 0:
             add("clip_speed", E, f"{c.clip_id} has no speed", c.clip_id)
+        for curve in (c.fade_in_curve, c.fade_out_curve):
+            if curve not in FADE_CURVES:
+                add("fade_curve", E, f"{c.clip_id} has an unknown fade shape {curve!r}", c.clip_id)
         length = (c.end_sample - c.start_sample) / spec.timebase.sample_rate
         fades = c.fade_in.value + c.fade_out.value
         if fades > length + 1e-9:
@@ -165,13 +174,16 @@ def _unique(spec: AudioMixSpecification, add: Adder) -> None:
 
 def _overlaps(spec: AudioMixSpecification, add: Adder) -> None:
     crossed = {i for x in spec.crossfades for i in x.clip_ids}
+    overlapped = {(j.out_clip, j.in_clip) for j in spec.joins if j.overlap_samples > 0}
     by_track: dict[str, list[tuple[int, int, str]]] = {}
     for c in spec.clips:
+        if is_room_tone(c):
+            continue  # a bed under a join overlaps it on purpose
         by_track.setdefault(c.track_id, []).append((c.start_sample, c.end_sample, c.clip_id))
     for track, spans in by_track.items():
         spans.sort()
         for (_, e1, a), (s2, _, b) in pairwise(spans):
-            if s2 < e1 and not ({a, b} <= crossed):
+            if s2 < e1 and not ({a, b} <= crossed) and (a, b) not in overlapped:
                 add("clip_overlap", W, f"{a} and {b} overlap on {track}", a)
 
 

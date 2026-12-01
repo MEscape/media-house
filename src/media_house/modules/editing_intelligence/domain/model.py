@@ -15,11 +15,13 @@ Rules every part obeys:
 * The plan never edits media and never names a timeline backend.
 """
 
+import hashlib
 from dataclasses import dataclass, field
 from datetime import datetime
 from fractions import Fraction
 
 from media_house.core.domain import Rational
+from media_house.modules.editing_intelligence.domain.profile import EditConfig
 from media_house.modules.editing_intelligence.domain.values import (
     SCHEMA_VERSION,
     Action,
@@ -39,6 +41,7 @@ from media_house.modules.editing_intelligence.domain.values import (
     PlacementRole,
     PlanState,
     Precision,
+    ReviewVerdict,
     Severity,
     SignalBasis,
     SignalName,
@@ -127,6 +130,19 @@ class CutPoint:
         optional_unit_interval(self.confidence, "cut point confidence")
 
 
+def review_key(kind: str, rng: SourceRange) -> str:
+    """The stable identity of a proposed removal: recording, exact source range and kind."""
+    return (
+        f"{rng.asset_id}:{rng.start.numerator}/{rng.start.denominator}"
+        f"-{rng.end.numerator}/{rng.end.denominator}:{kind}"
+    )
+
+
+def approval_fingerprint(key: str, inputs_fingerprint: str) -> str:
+    """What a person's verdict was given against: the removal and the evidence the plan read."""
+    return hashlib.sha256(f"{key}|{inputs_fingerprint}".encode()).hexdigest()[:32]
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class PauseAssessment:
     range: SourceRange
@@ -138,7 +154,7 @@ class PauseAssessment:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Trim:
-    """Something removed from inside kept speech."""
+    """A removal from inside kept speech: applied, or a proposal kept for review."""
 
     kind: TrimKind
     range: SourceRange
@@ -151,6 +167,18 @@ class Trim:
     replacement_word_ids: tuple[str, ...] = ()
     padding_before: float = 0.0
     padding_after: float = 0.0
+    #: ``False``: a proposal only; the placements still play its source. Older documents applied
+    #: every trim, so a missing value reads as applied.
+    applied: bool = True
+    #: Who settled a removal that needed review: a person (approved, adjusted, rejected, a manual
+    #: shorten) or the run policy. Empty: nobody (an executable trim, or a pending proposal).
+    review: str = ""
+    #: The range first proposed, when a person adjusted the boundaries (``range`` is what runs).
+    proposed: SourceRange | None = None
+
+    @property
+    def key(self) -> str:
+        return review_key(self.kind.value, self.proposed or self.range)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -174,6 +202,15 @@ class Decision:
     warnings: tuple[str, ...] = ()
     #: For a manual decision: the person's own words.
     note: str | None = None
+    #: A removal proposed but not applied (the sentence still plays; ``action`` is what runs).
+    proposal: Action | None = None
+    #: Who settled a removal that needed review (see ``Trim.review``); empty = nobody.
+    review: str = ""
+
+    @property
+    def review_key(self) -> str | None:
+        """The stable identity of this decision's whole-sentence removal."""
+        return None if self.subject is None else review_key(Action.CUT.value, self.subject)
 
     def signal(self, name: SignalName) -> Signal | None:
         return next((s for s in self.signals if s.name is name), None)
@@ -425,6 +462,40 @@ class ManualOverride:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class ReviewApproval:
+    """A person's verdict on one proposed removal, keyed by its ``review_key``. Protected from
+    automatic replacement like an override; ignored (and reported) once ``fingerprint`` no longer
+    matches the removal and the evidence of the plan."""
+
+    key: str
+    verdict: ReviewVerdict
+    fingerprint: str
+    #: ``ADJUST`` only: the removal's new boundaries on the recording (exact seconds).
+    start: Rational | None = None
+    end: Rational | None = None
+    note: str = ""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PlanRequest:
+    """How the plan was asked for, beyond its evidence and a person's decisions: replaying it (a
+    review verdict's replan) makes the same plan apart from what the verdict changes."""
+
+    config: EditConfig
+    #: The recordings in story order and the format of the story plan that was edited.
+    asset_ids: tuple[str, ...]
+    story_format: str
+    use_audio: bool = True
+    use_video: bool = True
+    use_alignment: bool = True
+    use_pacing: bool = True
+    use_broll: bool = True
+    use_continuity: bool = True
+    use_reframing: bool = True
+    reframing_target: str | None = None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class InputRecord:
     #: story_plan, content_analysis, audio_analysis, video_analysis, alignment, inspection.
     kind: str
@@ -462,6 +533,9 @@ class Provenance:
     profile: str
     profile_version: int
     configuration_fingerprint: str
+    #: The evidence the plan read (story and analyses), without config, overrides or reviews:
+    #: what a person's review verdict is checked against.
+    inputs_fingerprint: str = ""
     #: Models behind model-made values; empty while none is used.
     engines: tuple[tuple[str, str], ...] = ()
     #: Optional advisors consulted (name -> identity); empty when none was.
@@ -517,11 +591,15 @@ class EditPlan:
     #: What this plan cannot tell you, stated once so a consumer need not guess.
     limitations: tuple[str, ...]
     overrides: tuple[ManualOverride, ...] = ()
+    #: A person's verdicts on proposed removals (carried forward like the overrides).
+    approvals: tuple[ReviewApproval, ...] = ()
     schema_version: int = SCHEMA_VERSION
     metadata: tuple[tuple[str, str], ...] = field(default=())
     #: A condensed short only: the story parts it must carry and whether it does.
     short_parts: tuple[ShortPart, ...] = ()
     pause_assessments: tuple[PauseAssessment, ...] = ()
+    #: How the plan was asked for; ``None``: a plan stored before requests were recorded.
+    request: PlanRequest | None = None
 
     # --- lookups ---------------------------------------------------------------------------
     def decision(self, decision_id: str) -> Decision | None:
@@ -574,7 +652,9 @@ __all__ = [
     "PacingNote",
     "PauseAssessment",
     "Placement",
+    "PlanRequest",
     "Provenance",
+    "ReviewApproval",
     "Signal",
     "SourceRange",
     "SourceRecord",
@@ -584,4 +664,6 @@ __all__ = [
     "TargetRecord",
     "Timebase",
     "Trim",
+    "approval_fingerprint",
+    "review_key",
 ]

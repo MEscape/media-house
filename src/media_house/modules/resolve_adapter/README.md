@@ -101,7 +101,11 @@ verifying_project -> ready_to_render` (`rendering -> verifying_render` in `Rende
 6. **What scripting cannot do** (`gaps`): transitions, retime, native effects, a moving crop, clip
    gain/fades. Each is reported with its alternatives and, where one step in Resolve finishes it,
    a marker on the timeline. A clip that needs a retime is placed at real speed with a marker
-   (`retime_placement=skip` leaves a gap instead). Gain and fades are `audio_mix_engine`'s.
+   (`retime_placement=skip` leaves a gap instead). Gain and fades are `audio_mix_engine`'s; each
+   abutting dialogue join is reported (`audio.speech_join`) as the hard cut raw Resolve audio
+   plays, the speech-safe join existing only in the baked mix. A picture trim of a
+   variable-frame-rate file uses its nominal rate and is reported (`sync.vfr_trim`, needs
+   conform) rather than trusted.
 7. **Verify**: Resolve is read back and compared per clip (position, length, in point, track,
    enabled, properties). `verified` / `partially_verified` / `not_verifiable` / `failed` are
    never mixed up; fonts cannot be inspected through the API and say so.

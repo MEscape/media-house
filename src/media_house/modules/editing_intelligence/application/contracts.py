@@ -20,6 +20,12 @@ media, never builds a timeline for a tool and never names one: a later stage com
 Stored plans are read without recomputation through ``EditCatalog``; ``created`` is ``False`` when
 the identical plan already existed. A person's decisions go in ``PlanEditCommand.overrides`` and are
 carried through every later replan.
+
+A removal that is not safe to run unreviewed (``Executability.NEEDS_REVIEW``) is a PROPOSAL: a
+``Trim`` with ``applied=False``, or a sentence kept with ``Decision.proposal == Action.CUT``. The
+timeline plays its material until a person's verdict approves it (``EditReviewer``, keyed by
+``Trim.key`` / ``Decision.review_key``) or the run policy accepts every proposal
+(``EditConfig.accept_review_trims``).
 """
 
 from typing import Protocol
@@ -32,6 +38,14 @@ from media_house.modules.editing_intelligence.application.plan_edit import (
     EditResult,
     PlanEditCommand,
     PlanEditError,
+)
+from media_house.modules.editing_intelligence.application.review_edit import ReviewEditCommand
+from media_house.modules.editing_intelligence.application.review_queue import (
+    CONTEXT_SECONDS,
+    ReviewItem,
+    ReviewQueue,
+    VerdictRecord,
+    WordSpan,
 )
 from media_house.modules.editing_intelligence.application.speech_analysis import SpeechAdvisor
 from media_house.modules.editing_intelligence.domain.errors import (
@@ -70,6 +84,7 @@ from media_house.modules.editing_intelligence.domain.model import (
     PauseAssessment,
     Placement,
     Provenance,
+    ReviewApproval,
     ShortPart,
     Signal,
     SourceRange,
@@ -84,6 +99,7 @@ from media_house.modules.editing_intelligence.domain.model import (
 from media_house.modules.editing_intelligence.domain.profile import (
     DEFAULT_PROFILE,
     PROFILES,
+    ConformCut,
     CoverWish,
     EditConfig,
     EditingProfile,
@@ -121,6 +137,7 @@ from media_house.modules.editing_intelligence.domain.values import (
     PlacementRole,
     PlanState,
     Precision,
+    ReviewVerdict,
     Severity,
     SignalBasis,
     SignalName,
@@ -142,6 +159,26 @@ class EditPlanner(Protocol):
     ) -> Result[EditResult, PlanEditError]: ...
 
 
+class EditReviewer(Protocol):
+    """Record a person's verdict on one proposed removal (approve, reject, adjust, restore).
+
+    Replans with the verdict and returns the new plan version; the old plan stays as it was."""
+
+    def execute(
+        self, command: ReviewEditCommand, ctx: JobContext
+    ) -> Result[EditResult, PlanEditError]: ...
+
+
+class EditReviewQueue(Protocol):
+    """Every removal of the newest plan of a recording a person can give a verdict on (pending
+    first), the verdicts of every plan version and the command that replans it. Nothing is
+    computed; ``Ok(None)`` when the recording has no plan."""
+
+    def execute(
+        self, asset_id: str, *, profile: str | None = None
+    ) -> Result[ReviewQueue | None, MediaError | InvalidEditDocument]: ...
+
+
 class EditCatalog(Protocol):
     """Read stored plans. Nothing is computed."""
 
@@ -160,6 +197,7 @@ class EditCatalog(Protocol):
 
 
 __all__ = [
+    "CONTEXT_SECONDS",
     "DEFAULT_PROFILE",
     "DOCUMENT_TYPE",
     "EDITOR_VERSION",
@@ -175,6 +213,7 @@ __all__ = [
     "Check",
     "CheckState",
     "Confidence",
+    "ConformCut",
     "Constraint",
     "ConstraintKind",
     "ConstraintState",
@@ -196,6 +235,8 @@ __all__ = [
     "EditPlan",
     "EditPlanner",
     "EditResult",
+    "EditReviewQueue",
+    "EditReviewer",
     "EditingIntelligenceError",
     "EditingProfile",
     "EffectIntent",
@@ -226,6 +267,11 @@ __all__ = [
     "PlanState",
     "Precision",
     "Provenance",
+    "ReviewApproval",
+    "ReviewEditCommand",
+    "ReviewItem",
+    "ReviewQueue",
+    "ReviewVerdict",
     "Severity",
     "ShortPart",
     "ShotChoice",
@@ -249,6 +295,8 @@ __all__ = [
     "TrackKind",
     "Trim",
     "TrimKind",
+    "VerdictRecord",
+    "WordSpan",
     "plan_from_json",
     "plan_to_json",
 ]

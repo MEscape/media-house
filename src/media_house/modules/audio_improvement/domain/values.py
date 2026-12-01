@@ -10,7 +10,8 @@ IMPROVEMENT_OPERATION = "audio_improvement"
 MIX_OPERATION = "audio_mix"
 #: Bump when planning, guards or stage order change in a way that alters results. Engine and
 #: profile changes are part of the fingerprint on their own.
-PROCESSING_VERSION = 1
+#: 2: binding delivery gate, measured sample alignment, measured afftdn latency.
+PROCESSING_VERSION = 2
 PROVENANCE_SCHEMA_VERSION = 1
 #: Key of the asset metadata that carries the processing provenance (see ``provenance.py``).
 METADATA_KEY = "audio_processing"

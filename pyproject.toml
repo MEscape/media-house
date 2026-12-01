@@ -48,6 +48,12 @@ documents = [
     "pypdfium2>=4.30",
 ]
 
+# Speech-detection benchmark comparator (Silero VAD, MIT; uses its bundled model and the torch
+# already installed through WhisperX). Without it the adapter reports "not_available".
+vad = [
+    "silero-vad>=6,<7",
+]
+
 [project.scripts]
 media-house = "media_house.bootstrap.cli:main"
 
@@ -143,7 +149,7 @@ mypy_path = "src"
 
 # rembg, scipy, whisperx and its engines ship no usable type information.
 [[tool.mypy.overrides]]
-module = ["pypdfium2", "pypdfium2.*", "rembg", "rembg.*", "scipy", "scipy.*", "whisperx", "whisperx.*", "ctranslate2", "faster_whisper", "faster_whisper.*", "parselmouth", "torchaudio", "torchaudio.*", "mediapipe", "mediapipe.*", "rapidocr", "rapidocr.*", "torchvision", "torchvision.*", "transformers", "transformers.*", "huggingface_hub", "huggingface_hub.*", "skimage", "skimage.*"]
+module = ["pypdfium2", "pypdfium2.*", "rembg", "rembg.*", "scipy", "scipy.*", "whisperx", "whisperx.*", "ctranslate2", "faster_whisper", "faster_whisper.*", "parselmouth", "torchaudio", "torchaudio.*", "mediapipe", "mediapipe.*", "rapidocr", "rapidocr.*", "torchvision", "torchvision.*", "transformers", "transformers.*", "huggingface_hub", "huggingface_hub.*", "skimage", "skimage.*", "silero_vad", "silero_vad.*"]
 ignore_missing_imports = true
 
 # The model adapters call libraries that ship partial or no type information.

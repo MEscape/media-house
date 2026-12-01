@@ -4,6 +4,12 @@ Layout: ``{"document_type", "schema_version", "metadata", "segments", "words"}``
 stored once, flat; segments reference them by ``first_word`` / ``word_count``. Times are rounded
 to microseconds, far finer than any frame rate. Breaking changes bump ``SCHEMA_VERSION`` and add
 a step to ``_MIGRATIONS``; readers refuse versions newer than they know.
+
+Schema 2 tells a recogniser's own word times (``provider``) apart from forced alignment and keeps
+the pre-snap times of refined words (``raw_start``/``raw_end``, only on refined words). Schema 1
+labelled every engine-timed word ``aligned``; the upgrade reads such a word by its document's
+``alignment_method``: ``forced_alignment`` (WhisperX with alignment) stays forced-aligned,
+anything else (a hosted recogniser) becomes ``provider``.
 """
 
 import json
@@ -12,6 +18,7 @@ from datetime import datetime
 from typing import Any
 
 from media_house.modules.audio_intelligence.domain.errors import InvalidTranscript
+from media_house.modules.audio_intelligence.domain.raw import ALIGNMENT_FORCED
 from media_house.modules.audio_intelligence.domain.transcript import (
     Transcript,
     TranscriptMetadata,
@@ -21,11 +28,25 @@ from media_house.modules.audio_intelligence.domain.transcript import (
 )
 
 DOCUMENT_TYPE = "transcript"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 TIME_DECIMALS = 6
 
+
+def _provider_times_told_apart(document: dict[str, Any]) -> dict[str, Any]:
+    """1 -> 2: an ``aligned`` word is forced-aligned only where a forced aligner ran."""
+    if document["metadata"]["alignment_method"] == ALIGNMENT_FORCED:
+        return document
+    words = [
+        {**w, "timing": WordTiming.PROVIDER.value} if w["timing"] == "aligned" else w
+        for w in document["words"]
+    ]
+    return {**document, "words": words}
+
+
 #: ``{from_version: step}`` where a step upgrades a document dict by exactly one version.
-_MIGRATIONS: dict[int, Callable[[dict[str, Any]], dict[str, Any]]] = {}
+_MIGRATIONS: dict[int, Callable[[dict[str, Any]], dict[str, Any]]] = {
+    1: _provider_times_told_apart,
+}
 
 
 def _t(value: float) -> float:
@@ -84,6 +105,11 @@ def to_document(transcript: Transcript) -> dict[str, Any]:
                 "speaker": w.speaker,
                 "timing": w.timing.value,
                 "emphasis_hints": list(w.emphasis_hints),
+                **(
+                    {"raw_start": _t(w.raw_start), "raw_end": _t(w.raw_end)}
+                    if w.raw_start is not None and w.raw_end is not None
+                    else {}
+                ),
             }
             for w in transcript.words
         ],
@@ -112,10 +138,10 @@ def from_document(document: object) -> Transcript:
         raise InvalidTranscript(
             f"schema_version {version} is newer than supported {SCHEMA_VERSION}"
         )
-    while version < SCHEMA_VERSION:
-        document = _MIGRATIONS[version](document)
-        version += 1
     try:
+        while version < SCHEMA_VERSION:
+            document = _MIGRATIONS[version](document)
+            version += 1
         return _parse(document)
     except (KeyError, TypeError, ValueError) as exc:
         raise InvalidTranscript(f"malformed content ({type(exc).__name__}: {exc})") from exc
@@ -157,6 +183,8 @@ def _parse(document: Mapping[str, Any]) -> Transcript:
             speaker=w["speaker"],
             timing=WordTiming(w["timing"]),
             emphasis_hints=tuple(w["emphasis_hints"]),
+            raw_start=None if w.get("raw_start") is None else float(w["raw_start"]),
+            raw_end=None if w.get("raw_end") is None else float(w["raw_end"]),
         )
         for w in document["words"]
     ]

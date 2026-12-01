@@ -1,12 +1,16 @@
 """Use case: audio/video asset -> improved audio asset (the source is never touched).
 
-    analyze -> decide -> enhance (each stage re-checked) -> master -> verify -> register
+    analyze -> decide -> enhance (each stage re-checked) -> master -> verify -> gate -> register
 
 * Analysis-driven: every stage needs measured evidence; clean audio is left alone.
 * Guarded: after each stage the output is re-measured; a stage that made things worse is
   reverted (BYPASSED) and the previous signal continues.
 * Deterministic and cached: the resolved profile, every engine identity and the processing
   version make the fingerprint, so an identical request is answered from the Media Library.
+* Binding gate: every delivery check is required. A failed or unmeasurable check (loudness,
+  peak, clipping, duration, measured sample alignment) REJECTS the result for automatic delivery:
+  it is still registered as a derived asset, marked rejected with the reasons, and a consumer
+  keeps the original. Clean media that needed no restoration is BYPASSED (original kept).
 * Provenance: the result carries what was done (and measured) so later modules, such as Audio
   Intelligence, can skip work that is already done instead of assuming it.
 """
@@ -18,6 +22,7 @@ from pathlib import Path
 
 from media_house.modules.audio_improvement.application.mastering import Mastering
 from media_house.modules.audio_improvement.application.ports import (
+    AlignmentMeter,
     AudioTranscoder,
     QualityAnalyzer,
     StageProcessor,
@@ -48,6 +53,10 @@ from media_house.modules.audio_improvement.domain.values import (
 )
 from media_house.modules.audio_improvement.domain.verification import (
     Check,
+    DeliveryDecision,
+    Verdict,
+    alignment_check,
+    decide_delivery,
     stage_regression,
     verify_output,
 )
@@ -100,6 +109,8 @@ class ImprovementResult:
     analysis_after: QualityMeasurements
     checks: tuple[Check, ...]
     warnings: tuple[str, ...]
+    #: May the result replace the source for delivery without a person deciding (the gate)?
+    delivery: DeliveryDecision
     #: ``False`` when the identical result already existed (nothing was processed).
     created: bool
 
@@ -115,6 +126,7 @@ class ImproveAudio:
         engines: Sequence[StageProcessor],
         paths: AppPaths,
         inspections: InspectionCatalog | None = None,
+        aligner: AlignmentMeter | None = None,
     ) -> None:
         self._library = library
         self._transcoder = transcoder
@@ -122,6 +134,8 @@ class ImproveAudio:
         self._engines = {engine.stage: engine for engine in engines}
         self._paths = paths
         self._inspections = inspections
+        #: Without one, alignment is unknown and the gate rejects every result for delivery.
+        self._aligner = aligner
         if ProcessingStage.MASTERING not in self._engines:
             raise ConfigurationError("Audio improvement needs a mastering engine")
 
@@ -213,11 +227,22 @@ class ImproveAudio:
             delivery = tmp / "improved.wav"
             self._transcoder.encode(mastered.path, delivery, ctx.cancellation)
             after = self._analyzer.analyze(delivery, ctx.cancellation)
-            checks = verify_output(before, after, profile)
+            lag = (
+                None
+                if self._aligner is None
+                else self._aligner.lag(working, delivery, ctx.cancellation)
+            )
+            checks = (
+                *verify_output(before, after, profile),
+                alignment_check(lag, after.sample_rate),
+            )
+            decision = decide_delivery(checks, records)
             warnings = (
                 *plan.warnings,
                 *(f"{c.name}: {c.detail}" for c in checks if not c.passed),
             )
+            if decision.verdict is Verdict.REJECTED:
+                warnings = (*warnings, "required checks failed: not accepted for delivery")
             provenance = ProcessingProvenance(
                 profile=profile.name,
                 processing_version=PROCESSING_VERSION,
@@ -237,7 +262,9 @@ class ImproveAudio:
                 display_name=f"{source.display_name} (improved, {profile.name})"[
                     :_DISPLAY_NAME_MAX
                 ],
-                metadata=_metadata(source, profile, provenance, before, after, checks, warnings),
+                metadata=_metadata(
+                    source, profile, provenance, before, after, checks, warnings, decision
+                ),
             )
         if isinstance(registered, Err):
             return registered
@@ -247,6 +274,7 @@ class ImproveAudio:
             profile=profile.name,
             applied=[r.stage.value for r in records if r.status is StageStatus.APPLIED],
             bypassed=[r.stage.value for r in records if r.status is StageStatus.BYPASSED],
+            delivery=decision.verdict.value,
             lufs=after.integrated_lufs,
             processing_seconds=round(time.perf_counter() - started, 1),
         )
@@ -260,6 +288,7 @@ class ImproveAudio:
                 after,
                 checks,
                 warnings,
+                decision,
                 created=registered.value.created,
             )
         )
@@ -278,7 +307,8 @@ class ImproveAudio:
         if engine is None:
             raise ConfigurationError(f"No engine registered for stage {planned.stage.value!r}")
         output = workdir / f"{planned.stage.value}.wav"
-        engine.process(current, output, planned.params, ctx.cancellation)
+        facts = engine.process(current, output, planned.params, ctx.cancellation)
+        params = {**planned.params, **(facts or {})}
         after = self._analyzer.analyze(output, ctx.cancellation)
         regression = stage_regression(planned.stage, measured, after, profile, planned.params)
         identity = engine.identity
@@ -290,7 +320,7 @@ class ImproveAudio:
                 f"{planned.reason}; reverted: {regression}",
                 identity.name,
                 identity.version,
-                planned.params,
+                params,
             )
             return current, measured, record
         record = StageRecord(
@@ -299,7 +329,7 @@ class ImproveAudio:
             planned.reason,
             identity.name,
             identity.version,
-            planned.params,
+            params,
         )
         return output, after, record
 
@@ -310,6 +340,8 @@ class ImproveAudio:
         }
         engines["transcoder"] = str(self._transcoder.identity)
         engines["analyzer"] = str(self._analyzer.identity)
+        if self._aligner is not None:
+            engines["aligner"] = str(self._aligner.identity)
         return {
             "profile": profile.to_config(),
             "engines": engines,
@@ -325,6 +357,7 @@ def _metadata(
     after: QualityMeasurements,
     checks: Sequence[Check],
     warnings: Sequence[str],
+    decision: DeliveryDecision,
 ) -> dict[str, JsonValue]:
     return {
         "processing_type": IMPROVEMENT_OPERATION,
@@ -335,6 +368,7 @@ def _metadata(
         "analysis_after": after.to_json_value(),
         "checks": [{"name": c.name, "passed": c.passed, "detail": c.detail} for c in checks],
         "warnings": list(warnings),
+        "delivery": {"verdict": decision.verdict.value, "reasons": list(decision.reasons)},
     }
 
 
@@ -348,7 +382,7 @@ def _restore(
     try:
         provenance = ProcessingProvenance.from_metadata(meta)
         before_raw, after_raw = meta["analysis_before"], meta["analysis_after"]
-        raw_checks, raw_warnings = meta["checks"], meta["warnings"]
+        raw_checks, raw_warnings, raw_delivery = meta["checks"], meta["warnings"], meta["delivery"]
         if (
             provenance is None
             or not isinstance(before_raw, dict)
@@ -357,6 +391,11 @@ def _restore(
             return None
         if not isinstance(raw_checks, list) or not isinstance(raw_warnings, list):
             return None
+        if not isinstance(raw_delivery, dict) or not isinstance(raw_delivery["reasons"], list):
+            return None
+        decision = DeliveryDecision(
+            Verdict(str(raw_delivery["verdict"])), tuple(str(r) for r in raw_delivery["reasons"])
+        )
         checks = tuple(
             Check(str(c["name"]), bool(c["passed"]), str(c["detail"]))  # type: ignore[index,call-overload]
             for c in raw_checks
@@ -370,6 +409,7 @@ def _restore(
             QualityMeasurements.from_json_value(after_raw),
             checks,
             tuple(str(w) for w in raw_warnings),
+            decision,
             created=False,
         )
     except (KeyError, TypeError, ValueError, InvariantViolation):

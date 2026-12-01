@@ -67,6 +67,15 @@ substitute.
 * **Sources**: the file the timeline names (original or the improved derivative the compiler chose),
   looked up in the library NOW; a missing or changed file stops the render. Originals are never
   touched and nothing is copied.
+* **Source clock**: source ranges are on each file's container clock (the audio stream's offset
+  already added); a decoder counts samples from the stream's first one. Every sample-exact cut
+  therefore subtracts the stream's offset (`SourceRef.audio_offset`, `timebase.stream_sample`, one
+  conversion for every cut: dialogue, room-tone beds, enhanced floors). The offset comes from the
+  media inspection (`MixConfig.audio_offsets`, filled by the pipeline), else one minimal probe of
+  the file (its first decoded frame, cached by checksum), else it is unknown and the clip is cut
+  by the container timestamps. A negative offset (a stream before the origin) is handled; a clip
+  starting before its stream hears silence until it starts. An enhanced dialogue file plays from
+  the recording's offset less its own leading pad (`DialogueSource.leading_pad_seconds`).
 * **Buses**: dialogue, production, music, sfx, ambience (those in use) -> master. A stem is the bus
   after its own gain, EQ, automation and dynamics, before the master, so stems carry their processing
   and recombine through the same master to the mix.
@@ -80,6 +89,27 @@ substitute.
   envelope depends on ranges, not on the dialogue's samples, so the music stem does not change when
   the dialogue does.
 * **Crossfades and tails** become equal-power fades across the cut / a fade on the music clip.
+  Each end of a clip keeps its own fade shape (`fade_in_curve`, `fade_out_curve`): a crossfade on
+  one end does not make the other end's fade equal-power.
+* **Dialogue joins** (`domain/joins.py`, the profile's `JoinPolicy`): where two dialogue clips
+  abut, a short (10 ms) equal-power crossfade is used only when both play on from the same file
+  and at least that much source was removed between them, so each extends into removed material
+  and they really overlap; otherwise each side fades on its own (12 ms), and a source that runs on
+  unbroken gets no fade. When analysis gives noise-floor facts (`MixConfig.quiet_regions`) and the
+  floors differ across a join by more than 6 dB, a low room-tone bed from the louder side's
+  quietest confirmed-silent region is laid under it; without the facts room tone is `unknown`.
+  The pipeline's `audio_mix` task fills the facts from the run's (stored) `audio_intelligence`
+  analysis (`confirmed_silences`: no speech activity, no transcript word, no non-verbal sound or
+  defect, median frame RMS as the floor), on the media clock of the source ranges, and only for a
+  file the analysis heard: an improved derivative stays `unknown`. When the dialogue plays an
+  enhanced replacement (sample-aligned with the recording), the recording's silent regions are
+  kept and the enhanced file's own floor is measured inside them (median 20 ms RMS of at most the
+  first second of each region, decoded through the backend's `excerpt`, cached by the file's
+  checksum); a floor that cannot be measured leaves room tone `unknown`.
+  Every join is recorded with its actual kind in the specification (`joins`), and after the final
+  mix is rendered its samples at each join are checked for clicks and level steps (result
+  `joins`, a `join_discontinuity` warning). Raw Resolve audio is a hard cut at every join (the
+  adapter reports `audio.speech_join`); only the baked mix carries the join.
 * **Master**: EQ, optional compressor, limiter below the delivery's true-peak ceiling.
 * **Loudness**: the mix is measured; outside the delivery's tolerance it is re-rendered with a
   bounded master trim (+9 / -12 dB) up to `max_corrections` times, then the final measurement is
@@ -102,7 +132,8 @@ hashes, the master, the delivery and the backend. A stem or mix whose hash is un
 the library and reused:
 
 * change a dialogue gain -> the dialogue stem and the mix render again, the music does not;
-* change the loudness target -> only the mix renders again, every stem is reused;
+* change the loudness target -> only the mix renders again, every stem is reused (a delivery
+  with its own balance, `shorts`/`social`, also re-levels music and effects: a new balance);
 * replace one source -> only the buses that play it.
 
 A revision is `MixConfig(overrides=MixOverrides(bus_gain_db=..., clip_gain_db=...))`: recorded in the
@@ -124,8 +155,10 @@ reproduce the mix, null-tested). Successful rendering is not the verdict.
 ## Backend (`application/ports.py`, `infrastructure/ffmpeg_backend.py`)
 
 One port: `capabilities`, `render_stem`, `render_mix`, `measure`, `measure_range`, `loudness_over`,
-`silences`, `null_test`. The default drives FFmpeg through `ProcessRunner` (filter graphs written to a
-file; sample-exact trimming when the file's rate is known; `normalize=0` everywhere). The backend
+`silences`, `null_test`, `excerpt` (a join's samples: an input seek to the whole second before it,
+then a sample count, identical to decoding from the start). The default drives FFmpeg through `ProcessRunner` (filter graphs written to a
+file; sample-exact trimming when the file's rate and stream offset are known; `audio_start` reads
+the first decoded frame's time; `normalize=0` everywhere). The backend
 identity (FFmpeg version + revision) is part of every hash and recorded in the result.
 
 ## Stored documents (Media Library, no storage of its own)

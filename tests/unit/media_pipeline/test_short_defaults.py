@@ -18,3 +18,12 @@ def test_the_codes_of_a_script_are_its_capital_and_digit_tokens() -> None:
 
 def test_a_portrait_shape_is_a_short() -> None:
     assert _portrait("9:16") and not _portrait("16:9") and not _portrait(None)
+
+
+def test_a_short_gets_overlay_effects_by_default() -> None:
+    import inspect
+
+    from media_house.modules.media_pipeline.application import executors
+
+    source = inspect.getsource(executors)
+    assert 'creator_fun" if _portrait(s.output_format)' in source

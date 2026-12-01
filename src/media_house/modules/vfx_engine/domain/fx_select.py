@@ -28,7 +28,11 @@ from dataclasses import dataclass, field
 from typing import Final
 
 #: Bump when the same inputs would give other decisions.
-FX_SELECT_VERSION: Final = 5  # 5: effects serve the main meaning only; 4: delivery intent, channel quality bar, topic rule; 3: relevance floor 0.35, threshold 0.6; 2: category cap, fragments skipped, amount reference
+FX_SELECT_VERSION: Final = 6  # 6: money named in a highlight is a money moment; 5: effects serve the main meaning only; 4: delivery intent, channel quality bar, topic rule; 3: relevance floor 0.35, threshold 0.6; 2: category cap, fragments skipped, amount reference
+
+#: Words that mark the speaker's payoff; with an amount in the sentence it is a money moment.
+_HIGHLIGHT_WORDS: Final = ("highlight", "hammer", "absolut", "krass", "wahnsinn", "unglaublich")
+_HIGHLIGHT_MONEY: Final = 0.85
 
 #: The intents the context analysis knows (an element names the ones it serves).
 INTENTS: Final = (
@@ -378,6 +382,11 @@ def moments(
             rel = min(1.0, math.log1p(amount) / math.log1p(top))
             intents["money_high"] = round(min(1.0, max(intents.get("money_high", 0.0), rel**3)), 4)
             evidence.append(f"amount {amount:g} ({rel:.2f} of the video's largest)")
+        if amount is not None and any(h in s.text.casefold() for h in _HIGHLIGHT_WORDS):
+            # money named in the speaker's highlight ("mein Highlight, für gerade mal 1,99 Euro"):
+            # a payoff worth a money rain whatever the figure's rank
+            intents["money_high"] = max(intents.get("money_high", 0.0), _HIGHLIGHT_MONEY)
+            evidence.append("money named in a highlight")
         salience = 0.35
         if amount is not None and top > 0:
             salience += 0.35 * min(1.0, math.log1p(amount) / math.log1p(top)) ** 2

@@ -171,6 +171,7 @@ class SuggestFromWords:
                 ],
                 "credit": sc.credit,
                 "beats": list(sc.beats),
+                "chip": sc.chip,
             }
             found.append(SceneCue("photo_focus", sc.at + 0.1, 5.5 if sc.full else 4.0, spec,
                                   0.78, sc.reason, products=(sc.key,), side="left",

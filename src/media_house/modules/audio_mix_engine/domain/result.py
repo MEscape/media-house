@@ -15,6 +15,8 @@ from media_house.modules.audio_mix_engine.domain.values import (
     SCHEMA_VERSION,
     Certainty,
     JobState,
+    JoinKind,
+    RoomTone,
     Severity,
 )
 
@@ -104,6 +106,25 @@ class ProcessingRecord:
 
 
 @dataclass(frozen=True, slots=True)
+class JoinOutcome:
+    """One dialogue join as rendered in the baked mix: its actual kind, the room tone, and the
+    check of the final mix's samples there (``checked`` False: the samples were not available)."""
+
+    join_id: str
+    kind: JoinKind
+    overlap_samples: int
+    room_tone: RoomTone
+    #: Where the join sits in the final mix (samples of the delivery rate).
+    at_sample: int
+    checked: bool
+    passed: bool | None = None
+    step_ratio: float | None = None
+    click_ratio: float | None = None
+    level_jump_db: float | None = None
+    detail: str = ""
+
+
+@dataclass(frozen=True, slots=True)
 class MixResult:
     mix_job_id: str
     anchor_asset_id: str
@@ -129,6 +150,8 @@ class MixResult:
     schema_version: int = SCHEMA_VERSION
     #: Every clip's level (added after schema 1 was published: older results have none).
     clip_levels: tuple[ClipLevel, ...] = ()
+    #: Every dialogue join of the baked mix (added after schema 1 was published).
+    joins: tuple[JoinOutcome, ...] = ()
 
     @property
     def ok(self) -> bool:

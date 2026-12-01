@@ -19,12 +19,16 @@ from media_house.modules.audio_mix_engine.domain.spec import (
     MixBus,
     MixClip,
 )
+from media_house.modules.audio_mix_engine.domain.timebase import stream_sample
 from media_house.modules.audio_mix_engine.domain.values import Interpolation
+from media_house.shared.types.rounding import rescale
 
 #: The working layout of every stem: stereo, 32-bit float.
 LAYOUT = "stereo"
 
 _ESC = "\\,"  # a comma inside an FFmpeg expression
+#: A clip's fade shape -> FFmpeg's ``afade`` curve.
+_CURVES = {"linear": "tri", "equal_power": "qsin"}
 
 
 def seconds(value: Fraction | float) -> str:
@@ -146,16 +150,26 @@ def clip_chain(
     automation: list[Automation],
 ) -> str:
     rate, tb = request.sample_rate, request.timebase_rate
-    start = round(clip.start_sample * rate / tb)
-    length = max(1, round((clip.end_sample - clip.start_sample) * rate / tb))
+    # endpoints are quantized once; the length is their difference (never a rounded length)
+    start = rescale(clip.start_sample, tb, rate)
+    length = max(1, rescale(clip.end_sample, tb, rate) - start)
     src_rate = request.source_rates.get(clip.source_id)
+    offset = request.source_offsets.get(clip.source_id)
     s_in = Fraction(clip.source_in.numerator, clip.source_in.denominator)
     s_out = Fraction(clip.source_out.numerator, clip.source_out.denominator)
-    if src_rate:
-        trim = f"atrim=start_sample={round(s_in * src_rate)}:end_sample={round(s_out * src_rate)}"
+    lead = 0
+    if src_rate and offset is not None:
+        first = stream_sample(s_in, src_rate, offset)
+        last = stream_sample(s_out, src_rate, offset)
+        lead = max(0, -first)  # the clip starts before the stream: silence until it does
+        trim = f"atrim=start_sample={max(0, first)}:end_sample={max(0, last)}"
     else:
+        # the timestamps are on the container clock already
         trim = f"atrim=start={seconds(s_in)}:end={seconds(s_out)}"
-    parts = [f"[{index}:a]{trim}", "asetpts=PTS-STARTPTS", f"aresample={rate}"]
+    parts = [f"[{index}:a]{trim}", "asetpts=PTS-STARTPTS"]
+    if lead:
+        parts.append(f"adelay=delays={lead}S:all=1")
+    parts.append(f"aresample={rate}")
     parts.append(f"aformat=sample_fmts=fltp:channel_layouts={LAYOUT}")
     if clip.speed.numerator != clip.speed.denominator:
         parts += _atempo(Fraction(clip.speed.numerator, clip.speed.denominator))
@@ -163,13 +177,14 @@ def clip_chain(
     gain = clip.gain_db + request.trims.get(clip.clip_id, 0.0)
     if gain:
         parts.append(f"volume={gain:.3f}dB")
-    curve = "qsin" if clip.fade_curve == "equal_power" else "tri"
     length_s = length / rate
     fade_in, fade_out = clip.fade_in.value, clip.fade_out.value
     if fade_in > 0:
+        curve = _CURVES[clip.fade_in_curve]
         parts.append(f"afade=t=in:st=0:d={min(fade_in, length_s):.6f}:curve={curve}")
     if fade_out > 0:
         d = min(fade_out, length_s)
+        curve = _CURVES[clip.fade_out_curve]
         parts.append(f"afade=t=out:st={length_s - d:.6f}:d={d:.6f}:curve={curve}")
     if clip.pan:
         parts.append(_pan(clip.pan))
@@ -206,7 +221,7 @@ def stem_graph(request: StemRequest) -> tuple[list[str], str]:
     order = sorted({c.source_id for c in request.clips})
     index = {s: i for i, s in enumerate(order)}
     rate = request.sample_rate
-    total = round(request.duration_samples * rate / request.timebase_rate)
+    total = rescale(request.duration_samples, request.timebase_rate, rate)
     lines: list[str] = []
     labels: list[str] = []
     for n, clip in enumerate(sorted(request.clips, key=lambda c: (c.start_sample, c.clip_id))):

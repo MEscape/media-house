@@ -11,7 +11,10 @@ from media_house.modules.audio_intelligence.domain.analysis.config import (
     AudioIntelligenceConfig,
     ScoringConfig,
 )
-from media_house.modules.audio_intelligence.domain.values import EXTRACTION_VERSION
+from media_house.modules.audio_intelligence.domain.values import (
+    EXTRACTION_VERSION,
+    TranscriptionConfig,
+)
 from media_house.shared.errors import InvariantViolation
 
 ANALYZERS = {"pitch": "parselmouth-1/praat-1"}
@@ -90,3 +93,66 @@ def test_interpretation_settings_do_not_retire_measurements() -> None:
 def test_nonsensical_settings_are_rejected(factory: object) -> None:
     with pytest.raises(InvariantViolation):
         factory()  # type: ignore[operator]
+
+
+# --- implicit identities (A15): each one retires only the layer it changes -------------------
+def layers(config: AudioIntelligenceConfig, analyzers: dict[str, str] = ANALYZERS) -> list[object]:
+    """(transcript, measurements, timeline) identities of one configuration."""
+    return [
+        config.transcription.fingerprint_config("3.8.6"),
+        config.measurements_fingerprint(analyzers),
+        config.timeline_fingerprint("3.8.6", analyzers, "heuristic-1"),
+    ]
+
+
+def test_the_same_configuration_always_has_the_same_identities() -> None:
+    assert layers(AudioIntelligenceConfig()) == layers(AudioIntelligenceConfig())
+
+
+@pytest.mark.parametrize(
+    "analysis",
+    [
+        AnalysisConfig(snap_min_silence=0.4),
+        AnalysisConfig(snap_hangover=0.08),
+        AnalysisConfig(snap_max_lead=0.2),
+        AnalysisConfig(snap_min_change=0.1),
+    ],
+)
+def test_snap_settings_retire_only_the_fused_timeline(analysis: AnalysisConfig) -> None:
+    transcript, measured, fused = layers(AudioIntelligenceConfig())
+
+    changed = layers(AudioIntelligenceConfig(analysis=analysis))
+
+    assert changed[:2] == [transcript, measured]
+    assert changed[2] != fused
+
+
+def test_activity_settings_retire_measurements_and_timeline_but_not_the_transcript() -> None:
+    base = layers(AudioIntelligenceConfig())
+
+    margin = layers(AudioIntelligenceConfig(acoustic=AcousticConfig(activity_margin_db=12.0)))
+    detector = layers(AudioIntelligenceConfig(), {**ANALYZERS, "activity": "adaptive-2"})
+
+    for changed in (margin, detector):
+        assert changed[0] == base[0]
+        assert changed[1] != base[1]
+        assert changed[2] != base[2]
+
+
+def test_vad_settings_retire_the_transcript_and_everything_built_on_it() -> None:
+    base = layers(AudioIntelligenceConfig())
+
+    changed = layers(
+        AudioIntelligenceConfig(transcription=TranscriptionConfig(vad_onset=0.6, vad_offset=0.4))
+    )
+
+    assert changed[0] != base[0]
+    assert changed[1] == base[1]
+    assert changed[2] != base[2]
+
+
+def test_snap_settings_must_make_sense() -> None:
+    with pytest.raises(InvariantViolation):
+        AnalysisConfig(snap_min_silence=0.0)
+    with pytest.raises(InvariantViolation):
+        AnalysisConfig(snap_hangover=-0.01)

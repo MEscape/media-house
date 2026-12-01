@@ -28,8 +28,9 @@ SAMPLES: dict[str, dict[str, object]] = {
     "doc_cross": {"title": "Erlaubnis für Sprengstoffe", "banner": "Kein Schein nötig"},
     "hero_lines": {"lines": ["Der lauteste", "Single Shot"]},
     "ribbon_minis": {"text": "3 Artikel"},
-    "brochure_page": {"chip": "Aldi Süd ab 3.12."},
+    "brochure_page": {"hl": [0.1, 0.4, 0.8, 0.3], "chip": "Aldi Süd ab 3.12."},
     "wipe_slab": {"cut": 0.3},
+    "logo_pop": {"corner": "right"},
 }
 
 
@@ -50,6 +51,8 @@ def test_part_is_complete(p: ScenePart) -> None:
 
 def test_the_look_swap_maps_to_parts_that_take_the_same_required_spec() -> None:
     for quiet, loud in SHORTS_LOOK.items():
+        if quiet == "photo_focus":  # its spec is adapted (layer4_inputs._short_spec)
+            continue
         assert set(SCENE_PARTS[loud].required) <= set(SCENE_PARTS[quiet].required)
 
 

@@ -562,6 +562,12 @@ class SfxRules:
     min_spacing_seconds: float = knob(
         1.5, "Least time between effects", unit="s", min=0.0, max=30.0, step=0.1
     )
+    spacing_per_kind: bool = knob(
+        False,
+        "Spacing only between sounds of one kind",
+        "A pop, a whoosh and an impact may sound together; only two of the same kind keep the"
+        " spacing (a Short: a card's whoosh, pop and impact stack)",
+    )
     under_speech: str = knob(
         "soft_only",
         "Effects under speech",
@@ -928,8 +934,8 @@ _SHORTS_SOURCES: Final = frozenset({_G.value, _T.value, _C.value})
 _SHORTS_MIN_STRENGTH: Final = 0.5
 #: A Short is dense: a sound on most moments (a graphic, an emoji, a key word, a transition), about
 #: one every 2.5 seconds, never two within a second.
-_SHORTS_PER_MINUTE: Final = 24.0
-_SHORTS_SPACING: Final = 1.1
+_SHORTS_PER_MINUTE: Final = 40.0
+_SHORTS_SPACING: Final = 0.7
 
 
 def for_shorts(profile: SoundProfile) -> SoundProfile:
@@ -966,6 +972,7 @@ def for_shorts(profile: SoundProfile) -> SoundProfile:
             profile.sfx,
             max_per_minute=_SHORTS_PER_MINUTE,
             min_spacing_seconds=_SHORTS_SPACING,
+            spacing_per_kind=True,
             under_speech="allow",
             one_sound_per_kind=True,
             rules=rules,

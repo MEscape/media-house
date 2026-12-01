@@ -126,12 +126,40 @@ Default: the profile named like the story's format, else `generic`. Pass your ow
 `TargetDuration(low, high, mode)`: `soft` (preference) or `hard` (constraint); without one, the story's target is a
 soft preference.
 
+**Pause classes.** A shortened pause is classed (named in the trim's reason and in a `profile_rule` evidence
+whose `detail` is the class): inside a sentence (`pause_keep`), sentence boundary (`sentence_keep`), after a question
+(`question_keep`), before a reveal (`reveal_keep`: emphasis, payoff/turning point, a meaningful pause, and a figure
+where the profile sets it) and a sentence boundary with a breath (the breath is cut; one that starts closer than
+`min_tail` to the word stays, plus 40 ms, at most 350 ms). At least `min_tail` stays after a word and `min_lead`
+before one (the word-timing guard is the floor). Unset classes use `pause_keep` split evenly, so only
+`creator_ranking` (0.10 / 0.15 / 0.25 / 0.35 s, 60 / 40 ms) behaves differently.
+
+**Lexical guards.** A doubled intensifier ("very very"), a repeat with emphasis or pitch movement, an answer word
+("ja", "genau", "okay": the whole sentence, or opening one after a question), an emphasised filler sentence and a
+restated figure whose digits the transcript does not confirm are `needs_review`, never cut unreviewed. A filler is
+executable only when its own time was measured (per-word provenance). `EditConfig.conform_cuts` (the script
+conform's abandoned takes): an exact retake is cut automatically (`script conform retake`), a possible one is a
+proposal; neither is restored as context.
+
 ## Manual overrides, cache, history
 
 `ManualOverride(decision_id, KEEP|CUT, note)` (decision ids are `dec:<asset index>:<unit id>`) replaces the automatic
 decision, is marked `origin=manual`, and is **carried through replans** of the same recordings and profile unless the
 caller replaces it or sets `carry_overrides=False`. If a manual decision removes something the story needs, the
-validation warns; it does not overrule the person.
+validation warns; it does not overrule the person. `SHORTEN` keeps the sentence and authorizes its trims, even in a
+protected pause; `KEEP` keeps the sentence and the pause before it whole (no trim).
+
+**Protected and proposed removals.** Heard laughter, speech the transcript missed and a person's `KEEP` are never
+cut into. A pause before an emphasis or payoff keeps a short beat (the chosen style, no approval needed). A removal
+that is `needs_review` (a trim, or a whole-sentence cut) is a **proposal**: `Trim.applied=False`, or the sentence kept
+with `Decision.proposal=cut`; the placements keep playing it. It runs when a person's `ReviewApproval` approves (or
+adjusts) it, keyed by `Trim.key` / `Decision.review_key` (recording, exact range, kind) and fingerprinted with
+`Provenance.inputs_fingerprint` (a verdict on changed evidence is ignored and reported), or when
+`EditConfig.accept_review_trims` accepts every proposal (`review="accepted by run policy"`). `EditReviewer`
+(`ReviewEdit`) records approve / reject / adjust / restore by replanning; verdicts are carried like overrides.
+The plan stores how it was asked for (`EditPlan.request`: the whole `EditConfig`, story format, recordings and input
+switches), so the review queue's command replans exactly that request and a verdict changes only its removal. A plan
+stored before requests were recorded replans with its profile and story format only; `ReviewQueue.inexact` says so.
 
 The plan is a derived Media Library document of the first recording (`document_type: edit_plan`). Its fingerprint
 covers the story (id, version and every fact the editor reads), the identity of every analysis used, the whole

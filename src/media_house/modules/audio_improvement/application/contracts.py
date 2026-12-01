@@ -13,6 +13,7 @@ Typical use::
     if isinstance(result, Ok):
         improved = result.value.asset            # derived asset, same timeline as the source
         result.value.provenance.noise_reduced    # facts, not assumptions
+        result.value.delivery.accepted           # the binding gate: False = keep the original
 """
 
 from collections.abc import Mapping
@@ -49,7 +50,11 @@ from media_house.modules.audio_improvement.domain.values import (
     ProcessingStage,
     StageStatus,
 )
-from media_house.modules.audio_improvement.domain.verification import Check
+from media_house.modules.audio_improvement.domain.verification import (
+    Check,
+    DeliveryDecision,
+    Verdict,
+)
 from media_house.shared.concurrency import JobContext
 from media_house.shared.errors import Result
 
@@ -91,6 +96,7 @@ __all__ = [
     "AudioMixing",
     "AudioProfile",
     "Check",
+    "DeliveryDecision",
     "ImproveAudioCommand",
     "ImproveError",
     "ImprovementResult",
@@ -103,6 +109,7 @@ __all__ = [
     "StageRecord",
     "StageStatus",
     "UnreadableSource",
+    "Verdict",
     "profile_names",
     "read_provenance",
     "resolve_profile",

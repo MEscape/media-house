@@ -18,7 +18,7 @@ from media_house.modules.media_pipeline.application.auto_brief import (
     apply_auto_brief,
     decisions,
 )
-from media_house.modules.media_pipeline.application.executors import StageSettings
+from media_house.modules.media_pipeline.application.executors import ExcludedSpeech, StageSettings
 from media_house.modules.media_pipeline.application.layer4_inputs import (
     GraphicWish,
     ShowPicture,
@@ -65,6 +65,7 @@ __all__ = [
     "AutoBriefCommand",
     "AutoBriefResult",
     "AutoBriefer",
+    "ExcludedSpeech",
     "GpuPressureTracker",
     "GraphicWish",
     "InputFailure",

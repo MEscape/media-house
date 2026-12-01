@@ -86,6 +86,8 @@ from media_house.modules.editing_intelligence.domain.model import (
     EditPlan,
     InputRecord,
     ManualOverride,
+    PlanRequest,
+    ReviewApproval,
     StoryRef,
 )
 from media_house.modules.editing_intelligence.domain.narrative import (
@@ -229,10 +231,19 @@ class PlanEditCommand:
     acquire: Acquire = Acquire.STORED
     #: A label the caller keeps for the project; stored on the plan, never interpreted.
     project_id: str | None = None
-    #: A person's decisions (``KEEP`` or ``CUT`` of one sentence); a replan never replaces them.
+    #: A person's decisions (``KEEP``, ``CUT`` or ``SHORTEN`` of one sentence); a replan never
+    #: replaces them. ``KEEP`` keeps the sentence whole (no trim); ``SHORTEN`` authorizes its trims,
+    #: even in a pause that is otherwise protected.
     overrides: tuple[ManualOverride, ...] = ()
     #: Carry the overrides of the previous plan of the same recordings and profile forward.
     carry_overrides: bool = True
+    #: A person's verdicts on proposed removals (see ``ReviewEdit``), by ``review_key``.
+    approvals: tuple[ReviewApproval, ...] = ()
+    #: Carry the verdicts of the previous plan forward (the caller's replace them by key).
+    carry_approvals: bool = True
+    #: A person's review: the plan becomes the newest version even when an identical earlier one
+    #: is stored (a restored or repeated verdict), so the next replan carries this state forward.
+    newest: bool = False
     use_audio: bool = True
     use_video: bool = True
     use_alignment: bool = True
@@ -276,7 +287,7 @@ class _Gathered:
     cover: dict[str, AssetEvidence] = field(default_factory=dict)
 
 
-_MANUAL = (Action.KEEP, Action.CUT)
+_MANUAL = (Action.KEEP, Action.CUT, Action.SHORTEN)
 
 
 class PlanEdit:
@@ -322,9 +333,9 @@ class PlanEdit:
         if bad or len({o.decision_id for o in command.overrides}) != len(command.overrides):
             return Err(
                 ValidationError(
-                    "overrides must be unique and keep or cut",
+                    "overrides must be unique and keep, cut or shorten",
                     field="overrides",
-                    user_message="A manual decision must keep or cut one sentence, once.",
+                    user_message="A manual decision must keep, cut or shorten one sentence, once.",
                 )
             )
         if command.story_plan is None and not command.asset_ids:
@@ -371,13 +382,18 @@ class PlanEdit:
 
         anchor = plan.source_assets[0].asset_id
         assets = tuple(a.asset_id for a in plan.source_assets)
-        overrides = self._overrides(command, anchor, profile.name, assets)
+        overrides, approvals = self._overrides(command, anchor, profile.name, assets)
         advisors = self._advisors.identities()
-        key = dict(
-            self._cache_key(
-                command, plan, gathered.value, overrides, advisors, pacing, broll, continuity, framing
-            )
+        request = _request(command, assets, plan.target_format)
+        key = self._cache_key(
+            command, plan, gathered.value, overrides, advisors, pacing, broll, continuity, framing
         )
+        key = {
+            **key,
+            "approvals": [_approval_record(a) for a in approvals],
+            # the config is in "config"; the rest of what a review replays is stored on the plan
+            "request": [*request.asset_ids, request.story_format, *_switches(request)],
+        }
         if self._advisors.speech is not None and profile.semantic_analysis:
             key["speech_analysis_state"] = "complete"
         spec = DocumentSpec(RESULT_OPERATION, EDITOR_VERSION, key)
@@ -385,16 +401,27 @@ class PlanEdit:
         if isinstance(fingerprint, Err):
             return fingerprint
         cached = self._documents.load(anchor, fingerprint.value, plan_from_json)
-        retry_semantics = (
-            cached is not None
-            and self._advisors.speech is not None
-            and profile.semantic_analysis
-            and any(
-                s.stage == "speech_semantics" and s.state is StageState.NOT_AVAILABLE
-                for s in cached[0].stages
+        def _needs_speech_retry(loaded: tuple[EditPlan, object] | None) -> bool:
+            return (
+                loaded is not None
+                and self._advisors.speech is not None
+                and profile.semantic_analysis
+                and any(
+                    s.stage == "speech_semantics" and s.state is StageState.NOT_AVAILABLE
+                    for s in loaded[0].stages
+                )
             )
-        )
-        if cached is not None and not retry_semantics:
+
+        if cached is not None and command.newest and not _needs_speech_retry(cached):
+            _, newest = self._history(anchor, profile.name, assets)
+            if newest is not None and cached[1].id != newest:
+                key = {**key, "after": newest}
+                spec = DocumentSpec(RESULT_OPERATION, EDITOR_VERSION, key)
+                fingerprint = self._documents.fingerprint(anchor, spec)
+                if isinstance(fingerprint, Err):
+                    return fingerprint
+                cached = self._documents.load(anchor, fingerprint.value, plan_from_json)
+        if cached is not None and not _needs_speech_retry(cached):
             _log.info("Edit plan reused", asset_id=cached[1].id, cache_hit=True)
             return Ok(EditResult(cached[0], cached[1], created=False))
 
@@ -433,6 +460,9 @@ class PlanEdit:
             overrides=overrides,
             advisors=advisors,
             stages=speech_stages,
+            approvals=approvals,
+            inputs_fingerprint=inputs_fingerprint(key),
+            request=request,
         )
         try:
             result = plan_edit(
@@ -825,17 +855,24 @@ class PlanEdit:
     # --- overrides, identity, history -------------------------------------------------
     def _overrides(
         self, command: PlanEditCommand, anchor: str, profile: str, assets: tuple[str, ...]
-    ) -> tuple[ManualOverride, ...]:
-        """The caller's decisions, plus the previous plan's that the caller has not replaced."""
+    ) -> tuple[tuple[ManualOverride, ...], tuple[ReviewApproval, ...]]:
+        """The caller's decisions and review verdicts, plus the previous plan's that the caller
+        has not replaced."""
         chosen = {o.decision_id: o for o in command.overrides}
-        if command.carry_overrides:
+        verdicts = {a.key: a for a in command.approvals}
+        if command.carry_overrides or command.carry_approvals:
             previous = self._results.latest(anchor, profile=profile)
             if isinstance(previous, Ok) and previous.value is not None:
                 plan, asset = previous.value
                 if asset.metadata.get("assets") == ",".join(assets):
-                    for o in plan.overrides:
+                    for o in plan.overrides if command.carry_overrides else ():
                         chosen.setdefault(o.decision_id, o)
-        return tuple(sorted(chosen.values(), key=lambda o: o.decision_id))
+                    for a in plan.approvals if command.carry_approvals else ():
+                        verdicts.setdefault(a.key, a)
+        return (
+            tuple(sorted(chosen.values(), key=lambda o: o.decision_id)),
+            tuple(sorted(verdicts.values(), key=lambda a: a.key)),
+        )
 
     @staticmethod
     def _cache_key(
@@ -900,7 +937,99 @@ def _digest(key: Mapping[str, object]) -> str:
     return hashlib.sha256(json.dumps(key, sort_keys=True, default=str).encode()).hexdigest()
 
 
+#: The parts of the cache key that are evidence: a review verdict is given against these.
+_EVIDENCE = ("story", "inputs", "pacing", "broll", "continuity", "framing")
+
+
+def inputs_fingerprint(key: Mapping[str, object]) -> str:
+    """The evidence the plan read (story and analyses), without configuration, overrides or
+    verdicts: a changed configuration that moves a removal changes its key instead."""
+    return _digest({k: key.get(k) for k in _EVIDENCE})
+
+
+def _request(command: PlanEditCommand, assets: tuple[str, ...], story_format: str) -> PlanRequest:
+    return PlanRequest(
+        config=command.config,
+        asset_ids=assets,
+        story_format=story_format,
+        use_audio=command.use_audio,
+        use_video=command.use_video,
+        use_alignment=command.use_alignment,
+        use_pacing=command.use_pacing,
+        use_broll=command.use_broll,
+        use_continuity=command.use_continuity,
+        use_reframing=command.use_reframing,
+        reframing_target=command.reframing_target,
+    )
+
+
+def _switches(r: PlanRequest) -> list[JsonValue]:
+    return [
+        r.use_audio,
+        r.use_video,
+        r.use_alignment,
+        r.use_pacing,
+        r.use_broll,
+        r.use_continuity,
+        r.use_reframing,
+        r.reframing_target,
+    ]
+
+
+#: Why a plan stored before its request was recorded cannot be replanned exactly.
+UNKNOWN_REQUEST = (
+    "This edit plan was made before its run settings were stored. A verdict replans it with its "
+    "profile and story format only (no target, excerpt, cover wishes, intro, outro or run policy), "
+    "so the new version can differ in more than this cut. Plan the video again to review it "
+    "exactly."
+)
+
+
+def replan_command(plan: EditPlan, asset_ids: tuple[str, ...]) -> tuple[PlanEditCommand, str]:
+    """The command that makes ``plan`` again (what a review verdict replans), and ``""`` or why
+    it is not exact. The stored request is replayed as it was; the evidence is read from the
+    library (an analysis the run held in memory was stored by its owner), a person's decisions and
+    verdicts are carried from the plan. A plan without a stored request (made before it was
+    recorded) replans with what it states: recordings (``asset_ids``), story format, profile."""
+    r = plan.request
+    if r is None:
+        command = PlanEditCommand(
+            asset_ids,
+            config=EditConfig(profile=plan.profile),
+            story_format=plan.story.target_format,
+            project_id=plan.project_id,
+        )
+        return command, UNKNOWN_REQUEST
+    command = PlanEditCommand(
+        r.asset_ids,
+        config=r.config,
+        story_format=r.story_format,
+        project_id=plan.project_id,
+        use_audio=r.use_audio,
+        use_video=r.use_video,
+        use_alignment=r.use_alignment,
+        use_pacing=r.use_pacing,
+        use_broll=r.use_broll,
+        use_continuity=r.use_continuity,
+        use_reframing=r.use_reframing,
+        reframing_target=r.reframing_target,
+    )
+    return command, ""
+
+
+def _approval_record(a: ReviewApproval) -> JsonValue:
+    return [
+        a.key,
+        a.verdict.value,
+        a.fingerprint,
+        None if a.start is None else str(a.start),
+        None if a.end is None else str(a.end),
+        a.note,
+    ]
+
+
 __all__ = [
+    "UNKNOWN_REQUEST",
     "Acquire",
     "Advisors",
     "ContinuityAdvisor",
@@ -910,4 +1039,5 @@ __all__ = [
     "PlanEdit",
     "PlanEditCommand",
     "PlanEditError",
+    "replan_command",
 ]

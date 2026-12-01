@@ -271,6 +271,9 @@ class WordFact:
     #: Preserve per-word evidence; global forced alignment does not validate interpolated words.
     timing: str = "aligned"
     speaker: str | None = None
+    #: Start/end measured by forced alignment; ``False`` for interpolated, estimated or the
+    #: recogniser's own (provider) times, which a cut must not trust as measurements.
+    measured: bool = True
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

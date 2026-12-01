@@ -1,7 +1,8 @@
 """Render the final mix and its stems, measure them, correct the level, and judge the result.
 
     resolve sources -> level the dialogue -> render each bus (a stem) -> sum + master -> measure
-    -> correct toward the loudness target (bounded) -> validate -> store
+    -> correct toward the loudness target (bounded) -> check every dialogue join -> validate
+    -> store
 
 Every stem and the mix are derived assets of the recording, found again by the hash of everything
 that can change them: changing the dialogue gain re-renders the dialogue stem and the mix, not the
@@ -27,13 +28,18 @@ from media_house.modules.audio_mix_engine.application.ports import (
     MixRequest,
     StemRequest,
 )
-from media_house.modules.audio_mix_engine.application.sources import SoundFile, SoundFiles
+from media_house.modules.audio_mix_engine.application.sources import (
+    DialogueSource,
+    SoundFile,
+    SoundFiles,
+)
 from media_house.modules.audio_mix_engine.application.store import MixStore
 from media_house.modules.audio_mix_engine.domain.errors import (
     BackendFailed,
     SpecificationInvalid,
     TimelineNotMixable,
 )
+from media_house.modules.audio_mix_engine.domain.joins import is_room_tone, measure_join
 from media_house.modules.audio_mix_engine.domain.levels import (
     Placement,
     level_issues,
@@ -56,6 +62,7 @@ from media_house.modules.audio_mix_engine.domain.result import (
     ClipLevel,
     CorrectionStep,
     DialogueLevel,
+    JoinOutcome,
     Measurement,
     MixOutput,
     MixResult,
@@ -71,6 +78,7 @@ from media_house.modules.audio_mix_engine.domain.values import (
     MIX_OPERATION,
     STEM_OPERATION,
     BusRole,
+    Certainty,
     JobState,
     Severity,
 )
@@ -81,6 +89,7 @@ from media_house.shared.errors import Err, InvariantViolation, Ok, OperationCanc
 from media_house.shared.filesystem import AppPaths
 from media_house.shared.logging import get_logger
 from media_house.shared.types import new_id
+from media_house.shared.types.rounding import rescale
 
 _log = get_logger(__name__)
 
@@ -91,6 +100,8 @@ class RenderMixCommand:
     anchor_asset_id: str | None = None
     timeline_id: str | None = None
     config: MixConfig = field(default_factory=MixConfig)
+    #: Recordings whose dialogue is heard from a selected, sample-aligned derived asset.
+    dialogue_sources: tuple[DialogueSource, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,7 +138,11 @@ class RenderAudioMix:
     ) -> Result[MixRenderResult, MixError]:
         made = self._specs.execute(
             CreateSpecCommand(
-                command.timeline, command.anchor_asset_id, command.timeline_id, command.config
+                command.timeline,
+                command.anchor_asset_id,
+                command.timeline_id,
+                command.config,
+                command.dialogue_sources,
             )
         )
         if isinstance(made, Err):
@@ -140,7 +155,8 @@ class RenderAudioMix:
         unsupported = check_capabilities(spec, capabilities.operations)
         if unsupported:
             return Err(SpecificationInvalid([i.message for i in unsupported]))
-        files = self._sources.resolve(spec.sources)
+        speech = frozenset(c.source_id for c in spec.clips_of(BusRole.DIALOGUE.value))
+        files = self._sources.resolve(spec.sources, command.dialogue_sources, speech)
         problems = _source_problems(spec, files)
         if problems:
             return Err(TimelineNotMixable(problems))
@@ -197,6 +213,7 @@ class _Job:
     corrections: list[CorrectionStep] = field(default_factory=list)
     levels: list[DialogueLevel] = field(default_factory=list)
     clip_levels: list[ClipLevel] = field(default_factory=list)
+    joins: list[JoinOutcome] = field(default_factory=list)
     issues: list[OutputIssue] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     log: list[ProcessingRecord] = field(default_factory=list)
@@ -205,6 +222,11 @@ class _Job:
     # --- the run -------------------------------------------------------------------------
     def run(self) -> None:
         self.log.append(ProcessingRecord("backend", self.backend_id))
+        for source_id, f in sorted(self.files.items()):
+            if f.played_asset_id is not None:
+                self.log.append(
+                    ProcessingRecord("dialogue source", f"{source_id} -> {f.played_asset_id}")
+                )
         trims = self._level()
         buses = [s.bus_id for s in self.spec.stems]
         total = len(buses) + 3
@@ -221,6 +243,7 @@ class _Job:
         self._mix(hashes)
         self.ctx.raise_if_cancelled()
         self.state = JobState.VALIDATING
+        self._check_joins()
         self.ctx.progress.report(len(buses) + 2, total, "validate")
         self._validate()
         bad = [i for i in self.issues if i.severity in {Severity.ERROR, Severity.CRITICAL}]
@@ -234,7 +257,8 @@ class _Job:
         profile = mix_profile(spec.provenance.profile)
         targets = level_targets(profile, delivery_profile(spec.provenance.delivery))
         reference = profile.dialogue_target_lufs
-        dialogue = spec.clips_of(BusRole.DIALOGUE.value)
+        # a room-tone bed sits at its own low level: it is never levelled as speech
+        dialogue = tuple(c for c in spec.clips_of(BusRole.DIALOGUE.value) if not is_room_tone(c))
         music = spec.clips_of(BusRole.MUSIC.value)
         sfx = spec.clips_of(BusRole.SFX.value)
         wanted: list[tuple[MixClip, str]] = []
@@ -361,6 +385,7 @@ class _Job:
         if not reused:
             clips = spec.clips_of(bus_id)
             ids = {c.clip_id for c in clips}
+            played = {c.source_id for c in clips}
             request = StemRequest(
                 bus=bus,
                 clips=clips,
@@ -371,8 +396,9 @@ class _Job:
                     or (a.target_kind == "clip" and a.target_id in ids)
                 ),
                 trims={i: t for i, t in trims.items() if i in ids},
-                sources={s: self._path(s) for s in {c.source_id for c in clips}},
+                sources={s: self._path(s) for s in played},
                 source_rates={s.source_id: s.sample_rate for s in spec.sources},
+                source_offsets={s: self.files[s].audio_offset for s in played},
                 sample_rate=spec.render.sample_rate,
                 timebase_rate=spec.timebase.sample_rate,
                 duration_samples=spec.timebase.duration_samples,
@@ -503,6 +529,57 @@ class _Job:
             )
         )
 
+    def _check_joins(self) -> None:
+        """Every dialogue join of the final mix, judged from its own samples (clicks, level
+        steps). The join's kind is what was rendered; a join not checked says so."""
+        spec, path, owner = self.spec, self.mix_path, self.owner
+        rate = spec.render.sample_rate
+        margin = rate // 20  # 50 ms either side of the join
+        for join in spec.joins:
+            at = rescale(join.at_sample, spec.timebase.sample_rate, rate)
+            found = None
+            if (
+                self.config.check_joins
+                and path is not None
+                and at - margin >= 0
+                and at + margin <= spec.render_samples
+            ):
+                samples = owner._backend.excerpt(
+                    path, at - margin, 2 * margin, rate, self.ctx.cancellation
+                )
+                found = None if samples is None else measure_join(samples, margin, rate)
+            base = (join.join_id, join.kind, join.overlap_samples, join.room_tone, at)
+            if found is None:
+                self.joins.append(JoinOutcome(*base, checked=False, detail=join.detail))
+                continue
+            self.joins.append(
+                JoinOutcome(
+                    *base, checked=True, passed=found.passed, step_ratio=found.step_ratio,
+                    click_ratio=found.click_ratio, level_jump_db=found.level_jump_db,
+                    detail=f"{join.detail}; {found.detail}",
+                )
+            )  # fmt: skip
+            if not found.passed:
+                self.issues.append(
+                    OutputIssue(
+                        "join_discontinuity", Severity.WARNING, Certainty.LIKELY,
+                        f"the dialogue join {join.join_id} ({join.kind.value}) may be heard",
+                        join.join_id, at, at, found.detail,
+                    )
+                )  # fmt: skip
+        if spec.joins:
+            kinds = sorted({j.kind.value for j in spec.joins})
+            counts = ", ".join(
+                f"{sum(1 for j in spec.joins if j.kind.value == k)} {k}" for k in kinds
+            )
+            checked = [j for j in self.joins if j.checked]
+            failed = sum(1 for j in checked if not j.passed)
+            self.log.append(
+                ProcessingRecord(
+                    "joins", f"{counts}; {len(checked)} checked in the mix, {failed} failed"
+                )
+            )
+
     def _validate(self) -> None:
         spec, owner, mix, path = self.spec, self.owner, self.mix, self.mix_path
         if mix is None or path is None:
@@ -569,6 +646,7 @@ class _Job:
             corrections=tuple(self.corrections),
             dialogue_levels=tuple(self.levels),
             clip_levels=tuple(self.clip_levels),
+            joins=tuple(self.joins),
             issues=tuple(self.issues),
             warnings=warnings,
             errors=tuple(self.errors),

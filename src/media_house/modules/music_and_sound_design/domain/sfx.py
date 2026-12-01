@@ -81,6 +81,10 @@ class _Wanted:
     profile: SoundProfile
 
 
+#: Sounds of different kinds closer than this are one sound (a Short stacks pop + whoosh + impact).
+_STACKED = Fraction(1, 8)
+
+
 def slot_of(rule: SfxRule) -> str:
     """The vocabulary slot of a rule: its own ``role``, else its first category."""
     return rule.role or (rule.categories[0] if rule.categories else rule.kind)
@@ -197,7 +201,8 @@ def _budget(
     for w in sorted(wanted, key=lambda w: (-_priority(w), w.at, w.event.event_id)):
         forced = ctx.decisions.get(item_id(w.event)) is not None
         spacing = seconds(w.profile.sfx.min_spacing_seconds)
-        near = [k for k in kept if abs(k.at - w.at) < spacing]
+        per_kind = w.profile.sfx.spacing_per_kind
+        near = [k for k in kept if abs(k.at - w.at) < _gap(k, w, spacing, per_kind)]
         if near and not forced:
             decline(
                 w.event,
@@ -217,6 +222,11 @@ def _budget(
             continue
         kept.append(w)
     return kept
+
+
+def _gap(k: _Wanted, w: _Wanted, spacing: Fraction, per_kind: bool) -> Fraction:
+    """How close ``w`` may sound to the kept ``k``: the spacing, or just a beat for another kind."""
+    return spacing if not per_kind or slot_of(k.rule) == slot_of(w.rule) else _STACKED
 
 
 def _priority(w: _Wanted) -> float:

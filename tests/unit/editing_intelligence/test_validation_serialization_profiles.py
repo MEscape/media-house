@@ -16,10 +16,13 @@ from media_house.modules.editing_intelligence.domain.facts import StoryFacts
 from media_house.modules.editing_intelligence.domain.model import (
     EditPlan,
     Issue,
+    PlanRequest,
 )
 from media_house.modules.editing_intelligence.domain.profile import (
     DEFAULT_PROFILE,
     PROFILES,
+    ConformCut,
+    CoverWish,
     EditConfig,
     EditingProfile,
     TargetDuration,
@@ -240,6 +243,35 @@ def test_a_plan_survives_its_stored_form_unchanged() -> None:
 
     assert plan.coverage and plan.audio_bridges and plan.decisions_for(Action.SHORTEN)
     assert plan_from_json(plan_to_json(plan)) == plan
+
+
+def test_the_request_a_plan_was_made_with_is_stored_whole_and_old_plans_still_read() -> None:
+    _, _, plan = build()
+    custom = replace(PROFILES["talking_head"], name="mine", protected_functions=frozenset({"hook"}))
+    request = PlanRequest(
+        config=EditConfig(
+            profile=custom,
+            target=TargetDuration(low=20.0, high=40.0, mode=DurationMode.HARD),
+            timeline_frame_rate=Rational(30000, 1001),
+            cover_wishes=(
+                CoverWish(footage_asset_id="b", over_asset_id="a", over_start=1, over_end=2),
+            ),
+            excerpt=(10.0, 20.0),
+            intro_asset_id="intro",
+            accept_review_trims=True,
+            conform_cuts=(ConformCut(asset_id="a", start=1.0, end=2.0, reason="r", exact=True),),
+        ),
+        asset_ids=("a", "b"),
+        story_format="review",
+        use_pacing=False,
+        reframing_target="9:16",
+    )
+    named = replace(request, config=EditConfig(profile="review"))
+    old = {k: v for k, v in json.loads(plan_to_json(plan)).items() if k != "request"}
+
+    assert plan_from_json(plan_to_json(replace(plan, request=request))).request == request
+    assert plan_from_json(plan_to_json(replace(plan, request=named))).request == named
+    assert plan_from_json(json.dumps(old)).request is None
 
 
 def test_times_are_stored_exactly_as_numerator_and_denominator_never_as_floats() -> None:

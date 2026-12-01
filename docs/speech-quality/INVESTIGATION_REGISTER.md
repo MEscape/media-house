@@ -33,11 +33,32 @@ Produced the 13 reports in this folder, backlog A01–A17, synthetic characteriz
 Known risk (I-208): under `creator_ranking`, a loud gap without confirmed silence gets a
 NEEDS_REVIEW trim instead of staying whole. Because of A02, the render applies it anyway.
 
+## Round 3 — implementation of the whole backlog (2026-11-16)
+
+The owner approved fixing and implementing all remaining items. Base `speech-quality/integration`
+(`0024e49`, A18+A19). Each specialist worked in its own worktree; the orchestrator merged and
+re-tested after every merge. Status per item: [backlog](AUDIO_EDITING_IMPROVEMENT_BACKLOG.md).
+
+| ID | Specialist | Branch | Items | Notes |
+| --- | --- | --- | --- | --- |
+| I-301 | Edit-decision safety | `sq/w1a` | A01, A02 | Also fixed missed speech between sentences being dropped |
+| I-302 | Word timing and provenance | `sq/w1b` | A05, A15 | Transcript schema 2; analysis version 3 |
+| I-303 | Timeline precision and joins | `sq/w1c` | A06, A08 | One rounding rule; VFR gate; join policy and rendered-join check |
+| I-304 | Restoration delivery | `sq/w1d` | A07, A14 | Enhanced dialogue reaches the mix; binding gate; measured latency |
+| I-305 | Detection research and evaluation | `sq/w1e` | A10–A13 | Silero 6.2.3 installed into the main venv (torch unchanged) |
+| I-306 | Speech-aware cutting | `sq/w2a` | A20, A04, A21 | Ranking run policy `accept_review_trims=True` |
+| I-307 | Review workflow and UI | `sq/w2b` | A09 | Fixed non-durable restore |
+| I-308 | Synchronization verification | `sq/w2c` | A16 | Offset test was stale: snapping by design |
+| I-309 | Mix integration | `sq/w2d` | A08 follow-ups | Room tone wired; two stale mix tests corrected |
+| I-310 | Review integrity | `sq/w3a` | A02/A09/A21 follow-ups | Exact replan request; typed retakes; preview cleanup |
+| I-311 | Mix sync correctness | `sq/w3b` | Mixer offset bug, A16 wiring | Late-starting audio was shifted in the mix |
+
+`EDITOR_VERSION` 23 after integration (all stored edit plans rebuild once).
 ## Owner decisions (2026-11-16)
 
 1. Pause policy: **tight + protected** (A01 revised). Pause classes shorten to short targets;
    laughter, speech the transcript missed and explicit holds stay whole.
-2. First implementation slice: **A18 + A19 approved**, isolated worktree. A20 and A01/A02 not yet
-   approved.
+2. First implementation slice: **A18 + A19 approved**, isolated worktree. Later the same day the
+   owner approved fixing and implementing all remaining items (round 3).
 3. Labels (A03): owner will label a small private clip set (about 20 clips) prepared outside
    the repository.

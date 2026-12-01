@@ -28,6 +28,45 @@ Avoid detector replacement before preservation/approval safety and reference lab
 
 Source paths are under `src/media_house/modules/`.
 
+## Implementation status (2026-11-16, branch `speech-quality/integration`)
+
+The owner approved implementing the whole backlog. Each slice was built by a specialist on its
+own branch, merged and re-tested. "Done" means implemented with automated tests on synthetic
+fixtures. Human listening, rendered review and the A03 label benchmark are still outstanding
+(see the end of this section).
+
+| ID | Status | Where |
+| --- | --- | --- |
+| A01 | Done (revised policy) | Protected gaps: laughter, unheard speech, manual KEEP; manual SHORTEN authorizes; beats stay the authorized style (`sq/w1a`) |
+| A02 | Done | `Trim.applied`, per-trim/per-decision approve, reject, adjust and restore; stale detection; compile refuses unsettled removals; `EditConfig.accept_review_trims` run policy (`sq/w1a`); exact request replay `PlanRequest` (`sq/w3a`) |
+| A03 | Waiting on owner | 21 private clips prepared; labels missing |
+| A04 | Done | Intensifier/emphasis repeats, answer words, emphasised fillers to review; restated figures auto only on matching digits (`sq/w2a`) |
+| A05 | Done | `WordTiming` FORCED_ALIGNED/PROVIDER/INTERPOLATED/SEGMENT_ESTIMATE, raw and refined times, per-word guards and confidence (`sq/w1b`, `sq/w2a`) |
+| A06 | Done | `shared/types/rounding.py` half-up on exact fractions everywhere; lengths from quantized endpoints; VFR trims flagged "needs conform" (`sq/w1c`) |
+| A07 | Done | `dialogue_source` auto/original/enhanced with sample-alignment proof and lineage; the mix plays the selected derived file (`sq/w1d`) |
+| A08 | Done | Crossfade only with real overlap, per-end fade curves, room-tone beds from confirmed silences, NOT_APPLIED for raw Resolve audio, rendered-join click check (`sq/w1c`, `sq/w2d`) |
+| A09 | Done | Cut review page: queue, waveform, original/proposed previews (system player; no QtMultimedia in Essentials), accept/reject/adjust/restore, history, stale and inexact warnings (`sq/w2b`, `sq/w3a`) |
+| A10 | Done | `scripts/speech_quality/score.py`, `bench_detectors.py` (private output only) (`sq/w1e`) |
+| A11 | Done, not default | `local_hysteresis` activity challenger, selectable by `AcousticConfig.activity_detector` (`sq/w1e`) |
+| A12 | Done, not default | Silero VAD adapter behind `VoiceActivityDetector`, optional extra `vad` (`sq/w1e`) |
+| A13 | Done | Time-local clipping, hum, level steps, dropouts and clicks in `AcousticMeasurements.defects` (`sq/w1e`) |
+| A14 | Done | Binding delivery gate, clean-media bypass, `sample_aligned` check, measured denoiser latency (`sq/w1d`) |
+| A15 | Done | Snap and VAD settings in fingerprints; analysis versions bumped. The default alignment weights revision is not pinned (follows the WhisperX version) (`sq/w1b`) |
+| A16 | Done | Per-join A/V offset, caption-over-removed-audio, stale sidecar, soundtrack version and ducking checks (`sq/w2c`); pipeline wiring (`sq/w3b`) |
+| A17 | Deferred | Needs residual errors from A03 labels before any ML assistance is justified |
+| A18 | Done | `0024e49` |
+| A19 | Done | `0024e49` |
+| A20 | Done | Pause classes intra/sentence/question/reveal, asymmetric `min_tail`/`min_lead`, breath rule (`sq/w2a`) |
+| A21 | Done | Typed `RetakeKind` EXACT (auto) / POSSIBLE (review) (`sq/w2a`, `sq/w3a`) |
+
+Pre-existing defects found and fixed on the way: missed speech between two sentences was dropped
+(`sq/w1a`); a restored verdict came back on the next replan (`sq/w2b`); the mixer cut sources
+by stream samples while ranges are on the container clock, shifting late-starting audio (`sq/w3b`).
+Two failing mix tests and one sync test were out of date, not the code (`sq/w2c`, `sq/w2d`).
+
+Still required before claiming quality: owner labels (A03) and the benchmark run, then
+promotion or rejection of A11/A12; a rendered video judged by the owner; human listening to
+joins and room tone.
 ## Added 2026-11-16 (round 2, see [register](INVESTIGATION_REGISTER.md))
 
 | ID / priority | Concrete problem and proposed change | Evidence | Acceptance and dependencies |

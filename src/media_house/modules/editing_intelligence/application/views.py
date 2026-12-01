@@ -15,6 +15,7 @@ from functools import partial
 from media_house.modules.audio_intelligence.application.contracts import (
     AcousticSample,
     AudioIntelligenceTimeline,
+    WordTiming,
 )
 from media_house.modules.audio_visual_alignment.application.contracts import (
     AlignmentDocument,
@@ -561,6 +562,7 @@ def audio_facts(timeline: AudioIntelligenceTimeline, asset_id: str) -> AudioFact
                 if w.index in source_words
                 else "segment_estimate",
                 speaker=source_words[w.index].speaker if w.index in source_words else None,
+                measured=w.word.timing is WordTiming.FORCED_ALIGNED,
             )
             for w in timeline.words
         ),

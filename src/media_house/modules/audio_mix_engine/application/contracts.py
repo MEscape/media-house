@@ -31,6 +31,7 @@ from media_house.modules.audio_mix_engine.application.render_mix import (
     MixRenderResult,
     RenderMixCommand,
 )
+from media_house.modules.audio_mix_engine.application.sources import DialogueSource
 from media_house.modules.audio_mix_engine.domain.build import MixOverrides
 from media_house.modules.audio_mix_engine.domain.errors import (
     AudioMixError,
@@ -41,13 +42,16 @@ from media_house.modules.audio_mix_engine.domain.errors import (
     SpecificationInvalid,
     TimelineNotMixable,
 )
+from media_house.modules.audio_mix_engine.domain.joins import QuietRegion
 from media_house.modules.audio_mix_engine.domain.profile import (
     DELIVERIES,
     PROFILES,
     DeliveryProfile,
+    JoinPolicy,
     MixProfile,
 )
 from media_house.modules.audio_mix_engine.domain.result import (
+    JoinOutcome,
     Measurement,
     MixOutput,
     MixResult,
@@ -58,6 +62,7 @@ from media_house.modules.audio_mix_engine.domain.spec import (
     AudioMixSpecification,
     MixBus,
     MixClip,
+    MixJoin,
     MixTrack,
 )
 from media_house.modules.audio_mix_engine.domain.values import (
@@ -69,6 +74,8 @@ from media_house.modules.audio_mix_engine.domain.values import (
     BusRole,
     Certainty,
     JobState,
+    JoinKind,
+    RoomTone,
     Severity,
 )
 from media_house.modules.media_library.application.contracts import MediaAssetDto, MediaError
@@ -137,9 +144,13 @@ __all__ = [
     "Certainty",
     "CreateSpecCommand",
     "DeliveryProfile",
+    "DialogueSource",
     "InvalidMixConfig",
     "InvalidMixDocument",
     "JobState",
+    "JoinKind",
+    "JoinOutcome",
+    "JoinPolicy",
     "Measurement",
     "MixAttacher",
     "MixBus",
@@ -147,6 +158,7 @@ __all__ = [
     "MixClip",
     "MixConfig",
     "MixError",
+    "MixJoin",
     "MixOutput",
     "MixOverrides",
     "MixProfile",
@@ -155,7 +167,9 @@ __all__ = [
     "MixTrack",
     "NothingToMix",
     "OutputIssue",
+    "QuietRegion",
     "RenderMixCommand",
+    "RoomTone",
     "Severity",
     "SpecResult",
     "SpecificationInvalid",

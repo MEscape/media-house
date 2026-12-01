@@ -1,6 +1,7 @@
 """Choosing the take: retakes, false starts, broken-off sentences, contradicted facts, order."""
 
 from media_house.modules.production_project.domain.conform import (
+    RetakeKind,
     TranscriptLine,
     conform,
     contradiction,
@@ -84,3 +85,38 @@ def test_a_recording_is_placed_by_its_clear_matches_not_by_a_shared_word() -> No
     middle = [TranscriptLine("middle", 0, 2, "Das Kabel ist drei Meter lang und sehr robust.")]
 
     assert conform(script, [*late, *middle], ["late", "middle"]).order == ("middle", "late")
+
+
+def kinds(found: list[TranscriptLine]) -> dict[str, RetakeKind | None]:
+    return {t.line.text: t.retake for t in retakes(found)}
+
+
+def test_an_exact_retake_with_a_complete_kept_take_runs_unreviewed() -> None:
+    found = kinds(
+        lines(
+            "Die Versandkosten fallen pro Paket an.",
+            "Wenn du zwei bestellst, dann nicht.",
+            "Die Versandkosten fallen pro Paket an.",
+        )
+    )
+
+    assert found["Die Versandkosten fallen pro Paket an."] is RetakeKind.EXACT
+    # what lay between the attempt and the retake is only inferred: review
+    assert found["Wenn du zwei bestellst, dann nicht."] is RetakeKind.POSSIBLE
+    assert kinds(lines("Drei.", "Drei neue Lampen im Test."))["Drei."] is RetakeKind.EXACT
+    # the reason stays for a person and says the same
+    (take, *_) = retakes(lines("Drei.", "Drei neue Lampen im Test."))
+    assert take.reason.startswith("exact retake: false start")
+
+
+def test_a_reworded_or_unfinished_retake_needs_review() -> None:
+    reworded = kinds(lines("Und welche nehme ich?", "Und welche Lampe würde ich jetzt nehmen?"))
+    assert reworded["Und welche nehme ich?"] is RetakeKind.POSSIBLE
+    unfinished = kinds(
+        lines("Die Lampe leuchtet hell im Raum.", "Die Lampe leuchtet hell im Raum...")
+    )
+    assert unfinished["Die Lampe leuchtet hell im Raum."] is RetakeKind.POSSIBLE
+    broken = kinds(
+        lines("Im Vergleich zur ersten würde ich so mal hin...", "Würde ich so mal zeigen.")
+    )
+    assert broken and all(k is RetakeKind.POSSIBLE for k in broken.values())

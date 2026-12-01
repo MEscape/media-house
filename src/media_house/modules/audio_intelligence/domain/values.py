@@ -24,6 +24,11 @@ LOUDNESS_RANGE_LU = 11.0
 LOUDNESS_TRUE_PEAK_DBTP = -1.5
 
 DEVICES = frozenset({"auto", "cuda", "cpu"})
+#: WhisperX's built-in pyannote VAD thresholds (the model ships inside the package). Every
+#: transcript stored before they were pinned was made with these, so they stay out of the identity
+#: while unchanged; changing a default here therefore needs a ``TRANSCRIPTION_VERSION`` bump.
+VAD_ONSET = 0.5
+VAD_OFFSET = 0.363
 _LANGUAGE = re.compile(r"^[a-z]{2,3}$")
 
 
@@ -92,6 +97,10 @@ class TranscriptionConfig:
     allow_model_download: bool = False
     #: Seconds of speech per recognition window (Whisper's maximum is 30).
     chunk_size: int = 30
+    #: Voice-activity thresholds that cut the audio into recognition windows (pinned here so a
+    #: package update cannot change them unnoticed).
+    vad_onset: float = VAD_ONSET
+    vad_offset: float = VAD_OFFSET
     preparation: PreparationConfig = field(default_factory=PreparationConfig)
 
     def __post_init__(self) -> None:
@@ -108,6 +117,8 @@ class TranscriptionConfig:
             raise InvariantViolation("Batch size must be at least 1")
         if not 5 <= self.chunk_size <= 30:
             raise InvariantViolation("Chunk size must be 5-30 seconds")
+        if not (0.0 < self.vad_onset < 1.0 and 0.0 < self.vad_offset < 1.0):
+            raise InvariantViolation("VAD onset and offset must be in (0, 1)")
         if (
             not self.align
             and self.on_alignment_failure is AlignmentFailurePolicy.SEGMENT_TIMESTAMPS
@@ -116,7 +127,7 @@ class TranscriptionConfig:
 
     def fingerprint_config(self, engine_version: str) -> dict[str, JsonValue]:
         """Everything that materially changes the transcript, plus the engine version."""
-        return {
+        key: dict[str, JsonValue] = {
             "engine": self.engine,
             "engine_version": engine_version,
             "model": self.model,
@@ -127,3 +138,6 @@ class TranscriptionConfig:
             "on_alignment_failure": self.on_alignment_failure.value,
             "preparation": self.preparation.to_config(),
         }
+        if (self.vad_onset, self.vad_offset) != (VAD_ONSET, VAD_OFFSET):
+            key["vad"] = {"method": "pyannote", "onset": self.vad_onset, "offset": self.vad_offset}
+        return key

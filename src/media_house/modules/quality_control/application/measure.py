@@ -5,7 +5,7 @@ inspection of the file); this only decides what to ask and keeps a failed measur
 costing the others: a measurement that could not be made is recorded as skipped, with the reason.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 from pathlib import Path
 
@@ -17,6 +17,7 @@ from media_house.modules.media_inspection.application.contracts import (
     MediaInspection,
     MediaInspector,
 )
+from media_house.modules.quality_control.domain.checks_sync import SyncMeasurement, SyncPoint
 from media_house.modules.quality_control.domain.facts import TimelineFacts
 from media_house.modules.quality_control.domain.measurements import (
     ClipLoudness,
@@ -53,6 +54,9 @@ class PreviewMeasurer:
 
     def identity(self) -> str:
         return self._analyzer.capabilities().identity
+
+    def operations(self) -> frozenset[str]:
+        return self._analyzer.capabilities().operations
 
     def measure(
         self,
@@ -137,6 +141,48 @@ class PreviewMeasurer:
             ),
             kept,
         )
+
+    def sync_envelopes(
+        self,
+        preview: Path,
+        points: Sequence[SyncPoint],
+        locate: Callable[[str], Path | None],
+        profile: QualityProfile,
+        ctx: JobContext,
+    ) -> tuple[SyncMeasurement, ...]:
+        """The render's and the sources' sound envelopes at each point. A point whose source
+        file is not here is left out (its expected sound is unknown)."""
+        rate = profile.envelope_rate
+        lag = Fraction(profile.join_max_lag_seconds).limit_denominator(1000)
+        envelope = self._analyzer.audio_envelope
+        paths: dict[str, Path | None] = {}
+        found: list[SyncMeasurement] = []
+        for point in points:
+            ctx.raise_if_cancelled()
+            sources = {p.source_id for p in point.pieces if p.source_id}
+            for source_id in sources - paths.keys():
+                paths[source_id] = locate(source_id)
+            if any(paths[s] is None for s in sources):
+                continue
+            render = envelope(
+                preview,
+                span=TimeSpan(point.start - lag, point.end + lag),
+                rate=rate,
+                cancellation=ctx.cancellation,
+            )
+            pieces = tuple(
+                envelope(
+                    path,
+                    span=TimeSpan(p.source_start, p.source_end),
+                    rate=rate,
+                    cancellation=ctx.cancellation,
+                )
+                if p.source_id and (path := paths[p.source_id]) is not None
+                else ()
+                for p in point.pieces
+            )
+            found.append(SyncMeasurement(point, render, pieces))
+        return tuple(found)
 
     # --- the measurements -----------------------------------------------------------------------
     def _streams(self, asset_id: str, ctx: JobContext) -> StreamFacts:

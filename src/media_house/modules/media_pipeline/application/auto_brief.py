@@ -17,7 +17,10 @@ from pathlib import Path
 from media_house.modules.audio_intelligence.application.contracts import AudioCatalog
 from media_house.modules.media_inspection.application.contracts import InspectionCatalog
 from media_house.modules.media_library.application.contracts import MediaLibrary
-from media_house.modules.media_pipeline.application.executors import StageSettings
+from media_house.modules.media_pipeline.application.executors import (
+    ExcludedSpeech,
+    StageSettings,
+)
 from media_house.modules.media_pipeline.application.layer4_inputs import GraphicWish
 from media_house.modules.media_pipeline.domain.auto_brief import (
     AutoBrief,
@@ -53,6 +56,7 @@ AUTO_KEYS = frozenset(
         "screen_style",
         "focus_blur",
         "vfx_overrides",
+        "edit_profile",
     }
 )
 _PICTURES = frozenset({".png", ".jpg", ".jpeg", ".webp"})
@@ -218,7 +222,7 @@ class AutoBriefer:
         self,
         recordings: Sequence[str],
         script: str | None,
-        excluded: Sequence[tuple[str, float, float, str]],
+        excluded: Sequence[ExcludedSpeech],
     ) -> tuple[Line, ...]:
         """The sentences of the recordings in edit order, without excluded speech; with a script
         each recording carries the heading of the scene most of its sentences speak."""
@@ -229,8 +233,9 @@ class AutoBriefer:
             ln
             for ln in lines
             if not any(
-                a == ln.asset_id and min(ln.end, b) - max(ln.start, s) > 0.5 * (ln.end - ln.start)
-                for a, s, b, _ in excluded
+                e.asset_id == ln.asset_id
+                and min(ln.end, e.end) - max(ln.start, e.start) > 0.5 * (ln.end - ln.start)
+                for e in excluded
             )
         ]
         scene: dict[str, str] = {}
@@ -364,6 +369,12 @@ def apply_auto_brief(
         changes["screen_style"] = brief.style.screen_style
     if "focus_blur" not in given:
         changes["focus_blur"] = brief.style.focus_blur
+    if "edit_profile" not in given and brief.style.edit_profile is not None:
+        changes["edit_profile"] = brief.style.edit_profile
+    # a hand setting wins: given by name, or already set in the stage settings
+    policy = brief.style.accept_review_trims
+    if "accept_review_trims" not in given and settings.edit_accept_review_trims is None:
+        changes["edit_accept_review_trims"] = policy
     own = dict(settings.vfx_overrides)
     changes["vfx_overrides"] = tuple(sorted({**dict(brief.style.vfx_overrides), **own}.items()))
     return replace(settings, **changes)  # type: ignore[arg-type]
@@ -391,6 +402,12 @@ def decisions(result: AutoBriefResult, given: frozenset[str]) -> list[dict[str, 
     add("screen_style", b.style.screen_style, why)
     add("focus_blur", str(b.style.focus_blur), why)
     add("vfx_overrides", str(dict(b.style.vfx_overrides)), why)
+    if b.style.edit_profile is not None:
+        add("edit_profile", b.style.edit_profile, why)
+    if b.style.accept_review_trims is not None:
+        # shortcut: a hand value set only in the stage settings (not named in ``given``) still
+        # reads "used" here; pass the settings in once a run brief can set it by hand.
+        add("accept_review_trims", str(b.style.accept_review_trims), why)
     for unused in b.unused:
         out.append(
             {"key": "unused", "what": unused, "source": "no sentence names it", "used": False}

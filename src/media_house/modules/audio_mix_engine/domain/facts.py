@@ -36,6 +36,9 @@ class SourceFact:
     channels: int | None
     checksum: str | None
     available: bool
+    #: Where the file's first decoded audio sample sits on its container clock (the clock of the
+    #: source ranges), seconds; ``None``: not known.
+    audio_offset: float | None = None
 
 
 @dataclass(frozen=True, slots=True)

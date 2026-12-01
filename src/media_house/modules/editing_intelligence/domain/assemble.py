@@ -8,10 +8,11 @@ piece becomes a picture clip and a sound clip on the timeline, placed back to ba
 seconds. Nothing here touches media: a piece is a range of a recording and a place in the edit.
 """
 
+from bisect import bisect_left
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
-from itertools import pairwise
+from itertools import accumulate, pairwise
 from math import isfinite
 
 from media_house.core.domain import Rational
@@ -24,13 +25,20 @@ from media_house.modules.editing_intelligence.domain.cutpoints import (
     cut_in,
     cut_out,
     cut_pair,
+    keep_split,
+    measured,
 )
-from media_house.modules.editing_intelligence.domain.facts import AssetEvidence, WordFact
+from media_house.modules.editing_intelligence.domain.facts import (
+    AssetEvidence,
+    SourceFacts,
+    WordFact,
+)
 from media_house.modules.editing_intelligence.domain.model import (
     CutPoint,
     Decision,
     EvidenceRef,
     Placement,
+    ReviewApproval,
     Signal,
     SourceRange,
     Trim,
@@ -43,7 +51,12 @@ from media_house.modules.editing_intelligence.domain.semantic import (
     reliable_words,
     validate_speech_edits,
 )
-from media_house.modules.editing_intelligence.domain.speech import FILLERS, Extent
+from media_house.modules.editing_intelligence.domain.speech import (
+    DELIBERATE,
+    FILLERS,
+    INTENSIFIERS,
+    Extent,
+)
 from media_house.modules.editing_intelligence.domain.timing import (
     exact,
     frame_round,
@@ -60,6 +73,7 @@ from media_house.modules.editing_intelligence.domain.values import (
     Origin,
     PlacementRole,
     Precision,
+    ReviewVerdict,
     SignalBasis,
     SignalName,
     TrackKind,
@@ -69,16 +83,30 @@ from media_house.shared.errors import InvariantViolation
 
 #: A laugh is part of the take; a breath in a pause is not (it never keeps a pause).
 _REACTION_EVENTS = frozenset({"laughter"})
-#: The longest beat a dramatic pause keeps (before an emphasis or a payoff).
+#: The longest beat a dramatic pause keeps (before an emphasis or a payoff). Shortening such a
+#: pause to this beat is the owner's chosen editing style ("tight + protected"): the style itself
+#: authorizes it, so it needs no per-pause approval (protected gaps are a different thing).
 _DRAMATIC_HOLD = 0.6
 _PAYOFF_FUNCTIONS = frozenset({"payoff", "turning_point"})
+#: How a removal that needed review was settled when the run policy, not a person, accepted it.
+BY_POLICY = "accepted by run policy"
 _MIN_REMOVED = Fraction(5, 100)
 _ISOLATED_GAP = 0.12
 #: Speech the transcript missed inside a gap, from this much on, is never cut as a pause.
 _UNHEARD = 0.2
 #: The silence that separates a figure from its restatement.
 _RESTATE_GAP = 0.6
-_FILLER_EMPHASIS = 0.5
+_FILLER_EMPHASIS = DELIBERATE
+#: Pause classes (named in each trim's reason and evidence, for the review).
+_INTRA = "inside a sentence"
+_SENTENCE = "sentence boundary"
+_QUESTION = "after a question"
+_REVEAL = "before a reveal"
+_BREATH_BOUNDARY = "sentence boundary with a breath"
+_BREATH = frozenset({"breath"})
+#: A breath kept right after a word keeps this much after it, never more than the cap in all.
+_BREATH_PAD = 0.04
+_BREATH_CAP = 0.35
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,6 +143,62 @@ class Assembly:
     extra: list[Decision] = field(default_factory=list)
     #: Silences the pacing analysis protected or asked to tighten, with what the editor did.
     pacing_notes: list[str] = field(default_factory=list)
+    #: The keys of the person's verdicts that matched a proposed removal.
+    reviewed: set[str] = field(default_factory=set)
+
+
+@dataclass(frozen=True, slots=True)
+class Review:
+    """Who may authorize a removal that is not safe to run unreviewed, and what a person protects.
+
+    A trim that needs review runs only when a person approved (or adjusted) it, its sentence is a
+    person's SHORTEN, or the run policy accepts every review trim; otherwise it stays a proposal and
+    the placements still play its source. A person's KEEP keeps the sentence whole: no trim inside
+    it nor in the pause before it."""
+
+    #: Fresh verdicts of a person, by ``review_key`` (stale ones are left out by the caller).
+    approvals: Mapping[str, ReviewApproval] = field(default_factory=dict)
+    #: The run policy accepts every removal that needs review (``EditConfig.accept_review_trims``).
+    accept: bool = False
+    #: Decision ids a person set to KEEP: kept whole.
+    keep_whole: frozenset[str] = frozenset()
+    #: Decision ids a person set to SHORTEN: their trims run, even in a protected pause.
+    shorten: frozenset[str] = frozenset()
+
+    def settle(self, trim: Trim, source: SourceFacts, owner: EditUnit, asm: Assembly) -> Trim:
+        """The trim as it runs, or stays a proposal, under the person's verdict and the policy."""
+        approval = self.approvals.get(trim.key)
+        if approval is not None:
+            asm.reviewed.add(trim.key)
+            if approval.verdict is ReviewVerdict.REJECT:
+                return replace(trim, applied=False, review="rejected by a person")
+            if (
+                approval.verdict is ReviewVerdict.ADJUST
+                and approval.start is not None
+                and approval.end is not None
+                and to_fraction(approval.end) > to_fraction(approval.start)
+            ):
+                return replace(
+                    trim,
+                    range=make_range(
+                        source,
+                        to_fraction(approval.start),
+                        to_fraction(approval.end),
+                        trim.range.start_precision,
+                        trim.range.end_precision,
+                    ),
+                    proposed=trim.range,
+                    applied=True,
+                    review="boundaries adjusted by a person",
+                )
+            return replace(trim, applied=True, review="approved by a person")
+        if owner.decision_id in self.shorten:
+            return replace(trim, applied=True, review="authorized by a person's shorten")
+        if trim.executability is Executability.EXECUTABLE:
+            return trim
+        if self.accept:
+            return replace(trim, applied=True, review=BY_POLICY)
+        return replace(trim, applied=False)
 
 
 def runs_of(kept: Sequence[EditUnit]) -> list[list[EditUnit]]:
@@ -143,13 +227,15 @@ def assemble(
     kept: Sequence[EditUnit],
     contexts: Mapping[str, CutContext],
     profile: EditingProfile,
+    review: Review | None = None,
 ) -> Assembly:
     out = Assembly()
+    review = review or Review()
     runs = runs_of(kept)
     for k, run in enumerate(runs):
         closing = k == len(runs) - 1
         out.pieces.extend(
-            _run_pieces(run, contexts[run[0].asset_id], profile, out, closing=closing)
+            _run_pieces(run, contexts[run[0].asset_id], profile, out, review, closing=closing)
         )
     return out
 
@@ -174,15 +260,17 @@ def _run_pieces(
     ctx: CutContext,
     profile: EditingProfile,
     asm: Assembly,
+    review: Review,
     *,
     closing: bool = False,
 ) -> list[Piece]:
     first, last = run[0], run[-1]
     first_extent, last_extent = _extent(first), _extent(last)
-    if ctx.index is not None and profile.cut_fillers and not first.pure_filler:
-        first_extent = _strip_edge(first_extent, ctx, first, asm, front=True)
-    if ctx.index is not None and profile.cut_fillers and not last.pure_filler:
-        last_extent = _strip_edge(last_extent, ctx, last, asm, front=False)
+    strip = ctx.index is not None and profile.cut_fillers
+    if strip and not first.pure_filler and first.decision_id not in review.keep_whole:
+        first_extent = _strip_edge(first_extent, ctx, first, asm, review, front=True)
+    if strip and not last.pure_filler and last.decision_id not in review.keep_whole:
+        last_extent = _strip_edge(last_extent, ctx, last, asm, review, front=False)
     hold = profile.payoff_hold if last.function in _PAYOFF_FUNCTIONS else 0.0
     if closing:
         hold = max(hold, profile.closing_hold)
@@ -197,9 +285,18 @@ def _run_pieces(
     run_start, run_end = to_fraction(in_cp.time), to_fraction(out_cp.time)
     cuts = [
         replace(c, out=max(run_start, c.out), in_=min(run_end, c.in_))
-        for c in _cuts(run, first_extent, last_extent, ctx, profile, asm)
+        for c in _cuts(run, first_extent, last_extent, ctx, profile, asm, review)
         if c.in_ > run_start and c.out < run_end
     ]
+    # a long run has thousands of sentences: look only at those that can touch a piece
+    starts = [_extent(u).start for u in run]
+    reach = list(accumulate((_extent(u).end for u in run), max))
+
+    def near(a: Fraction, b: Fraction) -> list[EditUnit]:
+        hi = bisect_left(starts, b)
+        # none: speech the transcript missed between two sentences; the one before owns it
+        return run[bisect_left(reach, a) : hi] or run[max(0, hi - 1) : hi]
+
     pieces: list[Piece] = []
     start = run_start
     start_cp: CutPoint | None = in_cp
@@ -207,14 +304,21 @@ def _run_pieces(
     for cut in cuts:
         pieces.append(
             _piece(
-                run, ctx, start, cut.out, start_precision, _end_precision(cut), start_cp, cut.out_cp
+                near(start, cut.out),
+                ctx,
+                start,
+                cut.out,
+                start_precision,
+                _end_precision(cut),
+                start_cp,
+                cut.out_cp,
             )
         )
         start, start_cp = cut.in_, cut.in_cp
         start_precision = cut.in_cp.precision if cut.in_cp is not None else cut.basis
     pieces.append(
         _piece(
-            run,
+            near(start, to_fraction(out_cp.time)),
             ctx,
             start,
             to_fraction(out_cp.time),
@@ -257,9 +361,9 @@ def _piece(
         # still that sentence's speech. Without an owner it would be discarded with its words.
         members = tuple(
             u for u in run if u.extent is not None and u.extent.start < end and u.extent.end > start
-        )
+        ) or tuple(run[-1:])
     return Piece(
-        asset_id=run[0].asset_id,
+        asset_id=ctx.source.asset_id,
         start=start,
         end=end,
         start_precision=start_precision,
@@ -275,20 +379,25 @@ def _remember(asm: Assembly, unit: EditUnit, point: CutPoint) -> None:
 
 
 def _strip_edge(
-    extent: Extent, ctx: CutContext, unit: EditUnit, asm: Assembly, *, front: bool
+    extent: Extent,
+    ctx: CutContext,
+    unit: EditUnit,
+    asm: Assembly,
+    review: Review,
+    *,
+    front: bool,
 ) -> Extent:
-    """Drop filler words from the very start or end of a run: the run simply begins later."""
+    """Drop filler words from the very start or end of a run: the run simply begins later. A
+    filler that stays a proposal (or was rejected) stops the stripping there."""
     words = list(extent.words)
     while len(words) > 1:
         word = words[0] if front else words[-1]
         if word.text not in FILLERS or (word.emphasis or 0.0) >= _FILLER_EMPHASIS:
             break
-        executable = (
-            _word_executable(ctx, [word])
-            and word.index not in ctx.protected_word_ids
-            and not ctx.keep_pause(word.start, word.end)
-        )
-        asm.trims.setdefault(unit.decision_id, []).append(
+        protected = word.index in ctx.protected_word_ids or ctx.keep_pause(word.start, word.end)
+        # shortcut: an adjusted edge filler runs as approved (the whole word goes); honour its
+        # adjusted boundaries once the review UI offers adjusting edge fillers.
+        trim = review.settle(
             _trim(
                 ctx,
                 unit,
@@ -296,11 +405,15 @@ def _strip_edge(
                 word.start,
                 word.end,
                 [word],
-                executable,
+                _word_executable(ctx, [word]) and not protected,
                 f"filler word '{word.text}' at the {'start' if front else 'end'} of the passage",
-            )
+            ),
+            ctx.source,
+            unit,
+            asm,
         )
-        if not executable:
+        asm.trims.setdefault(unit.decision_id, []).append(trim)
+        if not trim.applied:
             break
         words.pop(0 if front else -1)
     if len(words) == len(extent.words):
@@ -315,6 +428,7 @@ def _cuts(
     ctx: CutContext,
     profile: EditingProfile,
     asm: Assembly,
+    review: Review,
 ) -> list[_Cut]:
     if ctx.index is None:
         return _joins(run)
@@ -335,6 +449,31 @@ def _cuts(
         words, owner_of, ctx, to_fraction(cut_in(ctx, first_extent).time)
     )
     spoken = [(w.raw or w.text, w.start, w.end) for w in words]
+    # Gaps nothing may cut into: heard laughter, and the pauses of a sentence a person keeps
+    # whole (a pause belongs to the sentence that follows it). A person's SHORTEN of either
+    # neighbour lifts the protection (and the protection of speech the transcript missed).
+    protected: list[tuple[Fraction, Fraction]] = []
+    lifted: set[int] = set()
+    # one scan of the recording's events per run, not one per gap
+    laughs = (
+        ctx.audio.events_between(words[0].start, words[-1].end, _REACTION_EVENTS) if words else ()
+    )
+    for i in range(len(words) - 1):
+        left, right = words[i], words[i + 1]
+        owners = {owner_of[left.index].decision_id, owner_of[right.index].decision_id}
+        if owners & review.shorten:
+            lifted.add(i)
+            continue
+        if right.start <= left.end:
+            continue
+        laughter = any(e.end > left.end and e.start < right.start for e in laughs)
+        if laughter or owner_of[right.index].decision_id in review.keep_whole:
+            protected.append((exact(left.end), exact(right.start)))
+            if right.start - left.end >= profile.pause_max:
+                why = "laughter is heard in it" if laughter else "a person keeps the passage whole"
+                asm.pacing_notes.append(
+                    f"kept the full {right.start - left.end:.2f} s pause at {left.end:.2f} s: {why}"
+                )
     for i, word in enumerate(words):
         if profile.cut_fillers and profile.detect_self_corrections and i:
             repair = _repair_cut(words, spoken, i, owner_of, ctx)
@@ -354,14 +493,25 @@ def _cuts(
         )
         priority.extend(restated)
         if i + 1 < len(words) and not restated:
-            around = _silence_around_speech(
-                words[i], words[i + 1], owner_of[word.index], ctx, profile
+            around = (
+                None
+                if i in lifted
+                else _silence_around_speech(
+                    words[i], words[i + 1], owner_of[word.index], ctx, profile
+                )
             )
             if around is not None:
                 found.extend(around)
                 continue
             pause = _pause_cut(
-                words[i], words[i + 1], owner_of[words[i + 1].index], ctx, profile, asm
+                words[i],
+                words[i + 1],
+                owner_of[words[i].index],
+                owner_of[words[i + 1].index],
+                ctx,
+                profile,
+                asm,
+                lift=i in lifted,
             )
             if pause is not None:
                 found.append(pause)
@@ -380,44 +530,88 @@ def _cuts(
     protected_words = [
         w for w in words if w.index in ctx.protected_word_ids or ctx.keep_pause(w.start, w.end)
     ]
-    for candidates in (priority, found):
-        executable_cuts: list[_Cut] = []
-        for cut in candidates:
-            if cut.trim is not None and any(
-                exact(w.start) < cut.in_ and exact(w.end) > cut.out for w in protected_words
-            ):
-                cut = replace(
-                    cut,
-                    trim=replace(
-                        cut.trim,
-                        executability=Executability.NEEDS_REVIEW,
-                        validation="words explicitly kept by a person",
-                    ),
-                )
-            if cut.trim is not None and cut.trim.executability is not Executability.EXECUTABLE:
-                if cut.owner is not None:
-                    asm.trims.setdefault(cut.owner.decision_id, []).append(cut.trim)
-            else:
-                executable_cuts.append(cut)
-        candidates[:] = executable_cuts
-    # a restated figure's cut wins over the pause and filler cuts it overlaps
-    found = [c for c in found if not any(c.out < p.in_ and p.out < c.in_ for p in priority)]
+    kept_whole = [
+        u.extent for u in run if u.decision_id in review.keep_whole and u.extent is not None
+    ]
+
+    def shielded(c: _Cut) -> bool:
+        return any(c.out < b and a < c.in_ for a, b in protected) or any(
+            c.out < e.end and e.start < c.in_ for e in kept_whole
+        )
+
+    def _respect_kept(c: _Cut) -> _Cut:
+        if c.trim is not None and any(
+            exact(w.start) < c.in_ and exact(w.end) > c.out for w in protected_words
+        ):
+            return replace(
+                c,
+                trim=replace(
+                    c.trim,
+                    executability=Executability.NEEDS_REVIEW,
+                    validation="words explicitly kept by a person",
+                ),
+            )
+        return c
+
+    found = [_settled(_respect_kept(c), review, ctx, asm) for c in found if not shielded(c)]
+    priority = [_settled(_respect_kept(c), review, ctx, asm) for c in priority if not shielded(c)]
+    # a restated figure's cut wins over the pause and filler cuts it overlaps, when it runs
+    found = [
+        c for c in found if not any(c.out < p.in_ and p.out < c.in_ for p in priority if _runs(p))
+    ]
     found += priority
     found.sort(key=lambda c: c.out)
     cleaned: list[_Cut] = []
+    # only a cut that runs removes material: a proposal never suppresses a later cut
+    last_in: Fraction | None = None
     for cut in found:
-        if cleaned and cut.out < cleaned[-1].in_:
+        if last_in is not None and cut.out < last_in:
             continue
         cleaned.append(cut)
-    covered = [(c.out, c.in_) for c in cleaned]
+        if _runs(cut):
+            last_in = cut.in_
+    applied = [c for c in cleaned if _runs(c)]
+    covered = [(c.out, c.in_) for c in applied]
     joins = [j for j in _joins(run) if not any(o <= j.out <= i for o, i in covered)]
     for cut in cleaned:
         if cut.trim is not None and cut.owner is not None:
             asm.trims.setdefault(cut.owner.decision_id, []).append(cut.trim)
+        if not _runs(cut):
+            continue
         for point, side in ((cut.out_cp, cut.owner), (cut.in_cp, cut.owner)):
             if point is not None and side is not None:
                 _remember(asm, side, point)
-    return sorted([*cleaned, *joins], key=lambda c: c.out)
+    return sorted([*applied, *joins], key=lambda c: c.out)
+
+
+def _runs(cut: _Cut) -> bool:
+    return cut.trim is None or cut.trim.applied
+
+
+def _settled(cut: _Cut, review: Review, ctx: CutContext, asm: Assembly) -> _Cut:
+    """The cut with its trim settled; a person's adjusted boundaries move the cut points."""
+    if cut.trim is None or cut.owner is None:
+        return cut
+    trim = review.settle(cut.trim, ctx.source, cut.owner, asm)
+    if trim.proposed is None:
+        return replace(cut, trim=trim)
+    out_t, in_t = to_fraction(trim.range.start), to_fraction(trim.range.end)
+    return replace(
+        cut,
+        out=out_t,
+        in_=in_t,
+        out_cp=_moved(cut.out_cp, out_t),
+        in_cp=_moved(cut.in_cp, in_t),
+        trim=trim,
+    )
+
+
+def _moved(point: CutPoint | None, time: Fraction) -> CutPoint | None:
+    if point is None:
+        return None
+    return replace(
+        point, time=to_rational(time), reason="a person set this boundary", alternatives=()
+    )
 
 
 def _semantic_cuts(
@@ -537,16 +731,24 @@ def _joins(run: list[EditUnit]) -> list[_Cut]:
 def _pause_cut(
     left: WordFact,
     right: WordFact,
+    before: EditUnit,
     owner: EditUnit,
     ctx: CutContext,
     profile: EditingProfile,
     asm: Assembly,
+    *,
+    lift: bool = False,
 ) -> _Cut | None:
+    """``before`` / ``owner``: the sentences of the two words. ``lift``: a person's SHORTEN
+    authorizes cutting through missed speech or a reaction."""
     gap = right.start - left.end
     advised = (
         ctx.pacing.pause_at(ctx.source.asset_id, left.end, right.start) if ctx.pacing else None
     )
-    threshold, keep = profile.pause_max, profile.pause_keep
+    kind, rule, keep = _pause_class(before, owner, profile)
+    threshold = max(profile.pause_max, keep)
+    tail: float | None = None
+    breath_note = ""
     pause = ctx.audio.pause_between(left.end, right.start)
     if ctx.keep_pause(left.start, right.end):
         return None
@@ -556,13 +758,23 @@ def _pause_cut(
     # A pause before an emphasis or a payoff is kept as a beat, never in full: a presenter
     # reading the next line leaves seconds of silence that only look like a dramatic pause.
     # A fast profile (short pause_max) keeps a short beat too: never longer than its own limit.
-    hold = max(profile.pause_keep, min(_DRAMATIC_HOLD, profile.pause_max))
+    # Authorized style decision: the owner chose "tight + protected", so a meaningful, emphasis
+    # or payoff pause keeps a short beat, not its full length. Protected gaps (laughter, missed
+    # speech, a person's KEEP) are never shortened by it.
+    hold = (
+        profile.reveal_keep
+        if profile.reveal_keep is not None
+        else max(profile.pause_keep, min(_DRAMATIC_HOLD, profile.pause_max))
+    )
     dramatic = not away and (
         (advised is not None and advised.verdict == "meaningful")
         or (right.emphasis or 0.0) >= profile.hold_before_emphasis
         or owner.function in _PAYOFF_FUNCTIONS
+        # a figure (a rank, a price) is a reveal where the profile names a reveal beat
+        or (profile.reveal_keep is not None and any(ch.isdigit() for ch in right.text))
     )
     if dramatic:
+        kind, rule = _REVEAL, "reveal_keep"
         if gap <= hold * 1.5:
             if advised is not None and advised.verdict == "meaningful":
                 asm.pacing_notes.append(
@@ -583,24 +795,38 @@ def _pause_cut(
         )
     elif advised is not None and advised.verdict in ("dead_air", "long") and advised.keep:
         # The pacing analysis calls this silence dead air or too long; the editor still decides,
-        # and every check below (reaction, cut points) still applies.
-        threshold, keep = min(threshold, max(advised.keep * 1.5, 0.4)), advised.keep
+        # and every check below (reaction, cut points) still applies. Advice only ever shortens:
+        # it never keeps more of a gap, nor leaves one whole, that the profile alone would trim.
+        threshold = min(threshold, max(advised.keep * 1.5, 0.4))
+        keep = min(keep, advised.keep)
+    if kind == _SENTENCE and profile.sentence_keep is not None:
+        breath = ctx.audio.events_between(left.end, right.start, _BREATH)
+        if breath:
+            kind = _BREATH_BOUNDARY
+            room = breath[0].start - left.end
+            if room >= profile.min_tail:
+                tail = min(float(keep_split(profile, keep)[0]), room)
+                breath_note = "; the breath is cut"
+            else:
+                # cutting the breath would clip the word's release: the breath stays
+                tail = min(breath[0].end - left.end + _BREATH_PAD, _BREATH_CAP)
+                breath_note = "; the breath right after the word stays"
     if gap < threshold:
         return None
-    if pause is not None and sum(b - a for a, b in pause.speech) >= _UNHEARD - 1e-9:
+    if not lift and pause is not None and sum(b - a for a, b in pause.speech) >= _UNHEARD - 1e-9:
         # the transcript has no words here but someone speaks: never cut through it
         asm.pacing_notes.append(
             f"kept the {gap:.2f} s gap at {left.end:.2f} s: it holds speech the transcript missed"
         )
         return None
     reaction = ctx.audio.events_between(left.end, right.start, _REACTION_EVENTS)
-    if reaction:
+    if reaction and not lift:
         asm.extra.append(
             _reaction_decision(owner, ctx, reaction[0].kind, reaction[0].start, reaction[0].end)
         )
         return None
     precision = Precision.WORD_ALIGNED if ctx.audio.audio.word_level else Precision.SEGMENT_ALIGNED
-    out_cp, in_cp = cut_pair(ctx, left, right, keep, precision)
+    out_cp, in_cp = cut_pair(ctx, left, right, keep, precision, tail=tail)
     out_t, in_t = to_fraction(out_cp.time), to_fraction(in_cp.time)
     if in_t - out_t < _MIN_REMOVED:
         return None
@@ -612,7 +838,13 @@ def _pause_cut(
     if not confirmed and profile.keep_unconfirmed_gaps:
         return None
     confident = all((c.confidence or 0.0) >= profile.min_auto_confidence for c in (out_cp, in_cp))
-    executable = confirmed and confident and _word_executable(ctx, [left, right])
+    executable = (
+        confirmed
+        and confident
+        and _word_executable(ctx, [left, right])
+        and left.timing == "aligned"
+        and right.timing == "aligned"
+    )
     ratio = (
         "not measured"
         if pause is None or pause.silence_ratio is None
@@ -622,8 +854,8 @@ def _pause_cut(
         kind=TrimKind.PAUSE,
         range=make_range(ctx.source, out_t, in_t, out_cp.precision, in_cp.precision),
         reason=(
-            f"silence of {gap:.2f} s is longer than {threshold:.2f} s; "
-            f"{keep:.2f} s remain (silent for {ratio})"
+            f"{kind}: silence of {gap:.2f} s is longer than {threshold:.2f} s; "
+            f"{keep:.2f} s remain (silent for {ratio}){breath_note}"
             + (
                 " - the pacing analysis calls it " + advised.verdict.replace("_", " ")
                 if advised
@@ -647,9 +879,36 @@ def _pause_cut(
                 ref=f"{profile.name}.pause_max",
                 value=profile.pause_max,
             ),
+            # the pause class, for the review: which target this trim kept
+            EvidenceRef(
+                kind=EvidenceKind.PROFILE_RULE,
+                ref=f"{profile.name}.{rule}",
+                value=keep,
+                detail=kind,
+            ),
         ),
     )
     return _Cut(out_t, in_t, out_cp, in_cp, trim, owner)
+
+
+def _pause_class(
+    before: EditUnit, owner: EditUnit, profile: EditingProfile
+) -> tuple[str, str, float]:
+    """Which pause this is, the profile field that sets its target, and the target (seconds)."""
+    if before.decision_id == owner.decision_id:
+        return _INTRA, "pause_keep", profile.pause_keep
+    if before.unit.text.rstrip().endswith("?"):
+        return _QUESTION, "question_keep", _or(profile.question_keep, profile.pause_keep)
+    return _SENTENCE, "sentence_keep", _or(profile.sentence_keep, profile.pause_keep)
+
+
+def _or(value: float | None, default: float) -> float:
+    return default if value is None else value
+
+
+def _measured_all(ctx: CutContext, words: Sequence[WordFact]) -> bool:
+    """Every word's own times were measured (per-word provenance, not the transcript's)."""
+    return all(measured(ctx, w) for w in words)
 
 
 def _filler_cut(
@@ -714,6 +973,7 @@ def _stumble_cut(words: list[WordFact], i: int, owner: EditUnit, ctx: CutContext
     if not out_t <= exact(slip[0].start) or not in_t >= exact(slip[-1].end):
         return None
     said = " ".join(w.text for w in slip)
+    deliberate = _deliberate(slip, after)
     trim = _trim(
         ctx,
         owner,
@@ -721,8 +981,11 @@ def _stumble_cut(words: list[WordFact], i: int, owner: EditUnit, ctx: CutContext
         float(out_t),
         float(in_t),
         slip,
-        False,  # Lexical repetition can be intentional; semantic evidence authorizes removal.
-        f"slip '{said}' said again right after",
+        not deliberate
+        and _measured_all(ctx, [*slip, after])
+        and all((c.confidence or 0) >= 0.6 for c in (out_cp, in_cp)),
+        f"slip '{said}' said again right after"
+        + ("; may be repeated for effect (needs review)" if deliberate else ""),
     )
     return _Cut(out_t, in_t, out_cp, in_cp, trim, owner)
 
@@ -769,6 +1032,16 @@ def _repair_cut(
     return _Cut(out_t, in_t, out_cp, in_cp, trim, owner_of[gone[0].index])
 
 
+def _deliberate(slip: Sequence[WordFact], after: WordFact) -> bool:
+    """A word said again on purpose ("very very", a stressed or pitched repeat), not a slip. A
+    broken-off start ("Feu- Feuerwerk") is never deliberate."""
+    if _bare(slip[0].text) != _bare(after.text):
+        return False
+    return (len(slip) == 1 and _bare(after.text) in INTENSIFIERS) or any(
+        max(w.emphasis or 0.0, w.expressiveness or 0.0) >= DELIBERATE for w in (*slip, after)
+    )
+
+
 def _silence_around_speech(
     left: WordFact, right: WordFact, owner: EditUnit, ctx: CutContext, profile: EditingProfile
 ) -> list[_Cut] | None:
@@ -804,7 +1077,7 @@ def _silence_around_speech(
                         float(a + half),
                         float(b - half),
                         [],
-                        _word_executable(ctx, [left, right]),
+                        _measured_all(ctx, [left, right]) and _word_executable(ctx, [left, right]),
                         f"{float(b - a):.2f} s pause next to speech the transcript missed",
                     ),
                     owner,
@@ -845,6 +1118,9 @@ def _restated_cuts(
     resume = exact(last[0]) - Fraction(5, 100)
     if resume - out < _MIN_REMOVED:
         return []
+    # only a restatement whose words the transcript holds, with the same figure, runs unreviewed
+    said = ctx.audio.words_in(last[0], last[1])
+    same = bool(said) and _figure(said) == _figure([word])
     cuts = [
         _Cut(
             out,
@@ -858,8 +1134,9 @@ def _restated_cuts(
                 float(out),
                 float(resume),
                 [word],
-                False,  # Untranscribed sound cannot establish what a figure restates.
-                f"figure '{word.text}' said again right after: the first attempt goes",
+                same and _measured_all(ctx, [word, *said]),
+                f"figure '{word.text}' said again right after: the first attempt goes"
+                + ("" if same else "; the restated figure is not verified (needs review)"),
             ),
             owner,
         )
@@ -880,7 +1157,7 @@ def _restated_cuts(
                     float(exact(last[1]) + half),
                     float(exact(after.start) - half),
                     [],
-                    ctx.audio.audio.word_level,
+                    _measured_all(ctx, [after]),
                     f"{float(tail):.2f} s pause after the restated figure",
                 ),
                 owner,
@@ -890,7 +1167,15 @@ def _restated_cuts(
 
 
 def _word_executable(ctx: CutContext, words: list[WordFact]) -> bool:
-    return ctx.audio.audio.word_level and reliable_words(words)
+    """Each word was recognized with confidence and its own times were measured."""
+    return _measured_all(ctx, words) and reliable_words(words)
+
+
+def _figure(words: Sequence[WordFact]) -> str:
+    """The digits a figure is said with ("694,95" and "694 95" are the same figure).
+    shortcut: digits only, a figure said in number words never matches; add number words once
+    the transcript spells them out."""
+    return "".join(ch for w in words for ch in w.text if ch.isdigit())
 
 
 def _trim(
@@ -978,9 +1263,13 @@ def apply_assembly(decisions: dict[str, Decision], asm: Assembly, profile: Editi
     """Fold trims and boundary confidence into the sentence decisions (in place)."""
     for decision_id, trims in asm.trims.items():
         current = decisions[decision_id]
-        if current.action is Action.CUT or current.origin is Origin.MANUAL:
+        if current.action is Action.CUT or (
+            current.origin is Origin.MANUAL and current.action is not Action.SHORTEN
+        ):
             continue
-        removed = sum(t.range.seconds for t in trims if t.executability is Executability.EXECUTABLE)
+        removed = sum(t.range.seconds for t in trims if t.applied)
+        ran = sum(t.applied for t in trims)
+        pending = sum(not t.applied and not t.review for t in trims)
         span = current.subject.seconds if current.subject is not None else 0.0
         signals = [s for s in current.signals if s.name is not SignalName.SHORTEN]
         signals.append(
@@ -992,28 +1281,23 @@ def apply_assembly(decisions: dict[str, Decision], asm: Assembly, profile: Editi
             )
         )
         executability = current.executability
-        if any(t.executability is not Executability.EXECUTABLE for t in trims):
+        # a person's verdict settles a trim; the run policy only accepts it unchecked
+        if any(
+            t.executability is not Executability.EXECUTABLE and t.review in ("", BY_POLICY)
+            for t in trims
+        ):
             executability = _weaker(executability, Executability.NEEDS_REVIEW)
-        decisions[decision_id] = Decision(
-            decision_id=current.decision_id,
-            action=Action.SHORTEN,
-            origin=current.origin,
-            asset_id=current.asset_id,
-            section_id=current.section_id,
-            beat_id=current.beat_id,
-            subject=current.subject,
-            unit_ids=current.unit_ids,
+        decisions[decision_id] = replace(
+            current,
+            action=Action.SHORTEN if ran else current.action,
             signals=tuple(signals),
             executability=executability,
             rationale=(
                 *current.rationale,
-                f"{len(trims)} trim proposal(s); {removed:.2f} s of validated trims applied",
+                *((f"shortened: {ran} trim(s), {removed:.2f} s removed",) if ran else ()),
+                *((f"{pending} trim proposal(s) wait for a person's review",) if pending else ()),
             ),
-            constraints=current.constraints,
             trims=tuple(trims),
-            evidence=current.evidence,
-            warnings=current.warnings,
-            note=current.note,
         )
     for decision_id, confidences in asm.boundaries.items():
         current = decisions[decision_id]
@@ -1040,23 +1324,8 @@ def apply_assembly(decisions: dict[str, Decision], asm: Assembly, profile: Editi
                 *warnings,
                 "the cut point next to this passage is not safe enough to run unreviewed",
             )
-        decisions[decision_id] = Decision(
-            decision_id=current.decision_id,
-            action=current.action,
-            origin=current.origin,
-            asset_id=current.asset_id,
-            section_id=current.section_id,
-            beat_id=current.beat_id,
-            subject=current.subject,
-            unit_ids=current.unit_ids,
-            signals=tuple(signals),
-            executability=executability,
-            rationale=current.rationale,
-            constraints=current.constraints,
-            trims=current.trims,
-            evidence=current.evidence,
-            warnings=warnings,
-            note=current.note,
+        decisions[decision_id] = replace(
+            current, signals=tuple(signals), executability=executability, warnings=warnings
         )
     for extra in asm.extra:
         decisions.setdefault(extra.decision_id, extra)

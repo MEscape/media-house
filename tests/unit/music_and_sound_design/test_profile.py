@@ -183,3 +183,8 @@ def test_a_short_names_every_price_with_the_till_and_keeps_effects_well_under_th
     assert price.categories == ("cash_register",) and price.role == "register"
     assert short.mix.sfx_below_speech_lu >= 10.0
     assert short.mix.sfx_below_speech_lu > long_form.mix.sfx_below_speech_lu
+
+
+def test_a_short_lets_sounds_of_different_kinds_stack_but_not_two_of_one_kind() -> None:
+    sfx = SoundDesignConfig(profile="shorts_haul", short_form=True).resolve().sfx
+    assert sfx.spacing_per_kind and sfx.min_spacing_seconds < 1.0 and sfx.max_per_minute >= 30

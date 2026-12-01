@@ -74,7 +74,8 @@ def clip(
         gain_db=gain,
         fade_in=r(fade_in),
         fade_out=r(fade_out),
-        fade_curve=curve,
+        fade_in_curve=curve,
+        fade_out_curve=curve,
         speed=r(speed),
         channels="source",
         pan=pan,
@@ -97,6 +98,7 @@ def stem(
     ducks: tuple[object, ...] = (),
     automation: tuple[object, ...] = (),
     rates: dict[str, int | None] | None = None,
+    offsets: dict[str, Fraction | None] | None = None,
     name: str = "stem.wav",
 ) -> Path:
     destination = tmp / name
@@ -109,6 +111,7 @@ def stem(
             trims={},
             sources=sources,
             source_rates=rates or dict.fromkeys(sources, RATE),
+            source_offsets=offsets or dict.fromkeys(sources, Fraction(0)),
             sample_rate=RATE,
             timebase_rate=RATE,
             duration_samples=round(seconds * RATE),

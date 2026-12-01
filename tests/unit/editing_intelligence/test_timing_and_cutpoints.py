@@ -1,11 +1,17 @@
 """Exact time, derived frames, and cut points that never clip a word."""
 
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
 
 from media_house.core.domain import Rational
-from media_house.modules.editing_intelligence.domain.cutpoints import CutContext, cut_in, cut_out
+from media_house.modules.editing_intelligence.domain.cutpoints import (
+    CutContext,
+    cut_in,
+    cut_out,
+    cut_pair,
+)
 from media_house.modules.editing_intelligence.domain.profile import PROFILES
 from media_house.modules.editing_intelligence.domain.ranges import make_range
 from media_house.modules.editing_intelligence.domain.speech import AudioIndex, unit_extent
@@ -168,3 +174,40 @@ def test_a_breath_before_the_sentence_is_kept() -> None:
 
     assert point.time.value <= breath_start
     assert "breath" in point.reason
+
+
+# --- per-word timing provenance (A05) ----------------------------------------------------------
+def _unmeasured(rec: Recording, *indexes: int) -> AudioIndex:
+    """The recording's audio with these words timed by interpolation/provider, not alignment."""
+    words = tuple(replace(w, measured=False) if w.index in indexes else w for w in rec.audio.words)
+    return AudioIndex(replace(rec.audio, words=words))
+
+
+def test_an_interpolated_edge_word_cannot_pass_the_automatic_gate_on_its_own() -> None:
+    rec = talk([S("first sentence here", gap=0.3), S("second sentence here", gap=1.0)])
+    measured = AudioIndex(rec.audio)
+    estimated = _unmeasured(rec, 3)
+    points = []
+    for index in (measured, estimated):
+        ctx = CutContext(rec.evidence.source, index, rec.evidence.video, PROFILE)
+        points.append(cut_in(ctx, unit_extent(index, rec.content.units[1])))  # type: ignore[arg-type]
+
+    good, risky = (p.confidence for p in points)
+    assert good is not None and good >= PROFILE.min_auto_confidence
+    assert risky is not None and risky < PROFILE.min_auto_confidence
+    assert "not forced-aligned" in points[1].reason
+
+
+def test_an_estimated_word_gets_the_wide_guard_and_a_measured_one_the_tight_guard() -> None:
+    rec = talk([S("one two", gap=0.3), S("three four", gap=1.0)], fps=None, video=False)
+    guards = []
+    for index in (AudioIndex(rec.audio), _unmeasured(rec, 1, 2)):
+        left, right = index.audio.words[1], index.audio.words[2]
+        ctx = CutContext(rec.evidence.source, index, None, PROFILE)
+        out, resume = cut_pair(ctx, left, right, 0.0, Precision.WORD_ALIGNED)
+        guards.append(
+            (to_fraction(out.time) - exact(left.end), exact(right.start) - to_fraction(resume.time))
+        )
+
+    assert guards[0] == (Fraction(4, 100), Fraction(4, 100))
+    assert guards[1] == (Fraction(10, 100), Fraction(10, 100))

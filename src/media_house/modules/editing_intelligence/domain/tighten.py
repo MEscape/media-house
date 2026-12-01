@@ -173,6 +173,11 @@ def _structural(
                         jc,
                         "the supporting section is omitted to approach the target length",
                     )
+                    # the caller allowed structural changes: that authorizes this cut
+                    decisions[member.decision_id] = replace(
+                        decisions[member.decision_id],
+                        review="omitted: the configuration allows structural changes",
+                    )
             applied = True
         result.proposals.append(
             StructuralProposal(

@@ -37,6 +37,7 @@ from media_house.modules.timeline_builder.application.contracts import (
     TimeMap,
     VideoClip,
 )
+from media_house.shared.types.rounding import quantize, round_half_up
 
 
 def _fr(value: Rational) -> Fraction:
@@ -163,6 +164,7 @@ def _media(m: SourceMedia, roles: set[str]) -> MediaFact:
         checksum=m.checksum,
         available=m.available,
         roles=tuple(sorted(roles)),
+        frame_rate_variable=m.frame_rate_variable,
     )
 
 
@@ -190,17 +192,16 @@ def _video(v: VideoClip, fps: Fraction, sources: Mapping[str, SourceMedia]) -> C
         in_frame = (
             source.source_in_frame
             if source.source_in_frame is not None
-            else _frame_at(_fr(source.source_in), file_fps)
+            else quantize(_fr(source.source_in), file_fps)
         )
         played = max(
             1,
-            _frame_at(_fr(source.source_out), file_fps)
-            - _frame_at(_fr(source.source_in), file_fps),
+            quantize(_fr(source.source_out), file_fps) - quantize(_fr(source.source_in), file_fps),
         )
         if v.speed == Rational(1, 1) and v.time_map is None:
             # at normal speed the clip fills its slot: in and out rounded apart can leave the
             # slot one frame short, which plays as a black frame
-            played = max(1, _frame_at(Fraction(v.end_frame - v.start_frame) / fps, file_fps))
+            played = max(1, round_half_up(Fraction(v.end_frame - v.start_frame) * file_fps / fps))
     crop = _crop(v)
     return ClipFact(
         clip_id=v.clip_id,
@@ -235,16 +236,16 @@ def _audio(
 ) -> ClipFact:
     source = a.source
     asset = source.source_id if source else None
-    start = _frame_at(_fr(a.timeline_start), fps)
-    end = max(start + 1, _frame_at(_fr(a.timeline_end), fps))
+    start = quantize(_fr(a.timeline_start), fps)
+    end = max(start + 1, quantize(_fr(a.timeline_end), fps))
     in_frame, played = 0, end - start
     if source is not None:
         file_fps = _file_fps(source.source_id, fps, sources)
-        in_frame = _frame_at(_fr(source.source_in), file_fps)
-        played = max(1, _frame_at(_fr(source.source_out), file_fps) - in_frame)
+        in_frame = quantize(_fr(source.source_in), file_fps)
+        played = max(1, quantize(_fr(source.source_out), file_fps) - in_frame)
         if a.speed == Rational(1, 1):
             # Match the linked picture's rounded slot instead of leaving a frame of silence.
-            played = max(1, _frame_at(Fraction(end - start) / fps, file_fps))
+            played = max(1, round_half_up(Fraction(end - start) * file_fps / fps))
     return ClipFact(
         clip_id=a.clip_id,
         track_id=a.track_id,

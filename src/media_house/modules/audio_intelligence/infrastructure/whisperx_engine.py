@@ -59,7 +59,7 @@ class WhisperXEngine:
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
-        self._asr_models: dict[tuple[str, str, str], Any] = {}
+        self._asr_models: dict[tuple[str, str, str, float, float], Any] = {}
         self._aligners: dict[tuple[str, str, str], tuple[Any, dict[str, Any], str]] = {}
 
     def identity(self, config: TranscriptionConfig) -> EngineIdentity:
@@ -194,7 +194,13 @@ class WhisperXEngine:
         raise AlignmentUnavailable(language, reason) from cause
 
     def _asr_model(self, config: TranscriptionConfig, runtime: _Runtime) -> Any:
-        key = (config.model, runtime.device, runtime.compute_type)
+        key = (
+            config.model,
+            runtime.device,
+            runtime.compute_type,
+            config.vad_onset,
+            config.vad_offset,
+        )
         if key not in self._asr_models:
             whisperx = _import_whisperx()
             _log.info(
@@ -210,6 +216,9 @@ class WhisperXEngine:
                     runtime.device,
                     compute_type=runtime.compute_type,
                     local_files_only=not config.allow_model_download,
+                    # pinned, not the package default: they are part of the result's identity
+                    vad_method="pyannote",
+                    vad_options={"vad_onset": config.vad_onset, "vad_offset": config.vad_offset},
                 ),
                 missing_hint=None
                 if config.allow_model_download

@@ -9,16 +9,19 @@ Conventions (one place, so no stage invents its own):
 * A FRAME index is derived, never measured here: ``floor(seconds * fps)`` on the recording's own
   constant frame rate. It exists only when that rate is known and the stream is not variable-rate;
   otherwise no frame is offered (a variable-rate frame index cannot be derived from seconds).
-* A SAMPLE index is ``round(seconds * sample_rate)``.
+* A SAMPLE index is the nearest sample to ``seconds * sample_rate``, an exact half going up.
 * A range is half-open: ``[start, end)``. Inclusive ends are never used.
 * TIMELINE time is exact seconds from the start of the edit; its frames are on the plan's
   timeline rate and are rounded to the nearest frame, the exact value stays the authority.
+* Rounding is ``shared.types.rounding`` (half up, toward +infinity), the one rule the compiler,
+  builder, mixer and Resolve adapter use too; a length is the difference of rounded endpoints.
 """
 
 import math
 from fractions import Fraction
 
 from media_house.core.domain import Rational
+from media_house.shared.types.rounding import quantize
 
 _MICRO = 1_000_000
 
@@ -52,8 +55,7 @@ def frame_ceil(moment: Fraction, rate: Rational) -> int:
 
 
 def frame_round(moment: Fraction, rate: Rational) -> int:
-    scaled = moment * to_fraction(rate)
-    return math.floor(scaled + Fraction(1, 2))
+    return quantize(moment, to_fraction(rate))
 
 
 def frame_start(frame: int, rate: Rational) -> Fraction:
@@ -61,7 +63,7 @@ def frame_start(frame: int, rate: Rational) -> Fraction:
 
 
 def sample_round(moment: Fraction, sample_rate: int) -> int:
-    return math.floor(moment * sample_rate + Fraction(1, 2))
+    return quantize(moment, sample_rate)
 
 
 def snap_into(

@@ -8,6 +8,9 @@ any rendering; nothing is ever swapped for another processor.
 """
 
 import re
+import sys
+import tempfile
+from array import array
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -29,7 +32,10 @@ from media_house.shared.errors import ExternalSystemError, OperationCancelledErr
 
 #: Bumped when a graph or parser changes in a way that changes results.
 #: 2: the master limiter runs oversampled (true peak).
-BACKEND_REVISION = 2
+#: 3: a clip's place and length come from its half-up quantized endpoints.
+#: 4: a sample-exact cut subtracts the stream's offset on the container clock; a clip starting
+#:    before the stream is delayed by the missing samples.
+BACKEND_REVISION = 4
 
 #: Backend-neutral operation -> the FFmpeg filters it needs.
 _NEEDS: dict[str, tuple[str, ...]] = {
@@ -68,6 +74,7 @@ _STREAM = re.compile(r"Audio: (\w+)[^,\n]*, (\d+) Hz, ([\w.()]+)")
 _MOMENTARY = re.compile(r"\bM:\s*(-?\d+(?:\.\d+)?)")
 _SILENCE_START = re.compile(r"silence_start:\s+(-?\d+(?:\.\d+)?)")
 _SILENCE_END = re.compile(r"silence_end:\s+(-?\d+(?:\.\d+)?)")
+_PTS_TIME = re.compile(r"pts_time:\s*(-?\d+(?:\.\d+)?(?:e-?\d+)?)")
 _CHANNELS = {"mono": 1, "stereo": 2, "2.1": 3, "quad": 4, "5.1": 6, "7.1": 8}
 #: ebur128 reports this for programmes that never pass its gate.
 _GATED = -70.0
@@ -166,6 +173,20 @@ class FfmpegAudioBackend:
             codec=stream.group(1),
         )
 
+    def audio_start(self, path: Path, cancellation: CancellationToken) -> float | None:
+        # The CLI puts the container's start at zero, so the first decoded frame's time is the
+        # stream's offset on the clock of the source ranges (priming already handled by decoding).
+        try:
+            log = self._run(
+                ["-nostdin", "-hide_banner", "-i", str(path), "-map", "0:a:0", "-vn",
+                 "-af", "ashowinfo", "-frames:a", "1", "-f", "null", "-"],
+                cancellation, "find where the audio starts",
+            ).stderr  # fmt: skip
+        except BackendFailed:
+            return None
+        found = _PTS_TIME.search(log)
+        return float(found.group(1)) if found else None
+
     def measure_range(
         self, path: Path, start_seconds: float, end_seconds: float, cancellation: CancellationToken
     ) -> float | None:
@@ -222,6 +243,37 @@ class FfmpegAudioBackend:
         if not matches:
             return None
         return -200.0 if matches[-1] in {"-inf", "inf"} else float(matches[-1])
+
+    def excerpt(
+        self,
+        path: Path,
+        start_sample: int,
+        count: int,
+        rate: int,
+        cancellation: CancellationToken,
+    ) -> tuple[float, ...] | None:
+        if count <= 0 or start_sample < 0 or rate <= 0:
+            return None
+        # Seek on the input to the whole second at or before the excerpt (a whole second is a
+        # whole number of samples at any rate, so decoding starts exactly at ``seek * rate``),
+        # then cut by sample count from there: exact, and at most a second decoded in vain.
+        seek = start_sample // rate
+        first = start_sample - seek * rate
+        with tempfile.TemporaryDirectory(prefix="mix-join-") as tmp:
+            raw = Path(tmp) / "excerpt.f32"
+            self._run(
+                ["-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-ss", str(seek),
+                 "-i", str(path), "-vn",
+                 "-af", f"atrim=start_sample={first}:end_sample={first + count},"
+                 "aformat=sample_fmts=flt:channel_layouts=mono",
+                 "-f", "f32le", str(raw)],
+                cancellation, "decode a join",
+            )  # fmt: skip
+            values = array("f")
+            values.frombytes(raw.read_bytes())
+        if sys.byteorder != "little":
+            values.byteswap()
+        return tuple(values) if len(values) == count else None
 
     # --- plumbing ---------------------------------------------------------------------------
     def _integrated(

@@ -54,6 +54,8 @@ class StillCue:
     credit: str
     full: bool
     reason: str
+    #: The brand words the sentence said ("Aldi Süd"): a chip over a brochure page.
+    chip: str = ""
 
 
 def _sim(a: str, b: str) -> float:
@@ -102,6 +104,15 @@ def _topic(subject: set[str], said: set[str]) -> set[str]:
     return {
         w for w in subject
         if w in said or (len(w) >= 6 and any(len(x) >= 6 and _sim(w, x) >= 0.85 for x in said))
+    }  # fmt: skip
+
+
+def _stem_words(name: str) -> set[str]:
+    """Every word of a file name (brands and products included) that can be spoken."""
+    return {
+        w
+        for w in re.split(r"[^a-z0-9]+", fold(name).replace(" ", "_"))
+        if len(w) > 3 and not w.isdigit() and w not in _NOISE
     }  # fmt: skip
 
 
@@ -158,6 +169,8 @@ def still_cues(
     # a product or brand name ("monster" of "Nico Boss Monster" is not the topic of that photo)
     name_words = {w for e in entities for w in fold(e).split()} | {"nico", "weco", "aldi", "lidl"}
     subjects = {s.key: {w for w in subject_words(s.name) if w not in name_words} for s in stills}
+    # a product's own words are no title of a picture
+    product_words = {w for e in entities for w in fold(e).split()}
     last_shown: dict[str, float] = {}
     used: set[tuple[str, str]] = set()
     out: list[StillCue] = []
@@ -166,6 +179,33 @@ def still_cues(
             continue
         fresh = [s for s in stills if sentence.start - last_shown.get(s.key, -1e9) >= _SAME_STILL]
         words = set(fold(sentence.text).split())
+        # 0) the sentence names the still by what its file name says ("Aldi Süd ... Jugendfeuerwerk"
+        # for ``aldi-sued-prospekt-...-jugendfeuerwerk``): two or more of its words, a brand's
+        # brochure page: shown whole, the block of the longest of those words marked
+        named = next(
+            (
+                (s, hits)
+                for s in fresh
+                if (s.key, "*") not in used
+                and len(hits := _topic(_stem_words(s.name), words) - product_words) >= 2
+            ),
+            None,
+        )
+        if named is not None:
+            page, hits = named
+            word = max(hits, key=len)
+            mark = locate(word, page.texts)
+            used.add((page.key, "*"))
+            last_shown[page.key] = sentence.start
+            at = next((w.start for w in sentence.words if fold(w.text) == word), sentence.start)
+            out.append(StillCue(
+                page.key, at, (mark or Region(0.05, 0.05, 0.9, 0.9),),
+                (round(at - sentence.start, 2),), _credit(page, sources), True,
+                "the sentence names the picture by its file name: " + ", ".join(sorted(hits)),
+                " ".join(w.text.strip(".,!?") for w in sentence.words
+                         if fold(w.text) in hits and fold(w.text) != word),
+            ))  # fmt: skip
+            continue
         # 1) the photo itself is the topic ("in der Vitrine ...")
         topic = next(
             (s for s in fresh if _topic(subjects[s.key], words) and (s.key, "*") not in used), None

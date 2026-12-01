@@ -18,6 +18,7 @@ B, F = Stage.BAND, Stage.FULL
 
 #: In a portrait Short a part with this name is drawn by the part it maps to (same spec fields).
 SHORTS_LOOK: dict[str, str] = {
+    "photo_focus": "brochure_page",
     "date_chip": "calendar_flip",
     "stamp": "stamp_slam",
     "keyword": "keyword_slam",
@@ -133,15 +134,15 @@ PARTS: tuple[ScenePart, ...] = (
     part(
         "brochure_page",
         F,
-        ("chip",),
+        ("hl",),
         "a printed brochure page swings in, the offer is circled in red and zoomed",
         images=(1, 1),
         use="A brochure, flyer or ad page is shown or talked about ('im Prospekt', 'ab Donnerstag "
         "bei Aldi'): the supplied page with the offer marked.",
         fields=(
-            ("chip", "top chip: the shop and the date, exact wording"),
+            ("chip", "optional top chip: the shop and the date, exact wording"),
             ("label", "optional red label at the bottom: what is on offer"),
-            ("hl", "optional [x, y, w, h] of the circled block as 0-1 fractions of the page"),
+            ("hl", "[x, y, w, h] of the circled block as 0-1 fractions of the page"),
             ("zoom", "optional zoom into the block (default 1.6)"),
         ),
     ),
@@ -155,5 +156,15 @@ PARTS: tuple[ScenePart, ...] = (
             ("cut", "local second at which the frame is fully covered (the next scene starts there)"),
             ("direction", "'right' (default) or 'left'"),
         ),
+    ),
+    part(
+        "logo_pop",
+        Stage.OVERLAY,
+        ("corner",),
+        "a brand's logo slapped on as a sticker when the brand is named",
+        images=(1, 1),
+        use="A shop or brand with a supplied logo is named (placed by the pipeline from the "
+        "show pictures, never by a sentence).",
+        fields=(("corner", "'right' (default) or 'left'"),),
     ),
 )

@@ -145,7 +145,7 @@ _SCENE_SOUNDS: dict[str, str | None] = {
     "calendar_flip": "reveal", "stamp_slam": "drop", "keyword_slam": "drop",
     "facts_board": "reveal", "cta_vote": "reveal", "doc_cross": "fly_in",
     "hero_lines": "drop", "ribbon_minis": "fly_in", "brochure_page": "reveal",
-    "wipe_slab": "fly_in",
+    "wipe_slab": "fly_in", "logo_pop": "pop_in",
     "source_tag": None,
     # VFX overlays (vfx_engine decides them; catalog/vfx_elements.json "sfx" says the same)
     "fx_money_rain": "fx_cash", "fx_coin_burst": "fx_coins", "fx_confetti": "fx_party",
@@ -164,6 +164,8 @@ _SCENE_FOLLOW_UPS: dict[str, tuple[tuple[Fraction, str], ...]] = {
 #: How far into its entry a graphic "appears" for the ear: a pop is heard when the shape starts
 #: to grow, not when it has settled (a share of start -> peak; the others land on arrival).
 _APPEARS = {"pop_in": 0.4, "price_reveal": 0.4}
+#: A hero card's price starburst pops this long after the card has landed (product_sticker.js).
+_PRICE_AFTER_CARD = Fraction(11, 10)
 #: A price, a rank or a product reveal is a key moment by what it says, however calm its motion
 #: (a graphic's own strength follows its animation intensity: 2 of 4 is 0.5).
 _REVEAL_STRENGTH = 0.8
@@ -639,6 +641,37 @@ def _said_rank(planned: Sequence[GraphicOrder], at: Fraction) -> int | None:
     return None
 
 
+#: A brand's logo pops on this long (s), and not again within the next ``_LOGO_APART`` seconds.
+_LOGO_HOLD = Fraction(11, 5)
+_LOGO_APART = Fraction(20)
+
+
+def _logo_pops(sightings: Sequence[Sighting]) -> list[GraphicOrder]:
+    out: list[GraphicOrder] = []
+    last: dict[str, Fraction] = {}
+    for n, s in enumerate(sorted((x for x in sightings if x.logo), key=lambda x: x.at)):
+        if s.at - last.get(s.entity, -_LOGO_APART) < _LOGO_APART:
+            continue
+        last[s.entity] = s.at
+        out.append(
+            GraphicOrder(
+                kind=GraphicKind.SCENE,
+                at=rat(s.at + Fraction(1, 5)),
+                slots={
+                    "component": "logo_pop",
+                    "spec": json.dumps({"corner": "right" if n % 2 == 0 else "left"}),
+                    "images": (s.image,),
+                },
+                variant="overlay",
+                duration=rat(_LOGO_HOLD),
+                request_id=f"logo:{n}:{fold(s.entity).replace(' ', '-')}",
+                priority=0.5,
+                reason=f"{s.entity} is named: its logo pops on as a sticker",
+            )
+        )
+    return out
+
+
 def showcase_orders(
     view: EditView,
     heard: Mapping[str, _Heard],
@@ -738,6 +771,8 @@ def showcase_orders(
                 reason=f"showcase ({sh.entity}): {sh.reason}",
             )
         )
+    if rapid:  # a Short: a named brand's logo slaps on as a sticker (not a corner bug)
+        out += _logo_pops(sightings)
     notes = tuple(
         [f"{float(sh.at):7.1f}s {sh.mode:4} {sh.entity}: {sh.reason}" for sh in shows]
         + [f"{float(k.at):7.1f}s skip {k.entity}: {k.reason}" for k in skipped]
@@ -780,7 +815,93 @@ def _showcased(
         )
     ]  # a hero card that shows the price replaces the packshot that said it
     wipes = _scene_wipes((*placed, *shows)) if rapid else ()
-    return (*placed, *shows, *wipes, *_chapter_cuts(view, (*placed, *shows)))
+    slams: tuple[GraphicOrder, ...] = ()
+    if rapid:
+        words = _timeline_words(heard)
+        _log_motion_gaps((*placed, *shows), words, fr(view.duration))
+        slams = _gap_slams((*placed, *shows), words, fr(view.duration))
+    return (*placed, *shows, *wipes, *slams, *_chapter_cuts(view, (*placed, *shows)))
+
+
+#: A stretch of a Short with no graphic for this long is a gap the catalog did not fill (s).
+_MOTION_GAP = Fraction(5, 2)
+
+
+def _log_motion_gaps(
+    planned: Sequence[GraphicOrder], words: Sequence[tuple[str, Fraction]], total: Fraction
+) -> None:
+    """Log every stretch of a Short that no graphic covers, with what is said in it: where the
+    catalog has no part yet (or no rule picks one). Read these after a run: each is a new part or
+    a new rule to build (docs/shorts-engine/new-scene-part.md)."""
+    spans = sorted(
+        (fr(o.at), fr(o.at) + (fr(o.duration) if o.duration is not None else Fraction(3)))
+        for o in planned
+        if o.kind is not GraphicKind.SCENE or o.slots.get("component") != "wipe_slab"
+    )
+    cursor = Fraction(0)
+    for a, b in [*spans, (total, total)]:
+        if a - cursor >= _MOTION_GAP:
+            said = " ".join(w for w, t in words if cursor <= t < a)
+            _log.info(
+                "Motion gap",
+                start=round(float(cursor), 1),
+                end=round(float(a), 1),
+                said=said[:140],
+            )
+        cursor = max(cursor, b)
+
+
+_STOPWORDS = frozenset(
+    "der die das den dem des ein eine einen einem und oder aber doch noch schon auch nur mal ist "  # noqa: SIM905
+    "sind war hat habe haben wird werden mit von für auf aus bei nach über unter zum zur im am "
+    "ich du er sie es wir ihr euch uns mir mich dir dich ja nein nicht kein so wie was wer wo "
+    "dann denn dass als wenn weil jetzt hier da dort gibt gerade letztes".split()
+)
+
+
+def _gap_slams(
+    planned: Sequence[GraphicOrder], words: Sequence[tuple[str, Fraction]], total: Fraction
+) -> tuple[GraphicOrder, ...]:
+    """A stretch of a Short with no graphic gets the sentence's punchline as a slam word: the (up to
+    three) most telling spoken words of the stretch, each on the moment it is said (nothing is
+    invented: only what is said). A bare pause (no words) stays bare."""
+    spans = sorted(
+        (fr(o.at), fr(o.at) + (fr(o.duration) if o.duration is not None else Fraction(3)))
+        for o in planned
+        if o.kind is not GraphicKind.SCENE or o.slots.get("component") != "wipe_slab"
+    )
+    out: list[GraphicOrder] = []
+    cursor = Fraction(0)
+    for a, b in [*spans, (total, total)]:
+        if a - cursor >= _MOTION_GAP:
+            inside = [(w.strip(".,!?;:"), t) for w, t in words if cursor + Fraction(1, 5) <= t < a]
+            tell = [(w, t) for w, t in inside if len(w) >= 4 and fold(w) not in _STOPWORDS]
+            tell = sorted(sorted(tell, key=lambda x: -len(x[0]))[:3], key=lambda x: x[1])
+            if tell:
+                start = tell[0][1] - Fraction(1, 5)
+                out.append(
+                    GraphicOrder(
+                        kind=GraphicKind.SCENE,
+                        at=rat(max(Fraction(0), start)),
+                        slots={
+                            "component": "keyword_slam",
+                            "spec": json.dumps(
+                                {
+                                    "text": " ".join(w for w, _ in tell),
+                                    "beats": [round(float(t - start), 2) for _, t in tell],
+                                },
+                                ensure_ascii=False,
+                            ),
+                        },
+                        variant="band",
+                        duration=rat(min(Fraction(12, 5), a - start)),
+                        request_id=f"slam:{float(start):.1f}",
+                        priority=0.5,
+                        reason="a stretch with no graphic: the punchline of what is said as a slam",
+                    )
+                )
+        cursor = max(cursor, b)
+    return tuple(out)
 
 
 #: A Short's scene change: a slab wipe covers the frame at the start of every full-screen scene.
@@ -880,6 +1001,23 @@ def _merged(
     return tuple(kept)
 
 
+def _short_spec(was: str, now: str, spec: Mapping[str, Any]) -> Mapping[str, Any]:
+    """The spec of the part a Short draws instead (the same words, the other part's fields): a
+    photo focus becomes a brochure page: the first region is the circled block, its label the red
+    tag, the brand words the chip."""
+    if (was, now) != ("photo_focus", "brochure_page"):
+        return spec
+    regions = spec.get("regions") or [{"x": 0.05, "y": 0.05, "w": 0.9, "h": 0.9}]
+    r = regions[0]
+    hl = [r["x"], r["y"], r["w"], r["h"]]
+    out: dict[str, Any] = {"hl": hl, "beats": spec.get("beats", [])[:1]}
+    if r.get("label"):
+        out["label"] = str(r["label"])
+    if spec.get("chip"):
+        out["chip"] = str(spec["chip"])
+    return out
+
+
 def opportunity_scenes(
     heard: Mapping[str, _Heard],
     suggester: OpportunitySuggester | None,
@@ -929,9 +1067,10 @@ def opportunity_scenes(
         # a Short draws a quiet part with the loud look of the same spec (date chip -> flip)
         component = SHORTS_LOOK.get(c.component, c.component) if profile else c.component
         stage = SCENE_PARTS[component].stage.value if component != c.component else c.stage
+        spec = _short_spec(c.component, component, c.spec)
         slots: dict[str, SlotValue] = {
             "component": component,
-            "spec": json.dumps(c.spec, ensure_ascii=False, sort_keys=True),
+            "spec": json.dumps(spec, ensure_ascii=False, sort_keys=True),
         }
         if images:
             slots["images"] = images
@@ -1577,6 +1716,19 @@ def _graphic_events(plan: GraphicsPlan) -> Iterable[SyncEvent]:
             if event.kind is EventKind.ENTER_PEAK and start is not None and kind in _APPEARS:
                 span = fr(at) - fr(start)
                 at = rat(fr(start) + span * Fraction(_APPEARS[kind]).limit_denominator(100))
+            if (
+                event.kind is EventKind.ENTER_PEAK
+                and item.request.kind is GraphicKind.PRODUCT_STICKER
+                and item.request.content.variant in ("hero", "hero_fire")
+                and item.request.content.price_cents is not None
+            ):  # the card's price pops about a second after the card lands: money is named
+                yield SyncEvent(
+                    event_id=f"{event.graphic_id}:price:{index}",
+                    source=EventSource.GRAPHICS,
+                    kind="price_reveal",
+                    timeline_at=rat(fr(event.timeline_at) + _PRICE_AFTER_CARD),
+                    strength=1.0,
+                )
             reveal = event.kind is EventKind.ENTER_PEAK and (
                 kind in _GRAPHIC_REVEALS.values()
                 or kind == "showcase"

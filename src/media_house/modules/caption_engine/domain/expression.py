@@ -95,6 +95,14 @@ def emphasise(
     return out
 
 
+#: A stem this long also matches the tail of a German compound (Jugend-feuerwerk, Pyro-kiste).
+_COMPOUND_STEM = 7
+
+
+def _matches(stem: str, trigger: str) -> bool:
+    return stem.startswith(trigger) or (len(trigger) >= _COMPOUND_STEM and trigger in stem[1:])
+
+
 def _rule_for(word: HeardWord, cue: WordCues, vocabulary: Sequence[EmojiRule]) -> EmojiRule | None:
     triggers = []
     if cue.fact is not None and cue.fact.kind is FactKind.PRICE:
@@ -109,7 +117,7 @@ def _rule_for(word: HeardWord, cue: WordCues, vocabulary: Sequence[EmojiRule]) -
         r
         for r in vocabulary
         if not r.trigger.startswith("fact:")
-        and (stem == r.trigger.casefold() if r.exact else stem.startswith(r.trigger.casefold()))
+        and (stem == r.trigger.casefold() if r.exact else _matches(stem, r.trigger.casefold()))
     ]
     # the most specific stem wins ("feuerwerk" before "feuer"); ties keep vocabulary order
     return max(matches, key=lambda r: len(r.trigger), default=None)

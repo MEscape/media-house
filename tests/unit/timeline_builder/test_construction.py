@@ -274,8 +274,12 @@ class TestTransitions:
         [tr] = t.transitions
         assert tr.mode is TransitionMode.DISSOLVE and tr.supported
         assert (tr.from_clip, tr.to_clip) == ("v:pA", "v:pB")
+        # 3.9-4.1 s at 25 fps: 97.5 and 102.5 round half up, keeping all 5 frames of 0.2 s
         assert (tr.start_frame, tr.cut_frame, tr.end_frame, tr.duration_frames) == (98, 100, 103, 5)
-        assert (tr.tail_frames, tr.head_frames) == (3, 2)
+        assert (tr.tail_frames, tr.head_frames) == (
+            3,
+            2,
+        )  # 5 frames cannot split evenly around the cut
         assert tr.track_id == "V1" and tr.preset_id == "soft"
         assert video(t, "v:pA").transition_out == tr.transition_id
         assert video(t, "v:pB").transition_in == tr.transition_id

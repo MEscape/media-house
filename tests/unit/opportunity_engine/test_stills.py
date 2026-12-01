@@ -40,3 +40,14 @@ def test_a_product_name_word_is_no_photo_topic() -> None:
     old_box = StillIn(key="still:vorjahr", name="vorjahr_nico-boss-monster")
     said = _said("Neu ist vor allem das Monster auf dem Karton. Danach mehr.")
     assert still_cues(said, [old_box], ["Boss Monster"]) == []
+
+
+def test_a_brochure_page_is_shown_when_the_sentence_says_what_its_file_name_says() -> None:
+    page = StillIn(
+        key="still:aldi-sued-prospekt-ab-do-3-12-2026-jugendfeuerwerk",
+        name="aldi-sued-prospekt-ab-do-3-12-2026-jugendfeuerwerk",
+        texts=(("Jugendfeuerwerk", 0.12, 0.45, 0.3, 0.03),),
+    )
+    said = _said("Ab dem 3. Dezember gibt es bei Aldi Süd endlich wieder Jugendfeuerwerk zu kaufen.")
+    cues = still_cues(said, [page], ["Pyro Superstars"])
+    assert len(cues) == 1 and cues[0].full and cues[0].regions[0].label == "jugendfeuerwerk"
