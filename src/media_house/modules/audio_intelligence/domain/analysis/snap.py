@@ -4,7 +4,7 @@ Forced alignment often stretches the last word before a pause across the whole s
 ("4." from 17.37 s to 29.64 s while the voice stops at 17.8 s). Every pause downstream (cuts,
 pacing, dead air) is then invisible. Here a word keeps only the speech it is made of:
 
-* its END moves back to the last speech frame before the first silent run of at least
+* its END moves back to the last speech frame before a trailing silent run of at least
   ``min_silence`` (plus a short ``hangover`` for soft endings: "s", "t", breath-out);
 * its START moves forward past a leading silent run of at least ``min_silence``, or back onto
   speech that directly precedes it (up to ``max_lead``) when the earlier word no longer owns it.
@@ -75,7 +75,7 @@ def snap_to_speech(
 
 
 def _speech_end(track: AcousticTrack, frames: range, silent_run: int) -> int:
-    """The last speech frame before the first silence of ``silent_run`` frames (or the end)."""
+    """Trim trailing inactivity only; speech after an internal pause still belongs to the word."""
     last = frames.start
     quiet = 0
     for f in frames:
@@ -83,9 +83,7 @@ def _speech_end(track: AcousticTrack, frames: range, silent_run: int) -> int:
             last, quiet = f, 0
         else:
             quiet += 1
-            if quiet >= silent_run:
-                break
-    return last
+    return last if quiet >= silent_run else frames.stop - 1
 
 
 def _segment(segment: TranscriptSegment, words: dict[int, TranscriptWord]) -> TranscriptSegment:

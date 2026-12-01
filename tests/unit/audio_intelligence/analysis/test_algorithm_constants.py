@@ -22,6 +22,12 @@ def test_extractor_constants_are_pinned_to_the_analyzer_versions() -> None:
         "max_gap_frames": extractor._MAX_GAP_FRAMES,
         "min_run_frames": extractor._MIN_RUN_FRAMES,
         "voiced_activity_margin_db": extractor._VOICED_ACTIVITY_MARGIN_DB,
+        "adaptive_noise": (
+            extractor._NOISE_WINDOW_SECONDS,
+            extractor._NOISE_GUARD_SECONDS,
+            extractor._NOISE_MIN_SECONDS,
+            extractor._NOISE_MAX_CHANGE_DB_PER_SECOND,
+        ),
         "impulse": (
             extractor.IMPULSE_VERSION,
             extractor._IMPULSE_WINDOW,
@@ -40,7 +46,7 @@ def test_extractor_constants_are_pinned_to_the_analyzer_versions() -> None:
     } == {
         "energy": "rms-1",
         "loudness": "bs1770-momentary-1",
-        "activity": "adaptive-1",
+        "activity": "adaptive-2",
         "min_pitch_seconds": 0.2,
         "first_pass_range": (60.0, 700.0),
         "min_range_frames": 20,
@@ -49,6 +55,7 @@ def test_extractor_constants_are_pinned_to_the_analyzer_versions() -> None:
         "max_gap_frames": 3,
         "min_run_frames": 3,
         "voiced_activity_margin_db": 3.0,
+        "adaptive_noise": (2.0, 0.2, 0.3, 12.0),
         "impulse": ("transient-1", 0.005, 0.3, 20.0, 12.0, 40.0, 6.0, 1.0, -50.0, 6, 8, 16, 12.0),
     }
 
@@ -65,7 +72,7 @@ def test_analysis_constants_are_pinned_to_the_analysis_version() -> None:
         "pause_structure_weight": scoring.PAUSE_STRUCTURE_WEIGHT,
         "seconds_per_structuring_pause": scoring.SECONDS_PER_STRUCTURING_PAUSE,
     } == {
-        "analysis_version": 2,
+        "analysis_version": 3,
         "min_local_frames": 10,
         "min_range_frames": 5,
         "min_rate_seconds": 0.5,

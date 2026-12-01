@@ -12,7 +12,7 @@ type JsonValue = str | int | float | bool | list[JsonValue] | dict[str, JsonValu
 ENGINE_WHISPERX = "whisperx"
 
 #: Bump when the transcript pipeline changes in a way that alters results.
-TRANSCRIPTION_VERSION = 1
+TRANSCRIPTION_VERSION = 2
 TRANSCRIPTION_OPERATION = "transcription"
 #: Bump when audio preparation changes the produced samples.
 EXTRACTION_VERSION = 1

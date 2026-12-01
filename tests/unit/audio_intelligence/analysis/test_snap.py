@@ -37,3 +37,42 @@ def test_words_matching_the_voice_and_words_without_any_voice_are_left_alone() -
     words = timeline([aligned], speech_track(VOICE, seconds=5.0)).transcript.words
 
     assert [(w.start, w.end) for w in words] == [(0.0, 0.3), (0.35, 0.7), (1.5, 2.0), (4.0, 4.4)]
+
+
+def test_speech_after_an_internal_pause_stays_inside_the_word() -> None:
+    voice = [("first syllables", 0.0, 0.4), ("last syllables", 0.9, 1.3)]
+
+    word = timeline([[("compoundword", 0.0, 1.3)]], speech_track(voice, seconds=2.0)).words[0]
+
+    assert (word.start, word.end) == (0.0, 1.3)
+
+
+def test_only_the_tail_after_all_supported_speech_is_trimmed() -> None:
+    voice = [("first syllables", 0.0, 0.4), ("last syllables", 0.9, 1.3)]
+
+    word = timeline([[("compoundword", 0.0, 2.0)]], speech_track(voice, seconds=3.0)).words[0]
+
+    assert word.start == 0.0
+    assert word.end == pytest.approx(1.36, abs=0.021)
+
+
+def test_short_unvoiced_word_ending_is_not_trimmed() -> None:
+    voice = [("voiced part", 0.0, 0.3)]
+
+    word = timeline([[("soft-ending", 0.0, 0.55)]], speech_track(voice, seconds=1.0)).words[0]
+
+    assert (word.start, word.end) == (0.0, 0.55)
+
+
+def test_snapping_with_source_offset_preserves_internal_speech() -> None:
+    voice = [("first syllables", 0.0, 0.4), ("last syllables", 0.9, 1.3)]
+
+    word = timeline(
+        [[("compoundword", 0.0, 2.0)]],
+        speech_track(voice, seconds=3.0),
+        offset=1.25,
+        duration=4.25,
+    ).words[0]
+
+    assert word.start == 1.25
+    assert word.end == pytest.approx(2.61, abs=0.021)

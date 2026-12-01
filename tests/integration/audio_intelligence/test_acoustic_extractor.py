@@ -26,6 +26,7 @@ from media_house.modules.audio_intelligence.infrastructure.acoustic_extractor im
     AcousticExtractor,
     AudioSignal,
     ImpulseDetector,
+    measure_activity,
 )
 from media_house.shared.concurrency import CancellationToken
 from media_house.shared.errors import ExternalSystemError, OperationCancelledError
@@ -246,3 +247,55 @@ def test_cancellation_is_honoured(tmp_path: Path) -> None:
 
     with pytest.raises(OperationCancelledError):
         AcousticExtractor().measure(wav, CONFIG, token)
+
+
+def test_background_level_change_does_not_become_twenty_seconds_of_speech() -> None:
+    rng = np.random.default_rng(7)
+    levels = np.concatenate((np.full(1000, -70.0), np.full(1000, -45.0)))
+    levels += rng.normal(0.0, 0.3, len(levels))
+    missing = np.full(len(levels), np.nan)
+
+    activity = measure_activity(levels, missing, missing, CONFIG)
+
+    assert activity.sum() == 0
+
+
+def test_changed_room_noise_and_quiet_speaker_remain_separable() -> None:
+    levels = np.concatenate((np.full(500, -80.0), np.full(500, -65.0)))
+    voice = np.zeros(len(levels), dtype=np.bool_)
+    for start in range(25, len(levels), 50):
+        voice[start : start + 15] = True
+        levels[start : start + 15] = -32.0 if start < 500 else -58.0
+    f0 = np.where(voice, 150.0, np.nan)
+    confidence = np.where(voice, 0.9, np.nan)
+
+    activity = measure_activity(levels, f0, confidence, CONFIG)
+
+    assert activity[voice].mean() == 1.0
+    assert activity[~voice].mean() == 0.0
+
+
+def test_continuous_speech_is_never_learned_as_background() -> None:
+    levels = np.concatenate((np.full(100, -75.0), np.full(1000, -30.0)))
+    voice = np.arange(len(levels)) >= 100
+    f0 = np.where(voice, 150.0, np.nan)
+    confidence = np.where(voice, 0.9, np.nan)
+
+    activity = measure_activity(levels, f0, confidence, CONFIG)
+
+    assert activity[voice].mean() == 1.0
+    assert activity[~voice].sum() == 0.0
+
+
+def test_unvoiced_consonants_next_to_voice_survive_noise_adaptation() -> None:
+    levels = np.full(500, -70.0)
+    levels[100:400] = -30.0
+    voice = np.zeros(len(levels), dtype=np.bool_)
+    voice[105:395] = True
+    f0 = np.where(voice, 150.0, np.nan)
+    confidence = np.where(voice, 0.9, np.nan)
+
+    activity = measure_activity(levels, f0, confidence, CONFIG)
+
+    assert activity[100:400].mean() == 1.0
+    assert activity[:100].sum() + activity[400:].sum() == 0.0

@@ -1,6 +1,8 @@
 from dataclasses import replace
 from fractions import Fraction
 
+import pytest
+
 from media_house.core.domain import Rational
 from media_house.modules.resolve_adapter.application.views import to_facts
 from media_house.modules.timeline_builder.domain.model import CropKeyframe, CropPlan
@@ -65,6 +67,68 @@ def test_a_clip_at_normal_speed_fills_its_slot_whatever_its_source_times_round_t
     fact = next(c for c in to_facts(timeline, name=f.NAME).clips if c.clip_id == clip.clip_id)
 
     assert fact.source_frames == slot
+
+
+@pytest.mark.parametrize("offset", [Rational(1, 50), Rational(3, 50)])
+@pytest.mark.parametrize("source_rate", [Rational(25, 1), Rational(30, 1)])
+@pytest.mark.parametrize("duration", [Rational(101, 25), Rational(201, 50)])
+def test_normal_speed_audio_fills_its_slot_after_rounding(
+    offset: Rational, source_rate: Rational, duration: Rational
+) -> None:
+    timeline = bf.built()
+    track = next(tr for tr in timeline.tracks if tr.audio)
+    clip = track.audio[0]
+    assert clip.source is not None
+    start = Fraction(offset.numerator, offset.denominator)
+    end = start + Fraction(duration.numerator, duration.denominator)
+    source = replace(clip.source, source_in=Rational(0, 1), source_out=duration)
+    moved = replace(
+        track,
+        audio=(
+            replace(
+                clip,
+                source=source,
+                timeline_start=offset,
+                timeline_end=Rational(end.numerator, end.denominator),
+            ),
+            *track.audio[1:],
+        ),
+    )
+    timeline = replace(
+        timeline,
+        tracks=tuple(moved if tr is track else tr for tr in timeline.tracks),
+        sources=tuple(
+            replace(media, frame_rate=source_rate) if media.source_id == source.source_id else media
+            for media in timeline.sources
+        ),
+    )
+
+    fact = next(c for c in to_facts(timeline, name=f.NAME).clips if c.clip_id == clip.clip_id)
+
+    fps = Fraction(timeline.settings.frame_rate.numerator, timeline.settings.frame_rate.denominator)
+    file_fps = Fraction(source_rate.numerator, source_rate.denominator)
+    expected = int(Fraction(fact.frames) * file_fps / fps + Fraction(1, 2))
+    assert fact.source_frames == expected
+    assert fact.start_frame == int(start * fps + Fraction(1, 2))
+    assert fact.end_frame == int(end * fps + Fraction(1, 2))
+
+
+def test_retimed_audio_keeps_its_source_span() -> None:
+    timeline = bf.built()
+    track = next(tr for tr in timeline.tracks if tr.audio)
+    clip = track.audio[0]
+    assert clip.source is not None
+    source = replace(clip.source, source_in=Rational(0, 1), source_out=Rational(8, 1))
+    moved = replace(track, audio=(replace(clip, source=source, speed=Rational(2, 1)),))
+    timeline = replace(
+        timeline, tracks=tuple(moved if tr is track else tr for tr in timeline.tracks)
+    )
+
+    fact = next(c for c in to_facts(timeline, name=f.NAME).clips if c.clip_id == clip.clip_id)
+
+    assert fact.source_frames == 200
+    assert fact.frames == 100
+    assert fact.retime is not None
 
 
 def test_a_screen_page_is_a_cropped_card_whose_look_closer_keys_are_zooms() -> None:

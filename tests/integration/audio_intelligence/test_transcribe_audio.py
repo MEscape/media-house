@@ -5,7 +5,7 @@ that is how the tests prove reuse never re-transcribes.
 """
 
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pytest
@@ -22,6 +22,7 @@ from media_house.modules.audio_intelligence.domain.errors import (
     AlignmentUnavailable,
     NoAudioTrack,
 )
+from media_house.modules.audio_intelligence.domain.raw import RawTranscription
 from media_house.modules.audio_intelligence.domain.serialization import from_json
 from media_house.modules.audio_intelligence.domain.validation import (
     Severity,
@@ -275,6 +276,30 @@ def test_a_new_engine_version_creates_a_new_result(env: Env) -> None:
     assert new.created
     assert new.asset.id != old.asset.id
     assert upgraded_engine.calls == 1
+
+
+def test_fallback_transcript_does_not_replace_the_preferred_engine_cache(env: Env) -> None:
+    source_id = env.import_media(make_wav(env.tmp / "voice.wav"))
+    calls = 0
+
+    def script(config: TranscriptionConfig) -> RawTranscription:
+        nonlocal calls
+        calls += 1
+        raw = raw_transcription()
+        return replace(raw, engine="fallback", engine_version="fallback-1") if calls == 1 else raw
+
+    engine = FakeEngine(script)
+    use_case = env.fresh_use_case(engine)
+    fallback = env.transcribe(source_id, use_case=use_case)
+    preferred = env.transcribe(source_id, use_case=use_case)
+    reused = env.transcribe(source_id, use_case=use_case)
+
+    assert fallback.asset.id != preferred.asset.id
+    assert fallback.transcript.metadata.transcription_engine == "fallback"
+    assert preferred.transcript.metadata.transcription_engine == "fake"
+    assert reused.asset.id == preferred.asset.id and not reused.created
+    assert fallback.audio_asset.id == preferred.audio_asset.id
+    assert engine.calls == 2
 
 
 def test_different_sources_get_their_own_transcripts(env: Env) -> None:

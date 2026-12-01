@@ -39,7 +39,7 @@ type Floats = NDArray[np.float64]
 # values, so it needs a bump of the analyzer's version string (pinned by a unit test).
 ENERGY_VERSION = "rms-1"
 LOUDNESS_VERSION = "bs1770-momentary-1"
-ACTIVITY_VERSION = "adaptive-1"
+ACTIVITY_VERSION = "adaptive-2"
 _EPSILON = 1e-12
 _MIN_PITCH_SECONDS = 0.2
 _FIRST_PASS_RANGE = (60.0, 700.0)
@@ -50,6 +50,10 @@ _MAX_GAP_FRAMES = 3
 _MIN_RUN_FRAMES = 3
 #: Voiced frames count as speech this far above the noise floor (a lower bar than pure energy).
 _VOICED_ACTIVITY_MARGIN_DB = 3.0
+_NOISE_WINDOW_SECONDS = 2.0
+_NOISE_GUARD_SECONDS = 0.2
+_NOISE_MIN_SECONDS = 0.3
+_NOISE_MAX_CHANGE_DB_PER_SECOND = 12.0
 IMPULSE_VERSION = "transient-1"
 _IMPULSE_WINDOW = 0.005
 _IMPULSE_CONTEXT = 0.3
@@ -375,14 +379,52 @@ def measure_activity(
         return np.zeros(0)
     floor, peak = np.percentile(rms_db, [10, 95])
     voiced = np.isfinite(f0) & (np.nan_to_num(confidence) >= config.voicing_threshold)
+    noise = _local_noise_floor(rms_db, voiced, float(floor), config.hop)
     if peak - floor < _MIN_DYNAMIC_DB:
         # No level contrast to separate speech from background: only clear voicing counts.
         active = voiced & (rms_db > _ABSOLUTE_VOICED_FLOOR_DB)
     else:
-        active = (rms_db > floor + config.activity_margin_db) | (
-            voiced & (rms_db > floor + _VOICED_ACTIVITY_MARGIN_DB)
+        active = (rms_db > noise + config.activity_margin_db) | (
+            voiced & (rms_db > noise + _VOICED_ACTIVITY_MARGIN_DB)
         )
     return _smooth_runs(active).astype(np.float64)
+
+
+def _local_noise_floor(
+    rms_db: Floats, voiced: NDArray[np.bool_], floor: float, hop: float
+) -> Floats:
+    """Track changing room noise without learning sustained voiced speech as background.
+
+    Exclude voiced frames and their consonant neighbourhood from noise estimation. A block
+    without enough independent background retains the previous estimate. Limit each update
+    and cap it below any locally measured voice, so a new quiet speaker remains protected.
+    """
+    guard = max(1, round(_NOISE_GUARD_SECONDS / hop))
+    protected = (
+        dsp.convolve(
+            voiced.astype(np.float64), np.ones(2 * guard + 1), mode="same", method="direct"
+        )
+        > 0
+    )
+    width = max(1, round(_NOISE_WINDOW_SECONDS / hop))
+    minimum = max(1, round(_NOISE_MIN_SECONDS / hop))
+    noise = np.full(len(rms_db), floor, dtype=np.float64)
+    previous = floor
+    for start in range(0, len(rms_db), width):
+        stop = min(start + width, len(rms_db))
+        levels = rms_db[start:stop]
+        candidates = levels[~protected[start:stop]]
+        if len(candidates) >= minimum:
+            estimate = float(np.percentile(candidates, 10))
+            change = _NOISE_MAX_CHANGE_DB_PER_SECOND * (stop - start) * hop
+            previous = min(previous + change, max(previous - change, estimate))
+        voice = levels[voiced[start:stop]]
+        if len(voice):
+            previous = min(
+                previous, float(np.percentile(voice, 10)) - 2 * _VOICED_ACTIVITY_MARGIN_DB
+            )
+        noise[start:stop] = previous
+    return noise
 
 
 def _smooth_runs(active: NDArray[np.bool_]) -> NDArray[np.bool_]:

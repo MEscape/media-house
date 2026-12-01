@@ -12,7 +12,8 @@ SCHEMA_VERSION = 1
 #: 14: a bookend (channel intro / outro) plays its own sound, on the production track
 #: 19: a typed address, a date and a time may take over a brochure stage
 #: 20: no generic price punch over a brochure stage (it prints the brochure's price)
-COMPILER_VERSION = 20
+#: 21: round half frames consistently with the editing engine and timeline builder.
+COMPILER_VERSION = 21
 #: The zone of a graphic that fills the frame (placed with the cover footage, under graphics).
 FULL_FRAME_ZONE = "full_frame"
 #: A transparent full-canvas VFX layer (stage ``overlay``): above the picture like any graphic,

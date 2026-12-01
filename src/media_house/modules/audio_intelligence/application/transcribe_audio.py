@@ -116,7 +116,7 @@ class TranscribeAudio:
         spec = DocumentSpec(
             TRANSCRIPTION_OPERATION,
             TRANSCRIPTION_VERSION,
-            config.fingerprint_config(identity.version),
+            {**config.fingerprint_config(identity.version), "engine_identity": identity.name},
         )
         fingerprint = self._documents.fingerprint(source.id, spec)
         if isinstance(fingerprint, Err):
@@ -148,6 +148,14 @@ class TranscribeAudio:
         except AudioIntelligenceError as exc:
             _log.warning("Transcription rejected", reason=exc.code, asset_id=source.id)
             return Err(exc)
+
+        if raw.engine != identity.name:
+            # A fallback is useful evidence, but must not occupy the preferred engine's cache.
+            spec = DocumentSpec(
+                TRANSCRIPTION_OPERATION,
+                TRANSCRIPTION_VERSION,
+                {**config.fingerprint_config(raw.engine_version), "engine_identity": raw.engine},
+            )
 
         ctx.raise_if_cancelled()
         ctx.progress.report(4, _STEPS, "Validating timeline")

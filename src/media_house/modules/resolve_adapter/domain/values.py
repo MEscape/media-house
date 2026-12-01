@@ -6,7 +6,7 @@ A vocabulary addition bumps ``VOCABULARY_VERSION`` and is additive; a change of 
 
 from enum import StrEnum
 
-ADAPTER_VERSION = 1
+ADAPTER_VERSION = 2
 SCHEMA_VERSION = 1
 VOCABULARY_VERSION = 1
 

@@ -5,6 +5,7 @@ This is the only place that knows both the builder's ``BuiltTimeline`` and the a
 for the part each clip plays, and nothing else: no creative value is chosen here.
 """
 
+import math
 from collections.abc import Mapping
 from fractions import Fraction
 
@@ -40,6 +41,11 @@ from media_house.modules.timeline_builder.application.contracts import (
 
 def _fr(value: Rational) -> Fraction:
     return Fraction(value.numerator, value.denominator)
+
+
+def _frame_at(moment: Fraction, fps: Fraction) -> int:
+    """Match editing and timeline building when an exact time falls on half a frame."""
+    return math.floor(moment * fps + Fraction(1, 2))
 
 
 def to_facts(
@@ -163,6 +169,12 @@ def _media(m: SourceMedia, roles: set[str]) -> MediaFact:
 def _file_fps(
     asset_id: str, timeline_fps: Fraction, sources: Mapping[str, SourceMedia]
 ) -> Fraction:
+    """Use the file rate for Resolve's frame addresses.
+
+    For VFR this remains the nominal rate: the current adapter has no decoded timestamp-to-frame
+    map. Such addresses cannot establish frame-accurate VFR cuts; that requires a measured mapping
+    or an aligned constant-rate derived asset before this translation.
+    """
     media = sources.get(asset_id)
     if media is not None and media.frame_rate is not None:
         return _fr(media.frame_rate)
@@ -178,15 +190,17 @@ def _video(v: VideoClip, fps: Fraction, sources: Mapping[str, SourceMedia]) -> C
         in_frame = (
             source.source_in_frame
             if source.source_in_frame is not None
-            else round(_fr(source.source_in) * file_fps)
+            else _frame_at(_fr(source.source_in), file_fps)
         )
         played = max(
-            1, round(_fr(source.source_out) * file_fps) - round(_fr(source.source_in) * file_fps)
+            1,
+            _frame_at(_fr(source.source_out), file_fps)
+            - _frame_at(_fr(source.source_in), file_fps),
         )
         if v.speed == Rational(1, 1) and v.time_map is None:
             # at normal speed the clip fills its slot: in and out rounded apart can leave the
             # slot one frame short, which plays as a black frame
-            played = max(1, round(Fraction(v.end_frame - v.start_frame) * file_fps / fps))
+            played = max(1, _frame_at(Fraction(v.end_frame - v.start_frame) / fps, file_fps))
     crop = _crop(v)
     return ClipFact(
         clip_id=v.clip_id,
@@ -221,13 +235,16 @@ def _audio(
 ) -> ClipFact:
     source = a.source
     asset = source.source_id if source else None
-    start = round(_fr(a.timeline_start) * fps)
-    end = max(start + 1, round(_fr(a.timeline_end) * fps))
+    start = _frame_at(_fr(a.timeline_start), fps)
+    end = max(start + 1, _frame_at(_fr(a.timeline_end), fps))
     in_frame, played = 0, end - start
     if source is not None:
         file_fps = _file_fps(source.source_id, fps, sources)
-        in_frame = round(_fr(source.source_in) * file_fps)
-        played = max(1, round(_fr(source.source_out) * file_fps) - in_frame)
+        in_frame = _frame_at(_fr(source.source_in), file_fps)
+        played = max(1, _frame_at(_fr(source.source_out), file_fps) - in_frame)
+        if a.speed == Rational(1, 1):
+            # Match the linked picture's rounded slot instead of leaving a frame of silence.
+            played = max(1, _frame_at(Fraction(end - start) / fps, file_fps))
     return ClipFact(
         clip_id=a.clip_id,
         track_id=a.track_id,

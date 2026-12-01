@@ -1,10 +1,11 @@
 """Exact time arithmetic. Seconds are ``Fraction``s; frames and samples are computed once.
 
-The rule of every module in the system: ``frame = round(t * fps)`` with Python's half-to-even
-rounding on the EXACT value, and a duration in frames is ``end_frame - start_frame``, never
+The rule for edit frames: round exact ``t * fps`` to nearest, with half frames rounded up.
+A duration in frames is ``end_frame - start_frame``, never
 ``round(duration * fps)``. Floats never address a frame or a sample.
 """
 
+import math
 from fractions import Fraction
 
 from media_house.core.domain import Rational
@@ -29,7 +30,7 @@ def seconds_text(value: Fraction) -> str:
 
 
 def frame_at(t: Fraction, fps: Fraction) -> int:
-    return round(t * fps)
+    return math.floor(t * fps + Fraction(1, 2))
 
 
 def snap(t: Fraction, fps: Fraction) -> Fraction:
