@@ -11,6 +11,7 @@ from fractions import Fraction
 from media_house.core.domain import Rational
 from media_house.modules.media_library.application.contracts import (
     AssetRole,
+    EmojiCatalog,
     JsonValue,
     MediaAssetDto,
     MediaError,
@@ -174,6 +175,7 @@ class GraphicsProducer:
         backend: GraphicsBackend,
         probe: RenderProbe,
         paths: AppPaths,
+        emoji_catalog: EmojiCatalog | None = None,
     ) -> None:
         self._library = library
         self._styles = styles
@@ -183,6 +185,7 @@ class GraphicsProducer:
         self._backend = backend
         self._probe = probe
         self._paths = paths
+        self._emoji_catalog = emoji_catalog
         self._metric_cache: dict[str, FaceMetrics] = {}
 
     @property
@@ -249,6 +252,41 @@ class GraphicsProducer:
         wanted |= {a for _, a in facts.brand_assets if a}
         return {a.id: a for a in self._library.get_many(sorted(wanted)) if a.width and a.height}
 
+    def _resolve_emoji_pngs(
+        self, requests: tuple[GraphicRequest, ...], facts: StyleFacts
+    ) -> tuple[tuple[GraphicRequest, ...], dict[str, ImageAsset], dict[str, tuple[int, int]]]:
+        """Resolve sticker emojis to crisp local 256x256 transparent PNGs via EmojiCatalog.
+
+        Honors v1 style rules (when ``facts.emoji_face`` is empty, emojis stay disabled).
+        """
+        if self._emoji_catalog is None or not facts.emoji_face:
+            return requests, {}, {}
+        resolved_assets: dict[str, ImageAsset] = {}
+        resolved_sizes: dict[str, tuple[int, int]] = {}
+        updated_requests: list[GraphicRequest] = []
+        for req in requests:
+            if req.kind is not GraphicKind.CAPTION or not req.content.emojis:
+                updated_requests.append(req)
+                continue
+            new_emojis = []
+            changed = False
+            for te in req.content.emojis:
+                if te.placement and not te.image_asset_id:
+                    found = self._emoji_catalog.resolve_file(te.emoji)
+                    if found is not None:
+                        key = f"emoji_png_{found.entry.code}"
+                        resolved_assets[key] = ImageAsset(
+                            asset_id=key, path=found.path, checksum=found.checksum
+                        )
+                        resolved_sizes[key] = found.entry.resolution
+                        te = replace(te, image_asset_id=key)
+                        changed = True
+                new_emojis.append(te)
+            if changed:
+                req = replace(req, content=replace(req.content, emojis=tuple(new_emojis)))
+            updated_requests.append(req)
+        return tuple(updated_requests), resolved_assets, resolved_sizes
+
     # --- produce ----------------------------------------------------------------------------
 
     def produce(
@@ -266,6 +304,7 @@ class GraphicsProducer:
         style = source.style
         facts = style_facts(style)
         requests = tuple(self.prepare(r, style) for r in requests)
+        requests, emoji_images, emoji_sizes = self._resolve_emoji_pngs(requests, facts)
         metrics, fonts, font_issues = self.font_inputs(style)
         images = self.image_inputs(requests, facts)
         settings = BuildSettings(
@@ -276,7 +315,7 @@ class GraphicsProducer:
             ),
             rank_label=profile.templates.rank_label,
         )
-        sizes = {a.id: (a.width or 0, a.height or 0) for a in images.values()}
+        sizes = {**{a.id: (a.width or 0, a.height or 0) for a in images.values()}, **emoji_sizes}
         built = [build(r, facts, metrics, sizes, settings) for r in requests]
         built = resolve_collisions(built, facts, metrics, sizes, settings)
         out: dict[int, PlannedGraphic] = {}
@@ -321,7 +360,7 @@ class GraphicsProducer:
                 batchable.append((i, b, drift))
                 continue
             record, render_issues = self._render(
-                anchor, b, facts, fonts, images, quality, profile, ctx
+                anchor, b, facts, fonts, images, quality, profile, ctx, emoji_images=emoji_images
             )
             status = ItemStatus.OK if record is not None else ItemStatus.FALLBACK
             out[i] = planned(b, record, (*drift, *render_issues), status)
@@ -330,13 +369,28 @@ class GraphicsProducer:
             if len(group) == 1:
                 i, b, drift = group[0]
                 record, render_issues = self._render(
-                    anchor, b, facts, fonts, images, quality, profile, ctx
+                    anchor,
+                    b,
+                    facts,
+                    fonts,
+                    images,
+                    quality,
+                    profile,
+                    ctx,
+                    emoji_images=emoji_images,
                 )
                 status = ItemStatus.OK if record is not None else ItemStatus.FALLBACK
                 out[i] = planned(b, record, (*drift, *render_issues), status)
                 continue
             records, batch_issues = self._render_batch(
-                anchor, [b for _, b, _ in group], facts, fonts, images, profile, ctx
+                anchor,
+                [b for _, b, _ in group],
+                facts,
+                fonts,
+                images,
+                profile,
+                ctx,
+                emoji_images=emoji_images,
             )
             for i, b, drift in group:
                 record = records.get(b.request.request_id)
@@ -355,6 +409,8 @@ class GraphicsProducer:
         images: dict[str, MediaAssetDto],
         profile: MotionGraphicsProfile,
         ctx: JobContext,
+        *,
+        emoji_images: dict[str, ImageAsset] | None = None,
     ) -> tuple[dict[str, RenderRecord], tuple[QcIssue, ...]]:
         """Several caption groups as ONE file: each shown only in its own frames (transparent
         between them); every item keeps its own frames and learns where it starts in the file."""
@@ -371,8 +427,18 @@ class GraphicsProducer:
             )
             for b, f in zip(group, spans, strict=True)
         )
-        if any(e.image_asset_id for p in parts for e in p.composition.elements):
-            return {}, (issue("batch.images", Severity.ERROR, "captions draw no images", rid),)
+        emoji_map = emoji_images or {}
+        used_images = sorted(
+            {e.image_asset_id for p in parts for e in p.composition.elements if e.image_asset_id}
+        )
+        batch_images: list[ImageAsset] = []
+        for asset_id in used_images:
+            if asset_id in emoji_map:
+                batch_images.append(emoji_map[asset_id])
+            else:
+                return {}, (
+                    issue("batch.images", Severity.ERROR, "captions draw no library images", rid),
+                )
         emoji = {
             e.text.emoji_face
             for p in parts
@@ -389,7 +455,7 @@ class GraphicsProducer:
             frames=last - first,
             easings=facts.easings,
             fonts=tuple(fonts),
-            images=(),
+            images=tuple(batch_images),
             parts=parts,
         )
         composed = self._backend.compose(scene)
@@ -567,12 +633,18 @@ class GraphicsProducer:
         quality: RenderQuality,
         profile: MotionGraphicsProfile,
         ctx: JobContext,
+        *,
+        emoji_images: dict[str, ImageAsset] | None = None,
     ) -> tuple[RenderRecord | None, tuple[QcIssue, ...]]:
         composition, animation, frames = b.parts()
         rid = b.request.request_id
         used = {e.image_asset_id for e in composition.elements if e.image_asset_id}
+        emoji_map = emoji_images or {}
         image_assets: list[ImageAsset] = []
         for asset_id in sorted(used):
+            if asset_id in emoji_map:
+                image_assets.append(emoji_map[asset_id])
+                continue
             path = self._library.local_path(asset_id)
             if isinstance(path, Err) or asset_id not in images:
                 return None, (

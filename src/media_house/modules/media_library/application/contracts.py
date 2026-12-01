@@ -29,11 +29,23 @@ from media_house.modules.media_library.application.dto import (
     MediaGroupDto,
     TagDto,
 )
+from media_house.modules.media_library.application.emoji_catalog import (
+    EmojiAssetFile,
+    EmojiCatalog,
+)
 from media_house.modules.media_library.application.vault import (
     AddToVault,
     AssetVault,
     CandidateReader,
     VaultStore,
+)
+from media_house.modules.media_library.domain.emoji_index import (
+    EMOJI_CATEGORIES,
+    EmojiAssetEntry,
+    EmojiIndex,
+    EmojiSearchHit,
+    emoji_code,
+    normalize_emoji,
 )
 from media_house.modules.media_library.domain.errors import (
     GroupNotFound,
@@ -217,6 +229,7 @@ class MediaLibrary(Protocol):
 
 
 __all__ = [
+    "EMOJI_CATEGORIES",
     "SHOWABLE",
     "VAULT_METADATA_KEY",
     "VAULT_TAG",
@@ -232,6 +245,11 @@ __all__ = [
     "DerivedAssetResultDto",
     "DerivedDocuments",
     "DocumentSpec",
+    "EmojiAssetEntry",
+    "EmojiAssetFile",
+    "EmojiCatalog",
+    "EmojiIndex",
+    "EmojiSearchHit",
     "GroupNotFound",
     "Hit",
     "ImportResultDto",
@@ -260,9 +278,11 @@ __all__ = [
     "VaultKind",
     "VaultQuery",
     "VaultStore",
+    "emoji_code",
     "entity_of_file",
     "fold",
     "mentions",
+    "normalize_emoji",
     "pick",
     "split_brand",
 ]

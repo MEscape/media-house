@@ -68,7 +68,14 @@ def _timed(segment: CaptionSegment) -> tuple[tuple[TimedWord, ...], tuple[TimedE
             after_word=last[e.word_id],
             local_start=e.local_start,
             entry=e.animation,
-            placement="above" if e.position == "above" else "",
+            exit=e.exit_animation,
+            placement=e.position if e.position in ("above", "left", "right", "keyword") else "",
+            physics_intensity=e.physics_intensity,
+            rotation_intensity=e.rotation_intensity,
+            bounce_intensity=e.bounce_intensity,
+            animation_speed=e.animation_speed,
+            size_scale=e.size_scale,
+            category=e.category,
         )
         for e in segment.emojis
         if e.word_id in last

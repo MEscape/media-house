@@ -22,14 +22,31 @@ Blocking calls (rendering runs Chrome through HyperFrames): run them as jobs.
 from typing import Protocol
 
 from media_house.modules.caption_engine.application.advisor import (
+    AiEmojiCandidateDto,
+    AiEmojiGroupDto,
     CaptionAdvisorSlot,
     CaptionStylingAdvisor,
+    EmojiContextBatchItem,
+    EmojiIntelligenceAdvisor,
 )
 from media_house.modules.caption_engine.application.plan_captions import (
     LIMITATIONS,
     PlanCaptionsCommand,
     PlanCaptionsError,
     PlanCaptionsResult,
+)
+from media_house.modules.caption_engine.domain.emoji_intelligence import (
+    CATEGORIES as EMOJI_CATEGORIES,
+)
+from media_house.modules.caption_engine.domain.emoji_intelligence import (
+    ENTRANCE_STYLES as EMOJI_ENTRANCE_STYLES,
+)
+from media_house.modules.caption_engine.domain.emoji_intelligence import (
+    EXIT_STYLES as EMOJI_EXIT_STYLES,
+)
+from media_house.modules.caption_engine.domain.emoji_intelligence import (
+    EmojiCandidate,
+    EmojiSelection,
 )
 from media_house.modules.caption_engine.domain.engine import EMOJI_NOT_RENDERED
 from media_house.modules.caption_engine.domain.errors import (
@@ -134,6 +151,9 @@ __all__ = [
     "ASPECT_PROFILE",
     "DEFAULT_PROFILE",
     "DOCUMENT_TYPE",
+    "EMOJI_CATEGORIES",
+    "EMOJI_ENTRANCE_STYLES",
+    "EMOJI_EXIT_STYLES",
     "EMOJI_NOT_RENDERED",
     "LIMITATIONS",
     "PLANNER_VERSION",
@@ -143,6 +163,8 @@ __all__ = [
     "SCHEMA_VERSION",
     "STORY_FORMAT_PROFILE",
     "Action",
+    "AiEmojiCandidateDto",
+    "AiEmojiGroupDto",
     "Animation",
     "AnimationIntent",
     "CaptionAdvisorSlot",
@@ -162,8 +184,12 @@ __all__ = [
     "Cue",
     "EditRef",
     "Emoji",
+    "EmojiCandidate",
+    "EmojiContextBatchItem",
     "EmojiDecision",
+    "EmojiIntelligenceAdvisor",
     "EmojiRule",
+    "EmojiSelection",
     "Emphasis",
     "EmphasisLevel",
     "InputHow",

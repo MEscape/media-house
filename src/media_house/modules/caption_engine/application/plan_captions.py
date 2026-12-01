@@ -17,6 +17,10 @@ from media_house.modules.audio_intelligence.application.contracts import (
     AudioCatalog,
     AudioIntelligenceTimeline,
 )
+from media_house.modules.caption_engine.application.advisor import (
+    CaptionAdvisorSlot,
+    EmojiContextBatchItem,
+)
 from media_house.modules.caption_engine.application.render import (
     apply_renders,
     motion_config,
@@ -32,12 +36,14 @@ from media_house.modules.caption_engine.application.views import (
     subject_boxes,
     transcript_facts,
 )
+from media_house.modules.caption_engine.domain.emoji_intelligence import CATEGORIES
 from media_house.modules.caption_engine.domain.engine import (
     EMOJI_NOT_RENDERED,
     PlanMeta,
     cache_key,
     digest,
     plan_captions,
+    prepare_emoji_contexts,
 )
 from media_house.modules.caption_engine.domain.errors import (
     InvalidCaptionConfig,
@@ -46,10 +52,13 @@ from media_house.modules.caption_engine.domain.errors import (
     StyleNotAvailable,
 )
 from media_house.modules.caption_engine.domain.facts import (
+    AiEmojiCandidateFact,
+    AiEmojiSuggestionFact,
     BurnedInSpan,
     CaptionInputs,
     CaptionTimeline,
     CoveredSpan,
+    IndexedEmojiFact,
     SubjectBox,
     TranscriptFacts,
 )
@@ -80,6 +89,7 @@ from media_house.modules.media_inspection.application.contracts import Inspectio
 from media_house.modules.media_library.application.contracts import (
     DerivedDocuments,
     DocumentSpec,
+    EmojiCatalog,
     JsonValue,
     MediaAssetDto,
     MediaError,
@@ -183,6 +193,8 @@ class PlanCaptions:
         renderer: GraphicsRenderer,
         paths: AppPaths,
         clock: Clock,
+        emoji_catalog: EmojiCatalog | None = None,
+        advisor_slot: CaptionAdvisorSlot | None = None,
     ) -> None:
         self._library = library
         self._audio = audio
@@ -197,6 +209,8 @@ class PlanCaptions:
         self._documents = DerivedDocuments(library, paths)
         self._results = CaptionResults(library)
         self._clock = clock
+        self._emoji_catalog = emoji_catalog
+        self._advisor_slot = advisor_slot
 
     def execute(
         self, command: PlanCaptionsCommand, ctx: JobContext
@@ -232,6 +246,7 @@ class PlanCaptions:
             return Err(StyleNotAvailable(f"the style has no usable caption look ({exc})"))
         ctx.raise_if_cancelled()
         gathered = self._gather(command, profile)
+        indexed_emojis = self._emoji_facts() if profile.emoji.enabled else ()
         inputs = CaptionInputs(
             timeline=timeline,
             transcripts=tuple(gathered.transcripts),
@@ -240,6 +255,7 @@ class PlanCaptions:
             covered=tuple(gathered.covered),
             full_screen=tuple(gathered.full_screen),
             burned_in=tuple(gathered.burned_in),
+            emoji_catalog=indexed_emojis,
         )
         previous = self._results.latest(timeline.anchor_asset_id, project_id=timeline.project_id)
         prior = previous.value if isinstance(previous, Ok) else None
@@ -247,7 +263,17 @@ class PlanCaptions:
         if not command.carry_decisions:
             decisions = command.decisions
         configuration = command.config.fingerprint(profile)
+        emoji_advisor = (
+            self._advisor_slot.emoji_advisor
+            if self._advisor_slot is not None
+            and profile.emoji.enabled
+            and profile.emoji.semantic_ai
+            else None
+        )
+        ai_identity = emoji_advisor.identity() if emoji_advisor is not None else ""
         key = cache_key(inputs, configuration, decisions, render=command.render, renderer="")
+        if ai_identity:
+            key["emoji_ai_advisor"] = ai_identity
         spec = DocumentSpec(RESULT_OPERATION, PLANNER_VERSION, _json(key))
         fingerprint = self._documents.fingerprint(timeline.anchor_asset_id, spec)
         if isinstance(fingerprint, Err):
@@ -264,6 +290,13 @@ class PlanCaptions:
             if isinstance(retry, Err):
                 return retry
             hit = self._documents.load(timeline.anchor_asset_id, retry.value, plan_from_json)
+        ai_suggestions: tuple[AiEmojiSuggestionFact, ...] = ()
+        if emoji_advisor is not None:
+            ai_suggestions = self._classify_emojis_ai(
+                inputs, command.config, profile, decisions, emoji_advisor, gathered
+            )
+            if ai_suggestions:
+                inputs = replace(inputs, ai_emoji_suggestions=ai_suggestions)
         history = [
             a
             for a in self._results.history(timeline.anchor_asset_id)
@@ -314,6 +347,87 @@ class PlanCaptions:
         return Ok(PlanCaptionsResult(plan=plan, asset=stored.value, created=True))
 
     # --- inputs ---------------------------------------------------------------------------
+
+    def _emoji_facts(self) -> tuple[IndexedEmojiFact, ...]:
+        if self._emoji_catalog is None:
+            return ()
+        return tuple(
+            IndexedEmojiFact(
+                emoji=e.emoji,
+                code=e.code,
+                category=e.category,
+                name=e.name,
+                keywords_de=e.keywords_de,
+                keywords_en=e.keywords,
+                default_animation=e.default_animation,
+            )
+            for e in self._emoji_catalog.index().entries
+        )
+
+    def _classify_emojis_ai(
+        self,
+        inputs: CaptionInputs,
+        config: CaptionConfig,
+        profile: CaptionProfile,
+        decisions: tuple[CaptionDecision, ...],
+        advisor: object,
+        out: _Gathered,
+    ) -> tuple[AiEmojiSuggestionFact, ...]:
+        from media_house.modules.caption_engine.application.advisor import EmojiIntelligenceAdvisor
+
+        if not isinstance(advisor, EmojiIntelligenceAdvisor):
+            return ()
+        contexts, kinds = prepare_emoji_contexts(inputs, config, profile, decisions)
+        if not contexts:
+            return ()
+        batch = [
+            EmojiContextBatchItem(
+                group_id=c.group_id,
+                caption_text=" ".join(w.text for w in c.words),
+                words=tuple(w.text for w in c.words),
+                previous_sentence=c.previous_sentence,
+                current_sentence=c.current_sentence,
+                next_sentence=c.next_sentence,
+                beat_function=c.beat_function or "",
+                caveat="caveat"
+                in kinds.get((c.words[0].word.asset_id, c.words[0].word.sentence_id), ()),
+            )
+            for c in contexts
+        ]
+        suggestions = advisor.classify_batch(
+            batch,
+            categories=CATEGORIES,
+            style_preset=profile.name,
+            language=profile.transcript.language,
+        )
+        out.stages.append(
+            StageReport(
+                stage="emoji_ai_classification",
+                state=StageState.OK if suggestions else StageState.SKIPPED,
+                detail=f"{len(suggestions)}/{len(batch)} groups classified ({advisor.identity()})",
+            )
+        )
+        return tuple(
+            AiEmojiSuggestionFact(
+                group_id=s.group_id,
+                candidates=tuple(
+                    AiEmojiCandidateFact(
+                        emoji=c.emoji,
+                        category=c.category,
+                        relevance=c.relevance,
+                        reason=c.reason,
+                        word_index=c.word_index,
+                        animation_style=c.animation_style,
+                        timing_strategy=c.timing_strategy,
+                    )
+                    for c in s.candidates
+                ),
+                confidence=s.confidence,
+                tone=s.tone,
+                figurative=s.figurative,
+            )
+            for s in suggestions
+        )
 
     def _style(
         self, style: ResolvedStyle | StyleRef

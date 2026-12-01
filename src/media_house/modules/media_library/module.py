@@ -6,7 +6,7 @@ consume the ``MediaLibrary`` contract and contribute its own pages later.
 
 from media_house.core.application.ports import Clock, ProcessRunner
 from media_house.core.modules import Container
-from media_house.modules.media_library.application.contracts import MediaLibrary
+from media_house.modules.media_library.application.contracts import EmojiCatalog, MediaLibrary
 from media_house.modules.media_library.application.delete_media import DeleteMedia
 from media_house.modules.media_library.application.derived_assets import RegisterDerivedAsset
 from media_house.modules.media_library.application.groups import ManageGroups
@@ -26,6 +26,10 @@ from media_house.modules.media_library.application.vault import AssetVault
 from media_house.modules.media_library.domain.repository import (
     MediaAssetRepository,
     MediaGroupRepository,
+)
+from media_house.modules.media_library.infrastructure.emoji_store import (
+    LocalEmojiCatalog,
+    emoji_root,
 )
 from media_house.modules.media_library.infrastructure.ffmpeg_thumbnails import (
     FfmpegThumbnailGenerator,
@@ -177,6 +181,15 @@ class MediaLibraryModule:
                 c.resolve(MediaLibrary),
                 FileCandidateReader(),
                 YtDlpClipFetcher(),
+            ),
+        )
+        container.register_factory(
+            EmojiCatalog,
+            lambda c: LocalEmojiCatalog(
+                emoji_root(
+                    c.resolve(AppSettings).library.emoji_dir,
+                    c.resolve(AppSettings).library.vault_dir,
+                )
             ),
         )
 

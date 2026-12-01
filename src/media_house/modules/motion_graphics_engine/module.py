@@ -10,7 +10,7 @@ from pathlib import Path
 
 from media_house.core.application.ports import Clock, ProcessRunner
 from media_house.core.modules import Container
-from media_house.modules.media_library.application.contracts import MediaLibrary
+from media_house.modules.media_library.application.contracts import EmojiCatalog, MediaLibrary
 from media_house.modules.motion_graphics_engine.application.contracts import (
     GraphicsCatalog,
     GraphicsRenderer,
@@ -63,6 +63,7 @@ class MotionGraphicsEngineModule:
                 HyperFramesBackend(runner, self._hyperframes_dir or install_dir(paths)),
                 FfmpegRenderProbe(runner),
                 paths,
+                c.resolve(EmojiCatalog),
             )
 
         container.register_factory(GraphicsProducer, producer)

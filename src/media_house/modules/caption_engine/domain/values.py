@@ -12,11 +12,11 @@ SCHEMA_VERSION: Final = 1
 #: differently (it changes every cache key, so old plans are not reused for new rules).
 # 7: Shorts sticker emoji (wider vocabulary, longest stem wins, denser); 6: no caption over a
 # full-screen card; 5: OCR caption spans must read heard words
-PLANNER_VERSION: Final = 7  # 4: groups render in batches (asset_start_frame); 3: burned-in, end
+PLANNER_VERSION: Final = 10  # 10: context-aware emoji intelligence & physics styles; 9: more emoji stems; 8: long emoji stems match compound tails; 4: groups render in batches (asset_start_frame); 3: burned-in, end
 #: Vocabularies (modes, reasons, QC codes; additions are additive).
-VOCABULARY_VERSION: Final = 1
+VOCABULARY_VERSION: Final = 2
 #: Schema of the configurable knobs in ``profile.py``.
-PROFILE_VERSION: Final = 3  # 3: emoji.display, exact emoji rules; 2: Short emoji, SHORT_OF
+PROFILE_VERSION: Final = 4  # 4: rich emoji intelligence/physics knobs; 3: emoji.display, exact emoji rules; 2: Short emoji, SHORT_OF
 DOCUMENT_TYPE: Final = "caption_plan"
 RESULT_OPERATION: Final = "caption_plan"
 

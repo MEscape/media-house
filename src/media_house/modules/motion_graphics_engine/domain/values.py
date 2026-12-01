@@ -31,11 +31,12 @@ PLANNER_VERSION: Final = 20
 #: 10: portrait cards opaque full-bleed with the cover-fit plate, rank badge, fact punch,
 #: hook title, counting figures, rising entry and zoom-through exit
 #: 16: product sticker hero (full-screen, grid or fireworks plate) and focus (centre) variants
-COMPILER_VERSION: Final = 16
+#: 17: physics-based emoji fly-in/out trajectories, multi-emoji collision layout & 3D PNG stickers
+COMPILER_VERSION: Final = 17
 #: Vocabulary of kinds, events and properties (additions are additive).
 #: 2: comparison matrix, struck value, URL card, deadline chip; preset variants and emphasis
 #: 3: the ``type`` property (characters of a text shown), ``typing`` / ``showcase`` variants
-VOCABULARY_VERSION: Final = 3
+VOCABULARY_VERSION: Final = 4
 #: Schema of the configurable knobs in ``profile.py``.
 PROFILE_VERSION: Final = 1
 DOCUMENT_TYPE: Final = "graphics_plan"
@@ -44,7 +45,8 @@ RENDER_OPERATION: Final = "motion_graphic_render"
 #: 2: frames whose picture does not change are rendered once and repeated (still fast path)
 #: 3: a brand plate covers the frame whatever its aspect
 #: 4: scene parts sit in the middle of a portrait frame, the hero card fills it, the rain too
-RENDER_VERSION: Final = 5
+#: 6: high-res transparent PNG emoji stickers supported in single & batched caption renders
+RENDER_VERSION: Final = 6
 #: Library tag on every rendered graphic, so all renders can be listed.
 RENDER_TAG: Final = "motion_graphic"
 

@@ -65,17 +65,27 @@ class EmojiDecision:
     emoji_id: str
     emoji: str
     meaning: str
-    #: The rule that fired (stem or ``fact:<kind>``) and the word it is synced to.
+    #: The rule/pattern that fired (stem, ``fact:<kind>``, contextual or ``ai:semantic``).
     trigger: str
     word_id: str
     timeline_start: Rational
     timeline_end: Rational
     local_start: Rational
-    #: Animation REQUEST (executed by motion graphics): ``pop`` entry next to the word.
+    #: Animation REQUEST (executed by motion graphics): physics entrance style or ``fade_in``.
     animation: str
     position: str
     render: RenderStatus
     detail: str = ""
+    category: str = ""
+    confidence: float = 1.0
+    reason: str = ""
+    exit_animation: str = ""
+    timing_strategy: str = "keyword"
+    physics_intensity: float = 1.0
+    rotation_intensity: float = 1.0
+    bounce_intensity: float = 1.0
+    animation_speed: float = 1.0
+    size_scale: float = 1.0
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

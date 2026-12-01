@@ -47,18 +47,32 @@ class TimedWord:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class TimedEmoji:
-    """An emoji punchline drawn right after one caption word, with its own entry time (local to
-    the caption group). Drawn only with the style's bundled emoji face (identity v2+)."""
+    """An emoji punchline drawn right after or beside one caption word, with its own entry time
+    (local to the caption group). Drawn as a crisp 256x256 transparent PNG from Media Library's
+    EmojiCatalog when available, falling back to the style's bundled emoji face (identity v2+)."""
 
     emoji: str
     #: Index into ``GraphicContent.words`` of the word it follows.
     after_word: int
     local_start: Rational
-    #: ``pop_in`` | ``fade_in``; empty = ``pop_in``.
+    #: Entrance style: ``throw_in`` | ``pop_bounce`` | ``spin_in`` | ``impact`` | ``drop_in`` |
+    #: ``burst_up`` | ``fast_fly`` | ``gentle_drop`` | ``pop_in`` | ``fade_in``; empty = default.
     entry: str = ""
-    #: Empty = inline after its word; ``above`` = a big sticker over the caption line that flies
-    #: in at ``local_start`` and out before the group ends (then no inline glyph is drawn).
+    #: Exit style: ``arc_out`` | ``throw_out`` | ``spin_out`` | ``pop_out`` | ``drop_out`` |
+    #: ``fade_out``; empty = matched default.
+    exit: str = ""
+    #: Empty = inline after its word; ``above`` | ``left`` | ``right`` | ``keyword`` = sticker
+    #: element that flies in with physics at ``local_start`` and out before the group ends.
     placement: str = ""
+    #: Physics & visual tuning multipliers (1.0 = balanced default).
+    physics_intensity: float = 1.0
+    rotation_intensity: float = 1.0
+    bounce_intensity: float = 1.0
+    animation_speed: float = 1.0
+    size_scale: float = 1.0
+    category: str = ""
+    #: Pre-resolved local PNG asset key (filled by ``GraphicsProducer`` when catalog has the PNG).
+    image_asset_id: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

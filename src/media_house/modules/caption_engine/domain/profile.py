@@ -266,6 +266,12 @@ _VOCABULARY: Final = (
     ("party feier", "🎉", "party"),
     ("neujahr prost", "🥂", "new year"),
     ("stark", "💪", "strong"),
+    ("datum termin dezember januar november oktober verkaufsstart", "📅", "date"),
+    ("highlight favorit", "⭐", "highlight"),
+    ("artikel produkt", "🛍️", "article"),
+    ("dran= holen", "👉", "your turn"),
+    ("abgeliefert", "✅", "delivered a result"),
+    ("ansehen anschau", "👀", "look"),
 )
 _EMOJIS: Final = tuple(
     EmojiRule(trigger=s.removesuffix("="), emoji=e, meaning=m, exact=s.endswith("="))
@@ -278,16 +284,95 @@ _EMOJIS: Final = tuple(
 class Emoji:
     enabled: bool = _k(False, "Emojis", help="Off for serious and technical formats.")
     max_per_minute: float = _num(2.0, "Emojis per minute", 0.0, 20.0, 0.5, "per minute")
+    max_per_caption: int = _num(
+        1,
+        "Max emojis per caption",
+        1,
+        3,
+        1,
+        "emojis",
+        "Prefer one strong emoji; allow 2+ only when genuinely valuable.",
+    )
     min_spacing: float = _num(8.0, "Emoji spacing", 2.0, 60.0, 1.0, "seconds")
     repeat_spacing: float = _num(
         45.0, "Same emoji again after", 5.0, 300.0, 5.0, "seconds", advanced=True
+    )
+    min_confidence: float = _num(
+        0.65,
+        "Minimum relevance confidence",
+        0.1,
+        0.95,
+        0.05,
+        "score",
+        "Weak emoji candidates below this score are skipped.",
+    )
+    avoid_repetition: bool = _k(
+        True,
+        "Avoid repeated emojis",
+        help="Prevent repeating the same emoji consecutively or inside the repeat window.",
+    )
+    semantic_ai: bool = _k(
+        True,
+        "Semantic AI detection",
+        help="Use batched contextual AI classification when an AI provider is configured.",
     )
     display: str = _k(
         "inline",
         "Emoji display",
         choices=("inline", "sticker"),
-        help="inline = a small emoji after its word; sticker = a big emoji above the line that"
-        " flies in when the word is spoken and out before the caption leaves.",
+        help="inline = a small emoji after its word; sticker = a big emoji above/beside the line"
+        " that flies in with physics when the word is spoken and out before the caption leaves.",
+    )
+    placement: str = _k(
+        "auto",
+        "Placement",
+        choices=("auto", "above", "left", "right", "keyword"),
+        help="Where sticker emojis appear relative to captions (auto adapts to band safe area).",
+    )
+    timing_strategy: str = _k(
+        "auto",
+        "Timing strategy",
+        choices=("auto", "keyword", "caption_start", "emphasis", "after_punchline"),
+        help="When an emoji enters relative to the spoken word or caption.",
+    )
+    animation_style: str = _k(
+        "auto",
+        "Entrance style",
+        choices=(
+            "auto",
+            "throw_in",
+            "pop_bounce",
+            "spin_in",
+            "impact",
+            "drop_in",
+            "burst_up",
+            "fast_fly",
+            "gentle_drop",
+            "pop_in",
+            "fade_in",
+        ),
+        help="auto matches the physics animation style to the spoken context and category.",
+    )
+    exit_style: str = _k(
+        "auto",
+        "Exit style",
+        choices=("auto", "arc_out", "throw_out", "spin_out", "pop_out", "drop_out", "fade_out"),
+        help="Physics fly-out movement paired with parallel opacity fade.",
+    )
+    physics_intensity: float = _num(
+        1.0, "Physics intensity", 0.2, 2.0, 0.1, "x", "Overall momentum and throw travel distance."
+    )
+    rotation_intensity: float = _num(
+        1.0, "Rotation intensity", 0.0, 2.0, 0.1, "x", "Angular velocity and spin amplitude."
+    )
+    bounce_intensity: float = _num(
+        1.0, "Bounce intensity", 0.0, 2.0, 0.1, "x", "Spring overshoot and bounce elasticity."
+    )
+    animation_speed: float = _num(
+        1.0, "Animation speed", 0.5, 2.0, 0.1, "x", "Speed multiplier for entrance and exit."
+    )
+    size_scale: float = _num(
+        1.0, "Emoji size", 0.6, 1.8, 0.1, "x", "Relative visual scale of sticker emojis."
     )
     #: The controlled vocabulary (never free emoji: meaning must not drift).
     vocabulary: tuple[EmojiRule, ...] = _EMOJIS

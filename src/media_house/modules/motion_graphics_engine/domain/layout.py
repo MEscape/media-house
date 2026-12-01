@@ -1600,8 +1600,12 @@ class _Builder:
                               shadow_opacity=self.g.hard_shadow_opacity)  # fmt: skip
                 top += text.height + d.md
             if price is not None:
-                chip = Rect(left=z.left + (z.width - price.width) // 2 - d.md, top=top,
-                            width=price.width + 2 * d.md, height=price.height + 2 * d.sm)
+                chip = Rect(
+                    left=z.left + (z.width - price.width) // 2 - d.md,
+                    top=top,
+                    width=price.width + 2 * d.md,
+                    height=price.height + 2 * d.sm,
+                )
                 self.panel(f"{self.id}.chip", chip, "highlight", 3)
                 self.add_text(f"{self.id}.price", price, chip.left + d.md, top + d.sm, 5)
             return
@@ -2535,7 +2539,13 @@ class _Builder:
         if not c.words:
             self.fail("caption.no_words", "a caption group needs timed words from caption_engine")
         emojis = c.emojis
-        if emojis and not (self.style.emoji_face and self.style.emoji_face in self.inputs.metrics):
+        has_font_emoji = bool(
+            self.style.emoji_face and self.style.emoji_face in self.inputs.metrics
+        )
+        has_png_emoji = any(
+            e.image_asset_id and e.image_asset_id in self.inputs.images for e in emojis
+        )
+        if emojis and not (has_font_emoji or has_png_emoji):
             self.note(
                 "emoji.not_available",
                 "the style has no emoji face (identity v1): the group is drawn without its emoji",
@@ -2548,27 +2558,89 @@ class _Builder:
         for i in range(len(c.words)):
             tokens.append((i, None))
             tokens += [
-                (None, k)
-                for k, e in enumerate(emojis)
-                if e.after_word == i and e.placement != "above"
+                (None, k) for k, e in enumerate(emojis) if e.after_word == i and not e.placement
             ]
         texts = [c.words[w].text if w is not None else emojis[e or 0].emoji for w, e in tokens]
         text = " ".join(texts)
         shown = apply_case(text, look.case)
         if len(shown.split()) != len(tokens):
             self.fail("caption.words", "every timed word must be one word (no spaces inside)")
-        stickers = [(k, e.emoji) for k, e in enumerate(emojis) if e.placement == "above"]
-        size = round(look.size_px * _STICKER_EM)
-        sw, sh = self._sticker_size(stickers[0][1], size) if stickers else (0, 0)
-        gap = self.g.spacing_px
+        stickers = [(k, e) for k, e in enumerate(emojis) if e.placement]
         zone = self.zone
+        gap = self.g.spacing_px
         t = self.look_text(f"{self.id}.text", text, look, zone.width, max_height=zone.height)
-        # a sticker sits over the line when the band has room, else beside it (in the band)
-        beside = bool(stickers) and t.height + gap + sh > zone.height
-        if beside:
-            t = self.look_text(
-                f"{self.id}.text", text, look, zone.width - sw - gap, max_height=zone.height
+
+        if not stickers:
+            order = iter(tokens)
+            lines = tuple(
+                TextLine(
+                    runs=tuple(_caption_run(self.id, r, next(order), c) for r in line.runs),
+                    width_px=line.width_px,
+                )
+                for line in t.block.lines
             )
+            block = replace(t.block, lines=lines)
+            rect = self.place(t.width, t.height)
+            self.add(
+                Element(
+                    id=f"{self.id}.text",
+                    type=ElementType.TEXT,
+                    rect=rect,
+                    z=2,
+                    text=block,
+                    shadow_blur_px=self.g.soft_shadow_px // 2,
+                    shadow_opacity=self.g.soft_shadow_opacity,
+                )
+            )
+            return
+
+        # Compute size of each sticker (clamped safely to the caption band)
+        sizes: list[tuple[int, int, int]] = []  # (px_size, w, h)
+        for _k, e in stickers:
+            scale = min(max(e.size_scale, 0.6), 1.8)
+            base_px = round(look.size_px * _STICKER_EM * scale)
+            sw, sh = self._sticker_size(e.emoji, base_px, image_id=e.image_asset_id)
+            # Clamp sticker dimensions so it fits comfortably inside the caption zone
+            max_h = min(zone.height, round(look.size_px * 2.4))
+            if sh > max_h and sh > 0:
+                factor = max_h / sh
+                base_px = max(32, round(base_px * factor))
+                sw, sh = max(32, round(sw * factor)), max_h
+            sizes.append((base_px, sw, sh))
+
+        max_sw = max(sw for _, sw, _ in sizes)
+        max_sh = max(sh for _, _, sh in sizes)
+        primary_place = stickers[0][1].placement
+        fits_above = t.height + gap + max_sh <= zone.height
+
+        # Decide layout mode: above row vs flanking beside (left / right / both sides)
+        use_above = (
+            primary_place in ("above", "keyword")
+            and fits_above
+            and (sum(sw for _, sw, _ in sizes) + gap * (len(sizes) - 1) <= zone.width)
+        )
+        if not use_above:
+            if len(stickers) >= 2:
+                # Balance 2+ stickers on right and left of caption text with zero overlap
+                side_budget = sizes[0][1] + sizes[1][1] + 2 * gap
+                text_max_w = max(zone.width // 3, zone.width - side_budget)
+                # Shrink stickers gently if text needs more width
+                if text_max_w < zone.width * 0.45:
+                    shrink = 0.78
+                    sizes = [
+                        (
+                            max(32, round(px * shrink)),
+                            max(32, round(sw * shrink)),
+                            max(32, round(sh * shrink)),
+                        )
+                        for px, sw, sh in sizes
+                    ]
+                    side_budget = sizes[0][1] + sizes[1][1] + 2 * gap
+                    text_max_w = max(zone.width // 3, zone.width - side_budget)
+            else:
+                text_max_w = max(zone.width // 3, zone.width - max_sw - gap)
+            t = self.look_text(f"{self.id}.text", text, look, text_max_w, max_height=zone.height)
+
         order = iter(tokens)
         lines = tuple(
             TextLine(
@@ -2578,33 +2650,102 @@ class _Builder:
             for line in t.block.lines
         )
         block = replace(t.block, lines=lines)
-        if not stickers:
-            rect = self.place(t.width, t.height)
-        elif beside:
-            whole = self.place(t.width + gap + sw, max(t.height, sh))
-            rect = Rect(
-                left=whole.left,
-                top=whole.top + (whole.height - t.height) // 2,
-                width=t.width,
-                height=t.height,
-            )
-            spot = Rect(
-                left=rect.right + gap,
-                top=whole.top + (whole.height - sh) // 2,
-                width=sw,
-                height=sh,
-            )
-        else:
-            whole = self.place(max(t.width, sw), sh + gap + t.height)
+
+        spots: list[Rect] = []
+        if use_above:
+            row_w = sum(sw for _, sw, _ in sizes) + gap * (len(sizes) - 1)
+            whole = self.place(max(t.width, row_w), max_sh + gap + t.height)
             rect = Rect(
                 left=whole.left + (whole.width - t.width) // 2,
                 top=whole.bottom - t.height,
                 width=t.width,
                 height=t.height,
             )
-            spot = Rect(
-                left=whole.left + (whole.width - sw) // 2, top=whole.top, width=sw, height=sh
+            if len(stickers) == 1 and primary_place == "keyword":
+                # Float near the target spoken word horizontally while staying inside the zone
+                _, sw, sh = sizes[0]
+                word_frac = (stickers[0][1].after_word + 0.5) / max(1, len(c.words))
+                target_cx = rect.left + round(rect.width * word_frac)
+                sx = min(max(target_cx - sw // 2, zone.left), zone.left + zone.width - sw)
+                spots.append(Rect(left=sx, top=whole.top + (max_sh - sh) // 2, width=sw, height=sh))
+            else:
+                cursor = whole.left + (whole.width - row_w) // 2
+                for _px, sw, sh in sizes:
+                    spots.append(
+                        Rect(left=cursor, top=whole.top + (max_sh - sh) // 2, width=sw, height=sh)
+                    )
+                    cursor += sw + gap
+        elif len(stickers) == 1:
+            _, sw, sh = sizes[0]
+            # Decide left vs right side: explicit placement, else keyword side, else right default
+            on_left = primary_place == "left" or (
+                primary_place == "keyword" and stickers[0][1].after_word < len(c.words) / 2
             )
+            whole = self.place(t.width + gap + sw, max(t.height, sh))
+            if on_left:
+                spot = Rect(
+                    left=whole.left,
+                    top=whole.top + (whole.height - sh) // 2,
+                    width=sw,
+                    height=sh,
+                )
+                rect = Rect(
+                    left=spot.right + gap,
+                    top=whole.top + (whole.height - t.height) // 2,
+                    width=t.width,
+                    height=t.height,
+                )
+            else:
+                rect = Rect(
+                    left=whole.left,
+                    top=whole.top + (whole.height - t.height) // 2,
+                    width=t.width,
+                    height=t.height,
+                )
+                spot = Rect(
+                    left=rect.right + gap,
+                    top=whole.top + (whole.height - sh) // 2,
+                    width=sw,
+                    height=sh,
+                )
+            spots.append(spot)
+        else:
+            # 2+ stickers beside caption: flank left and right symmetrically so they NEVER collide
+            left_w, left_h = sizes[1][1], sizes[1][2]
+            right_w, right_h = sizes[0][1], sizes[0][2]
+            total_w = min(zone.width, left_w + gap + t.width + gap + right_w)
+            whole = self.place(total_w, max(t.height, left_h, right_h))
+            spot_left = Rect(
+                left=whole.left,
+                top=whole.top + (whole.height - left_h) // 2,
+                width=left_w,
+                height=left_h,
+            )
+            rect = Rect(
+                left=spot_left.right + gap,
+                top=whole.top + (whole.height - t.height) // 2,
+                width=min(t.width, max(1, whole.width - left_w - right_w - 2 * gap)),
+                height=t.height,
+            )
+            spot_right = Rect(
+                left=min(rect.right + gap, zone.left + zone.width - right_w),
+                top=whole.top + (whole.height - right_h) // 2,
+                width=right_w,
+                height=right_h,
+            )
+            spots = [spot_right, spot_left]
+            # Any 3rd sticker sits neatly offset without overlapping text or the first two
+            for extra_idx in range(2, len(stickers)):
+                _, sw, sh = sizes[extra_idx]
+                small_w = min(sw, max(36, sw * 3 // 4))
+                small_h = min(sh, max(36, sh * 3 // 4))
+                sx = min(
+                    max(rect.left + (rect.width - small_w) // 2, zone.left),
+                    zone.left + zone.width - small_w,
+                )
+                sy = max(zone.top, rect.top - small_h - gap // 2)
+                spots.append(Rect(left=sx, top=sy, width=small_w, height=small_h))
+
         self.add(
             Element(
                 id=f"{self.id}.text",
@@ -2616,22 +2757,48 @@ class _Builder:
                 shadow_opacity=self.g.soft_shadow_opacity,
             )
         )
-        for k, emoji in stickers:
-            self._sticker(k, emoji, block, size, spot)
+        for idx, ((k, timed_emoji), spot) in enumerate(zip(stickers, spots, strict=True)):
+            px_size = sizes[idx][0]
+            self._sticker(
+                k, timed_emoji.emoji, block, px_size, spot, image_id=timed_emoji.image_asset_id
+            )
 
-    def _sticker_size(self, emoji: str, size: int) -> tuple[int, int]:
-        """(width, height) of a sticker emoji at ``size`` px, outline padding included."""
+    def _sticker_size(self, emoji: str, size: int, *, image_id: str = "") -> tuple[int, int]:
+        """(width, height) of a sticker emoji at ``size`` px (PNG square or font outline box)."""
+        if image_id and image_id in self.inputs.images:
+            side = round(size * 1.15)
+            return side, side
         face = self.inputs.metrics[self.style.emoji_face]
         drawn = [ch for ch in emoji if ch not in _JOINERS]
         width = max(size, round(sum(face.advance(ch) for ch in drawn) * size / face.units_per_em))
         pad = 2 * self.look.stroke_px
         return width + pad, round(size * 1.25) + pad
 
-    def _sticker(self, k: int, emoji: str, caption: TextBlock, size: int, spot: Rect) -> None:
-        """A big emoji (``_STICKER_EM`` x the caption size, about 2.2 x its cap height) as its
-        own element: it keeps the caption's outline (the style's legibility rule; colour glyphs
-        are drawn without it) so it reads like the line it belongs to."""
+    def _sticker(
+        self,
+        k: int,
+        emoji: str,
+        caption: TextBlock,
+        size: int,
+        spot: Rect,
+        *,
+        image_id: str = "",
+    ) -> None:
+        """Big sticker emoji: crisp 256x256 Fluent 3D PNG via EmojiCatalog, else bundled font."""
         eid = f"{self.id}.emoji{k}"
+        if image_id and image_id in self.inputs.images:
+            self.add(
+                Element(
+                    id=eid,
+                    type=ElementType.IMAGE,
+                    rect=spot,
+                    z=3,
+                    image_asset_id=image_id,
+                    shadow_blur_px=max(8, self.g.soft_shadow_px // 2),
+                    shadow_opacity=max(0.45, self.g.soft_shadow_opacity),
+                )
+            )
+            return
         width = spot.width - 2 * caption.stroke_px
         block = replace(
             caption,

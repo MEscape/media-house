@@ -117,10 +117,11 @@ class AiSettings(_Section):
 
 
 class LibrarySettings(_Section):
-    """Where the asset vault lives (assets kept across projects and homes); empty = the
-    owner's ``~/Documents/MediaHouseAssets/library`` beside the sound library."""
+    """Where the asset vault and local emoji pack live (assets kept across projects and homes);
+    empty = the owner's ``~/Documents/MediaHouseAssets/library`` and ``.../emoji``."""
 
     vault_dir: str = ""
+    emoji_dir: str = ""
 
 
 class AppSettings(_Section):

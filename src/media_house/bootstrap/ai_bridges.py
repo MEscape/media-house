@@ -5,7 +5,12 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from media_house.core.modules import Container, DependencyError
-from media_house.modules.caption_engine.application.contracts import CaptionAdvisorSlot
+from media_house.modules.caption_engine.application.contracts import (
+    AiEmojiCandidateDto,
+    AiEmojiGroupDto,
+    CaptionAdvisorSlot,
+    EmojiContextBatchItem,
+)
 from media_house.modules.content_intelligence.application.contracts import (
     GpuPressureBridge,
     ImageFramePart,
@@ -173,6 +178,138 @@ class _CaptionStylingBridge:
             payload={"captions": list(texts)},
             key="tips",
         )
+
+
+class _EmojiIntelligenceBridge:
+    """Batched semantic emoji classifier using Content Intelligence's budgeted AI router."""
+
+    _BATCH_SIZE = 20
+
+    def __init__(self, container: Container) -> None:
+        self._container = container
+
+    def identity(self) -> str:
+        gen = _try_resolve(self._container, TaskTextGenerator)
+        if (
+            gen is None
+            or not gen.is_enabled(TaskProfile.FAST_STRUCTURED)
+            or gen.unavailable(TaskProfile.FAST_STRUCTURED) is not None
+        ):
+            return ""
+        return f"emoji-ai:{gen.identity(TaskProfile.FAST_STRUCTURED)}"
+
+    def classify_batch(
+        self,
+        items: Sequence[EmojiContextBatchItem],
+        *,
+        categories: tuple[str, ...],
+        style_preset: str,
+        language: str,
+    ) -> tuple[AiEmojiGroupDto, ...]:
+        gen = _try_resolve(self._container, TaskTextGenerator)
+        if (
+            gen is None
+            or not items
+            or not gen.is_enabled(TaskProfile.FAST_STRUCTURED)
+            or gen.unavailable(TaskProfile.FAST_STRUCTURED) is not None
+        ):
+            return ()
+        system = (
+            "You are a senior motion-graphics editor choosing contextually relevant emojis for "
+            f"{language} video captions (preset: {style_preset}). "
+            "Understand literal vs figurative meaning (e.g. 'Der Preis ist explodiert' means "
+            "rising prices 📈/💸/🤯, NOT a literal 💥 explosion), humor, sarcasm, emphasis, "
+            "and surrounding sentence context. Never pick an emoji when a caption is ordinary "
+            "filler or negated. Return 0-3 ranked candidates per caption group; omit weak groups. "
+            f"Allowed categories: {', '.join(categories)}. "
+            "Allowed animation_style: throw_in, pop_bounce, spin_in, impact, drop_in, burst_up, "
+            "fast_fly, gentle_drop. Allowed timing_strategy: keyword, caption_start, emphasis, "
+            "after_punchline. Return JSON only: "
+            '{"items": [{"group_id": "...", "figurative": false, "tone": "...", "confidence": 0.9, '
+            '"candidates": [{"emoji": "💶", "category": "MONEY", "relevance": 0.95, '
+            '"word_index": 2, "reason": "...", "animation_style": "pop_bounce", '
+            '"timing_strategy": "keyword"}]}]}.'
+        )
+        out: list[AiEmojiGroupDto] = []
+        for start in range(0, len(items), self._BATCH_SIZE):
+            chunk = items[start : start + self._BATCH_SIZE]
+            payload = {
+                "captions": [
+                    {
+                        "group_id": item.group_id,
+                        "caption": item.caption_text,
+                        "words": list(item.words),
+                        "prev_sentence": item.previous_sentence,
+                        "sentence": item.current_sentence,
+                        "next_sentence": item.next_sentence,
+                        "beat": item.beat_function,
+                        "caveat": item.caveat,
+                    }
+                    for item in chunk
+                ]
+            }
+            try:
+                outcome = gen.generate_for_task(
+                    TaskProfile.FAST_STRUCTURED,
+                    system,
+                    json.dumps(payload, sort_keys=True, ensure_ascii=False),
+                    CancellationToken(),
+                    validator=json_object_validator(required_keys=("items",)),
+                    prompt_version="emoji-v1",
+                    schema_version="1",
+                )
+                parsed = json.loads(outcome.text)
+            except (MediaHouseError, ValueError, TypeError) as exc:
+                _log.debug("Batched emoji AI classification skipped", error=str(exc))
+                continue
+            raw_items = parsed.get("items") if isinstance(parsed, dict) else None
+            if not isinstance(raw_items, list):
+                continue
+            for row in raw_items:
+                if not isinstance(row, dict):
+                    continue
+                gid = str(row.get("group_id") or "").strip()
+                raw_cands = row.get("candidates")
+                if not gid or not isinstance(raw_cands, list):
+                    continue
+                cands: list[AiEmojiCandidateDto] = []
+                for c in raw_cands[:4]:
+                    if not isinstance(c, dict):
+                        continue
+                    glyph = str(c.get("emoji") or "").strip()
+                    if not glyph or " " in glyph:
+                        continue
+                    try:
+                        rel = float(c.get("relevance", 0.0))
+                        widx = int(c.get("word_index", 0))
+                    except (TypeError, ValueError):
+                        continue
+                    cands.append(
+                        AiEmojiCandidateDto(
+                            emoji=glyph,
+                            category=str(c.get("category") or "REACTION").upper(),
+                            relevance=min(max(rel, 0.0), 1.0),
+                            reason=str(c.get("reason") or "")[:160],
+                            word_index=max(0, widx),
+                            animation_style=str(c.get("animation_style") or ""),
+                            timing_strategy=str(c.get("timing_strategy") or "keyword"),
+                        )
+                    )
+                if cands:
+                    try:
+                        conf = float(row.get("confidence", cands[0].relevance))
+                    except (TypeError, ValueError):
+                        conf = cands[0].relevance
+                    out.append(
+                        AiEmojiGroupDto(
+                            group_id=gid,
+                            candidates=tuple(cands),
+                            confidence=min(max(conf, 0.0), 1.0),
+                            tone=str(row.get("tone") or ""),
+                            figurative=bool(row.get("figurative", False)),
+                        )
+                    )
+        return tuple(out)
 
 
 class _ThumbnailCopyBridge:
@@ -405,6 +542,7 @@ class AiBridgeModule:
             opp.advisor = _OpportunityAdvisorBridge(container)
         if (cap := _try_resolve(container, CaptionAdvisorSlot)) is not None:
             cap.advisor = _CaptionStylingBridge(container)
+            cap.emoji_advisor = _EmojiIntelligenceBridge(container)
         spend = _try_resolve(container, PaidSpend)
         if spend is not None and (slot := _try_resolve(container, PaidSpendSlot)) is not None:
             # one AI budget: paid pictures are gated by and booked into the router's ledger

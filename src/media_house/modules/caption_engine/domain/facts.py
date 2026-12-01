@@ -256,6 +256,39 @@ class BurnedInSpan:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class IndexedEmojiFact:
+    """Pure-domain summary of one locally indexed emoji asset (from Media Library)."""
+
+    emoji: str
+    code: str
+    category: str
+    name: str
+    keywords_de: tuple[str, ...] = ()
+    keywords_en: tuple[str, ...] = ()
+    default_animation: str = "throw_in"
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AiEmojiCandidateFact:
+    emoji: str
+    category: str
+    relevance: float
+    reason: str
+    word_index: int = 0
+    animation_style: str = ""
+    timing_strategy: str = "keyword"
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AiEmojiSuggestionFact:
+    group_id: str
+    candidates: tuple[AiEmojiCandidateFact, ...] = ()
+    confidence: float = 0.0
+    tone: str = ""
+    figurative: bool = False
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class CaptionInputs:
     timeline: CaptionTimeline
     transcripts: tuple[TranscriptFacts, ...]
@@ -266,6 +299,10 @@ class CaptionInputs:
     #: Where a full-screen graphic fills the picture (timeline seconds): no caption is drawn over
     #: it (the card carries the facts; a Short's caption band runs through its text).
     full_screen: tuple[tuple[Fraction, Fraction], ...] = ()
+    #: Indexed local emoji library (from Media Library's EmojiCatalog) for broad coverage.
+    emoji_catalog: tuple[IndexedEmojiFact, ...] = ()
+    #: Optional batched semantic AI emoji classifications (OpenRouter / configured provider).
+    ai_emoji_suggestions: tuple[AiEmojiSuggestionFact, ...] = ()
 
     def transcript(self, asset_id: str) -> TranscriptFacts | None:
         return next((t for t in self.transcripts if t.asset_id == asset_id), None)

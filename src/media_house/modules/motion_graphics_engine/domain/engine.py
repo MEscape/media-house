@@ -18,6 +18,10 @@ from media_house.modules.motion_graphics_engine.domain.animation import (
     CaptionMotion,
     compile_animation,
 )
+from media_house.modules.motion_graphics_engine.domain.emoji_physics import (
+    STICKER_ENTRANCE_STYLES,
+    STICKER_EXIT_STYLES,
+)
 from media_house.modules.motion_graphics_engine.domain.layout import (
     ALTERNATE_ZONE,
     LayoutInputs,
@@ -209,15 +213,16 @@ def check_request(request: GraphicRequest) -> list[QcIssue]:
             and " " not in e.emoji
             and 0 <= e.after_word < words
             and 0 <= _f(e.local_start) < _f(request.timing.local_duration)
-            and e.entry in ("", "pop_in", "fade_in")
-            and e.placement in ("", "above")
+            and e.entry in STICKER_ENTRANCE_STYLES
+            and e.exit in STICKER_EXIT_STYLES
+            and e.placement in ("", "above", "left", "right", "keyword")
         ):
             found.append(
                 issue(
                     "caption.emoji",
                     Severity.ERROR,
                     f"emoji {e.emoji!r} needs one symbol after an existing word, a start inside"
-                    " the group, the entry pop_in or fade_in and the placement '' or above",
+                    " the group, a valid entry/exit style and placement",
                     rid,
                 )
             )

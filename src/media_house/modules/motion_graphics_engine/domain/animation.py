@@ -13,6 +13,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from media_house.core.domain import Rational
+from media_house.modules.motion_graphics_engine.domain.emoji_physics import (
+    EmojiPhysicsParams,
+    compile_sticker_physics,
+)
 from media_house.modules.motion_graphics_engine.domain.model import (
     AnimationEvent,
     CompiledAnimation,
@@ -675,10 +679,11 @@ class _Compiler:
             self.event(EventKind.EMPHASIS, start, strength, run.id)
         for run in emojis:
             self.emoji(run.id, self.request.content.emojis[int(run.id.rsplit(".e", 1)[1])])
-        for e in self.comp.elements:
-            if ".emoji" in e.id:
-                k = int(e.id.rsplit(".emoji", 1)[1])
-                self.sticker(e, self.request.content.emojis[k])
+        sticker_elements = [e for e in self.comp.elements if ".emoji" in e.id]
+        sticker_count = len(sticker_elements)
+        for idx, e in enumerate(sticker_elements):
+            k = int(e.id.rsplit(".emoji", 1)[1])
+            self.sticker(e, self.request.content.emojis[k], idx, sticker_count)
         lift = float(self.style.graphics.spacing_px)
         if entry in ("pop_in", "slide_in") and entry_s:
             self.tween(text.id, Prop.SCALE, Fraction(0), entry_s, 0.86, 1.0, self.m.entry_easing)
@@ -695,37 +700,39 @@ class _Compiler:
                 self.tween(text.id, Prop.Y, leave, self.duration, 0.0, -lift, move)
         self.enter_peak = Fraction(0)
 
-    def sticker(self, element: Element, emoji: TimedEmoji) -> None:
-        """A sticker emoji flies in on its word (up from below, scale overshoot, turning into a
-        slight tilt), holds, and flies out (up, shrinking, fading) as its group ends."""
+    def sticker(self, element: Element, emoji: TimedEmoji, idx: int = 0, total: int = 1) -> None:
+        """Physics-based sticker emoji animation: curved throw/bounce/spin/impact entrance,
+        subtle alive hold, and velocity-driven fly-out with synchronized parallel opacity fade."""
         start = _f(emoji.local_start)
-        room = self.duration - start
-        fly_in = min(Fraction(3, 10), room * Fraction(2, 5))
-        fly_out = min(Fraction(1, 4), room * Fraction(3, 10))
-        # gone one frame before the clip ends, so its last drawn frame shows it left
-        gone = max(self.duration - 1 / self.fps, start + fly_in + fly_out)
-        peak, settle, out = start + fly_in * Fraction(3, 5), start + fly_in, gone - fly_out
-        # the tilt side alternates between groups, decided by the group id (deterministic)
-        tilt = 8.0 if _digest(self.request.request_id)[0] % 2 else -8.0
-        lift = element.rect.height * 0.6
-        # leaving moves from its first frame (the style's exit easing barely moves in 5 frames)
-        eid, leave = element.id, self.m.move_easing
-        self.tween(eid, Prop.SCALE, start, peak, 0.3, 1.18, "enter")
-        self.key(eid, Prop.SCALE, settle, 1.0, self.m.move_easing)
-        self.tween(eid, Prop.SCALE, out, gone, 1.0, 0.4, leave)
-        self.tween(eid, Prop.OPACITY, start, start + fly_in * Fraction(1, 3), 0.0, 1.0, "linear")
-        self.tween(eid, Prop.OPACITY, out, gone, 1.0, 0.0, "linear")
-        self.tween(eid, Prop.ROTATION, start, settle, -2 * tilt, tilt, "enter")
-        self.tween(eid, Prop.Y, start, settle, lift, 0.0, "enter")
-        # a long hold breathes (slow float and sway) instead of freezing between fly-in and fly-out
-        hold = out - settle
-        if hold >= Fraction(2, 5):
-            mid = settle + hold / 2
-            self.key(eid, Prop.ROTATION, mid, tilt * 0.4, self.m.move_easing)
-            self.key(eid, Prop.Y, mid, -element.rect.height * 0.03, self.m.move_easing)
-        self.tween(eid, Prop.ROTATION, out, gone, tilt, 2 * tilt, leave)
-        self.tween(eid, Prop.Y, out, gone, 0.0, -lift, leave)
-        self.event(EventKind.EMPHASIS, start, 0.5, eid)
+        # Keep side-flanking stickers moving outward away from caption text (never across letters!)
+        text_el = next((e for e in self.comp.elements if e.id.endswith(".text")), None)
+        outward = 0.0
+        if text_el is not None:
+            if element.rect.left >= text_el.rect.right:
+                outward = 1.0
+            elif element.rect.right <= text_el.rect.left:
+                outward = -1.0
+        params = EmojiPhysicsParams(
+            element_id=element.id,
+            seed=self.request.request_id,
+            emoji_index=idx,
+            emoji_count=total,
+            start=start,
+            duration=self.duration,
+            fps=self.fps,
+            width_px=element.rect.width,
+            height_px=element.rect.height,
+            entry_style=emoji.entry or "throw_in",
+            exit_style=emoji.exit or "arc_out",
+            physics_intensity=emoji.physics_intensity,
+            rotation_intensity=emoji.rotation_intensity,
+            bounce_intensity=emoji.bounce_intensity,
+            animation_speed=emoji.animation_speed,
+            outward_side=outward,
+        )
+        for track in compile_sticker_physics(params):
+            self.tracks[(track.target, track.prop)] = list(track.keyframes)
+        self.event(EventKind.EMPHASIS, start, 0.5, element.id)
 
     def emoji(self, run_id: str, emoji: TimedEmoji) -> None:
         """An emoji punchline pops (or fades) in at its own time and stays with the group."""

@@ -23,7 +23,7 @@ from media_house.modules.caption_engine.application.plan_captions import PlanCap
 from media_house.modules.caption_engine.application.results import CaptionResults
 from media_house.modules.content_intelligence.application.contracts import ContentCatalog
 from media_house.modules.media_inspection.application.contracts import InspectionCatalog
-from media_house.modules.media_library.application.contracts import MediaLibrary
+from media_house.modules.media_library.application.contracts import EmojiCatalog, MediaLibrary
 from media_house.modules.motion_graphics_engine.application.contracts import (
     GraphicsCatalog,
     GraphicsRenderer,
@@ -88,6 +88,8 @@ class CaptionEngineModule:
                 c.resolve(GraphicsRenderer),
                 c.resolve(AppPaths),
                 c.resolve(Clock),
+                c.resolve(EmojiCatalog),
+                c.resolve(CaptionAdvisorSlot),
             ),
         )
         container.register_factory(

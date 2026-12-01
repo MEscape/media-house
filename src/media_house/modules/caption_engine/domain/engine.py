@@ -16,10 +16,18 @@ from fractions import Fraction
 
 from media_house.core.domain import Rational
 from media_house.modules.caption_engine.domain.cues import WordCues, analyse
+from media_house.modules.caption_engine.domain.emoji_intelligence import (
+    STICKER_ROOM,
+    AiGroupSuggestion,
+    CaptionContext,
+    EmojiCandidate,
+    EmojiSelection,
+    IndexedEmoji,
+    canonical_emoji,
+    select_emojis,
+)
 from media_house.modules.caption_engine.domain.expression import (
-    EmojiPick,
     GroupView,
-    choose_emojis,
     emphasise,
 )
 from media_house.modules.caption_engine.domain.facts import (
@@ -103,6 +111,10 @@ def cache_key(
         "covered": digest([asdict(c) for c in inputs.covered]),
         "full_screen": digest([[str(a), str(b)] for a, b in inputs.full_screen]),
         "burned_in": digest([asdict(b) for b in inputs.burned_in]),
+        "emoji_catalog": digest(
+            sorted((e.code, e.category, e.default_animation) for e in inputs.emoji_catalog)
+        ),
+        "ai_emoji": digest([asdict(s) for s in inputs.ai_emoji_suggestions]),
         "style": inputs.style.binding.fingerprint,
         "style_layout": digest(asdict(inputs.style)),
         "configuration": digest(configuration),
@@ -259,7 +271,53 @@ def plan_captions(
     def caveat(w: HeardWord) -> bool:
         return "caveat" in kinds.get((w.word.asset_id, w.word.sentence_id), ())
 
-    emojis = {p.group_id: p for p in choose_emojis(views, cues, caveat, duration)}
+    sentence_texts = _sentence_map(burnable)
+    contexts = _build_contexts(views, sentence_texts)
+    catalog_map = {
+        canonical_emoji(item.emoji): IndexedEmoji(
+            emoji=item.emoji,
+            code=item.code,
+            category=item.category,
+            name=item.name,
+            keywords_de=item.keywords_de,
+            keywords_en=item.keywords_en,
+            default_animation=item.default_animation,
+        )
+        for item in inputs.emoji_catalog
+    }
+    ai_map = {
+        s.group_id: AiGroupSuggestion(
+            group_id=s.group_id,
+            candidates=tuple(
+                EmojiCandidate(
+                    emoji=c.emoji,
+                    category=c.category,
+                    relevance=c.relevance,
+                    reason=c.reason,
+                    word_index=c.word_index,
+                    animation_style=c.animation_style,
+                    timing_strategy=c.timing_strategy,
+                    source="ai",
+                )
+                for c in s.candidates
+            ),
+            confidence=s.confidence,
+            tone=s.tone,
+            figurative=s.figurative,
+        )
+        for s in inputs.ai_emoji_suggestions
+    }
+    emojis_by_group: dict[str, list[EmojiSelection]] = {}
+    for sel in select_emojis(
+        contexts,
+        cues,
+        caveat,
+        duration,
+        calm=style.calm,
+        catalog=catalog_map,
+        ai_suggestions=ai_map,
+    ):
+        emojis_by_group.setdefault(sel.group_id, []).append(sel)
     segments: list[CaptionSegment] = []
     margin = profile.layout.subject_margin
     for view, (gid, g) in zip(views, shown_groups, strict=True):
@@ -346,7 +404,14 @@ def plan_captions(
                 timeline_end=rat(g.end),
                 start_frame=_frames(g.start, fps),
                 end_frame=_frames(g.end, fps),
-                emojis=_emoji(emojis.get(gid), g, style.calm, sticker=p.emoji.display == "sticker"),
+                emojis=_emojis_for_group(
+                    emojis_by_group.get(gid, ()),
+                    g,
+                    view.words,
+                    levels,
+                    p,
+                    style.calm,
+                ),
                 layout=placed.layout,
                 animation=_animation(p, style, emphasis_at, room=g.end - g.tokens[-1].end),
                 render=RenderRef(status=RenderStatus.NOT_REQUESTED),
@@ -463,29 +528,181 @@ def _mode(
     return profile.mode, source
 
 
-def _emoji(
-    pick: EmojiPick | None, g: Group, calm: bool, *, sticker: bool
-) -> tuple[EmojiDecision, ...]:
-    if pick is None:
-        return ()
-    w = pick.word
-    lead = Fraction(1, 10)
-    start = max(g.start, w.start - lead)
-    return (
-        EmojiDecision(
-            emoji_id=f"emoji:{w.word_id}",
-            emoji=pick.rule.emoji,
-            meaning=pick.rule.meaning,
-            trigger=pick.rule.trigger,
-            word_id=w.word_id,
-            timeline_start=rat(start),
-            timeline_end=rat(g.end),
-            local_start=rat(start - g.start),
-            animation="fade_in" if calm else "pop_in",
-            position="above" if sticker else "after_word",
-            render=RenderStatus.NOT_REQUESTED,
-        ),
+def _sentence_map(
+    words: Sequence[HeardWord],
+) -> tuple[list[tuple[str, str]], dict[tuple[str, str], str]]:
+    """Ordered sentence keys and their joined spoken texts for surrounding context windows."""
+    order: list[tuple[str, str]] = []
+    buckets: dict[tuple[str, str], list[str]] = {}
+    for w in words:
+        key = (w.word.asset_id, w.word.sentence_id)
+        if key not in buckets:
+            order.append(key)
+            buckets[key] = []
+        buckets[key].append(w.text)
+    return order, {k: " ".join(v) for k, v in buckets.items()}
+
+
+def _build_contexts(
+    views: Sequence[GroupView],
+    sentence_info: tuple[list[tuple[str, str]], dict[tuple[str, str], str]],
+) -> list[CaptionContext]:
+    order, by_key = sentence_info
+    pos_of = {k: idx for idx, k in enumerate(order)}
+    out: list[CaptionContext] = []
+    for v in views:
+        if not v.words:
+            continue
+        skey = (v.words[0].word.asset_id, v.words[0].word.sentence_id)
+        pos = pos_of.get(skey, -1)
+        prev_s = by_key[order[pos - 1]] if pos > 0 else ""
+        cur_s = by_key.get(skey, " ".join(w.text for w in v.words))
+        next_s = by_key[order[pos + 1]] if 0 <= pos < len(order) - 1 else ""
+        out.append(
+            CaptionContext(
+                group_id=v.group_id,
+                words=v.words,
+                profile=v.profile,
+                start=v.start,
+                end=v.end,
+                no_emoji=v.no_emoji,
+                previous_sentence=prev_s,
+                current_sentence=cur_s,
+                next_sentence=next_s,
+                beat_function=v.words[0].clip.beat_function,
+            )
+        )
+    return out
+
+
+def prepare_emoji_contexts(
+    inputs: CaptionInputs,
+    config: CaptionConfig,
+    profile: CaptionProfile,
+    decisions: Sequence[CaptionDecision],
+) -> tuple[list[CaptionContext], dict[tuple[str, str], tuple[str, ...]]]:
+    """Pure pre-pass extracting caption group contexts for optional batched AI classification."""
+    style, timeline = inputs.style, inputs.timeline
+    corrections = {d.item_id: d.text for d in decisions if d.action is Action.CORRECT}
+    by_action = {(d.item_id, d.action) for d in decisions}
+    heard = hear(inputs, profile.transcript, corrections)
+    burnable = heard.burnable
+    if not burnable:
+        return [], {}
+    cues = analyse(burnable, inputs, profile)
+
+    def profile_for(section_id: str | None) -> CaptionProfile:
+        return config.for_section(profile, section_id)
+
+    selected = select(burnable, cues, inputs, profile_for)
+    limits = _limits(profile, inputs)
+    rules = profile.segmentation
+    strip = style.strip_trailing_period and rules.sentence_boundaries
+    runs = [_tokens(r.words, cues, strip) for r in selected.runs]
+    animated = profile.animation.reveal != "static"
+    duration = max((frac(c.timeline_end) for c in timeline.clips), default=Fraction(0))
+    segmented = segment(
+        runs, rules, limits, style.exit_seconds if animated else Fraction(0), duration or None
     )
+    by_key = {w.key: w for w in burnable}
+    views: list[GroupView] = []
+    for g in segmented.groups:
+        words = tuple(by_key[t.key] for t in g.tokens)
+        gid = _segment_id(words)
+        if (gid, Action.REJECT) in by_action:
+            continue
+        p = profile_for(words[0].clip.section_id)
+        if not p.emoji.enabled or not p.emoji.semantic_ai or (gid, Action.NO_EMOJI) in by_action:
+            continue
+        views.append(
+            GroupView(
+                group_id=gid,
+                words=words,
+                profile=p,
+                start=g.start,
+                end=g.end,
+                no_emphasis=(gid, Action.NO_EMPHASIS) in by_action,
+                no_emoji=False,
+            )
+        )
+    kinds = {
+        (s.asset_id, s.sentence_id): s.key_kinds for t in inputs.transcripts for s in t.sentences
+    }
+    return _build_contexts(views, _sentence_map(burnable)), kinds
+
+
+def _emojis_for_group(
+    picks: Sequence[EmojiSelection],
+    g: Group,
+    group_words: Sequence[HeardWord],
+    levels: Mapping[int, EmphasisLevel],
+    profile: CaptionProfile,
+    calm: bool,
+) -> tuple[EmojiDecision, ...]:
+    if not picks:
+        return ()
+    lead = Fraction(1, 10)
+    ecfg = profile.emoji
+    sticker = ecfg.display == "sticker"
+    out: list[EmojiDecision] = []
+    seen_word_ids: dict[str, int] = {}
+    for k, pick in enumerate(picks):
+        w = pick.word
+        strat = pick.timing_strategy
+        if strat == "caption_start":
+            start = g.start
+        elif strat == "emphasis":
+            lit = next(
+                (
+                    x
+                    for x in group_words
+                    if levels.get(x.key, EmphasisLevel.NORMAL) is not EmphasisLevel.NORMAL
+                ),
+                w,
+            )
+            start = max(g.start, lit.start - lead)
+        elif strat == "after_punchline":
+            latest = max(g.start, g.end - STICKER_ROOM) if sticker else g.end
+            start = min(max(g.start, w.end - Fraction(1, 20)), latest)
+        else:  # "keyword"
+            start = max(g.start, w.start - lead)
+        # Stagger second emoji in the same caption naturally (0.14s) so movement isn't robotic
+        if k > 0:
+            staggered = start + Fraction(7, 50) * k
+            cap_limit = max(g.start, g.end - STICKER_ROOM) if sticker else g.end - Fraction(1, 10)
+            start = min(staggered, max(start, cap_limit))
+        count = seen_word_ids.get(w.word_id, 0)
+        seen_word_ids[w.word_id] = count + 1
+        eid = f"emoji:{w.word_id}" if count == 0 else f"emoji:{w.word_id}:{count}"
+        pos = pick.placement if sticker else "after_word"
+        if sticker and not pos:
+            pos = "above"
+        out.append(
+            EmojiDecision(
+                emoji_id=eid,
+                emoji=pick.emoji,
+                meaning=pick.meaning,
+                trigger=pick.trigger,
+                word_id=w.word_id,
+                timeline_start=rat(start),
+                timeline_end=rat(g.end),
+                local_start=rat(start - g.start),
+                animation="fade_in" if calm else pick.animation_style,
+                position=pos,
+                render=RenderStatus.NOT_REQUESTED,
+                category=pick.category,
+                confidence=pick.confidence,
+                reason=pick.reason,
+                exit_animation="fade_out" if calm else pick.exit_style,
+                timing_strategy=strat,
+                physics_intensity=ecfg.physics_intensity,
+                rotation_intensity=ecfg.rotation_intensity,
+                bounce_intensity=ecfg.bounce_intensity,
+                animation_speed=ecfg.animation_speed,
+                size_scale=ecfg.size_scale,
+            )
+        )
+    return tuple(out)
 
 
 def _animation(
