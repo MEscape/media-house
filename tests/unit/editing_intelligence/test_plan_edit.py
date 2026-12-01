@@ -26,6 +26,7 @@ from media_house.modules.editing_intelligence.domain.errors import (
 )
 from media_house.modules.editing_intelligence.domain.model import ManualOverride
 from media_house.modules.editing_intelligence.domain.profile import EditConfig, TargetDuration
+from media_house.modules.editing_intelligence.domain.semantic import SpeechEdit, SpeechQuery
 from media_house.modules.editing_intelligence.domain.values import (
     Action,
     DurationMode,
@@ -41,7 +42,7 @@ from media_house.modules.story_architecture.application.contracts import (
     StoryPlan,
     StoryResult,
 )
-from media_house.shared.concurrency import JobContext
+from media_house.shared.concurrency import CancellationToken, JobContext
 from media_house.shared.errors import (
     Err,
     NotFoundError,
@@ -595,3 +596,61 @@ def test_pacing_can_be_switched_off_and_a_missing_catalog_is_not_an_error(tmp_pa
         next(i for i in off.value.plan.inputs if i.kind == "pacing_analysis").how
         is InputHow.NOT_AVAILABLE
     )
+
+
+class SpeechService:
+    def __init__(self, *, fail_first: bool = False) -> None:
+        self.fail_first = fail_first
+        self.calls = 0
+
+    def identity(self) -> str:
+        return "speech-fixture/1"
+
+    def assess(
+        self, query: SpeechQuery, cancellation: CancellationToken
+    ) -> tuple[SpeechEdit, ...] | None:
+        cancellation.raise_if_cancelled()
+        self.calls += 1
+        return None if self.fail_first and self.calls == 1 else ()
+
+
+def speech_editor(rig: Rig, tmp_path: Path, service: SpeechService) -> PlanEdit:
+    return PlanEdit(
+        duck(rig.library),
+        duck(rig.planner),
+        duck(rig.stories),
+        duck(rig.content),
+        duck(rig.audio),
+        duck(rig.video),
+        duck(rig.alignments),
+        duck(rig.inspections),
+        AppPaths.under_root(tmp_path / "app"),
+        FixedClock(),
+        Advisors(speech=service),
+    )
+
+
+@pytest.mark.parametrize("fail_first", [False, True])
+def test_speech_success_is_cached_and_transient_fallback_does_not_poison_it(
+    tmp_path: Path, fail_first: bool
+) -> None:
+    rig = Rig(tmp_path)
+    service = SpeechService(fail_first=fail_first)
+    editor = speech_editor(rig, tmp_path, service)
+    command = PlanEditCommand(("a1",))
+
+    first = editor.execute(command, CTX)
+    assert isinstance(first, Ok)
+    if fail_first:
+        recovered = editor.execute(command, CTX)
+        assert isinstance(recovered, Ok) and recovered.value.created
+        assert first.value.asset.id != recovered.value.asset.id
+        assert first.value.plan.edit_plan_id != recovered.value.plan.edit_plan_id
+    else:
+        recovered = first
+    reused = editor.execute(command, CTX)
+
+    assert isinstance(reused, Ok) and not reused.value.created
+    assert reused.value.asset.id == recovered.value.asset.id
+    assert reused.value.plan == recovered.value.plan
+    assert service.calls == (2 if fail_first else 1)

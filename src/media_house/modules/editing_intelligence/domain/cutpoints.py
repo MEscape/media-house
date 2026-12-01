@@ -12,6 +12,7 @@ the time comes from. Where only a sentence time exists, the confidence is low an
 """
 
 import re
+from bisect import bisect_right
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
@@ -23,6 +24,11 @@ from media_house.modules.editing_intelligence.domain.facts import (
 )
 from media_house.modules.editing_intelligence.domain.model import CutAlternative, CutPoint
 from media_house.modules.editing_intelligence.domain.profile import EditingProfile
+from media_house.modules.editing_intelligence.domain.semantic import (
+    KEEP_CLASSIFICATIONS,
+    SpeechEdit,
+    validate_speech_edits,
+)
 from media_house.modules.editing_intelligence.domain.speech import AudioIndex, Extent
 from media_house.modules.editing_intelligence.domain.timing import (
     exact,
@@ -76,8 +82,40 @@ class CutContext:
         video: VideoFacts | None,
         profile: EditingProfile,
         pacing: PacingFacts | None = None,
+        speech_edits: tuple[SpeechEdit, ...] = (),
     ) -> None:
         self.pacing = pacing
+        self.speech_edits = speech_edits if profile.semantic_analysis else ()
+        self.protected_word_ids: frozenset[int] = frozenset()
+        words = {str(w.index): w for w in index.audio.words} if index else {}
+        checked_speech = validate_speech_edits(
+            index.audio.words if index else (), self.speech_edits, profile.semantic_confidence
+        )
+        self.retained_word_ids = frozenset(
+            words[word_id].index
+            for checked in checked_speech
+            if checked.executable
+            for word_id in checked.proposal.replacement_word_ids
+            if word_id in words
+        )
+        self.kept_speech = tuple(
+            checked.proposal
+            for checked in checked_speech
+            if checked.executable and checked.proposal.classification in KEEP_CLASSIFICATIONS
+        )
+        protected = sorted(
+            (words[p.first_word_id].start, words[p.last_word_id].end) for p in self.kept_speech
+        )
+        self._protected_spans: list[tuple[float, float]] = []
+        for start, end in protected:
+            if self._protected_spans and start <= self._protected_spans[-1][1]:
+                self._protected_spans[-1] = (
+                    self._protected_spans[-1][0],
+                    max(end, self._protected_spans[-1][1]),
+                )
+            else:
+                self._protected_spans.append((start, end))
+        self._protected_starts = [start for start, _ in self._protected_spans]
         self.source = source
         self.index = index
         self.video = video
@@ -97,6 +135,10 @@ class CutContext:
         if self.video is None:
             return 0.0
         return self.video.away_share(float(start), float(end))
+
+    def keep_pause(self, start: float, end: float) -> bool:
+        position = bisect_right(self._protected_starts, start) - 1
+        return position >= 0 and self._protected_spans[position][1] >= end
 
     def shot_starts(self, low: Fraction, high: Fraction) -> list[Fraction]:
         if self.video is None:
@@ -332,7 +374,7 @@ def _confidence(
     gap_end: Fraction,
     edge_word: WordFact,
 ) -> tuple[float, str]:
-    word_level = ctx.audio.audio.word_level
+    word_level = ctx.audio.audio.word_level and edge_word.timing == "aligned"
     base = 0.9 if word_level else 0.5
     parts = ["words forced-aligned" if word_level else "word times estimated within segments"]
     pause = ctx.audio.pause_between(float(gap_start), float(gap_end))

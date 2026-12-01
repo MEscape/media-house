@@ -144,7 +144,7 @@ def test_a_sentence_does_not_end_into_the_unheard_start_of_the_next() -> None:
     assert to_fraction(point.time) <= Fraction(1050, 100)
 
 
-def test_a_word_stretched_over_the_time_the_speaker_turned_away_ends_where_they_turned() -> None:
+def test_gaze_alone_cannot_truncate_a_word_without_acoustic_silence() -> None:
     # "Euro." lasts 5 s: the speaker said it by 376.5 and then reached for the laptop
     words = [
         word(0, "unter", 375.0, 375.5),
@@ -152,7 +152,7 @@ def test_a_word_stretched_over_the_time_the_speaker_turned_away_ends_where_they_
         word(2, "Vorteil", 380.95, 381.4),
     ]
     clipped = clipped_words(words, [], away=[(376.9, 379.9)])
-    assert (clipped[1].start, clipped[1].end) == (375.9, 376.9)
+    assert clipped == tuple(words)
     # a stretched word the speaker spent looking at the camera stays as it was
     assert clipped_words(words, [], away=[(390.0, 392.0)]) == tuple(words)
     # a normal word that overlaps a glance away is speech: untouched

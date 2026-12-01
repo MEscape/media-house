@@ -268,6 +268,9 @@ class WordFact:
     expressiveness: float | None = None
     #: The word as the transcript wrote it (with its punctuation): clause ends tell a correction.
     raw: str = ""
+    #: Preserve per-word evidence; global forced alignment does not validate interpolated words.
+    timing: str = "aligned"
+    speaker: str | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

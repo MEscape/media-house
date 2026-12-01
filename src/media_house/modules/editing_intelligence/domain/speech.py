@@ -97,7 +97,9 @@ _AWAY_OF_STRETCH = 0.6
 
 
 def _turned_away(
-    words: Sequence[WordFact], away: Sequence[tuple[float, float]]
+    words: Sequence[WordFact],
+    away: Sequence[tuple[float, float]],
+    pauses: Sequence[PauseFact] = (),
 ) -> tuple[WordFact, ...]:
     """A stretched word ends where the speaker turned away. The aligner puts the silence after a
     sentence into its last word ("Euro." lasting 5 s while the speaker reaches for the laptop);
@@ -109,7 +111,15 @@ def _turned_away(
             for a, b in away:
                 if word.start + 0.1 <= a < word.end and b > a:
                     share = (min(b, word.end) - a) / (word.end - a)
-                    if share >= _AWAY_OF_STRETCH:
+                    silent = any(
+                        p.start <= a
+                        and p.end >= min(b, word.end)
+                        and p.silence_ratio is not None
+                        and p.silence_ratio >= _SILENT
+                        and not any(x < word.end and y > a for x, y in p.speech)
+                        for p in pauses
+                    )
+                    if share >= _AWAY_OF_STRETCH and silent:
                         end = min(end, a)
         out.append(replace(word, end=end) if end < word.end else word)
     return tuple(out)
@@ -133,12 +143,14 @@ def clipped_words(
         and p.end - p.start >= _SILENCE_MIN
     ]
     if not silences:
-        return _turned_away(words, away)
+        return _turned_away(words, away, pauses)
     out: list[WordFact] = []
     for word in words:
         start, end = word.start, word.end
         for p in silences:
             if p.end <= start or p.start >= end:
+                continue
+            if any(a < end and b > start for a, b in p.speech):
                 continue
             before, after = max(0.0, p.start - start), max(0.0, end - p.end)
             if before >= _BOTH_SIDES and after >= _BOTH_SIDES:
@@ -149,7 +161,7 @@ def clipped_words(
                 start = p.end
         changed = (start, end) != (word.start, word.end)
         out.append(replace(word, start=start, end=end) if changed else word)
-    return _turned_away(out, away)
+    return _turned_away(out, away, pauses)
 
 
 class AudioIndex:
@@ -228,7 +240,9 @@ def unit_extent(index: AudioIndex | None, unit: UnitFact) -> Extent | None:
         words = index.words_in(unit.start - 0.05, unit.end + 0.05)
         if words:
             precision = (
-                Precision.WORD_ALIGNED if index.audio.word_level else Precision.SEGMENT_ALIGNED
+                Precision.WORD_ALIGNED
+                if index.audio.word_level and all(w.timing == "aligned" for w in words)
+                else Precision.SEGMENT_ALIGNED
             )
             return Extent(exact(words[0].start), exact(words[-1].end), precision, words)
     precision = (

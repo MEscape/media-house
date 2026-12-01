@@ -29,6 +29,7 @@ from media_house.modules.editing_intelligence.infrastructure.llm_advisors import
     LlmCoverageAdvisor,
     LlmNarrativeAdvisor,
 )
+from media_house.modules.editing_intelligence.infrastructure.speech_advisor import LlmSpeechAdvisor
 from media_house.modules.media_inspection.application.contracts import InspectionCatalog
 from media_house.modules.media_library.application.contracts import MediaLibrary
 from media_house.modules.pacing_intelligence.application.contracts import PacingCatalog
@@ -83,4 +84,5 @@ def _build_advisors(container: Container) -> Advisors:
         coverage=LlmCoverageAdvisor(generator),
         continuity=LlmContinuityAdvisor(generator),
         narrative=LlmNarrativeAdvisor(generator),
+        speech=LlmSpeechAdvisor(generator),
     )

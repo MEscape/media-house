@@ -268,8 +268,9 @@ configuration; nothing here compares a plan with a rendered result.
 * Validated on synthetic recordings and hand-built analyses plus real Content Intelligence, Story Architecture and
   Media Library code. **No real footage, real speech/vision model or real long recording has been tested**; edit quality
   on real material is unmeasured.
-* Meaning preservation is judged from the story's structure, not by understanding words: every content removal is a
-  suggestion. English and German filler/greeting/negation cues only.
+* Story-based content removal remains a suggestion. The contextual speech advisor below can authorize validated
+  repairs; its accuracy has not been measured on labelled real recordings. Local filler/greeting/negation cues
+  still cover English and German. Semantic proposals use the recording's language without a phrase list.
 * Cut-point confidence and every threshold are design-choice heuristics; they have not been calibrated on real speech.
 * The editor's own continuity is shot-level; subject jumps within one shot are a heuristic. Identity, eyelines, direction
   and sound at the cut are judged only by `continuity_intelligence` (see its README) and reach the editor on a second
@@ -296,3 +297,108 @@ description of sentences and gaps. No test needs a model or a network.
 * **A profile:** add a `_profile(...)` entry in `profile.py` (its `problems()` must be empty).
 * **A rule or threshold:** change it in the owning step and bump `EDITOR_VERSION`.
 * **An enum member or plan field:** `values.py` / `model.py`, bump `VOCABULARY_VERSION` or `SCHEMA_VERSION`.
+
+## Contextual speech editing audit and implementation (2026-12-01)
+
+The audit followed preparation, transcription, forced alignment, acoustic extraction, fusion, stored analyses,
+editing, compilation, timeline construction, and Resolve placement. Existing WhisperX alignment, Praat voicing,
+RMS measurements, optional diarization, inspection timing, background jobs, and Media Library documents remain
+the owners of those capabilities. Transcription and measurements already join before fusion. No new dependency,
+AI transport, media cache, renderer, or storage system was introduced.
+
+| Observed mechanism | Root correction |
+| --- | --- |
+| A single global noise floor marks elevated background as speech for the rest of a recording. | Track local background in bounded blocks, excluding voiced frames and nearby consonants. Limit adaptation and protect quieter voices. |
+| Snapping a word stops at the first internal silent interval and discards later spoken material. | Trim trailing inactivity only; retain speech on both sides of an internal pause. |
+| Global forced-alignment status hides individual interpolated words and speaker changes. | Preserve per-word timing and speaker identity through editing facts; validate each affected word. |
+| Near-pure long pauses hide brief untranscribed speech behind an average silence ratio. | Inspect acoustic runs independently of the average ratio, including runs of 200 ms. |
+| Looking away can shorten a word without evidence that speech stopped. | Require measured silence; gaze alone cannot truncate speech. |
+| German rejection markers and shared tokens cannot recognize fully reworded corrections or rejected introductions. | Add a contextual semantic advisor using stable word IDs, preceding context, and lookahead. Lexical repair/repetition rules remain review suggestions. |
+| Review-only trims still split the playback timeline. | Record suggestions separately and apply only executable trims. Preserve manually kept words and successful replacements. |
+| A baseline redundancy decision can drop the successful correction before trimming. | Protect independently validated replacement words before story judging and duration tightening. |
+| Fallback AI results can permanently occupy a successful-plan cache key. | Store incomplete semantic plans separately; retry while preserving prior documents. |
+| A fallback transcript can occupy the preferred transcription engine's cache key. | Include engine identity and store actual fallback results separately. Prepared audio remains reusable. |
+| Half-frame rounding differs between editing, compilation, construction, and Resolve placement. | Use the same half-up convention, including compiler sections and validation. |
+| Independently rounded source audio can be one frame shorter than the linked picture slot. | Match normal-speed audio to the timeline slot; preserve explicit retiming. |
+
+### Semantic service and safety boundary
+
+`Advisors.speech` is wired to `LlmSpeechAdvisor` through the existing `TaskTextGenerator` and
+`REASONING_EDITORIAL` route. Existing configured models, schema failover, budgets, request caching, and Media Library
+provenance are reused. The actual job cancellation token reaches the request. Disabled or unavailable AI keeps
+speech and reports `speech_semantics` as unavailable; incomplete contextual analysis never supplies partial cuts.
+
+Each request owns 160 central words with up to 80 words of context on each side. Ownership prevents duplicate
+proposals at window boundaries. Full adjacent-statement context is intentional: a correction need not contain a
+recognizable phrase or an acoustic pause. Empty, single-word, and unaligned recordings skip semantic requests.
+Repeated requests reuse the existing router cache. Repairs whose complete evidence does not fit the contextual
+window remain a limitation; no claim of unlimited whole-recording understanding is made.
+
+The response passes a strict Pydantic schema and reference validation inside the router before caching. The
+current shared transport requests JSON objects; provider-native JSON Schema enforcement is not added. The domain
+independently checks confidence, chronological timestamps, per-word alignment, speaker continuity, conflicting
+proposals, retained replacements, manual keeps, and safe frame boundaries. Incorrect statements and failed takes
+require an explicit rejection plus subsequent replacement references. Changes of opinion, quotations, intentional
+repetitions, and another speaker disagreeing are not sufficient evidence for deletion. Unknown or unsafe spans
+remain untouched. A gap without a safe frame boundary produces a suggestion.
+
+`Trim` now records classification, semantic confidence, validation, replacement word IDs, padding, source range,
+and evidence. Existing source-range conventions and linked picture/audio placements are preserved. Each measured
+pause also receives a `PauseAssessment` with classification, confidence, actual keep/shorten action, and reason.
+Contextually protected natural, thinking, or intentional pauses stay intact. Untranscribed speech is retained;
+only safe silence around it may be shortened.
+
+### Configuration and JEV assessment
+
+The existing `EditingProfile` still controls `pause_max`, `pause_keep`, `pause_confirm`, `lead_in`, `tail_out`,
+`min_auto_confidence`, and `cut_fillers`. New controls are `semantic_analysis` (default true),
+`semantic_confidence` (0.92), `detect_self_corrections`, `detect_failed_takes`, and `remove_repetitions`.
+They participate in the existing profile fingerprint. Custom profiles are passed through `EditConfig(profile=...)`;
+the existing desktop profile selection is preserved. Individual new switches are currently configuration/API
+controls, not new desktop widgets.
+
+JEV was evaluated against the repository's existing
+[model assessment](../../../../docs/model-selection/JEV_AND_HIGH_VALUE_MODEL_ASSESSMENT.md).
+Its typed decisions API exists in the benchmark harness, not in the production text generator. `jg` is unrelated
+code-search tooling. Existing fact-check measurements are not evidence of correction/retake accuracy. The audit
+does not promote JEV to automatic cutting without labelled editorial evaluations. The configured editorial chat
+route already supplies explanatory structured proposals, caching, and fallback, so it remains the production seam.
+
+### Measured validation and remaining limits
+
+The generated-media integration tests render the actual plan's linked source ranges using an FFmpeg test harness
+and inspect streams, individual word tones, video markers, and duration. Production delivery remains the existing
+Resolve backend. These results validate cut execution and timing; they do not measure a remote model's ability
+to understand real speech.
+
+| Deterministic fixture | Previous behavior | Verified behavior |
+| --- | --- | --- |
+| Background changes from -70 dB to -45 dB without speech | 20 seconds of false speech | 0 seconds of false speech |
+| Quiet/loud voiced-speaker fixture | Global threshold cannot adapt locally | 100% fixture speech recall; 0% noise false positives |
+| Word spanning two speech runs `[0, .4]` and `[.9, 1.3]` | Word truncated to `[0, .46]` | Full `[0, 1.3]` word retained |
+| Render with six synthetic spoken-word tones and a long internal pause | 3.2-second longest silence | 0.4-second longest silence; all six words retained |
+| Same generated render, audio/video markers | Source timing supplied independently | Maximum marker error 20 ms at 25 fps, within one frame |
+| Rejected 49-Euro take followed by a 39-Euro correction | Initial take remains without a semantic decision | Actual rendered plan retains only the proposed corrected take |
+
+Transcript fixtures cover the five requested examples, multiple retakes, the smallest stumble span, deliberate
+repetition, explicit corrections, missing/interpolated/overlapping timestamps, multiple speakers, low confidence,
+invalid model JSON, stale IDs, conflict resolution, contextual windows, cancellation, and cache recovery.
+Model proposals in these fixtures are doubles, explicitly not a model-accuracy benchmark.
+
+Real-world speech precision/recall, semantic false-positive rates, semantic latency/cost, and subjective editing
+quality still need labelled recordings and actual configured-model runs. No new denoiser or neural VAD was added
+without such evidence. Acoustic voicing/RMS fusion can still confuse music or unusual noise. Diarization is reused
+when present, not inferred when missing. Exact VFR frame placement still requires a frame/timestamp map or CFR
+conform; Resolve's nominal-FPS fallback does not establish exact VFR cuts. Final delivery rendering, applied audio
+fades/mixes, and lip synchronization on real footage require an installed Resolve and real-media validation.
+
+Reproduce the relevant checks with:
+
+```powershell
+uv run pytest tests/unit/editing_intelligence tests/unit/audio_intelligence tests/unit/edit_plan_compiler tests/unit/timeline_builder tests/unit/resolve_adapter tests/architecture
+uv run pytest tests/integration/audio_intelligence tests/integration/editing_intelligence tests/integration/test_render_and_export_validation.py
+uv run mypy --strict src/media_house/modules/editing_intelligence
+```
+
+On hosts that block the `pytest` launcher or cannot rebuild the editable package, the installed environment can
+run `uv --cache-dir .cache/uv run --no-sync python -m pytest` with the same test paths. No TLS verification is disabled.

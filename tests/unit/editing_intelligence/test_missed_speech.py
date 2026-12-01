@@ -1,7 +1,10 @@
 """Activity inside a gap is missed speech only when it sounds like speech (voiced or loud)."""
 
-from media_house.modules.audio_intelligence.application.contracts import AcousticSample
-from media_house.modules.editing_intelligence.application.views import _speech_like
+from dataclasses import replace
+
+from media_house.modules.audio_intelligence.application.contracts import AcousticSample, WordTiming
+from media_house.modules.editing_intelligence.application.views import _speech_like, audio_facts
+from tests.support.analysis_fakes import speech_track, timeline
 
 
 def _frame(i: int, *, voiced: bool, level: float | None) -> AcousticSample:
@@ -37,3 +40,54 @@ def test_loud_unvoiced_activity_is_speech() -> None:
 
 def test_without_baseline_activity_stays_speech() -> None:
     assert _speech_like([_frame(i, voiced=False, level=None) for i in range(50)])
+
+
+def test_near_pure_long_silence_still_exposes_short_untranscribed_speech() -> None:
+    words = [("Before.", 0.0, 0.4), ("After.", 120.0, 120.4)]
+    track = speech_track([*words, ("missed", 60.0, 60.22)], seconds=121.0)
+
+    facts = audio_facts(timeline([words], track, duration=121.0), "src")
+    pause = next(p for p in facts.pauses if p.start == 0.4)
+
+    assert pause.silence_ratio is not None and pause.silence_ratio > 0.995
+    assert pause.speech == ((60.0, 60.22),)
+
+
+def test_exactly_two_hundred_ms_of_missed_speech_in_short_gap_is_preserved() -> None:
+    words = [("Before.", 0.0, 0.4), ("After.", 0.9, 1.3)]
+    track = speech_track([*words, ("missed", 0.5, 0.7)], seconds=2.0)
+
+    facts = audio_facts(timeline([words], track, duration=2.0), "src")
+    pause = next(p for p in facts.pauses if p.start == 0.4)
+
+    assert pause.speech == ((0.5, 0.7),)
+
+
+def test_audio_facts_preserve_timing_and_speaker_for_noncontiguous_word_ids() -> None:
+    result = timeline([[("First.", 0.0, 0.4), ("Second.", 0.6, 1.0)]])
+    first, second = result.transcript.words
+    first = replace(first, index=12, timing=WordTiming.INTERPOLATED, speaker="speaker-a")
+    second = replace(second, index=41, timing=WordTiming.ALIGNED, speaker="speaker-b")
+    segment = replace(result.transcript.segments[0], words=(first, second))
+    result = replace(
+        result,
+        transcript=replace(result.transcript, segments=(segment,)),
+        words=(replace(result.words[0], word=first), replace(result.words[1], word=second)),
+    )
+
+    facts = audio_facts(result, "src")
+
+    assert [(w.index, w.timing, w.speaker) for w in facts.words] == [
+        (12, "interpolated", "speaker-a"),
+        (41, "aligned", "speaker-b"),
+    ]
+
+
+def test_audio_facts_treat_missing_word_metadata_as_estimated() -> None:
+    result = timeline([[("First.", 0.0, 0.4)]])
+    result = replace(result, transcript=replace(result.transcript, segments=()))
+
+    facts = audio_facts(result, "src")
+
+    assert facts.words[0].timing == "segment_estimate"
+    assert facts.words[0].speaker is None

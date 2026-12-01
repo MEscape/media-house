@@ -54,6 +54,12 @@ class EditingProfile:
     tail_out: float = 0.2
     #: Boundary confidence below which a cut is only a suggestion.
     min_auto_confidence: float = 0.6
+    #: Semantic repair proposals use the existing routed AI service when it is available.
+    semantic_analysis: bool = True
+    semantic_confidence: float = 0.92
+    detect_self_corrections: bool = True
+    detect_failed_takes: bool = True
+    remove_repetitions: bool = True
     #: Hold past the last word of a payoff / turning point, when the recording has the room.
     payoff_hold: float = 0.0
     #: The very last cut of an edit ends this long after the last word (the recording's own room
@@ -91,6 +97,7 @@ class EditingProfile:
             ("cut_threshold", self.cut_threshold),
             ("cut_margin", self.cut_margin),
             ("min_auto_confidence", self.min_auto_confidence),
+            ("semantic_confidence", self.semantic_confidence),
             ("cover_appetite", self.cover_appetite),
             ("cover_threshold", self.cover_threshold),
             ("graphic_threshold", self.graphic_threshold),

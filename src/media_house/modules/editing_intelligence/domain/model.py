@@ -128,6 +128,15 @@ class CutPoint:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class PauseAssessment:
+    range: SourceRange
+    classification: str
+    confidence: float
+    action: Action
+    reason: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class Trim:
     """Something removed from inside kept speech."""
 
@@ -136,6 +145,12 @@ class Trim:
     reason: str
     executability: Executability
     evidence: tuple[EvidenceRef, ...] = ()
+    classification: str | None = None
+    confidence: float | None = None
+    validation: str = "NOT_CHECKED"
+    replacement_word_ids: tuple[str, ...] = ()
+    padding_before: float = 0.0
+    padding_after: float = 0.0
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -506,6 +521,7 @@ class EditPlan:
     metadata: tuple[tuple[str, str], ...] = field(default=())
     #: A condensed short only: the story parts it must carry and whether it does.
     short_parts: tuple[ShortPart, ...] = ()
+    pause_assessments: tuple[PauseAssessment, ...] = ()
 
     # --- lookups ---------------------------------------------------------------------------
     def decision(self, decision_id: str) -> Decision | None:
@@ -556,6 +572,7 @@ __all__ = [
     "Issue",
     "ManualOverride",
     "PacingNote",
+    "PauseAssessment",
     "Placement",
     "Provenance",
     "Signal",

@@ -78,14 +78,21 @@ from media_house.modules.editing_intelligence.domain.narrative import (
     narrative_cut,
 )
 from media_house.modules.editing_intelligence.domain.pacing import plan_pacing
+from media_house.modules.editing_intelligence.domain.pauses import assess_pauses
 from media_house.modules.editing_intelligence.domain.product_pages import ProductPage
 from media_house.modules.editing_intelligence.domain.profile import EditConfig, EditingProfile
 from media_house.modules.editing_intelligence.domain.ranges import make_range
+from media_house.modules.editing_intelligence.domain.semantic import (
+    KEEP_CLASSIFICATIONS,
+    SpeechEdit,
+    validate_speech_edits,
+)
 from media_house.modules.editing_intelligence.domain.speech import AudioIndex, is_greeting
 from media_house.modules.editing_intelligence.domain.tighten import tighten
 from media_house.modules.editing_intelligence.domain.timing import exact, to_rational
 from media_house.modules.editing_intelligence.domain.units import (
     EditUnit,
+    Protection,
     collect_units,
     place_inserts,
     protections,
@@ -182,6 +189,7 @@ def plan_edit(
     cover_evidence: Mapping[str, AssetEvidence] | None = None,
     continuity: ContinuityFacts | None = None,
     framing: FramingFacts | None = None,
+    speech_edits: Mapping[str, tuple[SpeechEdit, ...]] | None = None,
 ) -> EditPlan:
     hooks = hooks or Hooks()
     profile = config.resolve(story.target_format)
@@ -198,7 +206,9 @@ def plan_edit(
         if e.audio is not None
     }
     contexts = {
-        a: CutContext(e.source, indexes.get(a), e.video, profile, pacing)
+        a: CutContext(
+            e.source, indexes.get(a), e.video, profile, pacing, (speech_edits or {}).get(a, ())
+        )
         for a, e in evidence.items()
     }
     units = collect_units(story, evidence, indexes)
@@ -208,11 +218,39 @@ def plan_edit(
         units = place_inserts(units, config.inserts, config.entities)
     if not units:
         raise NothingToEdit("the story plan names no sentences of the recordings")
+    protected = protections(story, units, profile)
+    for asset_id, item in evidence.items():
+        if item.audio is None or not profile.semantic_analysis:
+            continue
+        retained_ids: set[str] = set()
+        for checked in validate_speech_edits(
+            item.audio.words, (speech_edits or {}).get(asset_id, ()), profile.semantic_confidence
+        ):
+            if not checked.executable:
+                continue
+            retained_ids.update(checked.proposal.replacement_word_ids)
+            if checked.proposal.classification in KEEP_CLASSIFICATIONS:
+                retained_ids.update(
+                    str(w.index) for w in item.audio.words[checked.first : checked.last + 1]
+                )
+        for unit in units:
+            if (
+                unit.asset_id == asset_id
+                and unit.extent is not None
+                and any(str(w.index) in retained_ids for w in unit.extent.words)
+            ):
+                protected.setdefault(unit.key, []).append(
+                    Protection(
+                        "retains the successful correction or explicitly protected speech",
+                        EvidenceKind.SEMANTIC_ANALYSIS,
+                        unit.unit.unit_id,
+                    )
+                )
     jc = JudgeContext(
         story=story,
         evidence=evidence,
         profile=profile,
-        protected=protections(story, units, profile),
+        protected=protected,
         recorded_copies=frozenset(
             s
             for r in story.relations
@@ -225,6 +263,16 @@ def plan_edit(
     decisions = judge(units, jc)
     close_dependencies(units, decisions, jc)
     keep_every_essential_section(units, decisions)
+    for asset_id, context in contexts.items():
+        context.protected_word_ids = context.retained_word_ids | frozenset(
+            w.index
+            for u in units
+            if u.asset_id == asset_id
+            and u.extent is not None
+            and decisions[u.decision_id].origin is Origin.MANUAL
+            and decisions[u.decision_id].action is Action.KEEP
+            for w in u.extent.words
+        )
 
     timebase = choose_timebase(config, evidence)
     rate = timebase.frame_rate
@@ -483,6 +531,18 @@ def plan_edit(
             ),
         ),
         decisions=ordered_decisions,
+        pause_assessments=tuple(
+            p
+            for asset_id, item in evidence.items()
+            if item.audio is not None
+            for p in assess_pauses(
+                item.audio,
+                item.source,
+                profile,
+                contexts[asset_id].kept_speech,
+                [t for d in ordered_decisions if d.asset_id == asset_id for t in d.trims],
+            )
+        ),
         placements=ordered_placements,
         audio_bridges=tuple(coverage.bridges),
         coverage=tuple(coverage.requests),

@@ -9,9 +9,10 @@ seconds. Nothing here touches media: a piece is a range of a recording and a pla
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from itertools import pairwise
+from math import isfinite
 
 from media_house.core.domain import Rational
 from media_house.modules.editing_intelligence.domain.corrections import find_repair
@@ -36,10 +37,17 @@ from media_house.modules.editing_intelligence.domain.model import (
 )
 from media_house.modules.editing_intelligence.domain.profile import EditingProfile
 from media_house.modules.editing_intelligence.domain.ranges import make_range
+from media_house.modules.editing_intelligence.domain.semantic import (
+    REMOVE_CLASSIFICATIONS,
+    SpeechClassification,
+    reliable_words,
+    validate_speech_edits,
+)
 from media_house.modules.editing_intelligence.domain.speech import FILLERS, Extent
 from media_house.modules.editing_intelligence.domain.timing import (
     exact,
     frame_round,
+    snap_into,
     to_fraction,
     to_rational,
 )
@@ -67,7 +75,7 @@ _PAYOFF_FUNCTIONS = frozenset({"payoff", "turning_point"})
 _MIN_REMOVED = Fraction(5, 100)
 _ISOLATED_GAP = 0.12
 #: Speech the transcript missed inside a gap, from this much on, is never cut as a pause.
-_UNHEARD = 0.4
+_UNHEARD = 0.2
 #: The silence that separates a figure from its restatement.
 _RESTATE_GAP = 0.6
 _FILLER_EMPHASIS = 0.5
@@ -188,9 +196,9 @@ def _run_pieces(
         asm.extra.append(_hold_decision(last, ctx, last_extent, out_cp, hold))
     run_start, run_end = to_fraction(in_cp.time), to_fraction(out_cp.time)
     cuts = [
-        c
+        replace(c, out=max(run_start, c.out), in_=min(run_end, c.in_))
         for c in _cuts(run, first_extent, last_extent, ctx, profile, asm)
-        if c.out > run_start and c.in_ < run_end
+        if c.in_ > run_start and c.out < run_end
     ]
     pieces: list[Piece] = []
     start = run_start
@@ -275,7 +283,11 @@ def _strip_edge(
         word = words[0] if front else words[-1]
         if word.text not in FILLERS or (word.emphasis or 0.0) >= _FILLER_EMPHASIS:
             break
-        words.pop(0 if front else -1)
+        executable = (
+            _word_executable(ctx, [word])
+            and word.index not in ctx.protected_word_ids
+            and not ctx.keep_pause(word.start, word.end)
+        )
         asm.trims.setdefault(unit.decision_id, []).append(
             _trim(
                 ctx,
@@ -284,10 +296,13 @@ def _strip_edge(
                 word.start,
                 word.end,
                 [word],
-                _word_executable(ctx, [word]),
+                executable,
                 f"filler word '{word.text}' at the {'start' if front else 'end'} of the passage",
             )
         )
+        if not executable:
+            break
+        words.pop(0 if front else -1)
     if len(words) == len(extent.words):
         return extent
     return Extent(exact(words[0].start), exact(words[-1].end), extent.precision, tuple(words))
@@ -316,10 +331,12 @@ def _cuts(
             owner_of[word.index] = unit
             words.append(word)
     found: list[_Cut] = []
-    priority: list[_Cut] = []
+    priority: list[_Cut] = _semantic_cuts(
+        words, owner_of, ctx, to_fraction(cut_in(ctx, first_extent).time)
+    )
     spoken = [(w.raw or w.text, w.start, w.end) for w in words]
     for i, word in enumerate(words):
-        if profile.cut_fillers and i:
+        if profile.cut_fillers and profile.detect_self_corrections and i:
             repair = _repair_cut(words, spoken, i, owner_of, ctx)
             if repair is not None:
                 priority.append(repair)
@@ -352,9 +369,37 @@ def _cuts(
             filler = _filler_cut(words[i - 1], word, words[i + 1], owner_of[word.index], ctx, asm)
             if filler is not None:
                 found.append(filler)
-            stumble = _stumble_cut(words, i, owner_of[word.index], ctx)
+            stumble = (
+                _stumble_cut(words, i, owner_of[word.index], ctx)
+                if profile.remove_repetitions
+                else None
+            )
             if stumble is not None:
                 found.append(stumble)
+    # Suggestions remain visible but never change footage or suppress a validated cut.
+    protected_words = [
+        w for w in words if w.index in ctx.protected_word_ids or ctx.keep_pause(w.start, w.end)
+    ]
+    for candidates in (priority, found):
+        executable_cuts: list[_Cut] = []
+        for cut in candidates:
+            if cut.trim is not None and any(
+                exact(w.start) < cut.in_ and exact(w.end) > cut.out for w in protected_words
+            ):
+                cut = replace(
+                    cut,
+                    trim=replace(
+                        cut.trim,
+                        executability=Executability.NEEDS_REVIEW,
+                        validation="words explicitly kept by a person",
+                    ),
+                )
+            if cut.trim is not None and cut.trim.executability is not Executability.EXECUTABLE:
+                if cut.owner is not None:
+                    asm.trims.setdefault(cut.owner.decision_id, []).append(cut.trim)
+            else:
+                executable_cuts.append(cut)
+        candidates[:] = executable_cuts
     # a restated figure's cut wins over the pause and filler cuts it overlaps
     found = [c for c in found if not any(c.out < p.in_ and p.out < c.in_ for p in priority)]
     found += priority
@@ -373,6 +418,110 @@ def _cuts(
             if point is not None and side is not None:
                 _remember(asm, side, point)
     return sorted([*cleaned, *joins], key=lambda c: c.out)
+
+
+def _semantic_cuts(
+    words: list[WordFact], owner_of: dict[int, EditUnit], ctx: CutContext, run_start: Fraction
+) -> list[_Cut]:
+    """Turn semantic evidence into ranges only inside measured inter-word gaps.
+
+    Both endpoints may touch a run edge, allowing removal of an unsuccessful first take.
+    Frame snapping stays inside the safe gap. No safe frame means a review suggestion.
+    """
+    out: list[_Cut] = []
+    for checked in validate_speech_edits(words, ctx.speech_edits, ctx.profile.semantic_confidence):
+        proposal = checked.proposal
+        if proposal.classification not in REMOVE_CLASSIFICATIONS:
+            continue
+        gone = words[checked.first : checked.last + 1]
+        first, last = gone[0], gone[-1]
+        before = words[checked.first - 1] if checked.first else None
+        after = words[checked.last + 1] if checked.last + 1 < len(words) else None
+        # Never remove the complete run or words explicitly kept by a person.
+        if after is None or any(w.index in ctx.protected_word_ids for w in gone):
+            continue
+        executable = checked.executable and ctx.audio.audio.word_level
+        validation = checked.validation
+        if before is not None and (before.end > first.start or not reliable_words([before])):
+            executable, validation = False, "unsafe preceding word boundary"
+        if last.end > after.start or not reliable_words([after]):
+            executable, validation = False, "unsafe following word boundary"
+        # The old take ends in its own gap. The corrected take receives its own lead-in.
+        low_out = exact(before.end) if before else run_start
+        high_out = exact(first.start)
+        low_in, high_in = exact(last.end), exact(after.start)
+        start = min(high_out, low_out + exact(ctx.profile.tail_out)) if before else low_out
+        end = max(low_in, high_in - exact(ctx.profile.lead_in))
+        if ctx.rate is not None:
+            snapped_out = snap_into(low_out, high_out, start, ctx.rate)
+            snapped_in = snap_into(low_in, high_in, end, ctx.rate)
+            if snapped_out is None or snapped_in is None:
+                executable, validation = False, "no complete video frame inside the safe word gap"
+            else:
+                start, end = snapped_out[0], snapped_in[0]
+        if end <= start:
+            continue
+        if any(
+            a < float(end) and b > float(start)
+            for pause in ctx.audio.audio.pauses
+            for a, b in pause.speech
+        ):
+            executable, validation = False, "untranscribed speech inside proposed removal"
+        if validation == "PASSED" and not executable:
+            validation = "forced alignment is unavailable"
+        trim = replace(
+            _trim(
+                ctx,
+                owner_of[first.index],
+                TrimKind.SPEECH,
+                float(start),
+                float(end),
+                gone,
+                executable,
+                proposal.reason,
+            ),
+            classification=proposal.classification.value,
+            confidence=(
+                proposal.confidence
+                if not isinstance(proposal.confidence, bool)
+                and isfinite(proposal.confidence)
+                and 0 <= proposal.confidence <= 1
+                else None
+            ),
+            validation=validation,
+            replacement_word_ids=proposal.replacement_word_ids,
+            padding_before=float(high_out - start),
+            padding_after=float(end - low_in),
+            evidence=(
+                *(
+                    EvidenceRef(
+                        kind=EvidenceKind.AUDIO_WORD,
+                        ref=str(w.index),
+                        asset_id=ctx.source.asset_id,
+                        value=w.confidence,
+                        detail=w.text,
+                    )
+                    for w in gone
+                ),
+                EvidenceRef(
+                    kind=EvidenceKind.SEMANTIC_ANALYSIS,
+                    ref=proposal.classification.value,
+                    asset_id=ctx.source.asset_id,
+                    value=(
+                        proposal.confidence
+                        if not isinstance(proposal.confidence, bool)
+                        and isfinite(proposal.confidence)
+                        and 0 <= proposal.confidence <= 1
+                        else None
+                    ),
+                    detail=proposal.reason,
+                ),
+            ),
+        )
+        out.append(
+            _Cut(start, end, None, None, trim, owner_of[first.index], Precision.WORD_ALIGNED)
+        )
+    return out
 
 
 def _joins(run: list[EditUnit]) -> list[_Cut]:
@@ -399,6 +548,8 @@ def _pause_cut(
     )
     threshold, keep = profile.pause_max, profile.pause_keep
     pause = ctx.audio.pause_between(left.end, right.start)
+    if ctx.keep_pause(left.start, right.end):
+        return None
     # Nothing said while the speaker looks at the script: dead time, cut to a stub whatever the
     # profile's breathing room (and never held as a "beat": nobody is being dramatic).
     away = gap >= AWAY_GAP and ctx.away(left.end, right.start) >= AWAY_SHARE
@@ -436,7 +587,7 @@ def _pause_cut(
         threshold, keep = min(threshold, max(advised.keep * 1.5, 0.4)), advised.keep
     if gap < threshold:
         return None
-    if pause is not None and sum(b - a for a, b in pause.speech) >= _UNHEARD:
+    if pause is not None and sum(b - a for a, b in pause.speech) >= _UNHEARD - 1e-9:
         # the transcript has no words here but someone speaks: never cut through it
         asm.pacing_notes.append(
             f"kept the {gap:.2f} s gap at {left.end:.2f} s: it holds speech the transcript missed"
@@ -461,7 +612,7 @@ def _pause_cut(
     if not confirmed and profile.keep_unconfirmed_gaps:
         return None
     confident = all((c.confidence or 0.0) >= profile.min_auto_confidence for c in (out_cp, in_cp))
-    executable = confirmed and confident and ctx.audio.audio.word_level
+    executable = confirmed and confident and _word_executable(ctx, [left, right])
     ratio = (
         "not measured"
         if pause is None or pause.silence_ratio is None
@@ -480,6 +631,9 @@ def _pause_cut(
             )
         ),
         executability=Executability.EXECUTABLE if executable else Executability.NEEDS_REVIEW,
+        classification=SpeechClassification.UNNECESSARY_SILENCE.value,
+        confidence=min(out_cp.confidence or 0.0, in_cp.confidence or 0.0),
+        validation="PASSED" if executable else "silence or word boundary not confirmed",
         evidence=(
             EvidenceRef(
                 kind=EvidenceKind.AUDIO_PAUSE,
@@ -567,7 +721,7 @@ def _stumble_cut(words: list[WordFact], i: int, owner: EditUnit, ctx: CutContext
         float(out_t),
         float(in_t),
         slip,
-        ctx.audio.audio.word_level and all((c.confidence or 0) >= 0.6 for c in (out_cp, in_cp)),
+        False,  # Lexical repetition can be intentional; semantic evidence authorizes removal.
         f"slip '{said}' said again right after",
     )
     return _Cut(out_t, in_t, out_cp, in_cp, trim, owner)
@@ -593,14 +747,12 @@ def _repair_cut(
     in_cp: CutPoint | None
     out_cp, in_cp = cut_pair(ctx, before, after, 0.08, precision)
     out_t, in_t = to_fraction(out_cp.time), to_fraction(in_cp.time)
-    sure = all((c.confidence or 0) >= 0.6 for c in (out_cp, in_cp))
     if not out_t <= exact(gone[0].start) or not in_t >= exact(gone[-1].end):
         # a hurried speaker leaves 20-40 ms between the words: no cut point is searched there,
         # the cut goes through the middle of the two tiny gaps
         out_t = (exact(before.end) + exact(gone[0].start)) / 2
         in_t = (exact(gone[-1].end) + exact(after.start)) / 2
         out_cp = in_cp = None
-        sure = True
         if out_t >= in_t:
             return None
     said = " ".join(w.text for w in gone)
@@ -611,7 +763,7 @@ def _repair_cut(
         float(out_t),
         float(in_t),
         gone,
-        _word_executable(ctx, gone) and sure,
+        False,  # Marker heuristics remain review suggestions; semantic validation owns execution.
         f"spoken correction '{said}': the speaker says it again right after",
     )
     return _Cut(out_t, in_t, out_cp, in_cp, trim, owner_of[gone[0].index])
@@ -622,8 +774,10 @@ def _silence_around_speech(
 ) -> list[_Cut] | None:
     """A gap that holds speech the transcript missed: that speech stays, only the silence
     before and after it is shortened. ``None`` = a plain pause (no missed speech)."""
+    if ctx.keep_pause(left.start, right.end):
+        return []
     pause = ctx.audio.pause_between(left.end, right.start)
-    if pause is None or sum(b - a for a, b in pause.speech) < _UNHEARD:
+    if pause is None or sum(b - a for a, b in pause.speech) < _UNHEARD - 1e-9:
         return None
     out: list[_Cut] = []
     edges = [
@@ -650,7 +804,7 @@ def _silence_around_speech(
                         float(a + half),
                         float(b - half),
                         [],
-                        ctx.audio.audio.word_level,
+                        _word_executable(ctx, [left, right]),
                         f"{float(b - a):.2f} s pause next to speech the transcript missed",
                     ),
                     owner,
@@ -704,7 +858,7 @@ def _restated_cuts(
                 float(out),
                 float(resume),
                 [word],
-                ctx.audio.audio.word_level,
+                False,  # Untranscribed sound cannot establish what a figure restates.
                 f"figure '{word.text}' said again right after: the first attempt goes",
             ),
             owner,
@@ -736,7 +890,7 @@ def _restated_cuts(
 
 
 def _word_executable(ctx: CutContext, words: list[WordFact]) -> bool:
-    return ctx.audio.audio.word_level and all((w.confidence or 0.0) >= 0.7 for w in words)
+    return ctx.audio.audio.word_level and reliable_words(words)
 
 
 def _trim(
@@ -826,7 +980,7 @@ def apply_assembly(decisions: dict[str, Decision], asm: Assembly, profile: Editi
         current = decisions[decision_id]
         if current.action is Action.CUT or current.origin is Origin.MANUAL:
             continue
-        removed = sum(t.range.seconds for t in trims)
+        removed = sum(t.range.seconds for t in trims if t.executability is Executability.EXECUTABLE)
         span = current.subject.seconds if current.subject is not None else 0.0
         signals = [s for s in current.signals if s.name is not SignalName.SHORTEN]
         signals.append(
@@ -853,7 +1007,7 @@ def apply_assembly(decisions: dict[str, Decision], asm: Assembly, profile: Editi
             executability=executability,
             rationale=(
                 *current.rationale,
-                f"shortened: {len(trims)} trim(s), {removed:.2f} s removed",
+                f"{len(trims)} trim proposal(s); {removed:.2f} s of validated trims applied",
             ),
             constraints=current.constraints,
             trims=tuple(trims),

@@ -542,6 +542,7 @@ def audio_identity(timeline: AudioIntelligenceTimeline) -> str:
 
 
 def audio_facts(timeline: AudioIntelligenceTimeline, asset_id: str) -> AudioFacts:
+    source_words = {w.index: w for w in timeline.transcript.words}
     return AudioFacts(
         asset_id=asset_id,
         duration=timeline.duration,
@@ -556,6 +557,10 @@ def audio_facts(timeline: AudioIntelligenceTimeline, asset_id: str) -> AudioFact
                 emphasis=w.emphasis_score,
                 expressiveness=w.expressiveness_score,
                 raw=w.raw_word,
+                timing=source_words[w.index].timing.value
+                if w.index in source_words
+                else "segment_estimate",
+                speaker=source_words[w.index].speaker if w.index in source_words else None,
             )
             for w in timeline.words
         ),
@@ -564,11 +569,7 @@ def audio_facts(timeline: AudioIntelligenceTimeline, asset_id: str) -> AudioFact
                 start=p.start,
                 end=p.end,
                 silence_ratio=p.silence_ratio,
-                speech=_speech_runs(timeline, p.start, p.end)
-                if p.silence_ratio is not None
-                and p.silence_ratio < _PURE_SILENCE
-                and p.end - p.start >= 0.6
-                else (),
+                speech=_speech_runs(timeline, p.start, p.end) if p.end - p.start >= 0.2 else (),
             )
             for p in timeline.pauses
         ),
@@ -593,7 +594,7 @@ def _speech_runs(
     last = start
 
     def close(until: float) -> None:
-        if frames and until - frames[0].start >= 0.2 and _speech_like(frames):
+        if frames and until - frames[0].start >= 0.2 - 1e-9 and _speech_like(frames):
             runs.append((round(frames[0].start, 3), round(until, 3)))
         frames.clear()
 

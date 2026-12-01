@@ -33,6 +33,7 @@ from media_house.modules.editing_intelligence.application.plan_edit import (
     PlanEditCommand,
     PlanEditError,
 )
+from media_house.modules.editing_intelligence.application.speech_analysis import SpeechAdvisor
 from media_house.modules.editing_intelligence.domain.errors import (
     EditingIntelligenceError,
     InvalidEditConfig,
@@ -66,6 +67,7 @@ from media_house.modules.editing_intelligence.domain.model import (
     Issue,
     ManualOverride,
     PacingNote,
+    PauseAssessment,
     Placement,
     Provenance,
     ShortPart,
@@ -86,6 +88,11 @@ from media_house.modules.editing_intelligence.domain.profile import (
     EditConfig,
     EditingProfile,
     TargetDuration,
+)
+from media_house.modules.editing_intelligence.domain.semantic import (
+    SpeechClassification,
+    SpeechEdit,
+    SpeechQuery,
 )
 from media_house.modules.editing_intelligence.domain.serialization import (
     plan_from_json,
@@ -211,6 +218,7 @@ __all__ = [
     "NothingToEdit",
     "Origin",
     "PacingNote",
+    "PauseAssessment",
     "Placement",
     "PlacementRole",
     "PlanEditCommand",
@@ -226,6 +234,10 @@ __all__ = [
     "SignalName",
     "SourceRange",
     "SourceRecord",
+    "SpeechAdvisor",
+    "SpeechClassification",
+    "SpeechEdit",
+    "SpeechQuery",
     "StageReport",
     "StageState",
     "StoryRef",

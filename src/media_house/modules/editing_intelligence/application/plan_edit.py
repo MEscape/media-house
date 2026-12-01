@@ -43,6 +43,10 @@ from media_house.modules.continuity_intelligence.application.contracts import (
     ContinuityCatalog,
 )
 from media_house.modules.editing_intelligence.application.results import EditResults
+from media_house.modules.editing_intelligence.application.speech_analysis import (
+    SpeechAdvisor,
+    analyze_speech,
+)
 from media_house.modules.editing_intelligence.application.views import (
     alignment_facts,
     audio_facts,
@@ -103,6 +107,7 @@ from media_house.modules.editing_intelligence.domain.values import (
     Action,
     InputHow,
     Severity,
+    StageState,
 )
 from media_house.modules.media_inspection.application.contracts import InspectionCatalog
 from media_house.modules.media_library.application.contracts import (
@@ -189,6 +194,7 @@ class Advisors:
     coverage: CoverageAdvisor | None = None
     continuity: ContinuityAdvisor | None = None
     narrative: NarrativeAdvisor | None = None
+    speech: SpeechAdvisor | None = None
 
     def hooks(self) -> Hooks:
         return Hooks(
@@ -205,6 +211,7 @@ class Advisors:
                 ("coverage", self.coverage),
                 ("continuity", self.continuity),
                 ("narrative", self.narrative),
+                ("speech", self.speech),
             )
             if advisor is not None
         )
@@ -366,15 +373,28 @@ class PlanEdit:
         assets = tuple(a.asset_id for a in plan.source_assets)
         overrides = self._overrides(command, anchor, profile.name, assets)
         advisors = self._advisors.identities()
-        key = self._cache_key(
-            command, plan, gathered.value, overrides, advisors, pacing, broll, continuity, framing
+        key = dict(
+            self._cache_key(
+                command, plan, gathered.value, overrides, advisors, pacing, broll, continuity, framing
+            )
         )
+        if self._advisors.speech is not None and profile.semantic_analysis:
+            key["speech_analysis_state"] = "complete"
         spec = DocumentSpec(RESULT_OPERATION, EDITOR_VERSION, key)
         fingerprint = self._documents.fingerprint(anchor, spec)
         if isinstance(fingerprint, Err):
             return fingerprint
         cached = self._documents.load(anchor, fingerprint.value, plan_from_json)
-        if cached is not None:
+        retry_semantics = (
+            cached is not None
+            and self._advisors.speech is not None
+            and profile.semantic_analysis
+            and any(
+                s.stage == "speech_semantics" and s.state is StageState.NOT_AVAILABLE
+                for s in cached[0].stages
+            )
+        )
+        if cached is not None and not retry_semantics:
             _log.info("Edit plan reused", asset_id=cached[1].id, cache_hit=True)
             return Ok(EditResult(cached[0], cached[1], created=False))
 
@@ -385,6 +405,16 @@ class PlanEdit:
             return anchor_asset
         version, supersedes = self._history(anchor, profile.name, assets)
         digest = _digest(key)
+        speech_edits, speech_stages = analyze_speech(
+            gathered.value.evidence, self._advisors.speech, profile, ctx
+        )
+        if self._advisors.speech is not None and any(
+            s.state is StageState.NOT_AVAILABLE for s in speech_stages
+        ):
+            # Preserve the fallback in history without occupying the successful-plan cache key.
+            key["speech_analysis_state"] = "incomplete"
+            spec = DocumentSpec(RESULT_OPERATION, EDITOR_VERSION, key)
+            digest = _digest(key)
         meta = PlanMeta(
             edit_plan_id=f"ep_{digest[:16]}",
             plan_version=version,
@@ -402,6 +432,7 @@ class PlanEdit:
             warnings=tuple(plan.warnings),
             overrides=overrides,
             advisors=advisors,
+            stages=speech_stages,
         )
         try:
             result = plan_edit(
@@ -415,6 +446,7 @@ class PlanEdit:
                 gathered.value.cover,
                 continuity,
                 framing,
+                speech_edits,
             )
         except NothingToEdit as exc:
             return Err(exc)
