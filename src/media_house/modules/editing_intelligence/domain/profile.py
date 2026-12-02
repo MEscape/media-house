@@ -49,6 +49,19 @@ class EditingProfile:
     #: Keep a long gap that is not confirmed silence (a loud gap is footage: a firework test
     #: between two comments). Truly silent gaps are still shortened.
     keep_unconfirmed_gaps: bool = False
+    #: Cut loud unvoiced packaging/object-handling noise between sentences like silence when no
+    #: voice is present. Off: conservative reading treats loud activity as missed speech.
+    cut_handling_noise: bool = False
+    #: Target duration (s) kept when trimming a long (>= 1.0 s) packaging/handling noise gap.
+    action_keep: float = 0.25
+    #: Recognition confidence required on edge words around a pause cut (forced alignment and
+    #: acoustic measurement still verify the boundary; speech cuts keep ``semantic_confidence``).
+    pause_edge_confidence: float = 0.7
+    #: When True, ``cut_in`` does not pull the start back over a standalone pre-sentence breath.
+    trim_pre_sentence_breath: bool = False
+    #: Use the contextual gap advisor (e.g. Jev) when available to judge ambiguous pauses and
+    #: unboxing non-speech activity before trimming.
+    gap_ai_analysis: bool = True
     # --- content ---
     cut_fillers: bool = True
     cut_redundant: bool = True
@@ -109,6 +122,7 @@ class EditingProfile:
             ("cut_threshold", self.cut_threshold),
             ("cut_margin", self.cut_margin),
             ("min_auto_confidence", self.min_auto_confidence),
+            ("pause_edge_confidence", self.pause_edge_confidence),
             ("semantic_confidence", self.semantic_confidence),
             ("cover_appetite", self.cover_appetite),
             ("cover_threshold", self.cover_threshold),
@@ -120,6 +134,7 @@ class EditingProfile:
         for label, value in (
             ("pause_max", self.pause_max),
             ("pause_keep", self.pause_keep),
+            ("action_keep", self.action_keep),
             ("sentence_keep", self.sentence_keep or 0.0),
             ("question_keep", self.question_keep or 0.0),
             ("reveal_keep", self.reveal_keep or 0.0),
@@ -191,15 +206,62 @@ _PROFILES: tuple[EditingProfile, ...] = (
     ),
     _profile(
         "unboxing",
-        "The reveal, the inspection and the reactions are the content: little is trimmed.",
+        "Fast-paced creator unboxing: dead air, micro-pauses, packaging crinkle and incidental "
+        "handling go; reveals, reactions, demonstrations and product sounds stay.",
         protected_functions=frozenset({"hook", "payoff", "caveat", "demonstration", "example"}),
-        pause_max=1.6,
-        pause_keep=0.7,
-        keep_unconfirmed_gaps=True,
-        cut_fillers=False,
-        cover_appetite=0.4,
+        pause_max=0.25,
+        pause_keep=0.10,
+        sentence_keep=0.14,
+        question_keep=0.22,
+        reveal_keep=0.45,
+        min_tail=0.05,
+        min_lead=0.04,
+        lead_in=0.07,
+        tail_out=0.10,
+        action_keep=0.18,
+        keep_unconfirmed_gaps=False,
+        cut_handling_noise=True,
+        pause_edge_confidence=0.40,
+        min_auto_confidence=0.55,
+        trim_pre_sentence_breath=True,
+        cut_fillers=True,
+        cover_appetite=0.5,
         reveal_cue=True,
-        payoff_hold=0.5,
+        payoff_hold=0.35,
+    ),
+    _profile(
+        "fast_paced",
+        "Very fast-paced YouTube style: aggressive micro-pause and dead-air removal, tight "
+        "sentence transitions, incidental packaging/handling removed while protecting speech "
+        "boundaries, intentional beats and meaningful demonstrations.",
+        protected_functions=frozenset(
+            {"hook", "payoff", "caveat", "demonstration", "turning_point"}
+        ),
+        pause_max=0.22,
+        pause_keep=0.08,
+        sentence_keep=0.12,
+        question_keep=0.20,
+        reveal_keep=0.35,
+        min_tail=0.05,
+        min_lead=0.04,
+        lead_in=0.06,
+        tail_out=0.09,
+        action_keep=0.15,
+        keep_unconfirmed_gaps=False,
+        cut_handling_noise=True,
+        pause_edge_confidence=0.40,
+        min_auto_confidence=0.55,
+        trim_pre_sentence_breath=True,
+        cut_fillers=True,
+        trim_greeting=True,
+        cover_appetite=0.6,
+        static_seconds=3.0,
+        max_cover_seconds=3.0,
+        emphasis_reframe=True,
+        effects_per_minute=10.0,
+        reveal_cue=True,
+        payoff_hold=0.25,
+        closing_hold=0.35,
     ),
     _profile(
         "talking_head",
@@ -273,8 +335,19 @@ _PROFILES: tuple[EditingProfile, ...] = (
     _profile(
         "short",
         "Vertical short form: the premise lands fast, the payoff is delivered, nothing idles.",
-        pause_max=0.4,
-        pause_keep=0.2,
+        pause_max=0.30,
+        pause_keep=0.12,
+        sentence_keep=0.15,
+        question_keep=0.22,
+        reveal_keep=0.35,
+        min_tail=0.05,
+        min_lead=0.04,
+        lead_in=0.07,
+        tail_out=0.10,
+        action_keep=0.16,
+        cut_handling_noise=True,
+        pause_edge_confidence=0.45,
+        trim_pre_sentence_breath=True,
         cut_threshold=0.55,
         cut_margin=0.2,
         trim_greeting=True,

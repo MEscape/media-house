@@ -30,6 +30,7 @@ from media_house.modules.editing_intelligence.domain.cutpoints import (
 )
 from media_house.modules.editing_intelligence.domain.facts import (
     AssetEvidence,
+    PauseFact,
     SourceFacts,
     WordFact,
 )
@@ -46,7 +47,9 @@ from media_house.modules.editing_intelligence.domain.model import (
 from media_house.modules.editing_intelligence.domain.profile import EditingProfile
 from media_house.modules.editing_intelligence.domain.ranges import make_range
 from media_house.modules.editing_intelligence.domain.semantic import (
+    GAP_CUT_CLASSIFICATIONS,
     REMOVE_CLASSIFICATIONS,
+    GapVerdict,
     SpeechClassification,
     reliable_words,
     removal_boundary_problem,
@@ -95,6 +98,51 @@ _MIN_REMOVED = Fraction(5, 100)
 _ISOLATED_GAP = 0.12
 #: Speech the transcript missed inside a gap, from this much on, is never cut as a pause.
 _UNHEARD = 0.2
+#: A long handling/packaging noise gap (>= this many seconds) is trimmed to ``profile.action_keep``.
+_ACTION_GAP = 1.0
+#: Maximum voiced-frame share across a gap for unreviewed non-speech handling/packaging removal.
+_NONVOCAL_SHARE = 0.04
+#: Bilingual cues pointing to an intentional product sound or demonstration in the gap.
+#: Forward-looking invitations ("hört", "listen", "drücke", "press") introduce the FOLLOWING gap;
+#: reactive words ("klingt", "knall", "laut", "klick", "sound") can also follow an impulse.
+_SOUND_INTRO_WORDS = frozenset(
+    {
+        "hört",
+        "hören",
+        "hörst",
+        "listen",
+        "hear",
+        "press",
+        "button",
+        "drücke",
+        "drücken",
+        "asmr",
+    }
+)
+_SOUND_REACT_WORDS = frozenset(
+    {
+        "klingt",
+        "klang",
+        "sound",
+        "knall",
+        "knallt",
+        "laut",
+        "krach",
+        "geräusch",
+        "zischt",
+        "pfeift",
+        "rattert",
+        "bumm",
+        "peng",
+        "boom",
+        "klick",
+        "klickt",
+        "click",
+        "clicks",
+    }
+)
+_SOUND_WORDS = _SOUND_INTRO_WORDS | _SOUND_REACT_WORDS
+_SOUND_WINDOW = 3.5
 #: The silence that separates a figure from its restatement.
 _RESTATE_GAP = 0.6
 _FILLER_EMPHASIS = DELIBERATE
@@ -102,9 +150,12 @@ _FILLER_EMPHASIS = DELIBERATE
 _INTRA = "inside a sentence"
 _SENTENCE = "sentence boundary"
 _QUESTION = "after a question"
+_ACTION = "handling noise"
+_PACKAGING = "packaging noise"
 _REVEAL = "before a reveal"
 _BREATH_BOUNDARY = "sentence boundary with a breath"
 _BREATH = frozenset({"breath"})
+_IMPACT = frozenset({"impulse"})
 #: A breath kept right after a word keeps this much after it, never more than the cap in all.
 _BREATH_PAD = 0.04
 _BREATH_CAP = 0.35
@@ -763,6 +814,13 @@ def _pause_cut(
     pause = ctx.audio.pause_between(left.end, right.start)
     if ctx.keep_pause(left.start, right.end):
         return None
+    verdict = ctx.gap_verdict(left.index, right.index)
+    if verdict is not None and verdict.keep and not lift:
+        asm.pacing_notes.append(
+            f"kept the {gap:.2f} s gap at {left.end:.2f} s: "
+            f"{verdict.classification.value} ({verdict.reason})"
+        )
+        return None
     # Nothing said while the speaker looks at the script: dead time, cut to a stub whatever the
     # profile's breathing room (and never held as a "beat": nobody is being dramatic).
     away = gap >= AWAY_GAP and ctx.away(left.end, right.start) >= AWAY_SHARE
@@ -819,15 +877,54 @@ def _pause_cut(
                 tail = min(float(keep_split(profile, keep)[0]), room)
                 breath_note = "; the breath is cut"
             else:
-                # cutting the breath would clip the word's release: the breath stays
-                tail = min(breath[0].end - left.end + _BREATH_PAD, _BREATH_CAP)
+                # cutting the breath would clip the word's release: the breath stays (tighter cap
+                # in fast-paced profiles so a long inhale does not re-introduce dead air)
+                cap = 0.14 if profile.trim_pre_sentence_breath else _BREATH_CAP
+                pad = 0.02 if profile.trim_pre_sentence_breath else _BREATH_PAD
+                tail = min(breath[0].end - left.end + pad, cap)
                 breath_note = "; the breath right after the word stays"
+    packaging_s = _packaging_seconds(pause, profile)
+    handling_s = _handling_seconds(pause, profile)
+    non_speech_s = packaging_s + handling_s
+    if non_speech_s > 0.0 and not away:
+        is_packaging = packaging_s >= handling_s and packaging_s > 0.0
+        kind = _PACKAGING if is_packaging else _ACTION
+        if gap >= _ACTION_GAP:
+            rule, keep = "action_keep", min(gap, max(keep, profile.action_keep))
+            threshold = min(threshold, keep)
+            asm.pacing_notes.append(
+                f"cut the {gap:.2f} s of {kind} at {left.end:.2f} s to {keep:.2f} s"
+            )
+        else:
+            threshold = min(threshold, max(profile.pause_max, keep))
+            asm.pacing_notes.append(
+                f"tightened {gap:.2f} s of {kind} at {left.end:.2f} s to {keep:.2f} s"
+            )
+    if (
+        verdict is not None
+        and not verdict.keep
+        and verdict.classification is SpeechClassification.NATURAL_PAUSE
+        and non_speech_s == 0.0
+        and gap <= max(profile.pause_max * 1.4, 0.35)
+    ):
+        return None
     if gap < threshold:
         return None
-    if not lift and pause is not None and sum(b - a for a, b in pause.speech) >= _UNHEARD - 1e-9:
+    if not lift and pause is not None and _speech_seconds(pause, profile) >= _UNHEARD - 1e-9:
         # the transcript has no words here but someone speaks: never cut through it
         asm.pacing_notes.append(
             f"kept the {gap:.2f} s gap at {left.end:.2f} s: it holds speech the transcript missed"
+        )
+        return None
+    has_impact = bool(ctx.audio.events_between(left.end, right.start, _IMPACT))
+    if (
+        (non_speech_s > 0.0 or has_impact)
+        and not lift
+        and verdict is None
+        and _demonstrates(ctx, left, right, pause, has_impact=has_impact)
+    ):
+        asm.pacing_notes.append(
+            f"kept the {gap:.2f} s gap at {left.end:.2f} s: the speaker points at its sound"
         )
         return None
     reaction = ctx.audio.events_between(left.end, right.start, _REACTION_EVENTS)
@@ -845,14 +942,15 @@ def _pause_cut(
         pause is not None
         and pause.silence_ratio is not None
         and pause.silence_ratio >= profile.pause_confirm
-    )
+    ) or _nonvocal(pause, profile)
     if not confirmed and profile.keep_unconfirmed_gaps:
         return None
     confident = all((c.confidence or 0.0) >= profile.min_auto_confidence for c in (out_cp, in_cp))
     executable = (
         confirmed
         and confident
-        and _word_executable(ctx, [left, right])
+        and _measured_all(ctx, [left, right])
+        and reliable_words([left, right], profile.pause_edge_confidence)
         and left.timing == "aligned"
         and right.timing == "aligned"
     )
@@ -861,45 +959,162 @@ def _pause_cut(
         if pause is None or pause.silence_ratio is None
         else f"{pause.silence_ratio:.0%}"
     )
+    classification = _gap_classification(verdict, packaging_s, handling_s)
+    evidence: list[EvidenceRef] = [
+        EvidenceRef(
+            kind=EvidenceKind.AUDIO_PAUSE,
+            ref=f"{left.index}-{right.index}",
+            asset_id=ctx.source.asset_id,
+            value=None if pause is None else pause.silence_ratio,
+            detail="silence ratio",
+        ),
+        EvidenceRef(
+            kind=EvidenceKind.PROFILE_RULE,
+            ref=f"{profile.name}.pause_max",
+            value=profile.pause_max,
+        ),
+        # the pause class, for the review: which target this trim kept
+        EvidenceRef(
+            kind=EvidenceKind.PROFILE_RULE,
+            ref=f"{profile.name}.{rule}",
+            value=keep,
+            detail=kind,
+        ),
+    ]
+    if verdict is not None:
+        evidence.append(
+            EvidenceRef(
+                kind=EvidenceKind.SEMANTIC_ANALYSIS,
+                ref=verdict.classification.value,
+                asset_id=ctx.source.asset_id,
+                value=verdict.confidence,
+                detail=verdict.reason,
+            )
+        )
+    noise_label = "noise" if non_speech_s > 0.0 else "silence"
     trim = Trim(
         kind=TrimKind.PAUSE,
         range=make_range(ctx.source, out_t, in_t, out_cp.precision, in_cp.precision),
         reason=(
-            f"{kind}: silence of {gap:.2f} s is longer than {threshold:.2f} s; "
+            f"{kind}: {noise_label} of {gap:.2f} s is longer than {threshold:.2f} s; "
             f"{keep:.2f} s remain (silent for {ratio}){breath_note}"
             + (
                 " - the pacing analysis calls it " + advised.verdict.replace("_", " ")
                 if advised
                 else ""
             )
+            + (f" [{verdict.reason}]" if verdict is not None else "")
         ),
         executability=Executability.EXECUTABLE if executable else Executability.NEEDS_REVIEW,
-        classification=SpeechClassification.UNNECESSARY_SILENCE.value,
+        classification=classification.value,
         confidence=min(out_cp.confidence or 0.0, in_cp.confidence or 0.0),
         validation="PASSED" if executable else "silence or word boundary not confirmed",
-        evidence=(
-            EvidenceRef(
-                kind=EvidenceKind.AUDIO_PAUSE,
-                ref=f"{left.index}-{right.index}",
-                asset_id=ctx.source.asset_id,
-                value=None if pause is None else pause.silence_ratio,
-                detail="silence ratio",
-            ),
-            EvidenceRef(
-                kind=EvidenceKind.PROFILE_RULE,
-                ref=f"{profile.name}.pause_max",
-                value=profile.pause_max,
-            ),
-            # the pause class, for the review: which target this trim kept
-            EvidenceRef(
-                kind=EvidenceKind.PROFILE_RULE,
-                ref=f"{profile.name}.{rule}",
-                value=keep,
-                detail=kind,
-            ),
-        ),
+        evidence=tuple(evidence),
     )
     return _Cut(out_t, in_t, out_cp, in_cp, trim, owner)
+
+
+def _packaging_seconds(pause: PauseFact | None, profile: EditingProfile) -> float:
+    """Measured unvoiced packaging/crinkling runs inside the gap when the profile cuts them."""
+    if pause is None or not profile.cut_handling_noise:
+        return 0.0
+    return sum(b - a for a, b in pause.packaging)
+
+
+def _handling_seconds(pause: PauseFact | None, profile: EditingProfile) -> float:
+    """Measured unvoiced object-handling runs inside the gap when the profile cuts them."""
+    if pause is None or not profile.cut_handling_noise:
+        return 0.0
+    return sum(b - a for a, b in pause.handling)
+
+
+def _speech_seconds(pause: PauseFact, profile: EditingProfile) -> float:
+    """Speech the transcript missed; without ``cut_handling_noise`` loud noise still counts."""
+    runs = (
+        pause.speech
+        if profile.cut_handling_noise
+        else (*pause.speech, *pause.handling, *pause.packaging)
+    )
+    return sum(b - a for a, b in runs)
+
+
+def _nonvocal(pause: PauseFact | None, profile: EditingProfile) -> bool:
+    """The gap holds packaging/handling noise, no speech run and near-zero voicing."""
+    return (
+        profile.cut_handling_noise
+        and pause is not None
+        and not pause.speech
+        and bool(pause.handling or pause.packaging)
+        and pause.voiced_share is not None
+        and pause.voiced_share <= _NONVOCAL_SHARE
+    )
+
+
+def _gap_classification(
+    verdict: GapVerdict | None, packaging_s: float, handling_s: float
+) -> SpeechClassification:
+    if (
+        verdict is not None
+        and not verdict.keep
+        and verdict.classification in GAP_CUT_CLASSIFICATIONS
+    ):
+        return verdict.classification
+    if packaging_s > 0.0 and packaging_s >= handling_s:
+        return SpeechClassification.PACKAGING_NOISE
+    if handling_s > 0.0:
+        return SpeechClassification.OBJECT_HANDLING
+    return SpeechClassification.UNNECESSARY_SILENCE
+
+
+def _demonstrates(
+    ctx: CutContext,
+    left: WordFact,
+    right: WordFact,
+    pause: PauseFact | None,
+    *,
+    has_impact: bool = False,
+) -> bool:
+    """A sound/bang/action in the gap that the speaker points at ("hört ihr den Knall").
+
+    Forward-looking invitations ("hört", "listen", "drücke") only protect the gap AFTER them,
+    never a preceding handling gap. Reactive sound words after an impulse also protect it.
+    """
+    if pause is None:
+        return False
+    has_signal = has_impact or bool(pause.packaging or pause.handling)
+    if not has_signal:
+        return False
+    before_words: list[WordFact] = [left]
+    prev = left
+    for _ in range(3):
+        earlier = ctx.audio.word_before(prev)
+        if earlier is None:
+            break
+        before_words.append(earlier)
+        prev = earlier
+    before_tokens = [
+        w.text.strip(".,!?:;\"'()").casefold()
+        for w in before_words
+        if abs(left.end - w.start) <= _SOUND_WINDOW
+    ]
+    if any(tok in _SOUND_WORDS for tok in before_tokens):
+        return True
+    if not has_impact:
+        return False
+    after_words: list[WordFact] = [right]
+    nxt = right
+    for _ in range(2):
+        later = ctx.audio.word_after(nxt)
+        if later is None:
+            break
+        after_words.append(later)
+        nxt = later
+    after_tokens = [
+        w.text.strip(".,!?:;\"'()").casefold()
+        for w in after_words
+        if abs(w.start - right.start) <= _SOUND_WINDOW
+    ]
+    return any(tok in _SOUND_REACT_WORDS for tok in after_tokens)
 
 
 def _pause_class(
@@ -1061,14 +1276,21 @@ def _silence_around_speech(
     if ctx.keep_pause(left.start, right.end):
         return []
     pause = ctx.audio.pause_between(left.end, right.start)
-    if pause is None or sum(b - a for a, b in pause.speech) < _UNHEARD - 1e-9:
+    if pause is None:
+        return None
+    runs = sorted(
+        pause.speech
+        if profile.cut_handling_noise
+        else (*pause.speech, *pause.handling, *pause.packaging)
+    )
+    if sum(b - a for a, b in runs) < _UNHEARD - 1e-9:
         return None
     out: list[_Cut] = []
     edges = [
-        (exact(left.end), exact(pause.speech[0][0])),
+        (exact(left.end), exact(runs[0][0])),
         # the silence BETWEEN two runs of missed speech is a pause like any other
-        *((exact(a[1]), exact(b[0])) for a, b in pairwise(pause.speech)),
-        (exact(pause.speech[-1][1]), exact(right.start)),
+        *((exact(a[1]), exact(b[0])) for a, b in pairwise(runs)),
+        (exact(runs[-1][1]), exact(right.start)),
     ]
     for a, b in edges:
         away = b - a >= exact(AWAY_GAP) and ctx.away(a, b) >= AWAY_SHARE
@@ -1088,7 +1310,8 @@ def _silence_around_speech(
                         float(a + half),
                         float(b - half),
                         [],
-                        _measured_all(ctx, [left, right]) and _word_executable(ctx, [left, right]),
+                        _measured_all(ctx, [left, right])
+                        and reliable_words([left, right], profile.pause_edge_confidence),
                         f"{float(b - a):.2f} s pause next to speech the transcript missed",
                     ),
                     owner,

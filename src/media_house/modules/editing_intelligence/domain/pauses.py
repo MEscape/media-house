@@ -1,8 +1,8 @@
 """Explain each measured pause, including pauses deliberately left in the edit."""
 
 from bisect import bisect_left, bisect_right
-from collections.abc import Sequence
-from itertools import accumulate
+from collections.abc import Mapping, Sequence
+from itertools import accumulate, pairwise
 
 from media_house.modules.editing_intelligence.domain.facts import AudioFacts, SourceFacts
 from media_house.modules.editing_intelligence.domain.model import PauseAssessment, Trim
@@ -10,6 +10,7 @@ from media_house.modules.editing_intelligence.domain.profile import EditingProfi
 from media_house.modules.editing_intelligence.domain.ranges import make_range
 from media_house.modules.editing_intelligence.domain.semantic import (
     KEEP_CLASSIFICATIONS,
+    GapVerdict,
     SpeechClassification,
     SpeechEdit,
 )
@@ -23,8 +24,15 @@ def assess_pauses(
     profile: EditingProfile,
     proposals: Sequence[SpeechEdit],
     trims: Sequence[Trim],
+    gap_verdicts: Mapping[tuple[int, int], GapVerdict] | None = None,
 ) -> tuple[PauseAssessment, ...]:
     words = {str(w.index): w for w in audio.words}
+    verdict_by_span: dict[tuple[int, int], GapVerdict] = {}
+    if gap_verdicts:
+        for left, right in pairwise(audio.words):
+            verdict = gap_verdicts.get((left.index, right.index))
+            if verdict is not None:
+                verdict_by_span[(round(left.end * 1000), round(right.start * 1000))] = verdict
     applied = sorted(
         (t.range.start.value, t.range.end.value)
         for t in trims
@@ -49,6 +57,7 @@ def assess_pauses(
             ),
             None,
         )
+        verdict = verdict_by_span.get((round(pause.start * 1000), round(pause.end * 1000)))
         removed = sum(
             max(0.0, min(b, pause.end) - max(a, pause.start))
             for a, b in applied[
@@ -68,7 +77,46 @@ def assess_pauses(
                 0.9,
                 "measured speech is absent from the transcript; preserve its acoustic runs",
             )
-        elif any(
+        elif verdict is not None and verdict.keep:
+            category, confidence, reason = (
+                verdict.classification,
+                verdict.confidence,
+                verdict.reason,
+            )
+        elif (pause.packaging or pause.handling) and profile.cut_handling_noise:
+            if verdict is not None and not verdict.keep:
+                category, confidence, reason = (
+                    verdict.classification,
+                    verdict.confidence,
+                    verdict.reason,
+                )
+            elif pause.packaging and sum(b - a for a, b in pause.packaging) >= sum(
+                b - a for a, b in pause.handling
+            ):
+                category, confidence, reason = (
+                    SpeechClassification.PACKAGING_NOISE,
+                    0.82,
+                    "unvoiced packaging/crinkling noise without speech; cut like silence",
+                )
+            else:
+                category, confidence, reason = (
+                    SpeechClassification.OBJECT_HANDLING,
+                    0.8,
+                    "loud activity without voice (packaging, handling): cut like silence",
+                )
+        elif pause.handling or pause.packaging:
+            category, confidence, reason = (
+                SpeechClassification.VALID_SPEECH,
+                0.9,
+                "measured speech is absent from the transcript; preserve its acoustic runs",
+            )
+        elif verdict is not None and not verdict.keep:
+            category, confidence, reason = (
+                verdict.classification,
+                verdict.confidence,
+                verdict.reason,
+            )
+        elif pause.duration <= profile.pause_max and any(
             e.kind == "breath" and e.end > pause.start and e.start < pause.end for e in audio.events
         ):
             category, confidence, reason = (

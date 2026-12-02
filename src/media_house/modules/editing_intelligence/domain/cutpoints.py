@@ -16,6 +16,7 @@ the time comes from. Where only a sentence time exists, the confidence is low an
 
 import re
 from bisect import bisect_right
+from collections.abc import Mapping
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
@@ -29,6 +30,7 @@ from media_house.modules.editing_intelligence.domain.model import CutAlternative
 from media_house.modules.editing_intelligence.domain.profile import EditingProfile
 from media_house.modules.editing_intelligence.domain.semantic import (
     KEEP_CLASSIFICATIONS,
+    GapVerdict,
     SpeechEdit,
     validate_speech_edits,
 )
@@ -86,9 +88,13 @@ class CutContext:
         profile: EditingProfile,
         pacing: PacingFacts | None = None,
         speech_edits: tuple[SpeechEdit, ...] = (),
+        gap_verdicts: Mapping[tuple[int, int], GapVerdict] | None = None,
     ) -> None:
         self.pacing = pacing
         self.speech_edits = speech_edits if profile.semantic_analysis else ()
+        self._gap_verdicts: Mapping[tuple[int, int], GapVerdict] = (
+            gap_verdicts if gap_verdicts is not None and profile.gap_ai_analysis else {}
+        )
         self.protected_word_ids: frozenset[int] = frozenset()
         words = {str(w.index): w for w in index.audio.words} if index else {}
         checked_speech = validate_speech_edits(
@@ -143,6 +149,9 @@ class CutContext:
         position = bisect_right(self._protected_starts, start) - 1
         return position >= 0 and self._protected_spans[position][1] >= end
 
+    def gap_verdict(self, left_word_index: int, right_word_index: int) -> GapVerdict | None:
+        return self._gap_verdicts.get((left_word_index, right_word_index))
+
     def shot_starts(self, low: Fraction, high: Fraction) -> list[Fraction]:
         if self.video is None:
             return []
@@ -176,7 +185,7 @@ def cut_in(ctx: CutContext, extent: Extent) -> CutPoint:
         wanted = _clamp(extent.start - _AWAY_STUB, low, high)
     breath = ctx.audio.events_between(float(low) - 0.3, float(extent.start), _BREATH)
     kept_breath = ""
-    if breath and not looking_away:
+    if breath and not looking_away and not ctx.profile.trim_pre_sentence_breath:
         wanted = _clamp(exact(breath[-1].start) - Fraction(1, 50), low, high)
         kept_breath = "; keeps the breath before the sentence"
     return _place(
@@ -422,10 +431,20 @@ def _confidence(
     if pause is None or pause.silence_ratio is None:
         silence = 0.8
         parts.append("silence in the gap not measured")
+    elif (
+        ctx.profile.cut_handling_noise
+        and not pause.speech
+        and (pause.handling or pause.packaging)
+        and pause.voiced_share is not None
+    ):
+        nonvocal = max(0.0, 1.0 - pause.voiced_share)
+        silence = 0.6 + 0.4 * min(1.0, nonvocal / confirm)
+        parts.append(f"non-vocal handling gap ({pause.voiced_share:.0%} voiced)")
     else:
         silence = 0.6 + 0.4 * min(1.0, pause.silence_ratio / confirm)
         parts.append(f"gap silent for {pause.silence_ratio:.0%}")
-    width = float(min(Fraction(1), (high - low) / Fraction(12, 100)))
+    room_scale = Fraction(6, 100) if ctx.profile.pause_max <= 0.35 else Fraction(12, 100)
+    width = float(min(Fraction(1), (high - low) / room_scale))
     parts.append(f"{float(high - low) * 1000:.0f} ms of room")
     value = base * silence * (0.5 + 0.5 * width)
     if edge_word.confidence is not None:

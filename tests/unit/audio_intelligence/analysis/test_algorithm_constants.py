@@ -9,6 +9,7 @@ from media_house.modules.audio_intelligence.domain.analysis import config, featu
 from media_house.modules.audio_intelligence.infrastructure import acoustic_extractor as extractor
 from media_house.modules.audio_intelligence.infrastructure import defect_localizer as defects
 from media_house.modules.audio_intelligence.infrastructure import local_activity as local
+from media_house.modules.audio_intelligence.infrastructure import nonspeech_detector as nonspeech
 
 
 def test_extractor_constants_are_pinned_to_the_analyzer_versions() -> None:
@@ -161,6 +162,36 @@ def test_defect_constants_are_pinned_to_the_defects_version() -> None:
     )
 
 
+def test_nonspeech_constants_are_pinned_to_its_version() -> None:
+    assert (
+        nonspeech.NONSPEECH_VERSION,
+        nonspeech._NONSPEECH_MIN_S,
+        nonspeech._NONSPEECH_MAX_VOICED_SHARE,
+        nonspeech._NONSPEECH_EDGE_GUARD_S,
+        nonspeech._NONSPEECH_EDGE_MAX_S,
+        nonspeech._NONSPEECH_MIN_RISE_DB,
+        nonspeech._NONSPEECH_MIN_PEAK_DBFS,
+        nonspeech._NONSPEECH_MIN_FLATNESS,
+        nonspeech._NONSPEECH_FLATNESS_LOW_HZ,
+        nonspeech._NONSPEECH_FLATNESS_HIGH_HZ,
+        nonspeech._PACKAGING_HF_RATIO_DB,
+        nonspeech._PACKAGING_MIN_FLATNESS,
+    ) == (
+        "nonspeech-1",
+        0.14,
+        0.08,
+        0.06,
+        0.35,
+        8.0,
+        -55.0,
+        0.20,
+        120.0,
+        7500.0,
+        -6.0,
+        0.28,
+    )
+
+
 def test_analysis_constants_are_pinned_to_the_analysis_version() -> None:
     assert {
         "analysis_version": config.ANALYSIS_VERSION,
@@ -173,7 +204,7 @@ def test_analysis_constants_are_pinned_to_the_analysis_version() -> None:
         "pause_structure_weight": scoring.PAUSE_STRUCTURE_WEIGHT,
         "seconds_per_structuring_pause": scoring.SECONDS_PER_STRUCTURING_PAUSE,
     } == {
-        "analysis_version": 3,
+        "analysis_version": 4,
         "min_local_frames": 10,
         "min_range_frames": 5,
         "min_rate_seconds": 0.5,

@@ -284,6 +284,14 @@ class PauseFact:
     silence_ratio: float | None
     #: Runs of measured speech inside the gap the transcript has no words for (start, end).
     speech: tuple[tuple[float, float], ...] = ()
+    #: Runs of unvoiced object-handling noise (cardboard, placing objects, scrapes, taps).
+    handling: tuple[tuple[float, float], ...] = ()
+    #: Runs of unvoiced packaging/crinkling noise (plastic bags, foil, tape, wrapping).
+    packaging: tuple[tuple[float, float], ...] = ()
+    #: Share of the gap's frames that are voiced, [0, 1]; ``None`` = not measured.
+    voiced_share: float | None = None
+    #: Loudest frame in the gap relative to the speaker's median speech level (dB).
+    peak_relative_db: float | None = None
 
     @property
     def duration(self) -> float:

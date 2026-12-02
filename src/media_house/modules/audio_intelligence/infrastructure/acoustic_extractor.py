@@ -38,6 +38,10 @@ from media_house.modules.audio_intelligence.infrastructure.local_activity import
     measure_local_activity_with_breaths,
     smooth_runs,
 )
+from media_house.modules.audio_intelligence.infrastructure.nonspeech_detector import (
+    NONSPEECH_VERSION,
+    detect_nonspeech_events,
+)
 from media_house.modules.audio_intelligence.infrastructure.wav_io import read_mono_pcm16
 from media_house.shared.concurrency import CancellationToken
 from media_house.shared.errors import ExternalSystemError
@@ -504,6 +508,7 @@ class AcousticExtractor:
                 else LOCAL_ACTIVITY_VERSION
             ),
             "defects": DEFECTS_VERSION,
+            "nonspeech": NONSPEECH_VERSION,
         }
         found.update({f"detector:{d.name}": d.version for d in self._detectors})
         return found
@@ -532,6 +537,8 @@ class AcousticExtractor:
 
         if config.activity_detector == "adaptive":
             speech = measure_activity(rms_db, pitch.f0, pitch.confidence, config)
+            band = measure_band_level(signal, config, frames)
+            speech_band = measure_speech_band_level(signal, config, frames)
         else:
             band = measure_band_level(signal, config, frames)
             speech_band = measure_speech_band_level(signal, config, frames)
@@ -553,6 +560,19 @@ class AcousticExtractor:
                 )
                 for b in breaths
             )
+        detected.extend(
+            detect_nonspeech_events(
+                signal.samples,
+                signal.sample_rate,
+                rms_db=rms_db,
+                speech_band_db=speech_band,
+                band_db=band,
+                f0=pitch.f0,
+                pitch_confidence=pitch.confidence,
+                speech_activity=speech,
+                config=config,
+            )
+        )
         defects = localize_defects(
             signal.samples,
             signal.sample_rate,

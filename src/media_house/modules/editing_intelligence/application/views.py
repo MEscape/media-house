@@ -13,8 +13,11 @@ from fractions import Fraction
 from functools import partial
 
 from media_house.modules.audio_intelligence.application.contracts import (
+    OBJECT_HANDLING,
+    PACKAGING_NOISE,
     AcousticSample,
     AudioIntelligenceTimeline,
+    Pause,
     WordTiming,
 )
 from media_house.modules.audio_visual_alignment.application.contracts import (
@@ -566,15 +569,7 @@ def audio_facts(timeline: AudioIntelligenceTimeline, asset_id: str) -> AudioFact
             )
             for w in timeline.words
         ),
-        pauses=tuple(
-            PauseFact(
-                start=p.start,
-                end=p.end,
-                silence_ratio=p.silence_ratio,
-                speech=_speech_runs(timeline, p.start, p.end) if p.end - p.start >= 0.2 else (),
-            )
-            for p in timeline.pauses
-        ),
+        pauses=tuple(_pause_fact(timeline, p) for p in timeline.pauses),
         events=tuple(
             EventFact(kind=e.kind, start=e.start, end=e.end, strength=e.strength)
             for e in timeline.events
@@ -583,45 +578,132 @@ def audio_facts(timeline: AudioIntelligenceTimeline, asset_id: str) -> AudioFact
     )
 
 
-def _speech_runs(
-    timeline: AudioIntelligenceTimeline, start: float, end: float
-) -> tuple[tuple[float, float], ...]:
-    """Measured speech inside a gap between words, as runs of at least 0.2 s.
+_NONSPEECH_EVENT_KINDS = frozenset({PACKAGING_NOISE, OBJECT_HANDLING})
 
-    Activity alone is not speech: mouse clicks, typing and handling noise raise the energy
-    too. A run counts only when part of it is voiced or it reaches speech level (measured on
-    the real takes: speech 56-65 % voiced at +4 dB, laptop noise 0 % voiced at -27 dB)."""
-    runs: list[tuple[float, float]] = []
-    frames: list[AcousticSample] = []
+
+def _pause_fact(timeline: AudioIntelligenceTimeline, pause: Pause) -> PauseFact:
+    frames = list(timeline.frames_between(pause.start, pause.end))
+    if pause.end - pause.start >= 0.2 and frames:
+        speech, handling, packaging = _gap_runs(timeline, frames, pause.start, pause.end)
+    else:
+        speech, handling, packaging = (), (), ()
+    voiced_share = sum(f.voiced for f in frames) / len(frames) if frames else None
+    rel_levels = [f.relative_energy_db for f in frames if f.relative_energy_db is not None]
+    peak_rel = round(max(rel_levels), 2) if rel_levels else None
+    return PauseFact(
+        start=pause.start,
+        end=pause.end,
+        silence_ratio=pause.silence_ratio,
+        speech=speech,
+        handling=handling,
+        packaging=packaging,
+        voiced_share=voiced_share,
+        peak_relative_db=peak_rel,
+    )
+
+
+def _gap_runs(
+    timeline: AudioIntelligenceTimeline,
+    frames: Sequence[AcousticSample],
+    start: float,
+    end: float,
+) -> tuple[
+    tuple[tuple[float, float], ...],
+    tuple[tuple[float, float], ...],
+    tuple[tuple[float, float], ...],
+]:
+    """Activity inside a gap between words, as runs >= 0.2 s: ``(speech, handling, packaging)``.
+
+    Activity alone is not speech: mouse clicks, plastic crinkling, cardboard and table handling
+    raise energy too, and a rustling bag can be as loud as the speaker.
+    * Voiced share >= ``_VOICED_SHARE`` (20%) is ALWAYS ``speech`` (protected).
+    * Below ``_HANDLING_VOICED`` (12%) with a measured ``packaging_noise`` / ``object_handling``
+      event or loud unvoiced energy (>= ``_SPEECH_LEVEL_DB``) is classified as ``packaging`` or
+      ``handling``; conservative profiles (``cut_handling_noise=False``) still treat those runs
+      as missed speech.
+    * Between 12% and 20% voicing (or when no energy baseline exists without a non-speech event)
+      falls back to ``speech`` (when uncertain, protect).
+    """
+    speech: list[tuple[float, float]] = []
+    handling: list[tuple[float, float]] = []
+    packaging: list[tuple[float, float]] = []
+    nonspeech_events = [
+        e
+        for e in timeline.events
+        if e.kind in _NONSPEECH_EVENT_KINDS and e.end > start and e.start < end
+    ]
+    run_frames: list[AcousticSample] = []
     last = start
 
     def close(until: float) -> None:
-        if frames and until - frames[0].start >= 0.2 - 1e-9 and _speech_like(frames):
-            runs.append((round(frames[0].start, 3), round(until, 3)))
-        frames.clear()
+        if run_frames and until - run_frames[0].start >= 0.2 - 1e-9:
+            span = (round(run_frames[0].start, 3), round(until, 3))
+            kind = _classify_run(run_frames, nonspeech_events)
+            if kind == "speech":
+                speech.append(span)
+            elif kind == "packaging":
+                packaging.append(span)
+            elif kind == "handling":
+                handling.append(span)
+        run_frames.clear()
 
-    for frame in timeline.frames_between(start, end):
+    for frame in frames:
         if frame.speech_activity:
-            frames.append(frame)
-        elif frames:
+            run_frames.append(frame)
+        elif run_frames:
             close(frame.start)
         last = frame.start + frame.duration
     close(last)
-    return tuple(runs)
+    return tuple(speech), tuple(handling), tuple(packaging)
 
 
-#: A run of activity is speech when this share of it is voiced, or its median level is at most
-#: this far below the speaker's median speech level.
+#: A run of activity is speech when this share of it is voiced; below ``_HANDLING_VOICED`` and
+#: loud (or matched by a non-speech acoustic event) it is packaging/handling noise.
 _VOICED_SHARE = 0.2
+_HANDLING_VOICED = 0.12
 _SPEECH_LEVEL_DB = -12.0
 
 
-def _speech_like(frames: Sequence[AcousticSample]) -> bool:
-    if sum(f.voiced for f in frames) >= _VOICED_SHARE * len(frames):
-        return True
+def _classify_run(
+    frames: Sequence[AcousticSample],
+    nonspeech_events: Sequence[object] = (),
+) -> str:
+    """``speech``, ``packaging``, ``handling`` (loud, no voice) or ``noise`` (quiet, no voice)."""
+    voiced = sum(f.voiced for f in frames) / len(frames)
+    if voiced >= _VOICED_SHARE:
+        return "speech"
+    span_start = frames[0].start
+    span_end = frames[-1].start + frames[-1].duration
+    if voiced < _HANDLING_VOICED and nonspeech_events:
+        pkg_overlap = 0.0
+        hdl_overlap = 0.0
+        for ev in nonspeech_events:
+            ev_start = getattr(ev, "start", 0.0)
+            ev_end = getattr(ev, "end", 0.0)
+            overlap = max(0.0, min(span_end, ev_end) - max(span_start, ev_start))
+            if overlap <= 0.0:
+                continue
+            if getattr(ev, "kind", "") == PACKAGING_NOISE:
+                pkg_overlap += overlap
+            elif getattr(ev, "kind", "") == OBJECT_HANDLING:
+                hdl_overlap += overlap
+        run_len = max(span_end - span_start, 1e-6)
+        if pkg_overlap >= 0.35 * run_len:
+            return "packaging"
+        if hdl_overlap >= 0.35 * run_len:
+            return "handling"
     levels = sorted(f.relative_energy_db for f in frames if f.relative_energy_db is not None)
-    # no baseline: nothing to compare with, keep the old reading (activity = speech)
-    return not levels or levels[len(levels) // 2] >= _SPEECH_LEVEL_DB
+    if not levels:  # no baseline: nothing to compare with, keep the conservative reading (speech)
+        return "speech"
+    if levels[len(levels) // 2] < _SPEECH_LEVEL_DB:
+        return "noise"
+    # In doubt (12-20% voicing): protect as speech; almost no voicing at speech level is handling.
+    return "handling" if voiced < _HANDLING_VOICED else "speech"
+
+
+def _speech_like(frames: Sequence[AcousticSample]) -> bool:
+    """Conservative reading (used by profiles without ``cut_handling_noise``)."""
+    return _classify_run(frames) in {"speech", "handling", "packaging"}
 
 
 # --- video -------------------------------------------------------------------------------------
