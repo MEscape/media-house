@@ -27,10 +27,7 @@ from media_house.modules.media_library.domain.repository import (
     MediaAssetRepository,
     MediaGroupRepository,
 )
-from media_house.modules.media_library.infrastructure.emoji_store import (
-    LocalEmojiCatalog,
-    emoji_root,
-)
+from media_house.modules.media_library.infrastructure.emoji_store import LocalEmojiCatalog
 from media_house.modules.media_library.infrastructure.ffmpeg_thumbnails import (
     FfmpegThumbnailGenerator,
 )
@@ -51,7 +48,6 @@ from media_house.modules.media_library.infrastructure.sqlite_group_repository im
 from media_house.modules.media_library.infrastructure.vault_store import (
     FileCandidateReader,
     JsonVaultStore,
-    vault_root,
 )
 from media_house.modules.media_library.infrastructure.ytdlp_clips import YtDlpClipFetcher
 from media_house.modules.media_library.presentation.contributor import MediaLibraryUiContributor
@@ -172,12 +168,12 @@ class MediaLibraryModule:
             ),
         )
 
-        # The vault lives outside the home (shared by every home and project); the setting
-        # library.vault_dir (MEDIA_HOUSE_LIBRARY__VAULT_DIR) moves it (tests, a NAS).
+        # Shared owner assets live outside the home (default ~/Documents/MediaHouseAssets);
+        # library.assets_root (or per-folder overrides) moves them for tests or a NAS.
         container.register_factory(
             AssetVault,
             lambda c: AssetVault(
-                JsonVaultStore(vault_root(c.resolve(AppSettings).library.vault_dir)),
+                JsonVaultStore(c.resolve(AppSettings).library.resolved_vault_dir()),
                 c.resolve(MediaLibrary),
                 FileCandidateReader(),
                 YtDlpClipFetcher(),
@@ -185,12 +181,7 @@ class MediaLibraryModule:
         )
         container.register_factory(
             EmojiCatalog,
-            lambda c: LocalEmojiCatalog(
-                emoji_root(
-                    c.resolve(AppSettings).library.emoji_dir,
-                    c.resolve(AppSettings).library.vault_dir,
-                )
-            ),
+            lambda c: LocalEmojiCatalog(c.resolve(AppSettings).library.resolved_emoji_dir()),
         )
 
         container.add_to_collection(

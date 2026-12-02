@@ -111,15 +111,33 @@ def apply_filter(rows: Sequence[SoundRow], spec: SoundFilter) -> list[SoundRow]:
 
 
 class SoundLibraryService:
-    def __init__(self, catalog: SoundLibraryCatalog, importer: SoundLibraryImporter) -> None:
+    def __init__(
+        self,
+        catalog: SoundLibraryCatalog,
+        importer: SoundLibraryImporter,
+        *,
+        default_manifest: Path | None = None,
+    ) -> None:
         self._catalog = catalog
         self._importer = importer
+        self._default_manifest = default_manifest
         self._policy = LicencePolicy()
+
+    @property
+    def default_manifest(self) -> Path | None:
+        """Default sound library manifest path (``~/Documents/MediaHouseAssets/manifest.json``)."""
+        return self._default_manifest
 
     def rows(self) -> list[SoundRow]:
         """Every imported sound. Blocking (library reads): run it as a job."""
         rows = [to_row(sound, self._policy) for sound in self._catalog.sounds()]
         return sorted(rows, key=lambda r: (r.kind, r.title.casefold()))
+
+    def sync_default(self, ctx: JobContext) -> Result[ImportSummary, str]:
+        """Import or refresh the default ``MediaHouseAssets/manifest.json`` library."""
+        if self._default_manifest is None or not self._default_manifest.is_file():
+            return Err("Default sound library manifest was not found.")
+        return self.import_manifest(self._default_manifest, ctx)
 
     def import_manifest(self, manifest: Path, ctx: JobContext) -> Result[ImportSummary, str]:
         """Import (and measure) the sounds a manifest lists. Blocking: run it as a job."""

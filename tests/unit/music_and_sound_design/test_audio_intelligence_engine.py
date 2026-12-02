@@ -557,3 +557,115 @@ def test_all_creative_presets_pass_profile_validation_and_level_targets() -> Non
             lt = level_targets(mp, delivery_profile(d_name))
             assert lt.music_under_speech_lu >= 18.0
             assert lt.sfx_emoji_lu > lt.sfx_click_lu > lt.sfx_ui_lu > lt.sfx_impact_lu
+
+
+def test_library_settings_resolves_all_asset_folders_under_media_house_assets(
+    tmp_path,
+) -> None:
+    """All shared asset folders resolve from one canonical MediaHouseAssets root."""
+    from media_house.shared.configuration import DEFAULT_ASSETS_ROOT, LibrarySettings
+
+    default = LibrarySettings()
+    root = DEFAULT_ASSETS_ROOT.expanduser()
+    assert default.resolved_assets_root() == root
+    assert default.resolved_vault_dir() == root / "library"
+    assert default.resolved_emoji_dir() == root / "emoji"
+    assert default.resolved_sound_manifest() == root / "manifest.json"
+    assert default.resolved_brand_dir() == root / "brand"
+    assert default.resolved_vfx_dir() == root / "vfx"
+    assert default.resolved_broll_dir() == root / "broll"
+    assert default.resolved_memes_dir() == root / "memes"
+    assert default.auto_sync_sound_library is True
+
+    custom = LibrarySettings(assets_root=str(tmp_path / "CustomAssets"))
+    assert custom.resolved_sound_manifest() == tmp_path / "CustomAssets" / "manifest.json"
+    assert custom.resolved_vault_dir() == tmp_path / "CustomAssets" / "library"
+    assert custom.resolved_brand_dir() == tmp_path / "CustomAssets" / "brand"
+
+
+def test_jev_cross_verification_vetoes_figurative_traps_and_keeps_genuine_hits() -> None:
+    """Jev Stage-2 verifier filters figurative/off-tone proposals while keeping real hits."""
+    from media_house.bootstrap.ai_bridges import _SoundDesignAdvisorBridge
+    from media_house.core.modules import Container
+    from media_house.modules.content_intelligence.application.contracts import (
+        DecisionAnswer,
+        DecisionOutcome,
+        DecisionService,
+    )
+    from media_house.modules.music_and_sound_design.application.advisor import (
+        NarrativePhrase,
+        SoundDirectionRequest,
+    )
+    from media_house.shared.concurrency import CancellationToken
+
+    class _FakeJev:
+        def is_enabled(self) -> bool:
+            return True
+
+        def identity(self) -> str:
+            return "jev:typesafe/jev-1.14"
+
+        def decide(self, state, questions, cancellation, **_kw):
+            answers = {}
+            for key in questions:
+                item = state[key]
+                is_trap = "explodiert" in item["spoken_line"] or "schauen" in item["spoken_line"]
+                answers[key] = DecisionAnswer(
+                    kind="noul",
+                    probability=0.12 if is_trap else 0.89,
+                )
+            return DecisionOutcome(model="typesafe/jev-1.14", answers=answers)
+
+    c = Container()
+    c.register_instance(DecisionService, _FakeJev())  # type: ignore[arg-type]
+    bridge = _SoundDesignAdvisorBridge(c)
+    req = SoundDirectionRequest(
+        profile_name="shorts_haul",
+        story_format="short",
+        short_form=True,
+        duration_seconds=30.0,
+        transcript=(
+            NarrativePhrase(
+                start_seconds=0.0, end_seconds=4.0, text="Die Preise sind komplett explodiert."
+            ),
+            NarrativePhrase(
+                start_seconds=10.0,
+                end_seconds=14.0,
+                text="Jetzt zünden wir die 100-Schuss Batterie!",
+            ),
+            NarrativePhrase(
+                start_seconds=20.0, end_seconds=24.0, text="Und dann schauen wir uns heute Aldi an."
+            ),
+            NarrativePhrase(
+                start_seconds=30.0, end_seconds=34.0, text="Aber jetzt seid ihr dran!"
+            ),
+        ),
+        visual_moments=(),
+        music_catalog=(),
+        sfx_catalog=(),
+    )
+    sfx_in = [
+        CreativeSfxProposal(
+            timestamp_seconds=2.0,
+            sfx_kind="explosion",
+            asset_id="exp1",
+            mix_profile="MAJOR_IMPACT",
+            confidence=0.9,
+            reason="figurative",
+        ),
+        CreativeSfxProposal(
+            timestamp_seconds=12.0,
+            sfx_kind="explosion",
+            asset_id="exp1",
+            mix_profile="MAJOR_IMPACT",
+            confidence=0.9,
+            reason="literal launch",
+        ),
+    ]
+    breaks_in = [
+        MusicBreakProposal(start_seconds=21.0, end_seconds=22.0, reason="awkward mid-sentence"),
+        MusicBreakProposal(start_seconds=31.0, end_seconds=31.8, reason="CTA pivot"),
+    ]
+    kept_sfx, kept_breaks = bridge._verify_with_jev(req, sfx_in, breaks_in, CancellationToken())
+    assert [s.reason for s in kept_sfx] == ["literal launch"]
+    assert [b.reason for b in kept_breaks] == ["CTA pivot"]

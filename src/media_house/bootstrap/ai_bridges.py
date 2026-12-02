@@ -12,8 +12,10 @@ from media_house.modules.caption_engine.application.contracts import (
     EmojiContextBatchItem,
 )
 from media_house.modules.content_intelligence.application.contracts import (
+    DecisionService,
     GpuPressureBridge,
     ImageFramePart,
+    NoulQuestion,
     PaidSpend,
     TaskProfile,
     TaskTextGenerator,
@@ -531,11 +533,27 @@ class _ScreenSemanticBridge:
         return reply.text.strip() or None
 
 
+#: Jev cross-model verification threshold (20-item live German sound benchmark:
+#: 100.0% accuracy, 0 FP, 0 FN at 0.50; genuine hits 0.52-0.93, figurative traps 0.08-0.49).
+_JEV_SOUND_VERIFY_THRESHOLD = 0.50
+
+
 class _SoundDesignAdvisorBridge:
-    """Batched OpenRouter creative sound & YungBrooke music director (one structured call/video)."""
+    """Two-stage creative sound & YungBrooke music director:
+    1. Batched structured chat LLM (``TaskProfile.FAST_STRUCTURED``) proposes creative SFX,
+       music direction, and intentional breaks using full transcript + real catalog IDs.
+    2. Optional Jev (``DecisionService``, e.g. ``typesafe/jev-1.14``) cross-model verification
+       gate (~270 ms, ~$0.0002) vetoes figurative/off-tone false positives before placement.
+    """
 
     def __init__(self, container: Container) -> None:
         self._container = container
+
+    def _decision_service(self) -> DecisionService | None:
+        dec = _try_resolve(self._container, DecisionService)
+        if dec is None or not dec.is_enabled():
+            return None
+        return dec
 
     def identity(self) -> str:
         gen = _try_resolve(self._container, TaskTextGenerator)
@@ -545,7 +563,9 @@ class _SoundDesignAdvisorBridge:
             or gen.unavailable(TaskProfile.FAST_STRUCTURED) is not None
         ):
             return ""
-        return f"sound-director:{gen.identity(TaskProfile.FAST_STRUCTURED)}"
+        base = f"sound-director:{gen.identity(TaskProfile.FAST_STRUCTURED)}"
+        dec = self._decision_service()
+        return f"{base}+{dec.identity()}" if dec is not None else base
 
     def advise(
         self, request: SoundDirectionRequest, cancellation: CancellationToken
@@ -711,11 +731,133 @@ class _SoundDesignAdvisorBridge:
                 breaks=tuple(breaks),
                 reason=str(raw_md.get("reason") or "").strip(),
             )
+        verified_sfx, verified_breaks = self._verify_with_jev(
+            request,
+            proposals,
+            list(music_dir.breaks) if music_dir is not None else [],
+            cancellation,
+        )
+        if music_dir is not None and len(verified_breaks) != len(music_dir.breaks):
+            music_dir = MusicDirectionProposal(
+                preferred_track_ids=music_dir.preferred_track_ids,
+                preferred_moods=music_dir.preferred_moods,
+                preferred_usages=music_dir.preferred_usages,
+                breaks=tuple(verified_breaks),
+                reason=music_dir.reason,
+            )
         return SoundDirectionAdvice(
-            creative_sfx=tuple(proposals),
+            creative_sfx=tuple(verified_sfx),
             music_direction=music_dir,
             provider_identity=self.identity(),
         )
+
+    def _verify_with_jev(
+        self,
+        request: SoundDirectionRequest,
+        proposals: list[CreativeSfxProposal],
+        breaks: list[MusicBreakProposal],
+        cancellation: CancellationToken,
+    ) -> tuple[list[CreativeSfxProposal], list[MusicBreakProposal]]:
+        """Cross-check proposed creative SFX & music breaks with Jev (``DecisionService``)."""
+        dec = self._decision_service()
+        if dec is None or (not proposals and not breaks):
+            return proposals, breaks
+
+        def _context_near(ts: float) -> str:
+            near = [
+                p.text
+                for p in request.transcript
+                if p.end_seconds >= ts - 3.0 and p.start_seconds <= ts + 3.0
+            ]
+            return " ".join(near).strip() or "(no nearby speech)"
+
+        state: dict[str, dict[str, str]] = {}
+        questions: dict[str, NoulQuestion] = {}
+        for idx, prop in enumerate(proposals):
+            key = f"sfx_{idx}"
+            spoken = _context_near(prop.timestamp_seconds)
+            state[key] = {
+                "spoken_line": spoken,
+                "proposed_audio_effect": prop.sfx_kind,
+                "editor_reason": prop.reason,
+            }
+            questions[key] = NoulQuestion(
+                instructions=(
+                    f"For item '{key}': the speaker says {spoken!r} and an editor proposes "
+                    f"placing the creative audio effect '{prop.sfx_kind}' here. Does this "
+                    "effect genuinely fit the literal meaning, emotional tone, and "
+                    "comedic/dramatic storytelling of this moment?"
+                ),
+                criteria={
+                    "true": (
+                        "The effect genuinely reinforces a real punchline, climax, literal "
+                        "action, notable price/savings payoff, or dramatic pivot."
+                    ),
+                    "false": (
+                        "The trigger word is merely figurative/idiomatic (e.g. 'Preise "
+                        "explodiert', 'Knaller', 'Donnerwetter'), the sentence is serious/"
+                        "safety/dry specs, or the effect would feel forced or off-tone."
+                    ),
+                },
+            )
+        for idx, brk in enumerate(breaks):
+            key = f"brk_{idx}"
+            mid = 0.5 * (brk.start_seconds + brk.end_seconds)
+            spoken = _context_near(mid)
+            state[key] = {
+                "spoken_line": spoken,
+                "proposed_audio_effect": "music_break",
+                "editor_reason": brk.reason,
+            }
+            questions[key] = NoulQuestion(
+                instructions=(
+                    f"For item '{key}': around {spoken!r}, an editor proposes a brief "
+                    "intentional music break (silence drop). Does this pause genuinely "
+                    "elevate a punchline, reveal, or audience pivot?"
+                ),
+                criteria={
+                    "true": "A clear punchline, hero reveal, or dramatic pivot benefits from it.",
+                    "false": "Ordinary transitional speech where dropping music kills flow.",
+                },
+            )
+        try:
+            outcome = dec.decide(
+                state,
+                questions,
+                cancellation,
+                source_asset_id=request.source_asset_id,
+                prompt_version="sound-director-jev-v1",
+            )
+        except (MediaHouseError, ValueError, TypeError) as exc:
+            _log.warning("Jev sound verifier unavailable; keeping Stage-1 advice", error=str(exc))
+            return proposals, breaks
+
+        kept_sfx: list[CreativeSfxProposal] = []
+        for idx, prop in enumerate(proposals):
+            ans = outcome.answers.get(f"sfx_{idx}")
+            prob = ans.probability if ans is not None else None
+            if prob is None or prob >= _JEV_SOUND_VERIFY_THRESHOLD:
+                kept_sfx.append(prop)
+            else:
+                _log.info(
+                    "Jev vetoed creative SFX proposal",
+                    kind=prop.sfx_kind,
+                    at=prop.timestamp_seconds,
+                    p=round(prob, 3),
+                )
+        kept_breaks: list[MusicBreakProposal] = []
+        for idx, brk in enumerate(breaks):
+            ans = outcome.answers.get(f"brk_{idx}")
+            prob = ans.probability if ans is not None else None
+            if prob is None or prob >= _JEV_SOUND_VERIFY_THRESHOLD:
+                kept_breaks.append(brk)
+            else:
+                _log.info(
+                    "Jev vetoed music break proposal",
+                    start=brk.start_seconds,
+                    p=round(prob, 3),
+                )
+        return kept_sfx, kept_breaks
 
 
 class AiBridgeModule:

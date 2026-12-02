@@ -44,6 +44,7 @@ from media_house.modules.music_and_sound_design.infrastructure.stem_renderer imp
 )
 from media_house.modules.pacing_intelligence.application.contracts import PacingCatalog
 from media_house.modules.story_architecture.application.contracts import StoryCatalog
+from media_house.shared.configuration import AppSettings, Environment
 from media_house.shared.filesystem import AppPaths
 
 
@@ -97,6 +98,15 @@ class MusicAndSoundDesignModule:
                 c.resolve(AppPaths),
                 c.resolve(Clock),
                 advisor_slot=c.resolve(SoundDesignAdvisorSlot),
+                importer=c.resolve(ImportSoundLibrary),
+                default_manifest=(
+                    c.resolve(AppSettings).library.resolved_sound_manifest()
+                    if (
+                        c.resolve(AppSettings).environment is not Environment.TEST
+                        and c.resolve(AppSettings).library.auto_sync_sound_library
+                    )
+                    else None
+                ),
             ),
         )
         container.register_factory(SoundDesignPlanner, lambda c: c.resolve(PlanSoundDesign))

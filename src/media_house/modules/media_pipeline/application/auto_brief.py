@@ -90,10 +90,12 @@ class AutoBriefResult:
 _BOOKENDS = ("intro", "outro")
 
 
-def _shared_channel(command: AutoBriefCommand) -> list[tuple[Path, Role]]:
+def _shared_channel(
+    command: AutoBriefCommand, default_channel_dir: Path | None = None
+) -> list[tuple[Path, Role]]:
     """The intro / outro videos of the shared brand folder for every one the project folder
     does not bring itself (a project's own ``06_gfx`` intro wins; none at all: the shared one)."""
-    folder = command.channel_dir
+    folder = command.channel_dir or default_channel_dir
     if folder is None or not folder.is_dir():
         return []
 
@@ -125,12 +127,14 @@ class AutoBriefer:
         videos: VideoCatalog,
         inspections: InspectionCatalog,
         stories: StoryCatalog,
+        default_channel_dir: Path | None = None,
     ) -> None:
         self._library = library
         self._transcripts = transcripts
         self._videos = videos
         self._inspections = inspections
         self._stories = stories
+        self._default_channel_dir = default_channel_dir
 
     def execute(self, command: AutoBriefCommand) -> AutoBriefResult:
         s = command.settings
@@ -139,7 +143,7 @@ class AutoBriefer:
         names: dict[str, str] = {}
         skipped: list[tuple[str, str]] = []
         entries = [(path, role_of(path.parent.name)) for path in sorted(command.files)]
-        entries += _shared_channel(command)
+        entries += _shared_channel(command, self._default_channel_dir)
         for path, role in entries:
             suffix = path.suffix.casefold()
             if role is None or suffix not in _PICTURES | _VIDEOS:

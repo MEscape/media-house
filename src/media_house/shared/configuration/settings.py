@@ -14,11 +14,15 @@ variables and are held as :class:`pydantic.SecretStr` so they print as ``***``.
 
 import json
 from enum import StrEnum
-from typing import Annotated, Literal
+from pathlib import Path
+from typing import Annotated, Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 from media_house.shared.types.ai import AiPolicyMode, AiPreset
+
+#: Canonical shared assets directory on the owner's machine (kept across projects and app homes).
+DEFAULT_ASSETS_ROOT: Final[Path] = Path("~") / "Documents" / "MediaHouseAssets"
 
 
 class Environment(StrEnum):
@@ -117,11 +121,74 @@ class AiSettings(_Section):
 
 
 class LibrarySettings(_Section):
-    """Where the asset vault and local emoji pack live (assets kept across projects and homes);
-    empty = the owner's ``~/Documents/MediaHouseAssets/library`` and ``.../emoji``."""
+    """Canonical shared assets folder (kept across every project and app home).
 
+    When ``assets_root`` is empty it defaults to ``~/Documents/MediaHouseAssets``, and every
+    sub-folder below resolves beneath it unless individually overridden:
+
+    * ``library`` — AssetVault (packshots, logos, plates, footage, reactions, archive)
+    * ``emoji`` — Local Fluent 3D emoji pack
+    * ``manifest.json`` — YungBrooke music + curated SFX library (auto-synced on demand)
+    * ``brand`` — Shared channel intro/outro, avatar, banner
+    * ``vfx`` — Shared VFX overlays and stock footage
+    * ``broll`` — Shared B-roll clips
+    * ``memes`` — Shared meme clips
+    """
+
+    assets_root: str = ""
     vault_dir: str = ""
     emoji_dir: str = ""
+    sound_manifest: str = ""
+    brand_dir: str = ""
+    vfx_dir: str = ""
+    broll_dir: str = ""
+    memes_dir: str = ""
+    #: Automatically import/sync ``sound_manifest`` into new or stale homes (off in tests).
+    auto_sync_sound_library: bool = True
+
+    def resolved_assets_root(self) -> Path:
+        if self.assets_root.strip():
+            return Path(self.assets_root).expanduser()
+        return DEFAULT_ASSETS_ROOT.expanduser()
+
+    def resolved_vault_dir(self) -> Path:
+        if self.vault_dir.strip():
+            return Path(self.vault_dir).expanduser()
+        return self.resolved_assets_root() / "library"
+
+    def resolved_emoji_dir(self) -> Path:
+        if self.emoji_dir.strip():
+            return Path(self.emoji_dir).expanduser()
+        if self.vault_dir.strip():
+            sibling = Path(self.vault_dir).expanduser().parent / "emoji"
+            if sibling.is_dir():
+                return sibling
+        return self.resolved_assets_root() / "emoji"
+
+    def resolved_sound_manifest(self) -> Path:
+        if self.sound_manifest.strip():
+            return Path(self.sound_manifest).expanduser()
+        return self.resolved_assets_root() / "manifest.json"
+
+    def resolved_brand_dir(self) -> Path:
+        if self.brand_dir.strip():
+            return Path(self.brand_dir).expanduser()
+        return self.resolved_assets_root() / "brand"
+
+    def resolved_vfx_dir(self) -> Path:
+        if self.vfx_dir.strip():
+            return Path(self.vfx_dir).expanduser()
+        return self.resolved_assets_root() / "vfx"
+
+    def resolved_broll_dir(self) -> Path:
+        if self.broll_dir.strip():
+            return Path(self.broll_dir).expanduser()
+        return self.resolved_assets_root() / "broll"
+
+    def resolved_memes_dir(self) -> Path:
+        if self.memes_dir.strip():
+            return Path(self.memes_dir).expanduser()
+        return self.resolved_assets_root() / "memes"
 
 
 class AppSettings(_Section):

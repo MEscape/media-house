@@ -17,6 +17,7 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
+from pathlib import Path
 from typing import cast
 
 from media_house.core.application.ports import Clock
@@ -40,6 +41,10 @@ from media_house.modules.music_and_sound_design.application.advisor import (
     SoundDirectionAdvice,
     SoundDirectionRequest,
     VisualMoment,
+)
+from media_house.modules.music_and_sound_design.application.import_library import (
+    ImportSoundLibrary,
+    ImportSoundLibraryCommand,
 )
 from media_house.modules.music_and_sound_design.application.results import (
     SoundDesignResults,
@@ -154,16 +159,54 @@ class PlanSoundDesign:
         paths: AppPaths,
         clock: Clock,
         advisor_slot: SoundDesignAdvisorSlot | None = None,
+        importer: ImportSoundLibrary | None = None,
+        default_manifest: Path | None = None,
     ) -> None:
         self._library = library
         self._sounds = sounds
         self._audio = audio
         self._stories = stories
         self._pacing = pacing
+        self._paths = paths
         self._clock = clock
         self._advisor_slot = advisor_slot
+        self._importer = importer
+        self._default_manifest = default_manifest
         self._documents = DerivedDocuments(library, paths)
         self._results = SoundDesignResults(library)
+
+    def _ensure_default_library(self, ctx: JobContext) -> None:
+        """Auto-import/sync ``~/Documents/MediaHouseAssets/manifest.json`` when empty or changed."""
+        manifest = self._default_manifest
+        if manifest is None or self._importer is None or not manifest.is_file():
+            return
+        try:
+            st = manifest.stat()
+        except OSError:
+            return
+        sig = {"path": str(manifest.resolve()), "mtime_ns": st.st_mtime_ns, "size": st.st_size}
+        stamp_path = self._paths.cache_dir / "sound_manifest_sync.json"
+        has_sounds = len(self._sounds.index()) > 0
+        if has_sounds and stamp_path.is_file():
+            try:
+                if json.loads(stamp_path.read_text(encoding="utf-8")) == sig:
+                    return
+            except (OSError, json.JSONDecodeError):
+                pass
+        _log.info("Auto-syncing default sound library", manifest=str(manifest))
+        result = self._importer.execute(ImportSoundLibraryCommand(manifest), ctx)
+        if isinstance(result, Ok):
+            try:
+                stamp_path.parent.mkdir(parents=True, exist_ok=True)
+                stamp_path.write_text(json.dumps(sig), encoding="utf-8")
+            except OSError:
+                pass
+        else:
+            _log.warning(
+                "Default sound library auto-sync failed",
+                manifest=str(manifest),
+                error=result.error.user_message,
+            )
 
     def execute(
         self, command: PlanSoundDesignCommand, ctx: JobContext
@@ -184,6 +227,7 @@ class PlanSoundDesign:
             return Err(exc)
 
         ctx.progress.report(2, _STEPS, "Reading the sound library")
+        self._ensure_default_library(ctx)
         index = self._sounds.index()
         stages.append(
             StageReport(

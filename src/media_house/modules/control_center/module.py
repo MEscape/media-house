@@ -99,7 +99,9 @@ class ControlCenterModule:
                 ),
                 sounds=lambda: SoundLibraryViewModel(
                     SoundLibraryService(
-                        c.resolve(SoundLibraryCatalog), c.resolve(SoundLibraryImporter)
+                        c.resolve(SoundLibraryCatalog),
+                        c.resolve(SoundLibraryImporter),
+                        default_manifest=c.resolve(AppSettings).library.resolved_sound_manifest(),
                     ),
                     c.resolve(UiJobRunner),
                     c.resolve(StatusReporter),
