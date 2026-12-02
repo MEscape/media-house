@@ -47,7 +47,6 @@ def measure_sfx_signal(
             )
         )
     peak_env = float(env.max(initial=0.0))
-    peak_sample = int(np.argmax(np.abs(x))) if len(x) else 0
     peak_dbfs = _db(float(np.abs(x).max(initial=0.0)))
     if peak_env <= 1e-7:
         return SfxMeasurement(
@@ -69,6 +68,9 @@ def measure_sfx_signal(
             engines=engines,
         )
     peak_frame = int(np.argmax(env))
+    # Use the 5 ms RMS envelope peak rather than a single oscillating sample so PEAK alignment
+    # locks onto the perceptual energy crest of whooshes, pops, and impacts.
+    peak_sample = min(len(x) - 1, peak_frame * frame + frame // 2) if len(x) else 0
     onset_frame = int(np.flatnonzero(env >= peak_env * 10 ** (-_ONSET_BELOW_PEAK_DB / 20))[0])
     above_tail = np.flatnonzero(env >= peak_env * 10 ** (-_TAIL_BELOW_PEAK_DB / 20))
     end_frame = int(above_tail[-1]) + 1

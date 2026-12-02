@@ -127,7 +127,7 @@ def build_graph(plan: SoundDesignPlan, options: StemOptions) -> tuple[list[str],
                 fraction(event.timeline_start),
                 event.gain_db,
                 Fraction(0),
-                Fraction(0),
+                fraction(event.fade_out) if event.fade_out is not None else Fraction(0),
                 rate,
             )
         )

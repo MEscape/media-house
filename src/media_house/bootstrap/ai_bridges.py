@@ -20,6 +20,14 @@ from media_house.modules.content_intelligence.application.contracts import (
     json_object_validator,
 )
 from media_house.modules.media_pipeline.application.contracts import GpuPressureTracker
+from media_house.modules.music_and_sound_design.application.contracts import (
+    CreativeSfxProposal,
+    MusicBreakProposal,
+    MusicDirectionProposal,
+    SoundDesignAdvisorSlot,
+    SoundDirectionAdvice,
+    SoundDirectionRequest,
+)
 from media_house.modules.opportunity_engine.application.contracts import OpportunityAdvisorSlot
 from media_house.modules.revision_engine.application.contracts import RevisionAdvisorSlot
 from media_house.modules.screen_recording_intelligence.application.contracts import (
@@ -523,6 +531,193 @@ class _ScreenSemanticBridge:
         return reply.text.strip() or None
 
 
+class _SoundDesignAdvisorBridge:
+    """Batched OpenRouter creative sound & YungBrooke music director (one structured call/video)."""
+
+    def __init__(self, container: Container) -> None:
+        self._container = container
+
+    def identity(self) -> str:
+        gen = _try_resolve(self._container, TaskTextGenerator)
+        if (
+            gen is None
+            or not gen.is_enabled(TaskProfile.FAST_STRUCTURED)
+            or gen.unavailable(TaskProfile.FAST_STRUCTURED) is not None
+        ):
+            return ""
+        return f"sound-director:{gen.identity(TaskProfile.FAST_STRUCTURED)}"
+
+    def advise(
+        self, request: SoundDirectionRequest, cancellation: CancellationToken
+    ) -> SoundDirectionAdvice | None:
+        gen = _try_resolve(self._container, TaskTextGenerator)
+        if (
+            gen is None
+            or not gen.is_enabled(TaskProfile.FAST_STRUCTURED)
+            or gen.unavailable(TaskProfile.FAST_STRUCTURED) is not None
+        ):
+            return None
+        system = (
+            "You are a senior film sound designer and music supervisor for Media House. "
+            "Analyze the complete surrounding transcript, visual events, and ONLY the provided "
+            "YungBrooke music catalog and SFX catalog. STRICT RULES:\n"
+            "1. The speaking voice is ALWAYS the loudest, clearest element. Be conservative!\n"
+            "2. Mandatory animation SFX (pops, whooshes, emojis) are already placed "
+            "deterministically: ONLY propose contextual creative SFX that genuinely improve "
+            "storytelling (comedy punchline, money/price emphasis, dramatic reveal impact, "
+            "justified riser before a major payoff).\n"
+            "3. Never trigger SFX from figurative words (e.g. 'prices exploded' is NOT a "
+            "literal explosion).\n"
+            "4. Risers are RARE: only before a major reveal with >=1.2s build-up and real "
+            "visual payoff.\n"
+            "5. ONLY use exact asset_id / track_id values from the provided catalog; NEVER "
+            "invent paths.\n"
+            "6. Music breaks (0.5s-2.0s silence) are RARE: only for sharp comedic punchlines "
+            "or dramatic pauses.\n"
+            "Allowed sfx_kind: comedy_horn, comedy_boing, comedy_fail, comedy_crash, "
+            "comedy_whistle, comedy_bonk, record_scratch, cash_register, coins, bell_ding, "
+            "celebration, cinematic_impact, riser, explosion, thunder, digital_glitch, "
+            "suspense_drone.\n"
+            "Allowed moods: ENERGETIC, HAPPY, EMOTIONAL, DARK, SUSPENSEFUL, MOTIVATIONAL, "
+            "PLAYFUL, DRAMATIC, CALM, AGGRESSIVE.\n"
+            "Allowed usages: INTRO, OUTRO, MAIN_CONTENT, PRODUCT_SHOWCASE, REVEAL, BUILD_UP, "
+            "TRANSITION, COMEDY, EMOTIONAL_MOMENT, BACKGROUND.\n"
+            'Return JSON only: {"music_direction": {"preferred_track_ids": [...], '
+            '"preferred_moods": [...], "preferred_usages": [...], "reason": "...", '
+            '"breaks": [{"start_seconds": 12.0, "end_seconds": 13.0, "reason": "..."}]}, '
+            '"creative_sfx": [{"timestamp_seconds": 13.4, "sfx_kind": "cinematic_impact", '
+            '"asset_id": "...", "mix_profile": "MAJOR_IMPACT", "confidence": 0.9, '
+            '"start_offset_ms": 0, "reason": "..."}]}.'
+        )
+        payload = {
+            "profile": request.profile_name,
+            "story_format": request.story_format,
+            "short_form": request.short_form,
+            "duration_seconds": request.duration_seconds,
+            "allow": {
+                "comedy": request.allow_comedy,
+                "cinematic": request.allow_cinematic,
+                "risers": request.allow_risers,
+                "music_breaks": request.allow_music_breaks,
+            },
+            "transcript": [
+                {"start": p.start_seconds, "end": p.end_seconds, "text": p.text}
+                for p in request.transcript
+            ],
+            "visual_moments": [
+                {"at": v.at_seconds, "source": v.source, "kind": v.kind, "ctx": v.context_text}
+                for v in request.visual_moments[:60]
+            ],
+            "yungbrooke_music": [
+                {
+                    "asset_id": m.asset_id,
+                    "track_id": m.track_id,
+                    "title": m.title,
+                    "bpm": m.bpm,
+                    "moods": list(m.moods),
+                    "usages": list(m.usages),
+                    "energy": m.energy_level,
+                    "vocals": m.vocals_present,
+                    "desc": m.description,
+                }
+                for m in request.music_catalog
+            ],
+            "sfx_catalog": [
+                {
+                    "asset_id": s.asset_id,
+                    "title": s.title,
+                    "cats": list(s.categories),
+                    "dur": s.duration_seconds,
+                    "profile": s.mix_profile,
+                }
+                for s in request.sfx_catalog
+            ],
+        }
+        try:
+            reply = gen.generate_for_task(
+                TaskProfile.FAST_STRUCTURED,
+                system,
+                json.dumps(payload, ensure_ascii=False),
+                cancellation,
+                validator=json_object_validator(required_keys=("creative_sfx", "music_direction")),
+                source_asset_id=request.source_asset_id,
+                prompt_version="sound-director-v1",
+                schema_version="1",
+            )
+        except MediaHouseError:
+            return None
+        try:
+            data = json.loads(reply.text)
+        except json.JSONDecodeError:
+            return None
+        if not isinstance(data, dict):
+            return None
+        proposals: list[CreativeSfxProposal] = []
+        raw_sfx = data.get("creative_sfx")
+        if isinstance(raw_sfx, list):
+            for row in raw_sfx:
+                if not isinstance(row, dict):
+                    continue
+                ts = row.get("timestamp_seconds")
+                kind = row.get("sfx_kind")
+                if not isinstance(ts, int | float) or not isinstance(kind, str) or not kind:
+                    continue
+                conf = row.get("confidence", 0.75)
+                off = row.get("start_offset_ms", 0)
+                proposals.append(
+                    CreativeSfxProposal(
+                        timestamp_seconds=float(ts),
+                        sfx_kind=kind.strip(),
+                        asset_id=str(row.get("asset_id") or "").strip(),
+                        mix_profile=str(row.get("mix_profile") or "").strip(),
+                        confidence=float(conf) if isinstance(conf, int | float) else 0.75,
+                        reason=str(row.get("reason") or "").strip(),
+                        start_offset_ms=int(off) if isinstance(off, int | float) else 0,
+                    )
+                )
+        music_dir: MusicDirectionProposal | None = None
+        raw_md = data.get("music_direction")
+        if isinstance(raw_md, dict):
+            raw_breaks = raw_md.get("breaks") or []
+            breaks: list[MusicBreakProposal] = []
+            if isinstance(raw_breaks, list):
+                for b in raw_breaks:
+                    if (
+                        isinstance(b, dict)
+                        and isinstance(b.get("start_seconds"), int | float)
+                        and isinstance(b.get("end_seconds"), int | float)
+                    ):
+                        breaks.append(
+                            MusicBreakProposal(
+                                start_seconds=float(b["start_seconds"]),
+                                end_seconds=float(b["end_seconds"]),
+                                reason=str(b.get("reason") or "").strip(),
+                            )
+                        )
+            music_dir = MusicDirectionProposal(
+                preferred_track_ids=tuple(
+                    str(x) for x in (raw_md.get("preferred_track_ids") or []) if isinstance(x, str)
+                ),
+                preferred_moods=tuple(
+                    str(x).upper()
+                    for x in (raw_md.get("preferred_moods") or [])
+                    if isinstance(x, str)
+                ),
+                preferred_usages=tuple(
+                    str(x).upper()
+                    for x in (raw_md.get("preferred_usages") or [])
+                    if isinstance(x, str)
+                ),
+                breaks=tuple(breaks),
+                reason=str(raw_md.get("reason") or "").strip(),
+            )
+        return SoundDirectionAdvice(
+            creative_sfx=tuple(proposals),
+            music_direction=music_dir,
+            provider_identity=self.identity(),
+        )
+
+
 class AiBridgeModule:
     """Composition-root module wiring cross-module AI bridges after all modules register."""
 
@@ -557,3 +752,5 @@ class AiBridgeModule:
             rev.advisor = _RevisionAdviceBridge(container)
         if (scr := _try_resolve(container, ScreenSemanticSlot)) is not None:
             scr.advisor = _ScreenSemanticBridge(container)
+        if (snd := _try_resolve(container, SoundDesignAdvisorSlot)) is not None:
+            snd.advisor = _SoundDesignAdvisorBridge(container)

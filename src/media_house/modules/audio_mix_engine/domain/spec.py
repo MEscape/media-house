@@ -96,6 +96,8 @@ class MixClip:
     pan: float
     provenance: Provenance
     origin_ref: str
+    #: Optional mixing hierarchy profile for SFX (e.g. ``EMOJI_POP``, ``UI_CLICK``).
+    mix_profile: str = ""
 
 
 @dataclass(frozen=True, slots=True)

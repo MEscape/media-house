@@ -130,42 +130,113 @@ _GRAPHIC_REVEALS = {
     GraphicKind.LOGO_STING: "logo_sting",
     GraphicKind.SILHOUETTE_TEASER: "reveal",
     GraphicKind.URL_CARD: "typing",
+    GraphicKind.CTA: "cta_appear",
 }
-_ENTRY_EVENTS = {"pop_in": "pop_in", "slide_in": "fly_in", "wipe_in": "fly_in"}
-#: A scene part's arrival as the ear should meet it (``None``: silent, a footnote): what the part
-#: DOES decides the sound, not a generic "flies in" for everything.
+_ENTRY_EVENTS = {"pop_in": "pop_in", "slide_in": "fly_in", "wipe_in": "wipe_in"}
+#: A scene part's arrival as the ear should meet it (``None``: silent, a footnote or ambient layer):
+#: what the part DOES decides the sound, not a generic "flies in" for everything.
 _SCENE_SOUNDS: dict[str, str | None] = {
+    # Core 29
     "rank": "rank_reveal", "packshot": "reveal", "silhouette": "fly_in", "cart": "register",
     "stamp": "drop", "equation": "counter", "stat": "counter", "barcode": "counter",
-    "stopwatch": "tick", "clock": "tick", "bars": "fly_in", "spectrum": "fly_in",
-    "price_ladder": "fly_in", "spec_card": "fly_in", "date_chip": "notify", "toast": "notify",
+    "stopwatch": "tick", "clock": "tick", "bars": "pop_in", "spectrum": "fly_in",
+    "price_ladder": "pop_in", "spec_card": "fly_in", "date_chip": "notify", "toast": "notify",
     "redaction": "pop_in", "url_bar": "typing", "search": "typing", "keyword": "pop_in",
-    "coupon": "typing",
-    # the Shorts family (scene_parts_catalog/shorts.py)
-    "calendar_flip": "reveal", "stamp_slam": "drop", "keyword_slam": "drop",
-    "facts_board": "reveal", "cta_vote": "reveal", "doc_cross": "fly_in",
-    "hero_lines": "drop", "ribbon_minis": "fly_in", "brochure_page": "reveal",
-    "wipe_slab": "fly_in", "logo_pop": "pop_in",
+    "coupon": "typing", "two_lane": "fly_in", "matrix": "fly_in", "scatter": "pop_in",
+    "waterfall": "pop_in", "leaderboard": "rank_reveal", "lineup": "fly_in", "title": "text_reveal",
     "source_tag": None,
-    # VFX overlays (vfx_engine decides them; catalog/vfx_elements.json "sfx" says the same)
+    # Charts 15
+    "columns": "pop_in", "donut": "pop_in", "line_chart": "fly_in", "dot_plot": "pop_in",
+    "slope_chart": "fly_in", "treemap": "pop_in", "sparklines": "pop_in", "receipt": "page_turn",
+    "venn": "pop_in", "flowchart": "fly_in", "bump_chart": "fly_in", "heatmap": "pop_in",
+    "small_multiples": "pop_in", "sankey": "fly_in", "versus": "drop",
+    # Creator 15 (ambient accents & badges stay silent; transitions & logos get crisp audio)
+    "logo_sting": "logo_sting", "corner_badge": None, "disclosure": None, "end_screen": None,
+    "accent_embers": None, "accent_leak": None,
+    "trans_burn": "wipe_in", "trans_push": "wipe_in", "trans_pixels": "wipe_in",
+    "trans_tunnel": "wipe_in", "trans_swipe": "wipe_in", "trans_shape": "wipe_in",
+    "trans_liquid": "wipe_in", "trans_radial": "wipe_in", "trans_ink": "wipe_in",
+    # Interface 14
+    "social_post": "notify", "chat_thread": "notify", "order_confirmation": "register",
+    "os_windows": "pop_in", "loading_bar": "ui_click", "autocomplete": "typing",
+    "checkout_scan": "ui_click", "frosted_panel": "fly_in", "pinned_comment": "notify",
+    "video_call": "notify", "device_frame": "pop_in", "quantity_stepper": "ui_click",
+    "toggle_switch": "ui_click", "subscribe_cta": "cta_appear",
+    # Paper 13
+    "photo_focus": "pop_in", "polaroid": "pop_in", "sticky_notes": "pop_in",
+    "torn_reveal": "page_turn", "news_clipping": "page_turn", "evidence_board": "fly_in",
+    "headline_cutout": "pop_in", "case_file": "page_turn", "pen_reveal": "page_turn",
+    "split_compare": "fly_in", "card_carousel": "fly_in", "product_turn": "page_turn",
+    "grid_sheet": "fly_in",
+    # Process 10
+    "checklist": "ui_click", "pictograms": "pop_in", "days_left": "counter",
+    "calendar_tear": "page_turn", "step_tracker": "ui_click", "route": "fly_in",
+    "iso_blocks": "pop_in", "blueprint": "fly_in", "blob_morph": "fly_in", "bubble": "pop_in",
+    # Shorts 11
+    "calendar_flip": "page_turn", "stamp_slam": "drop", "keyword_slam": "drop",
+    "facts_board": "pop_in", "cta_vote": "cta_appear", "doc_cross": "fly_in",
+    "hero_lines": "drop", "ribbon_minis": "fly_in", "brochure_page": "page_turn",
+    "wipe_slab": "wipe_in", "logo_pop": "logo_sting",
+    # Typography 13
+    "lower_third": "fly_in", "quote_card": "text_reveal", "typewriter": "typing",
+    "overlay_text": "text_reveal", "marker_swipe": "wipe_in", "location_stamp": "pop_in",
+    "stack_headline": "text_reveal", "glitch_text": "fx_zap", "dynamic_words": "text_reveal",
+    "fluid_type": "text_reveal", "text_path": "text_reveal", "step_counter": "counter",
+    "extrude_text": "drop",
+    # VFX overlays 15
     "fx_money_rain": "fx_cash", "fx_coin_burst": "fx_coins", "fx_confetti": "fx_party",
     "fx_sparks": "fx_sparkle", "fx_firework": "fx_firework", "fx_shockwave": "fx_impact",
     "fx_lightning": "fx_zap", "fx_glint": "fx_shine", "fx_glyphs": "pop_in", "fx_arrow": "fly_in",
     "fx_speed_lines": "fly_in", "fx_smoke": None, "fx_lens_flare": None, "fx_spotlight": None,
     "fx_delivery": "fx_vehicle",
 }  # fmt: skip
+#: Graphic kinds whose fast exits earn a very subtle reverse/exit whoosh.
+_EXIT_SOUND_KINDS = frozenset(
+    {
+        GraphicKind.PRODUCT_STICKER,
+        GraphicKind.PRICE_TAG,
+        GraphicKind.RANK_CARD,
+        GraphicKind.SPEC_CARD,
+        GraphicKind.CALLOUT,
+    }
+)
+#: Scene parts that represent rapid panel/card exits (not wipes or ambient overlays).
+_SILENT_EXIT_PARTS = frozenset(
+    {
+        "source_tag",
+        "corner_badge",
+        "disclosure",
+        "end_screen",
+        "accent_embers",
+        "accent_leak",
+        "fx_smoke",
+        "fx_lens_flare",
+        "fx_spotlight",
+        "wipe_slab",
+        "trans_burn",
+        "trans_push",
+        "trans_pixels",
+        "trans_tunnel",
+        "trans_swipe",
+        "trans_shape",
+        "trans_liquid",
+        "trans_radial",
+        "trans_ink",
+    }
+)
 #: A side sticker is left out this close to the product's own packshot card (seconds).
 _CARDED = Fraction(40)
-#: Parts whose drawing has a second action that makes its own sound: (seconds after the part
-#: starts, event kind). The delivery van stops, the parcel lands, then the doorbell rings.
+#: Parts whose drawing has a second action that makes its own sound: (seconds after inAt, kind).
 _SCENE_FOLLOW_UPS: dict[str, tuple[tuple[Fraction, str], ...]] = {
-    "fx_delivery": ((Fraction(7, 4), "fx_doorbell"),),
+    "fx_delivery": ((Fraction(177, 100), "fx_doorbell"),),
 }
 #: How far into its entry a graphic "appears" for the ear: a pop is heard when the shape starts
 #: to grow, not when it has settled (a share of start -> peak; the others land on arrival).
-_APPEARS = {"pop_in": 0.4, "price_reveal": 0.4}
+_APPEARS = {"pop_in": 0.4, "price_reveal": 0.4, "text_reveal": 0.2}
 #: A hero card's price starburst pops this long after the card has landed (product_sticker.js).
 _PRICE_AFTER_CARD = Fraction(11, 10)
+#: Visual arrival delay for caption sticker emojis (physics takes ~0.08-0.12s from opacity=0).
+_EMOJI_ARRIVAL_OFFSET = Fraction(9, 100)
 #: A price, a rank or a product reveal is a key moment by what it says, however calm its motion
 #: (a graphic's own strength follows its animation intensity: 2 of 4 is 0.5).
 _REVEAL_STRENGTH = 0.8
@@ -799,9 +870,7 @@ def _showcased(
         for o in shows
         if o.variant in {"hero", "hero_fire"}
     ]
-    carried = {
-        (fold(str(o.slots.get("title", ""))), fr(o.at)) for o in shows if "price" in o.slots
-    }
+    carried = {(fold(str(o.slots.get("title", ""))), fr(o.at)) for o in shows if "price" in o.slots}
     placed = [
         o
         for o in _make_way(orders, heroes)
@@ -1669,66 +1738,159 @@ def sync_events(
 
 
 def _graphic_events(plan: GraphicsPlan) -> Iterable[SyncEvent]:
-    """A graphic's arrival (the peak of its entry) and its emphasis beats. Exits and captions'
-    own graphics are not moments a sound follows."""
+    """Unified visual-to-audio event emission for graphics: synchronized entrances, clamped
+    peaks, product card landings, price starbursts, emphasis beats, and subtle fast exits."""
     items = {g.graphic_id: g for g in plan.graphics if g.status in _PLANNED}
     starts = {e.graphic_id: e.timeline_at for e in plan.events if e.kind is EventKind.ENTER_START}
+    exits = {e.graphic_id: e.timeline_at for e in plan.events if e.kind is EventKind.EXIT_START}
     for index, event in enumerate(plan.events):
         item = items.get(event.graphic_id)
         if item is None or event.timeline_at is None:
             continue
+        start = starts.get(event.graphic_id)
+        frames = getattr(item, "frames", None)
+        timing = getattr(item.request, "timing", None)
+        dur_rat = (
+            frames.duration
+            if frames is not None and getattr(frames, "duration", None) is not None
+            else (
+                timing.local_duration
+                if timing is not None and getattr(timing, "local_duration", None) is not None
+                else None
+            )
+        )
+        item_dur = fr(dur_rat) if dur_rat is not None else Fraction(0)
         kind: str | None = None
+        is_mandatory = False
+        mix_profile = ""
+        ctx_label = getattr(item.request.content, "headline", "") or item.request.kind.value
         if event.kind is EventKind.EMPHASIS:
             kind = "highlight"
+            mix_profile = "UI_CLICK"
+        elif event.kind is EventKind.EXIT_START:
+            # Fast card/panel exits earn a very subtle reverse/exit whoosh
+            req = item.request
+            part = req.content.headline if req.kind is GraphicKind.SCENE else ""
+            if (
+                req.kind in _EXIT_SOUND_KINDS
+                or (req.kind is GraphicKind.SCENE and part not in _SILENT_EXIT_PARTS)
+            ) and item_dur >= Fraction(3, 5):
+                exit_motion = item.animation.motion.exit if item.animation else ""
+                if exit_motion in {"pop_out", "slide_out", "wipe_out", "zoom_out", "fade_out"}:
+                    kind = (
+                        "wipe_out" if exit_motion in {"wipe_out", "slide_out"} else "graphic_exit"
+                    )
+                    mix_profile = "SUBTLE_TRANSITION"
+                    is_mandatory = False
         elif event.kind is EventKind.ENTER_PEAK:
             request = item.request
+            is_mandatory = True
             if request.kind is GraphicKind.CHART and request.content.chart is ChartKind.COUNTER:
                 kind = "counter"
+                mix_profile = "UI_CLICK"
             elif request.kind is GraphicKind.SCENE:
                 part = request.content.headline
-                kind = (
-                    "typing"
-                    if part == "search"
-                    else "showcase"
-                    if request.content.variant == "full"
-                    else _SCENE_SOUNDS.get(part, "fly_in")
-                )
+                # Check explicit _SCENE_SOUNDS FIRST before falling back to "showcase"
+                # (fixes dead-code bug on Shorts Stage.FULL parts like calendar_flip).
+                if part in _SCENE_SOUNDS:
+                    kind = _SCENE_SOUNDS[part]
+                elif request.content.variant == "full":
+                    kind = "showcase"
+                else:
+                    kind = "fly_in"
                 if kind is None:
                     continue
                 begun = starts.get(event.graphic_id)
-                for offset, follow in _SCENE_FOLLOW_UPS.get(part, ()) if begun is not None else ():
-                    assert begun is not None
-                    yield SyncEvent(
-                        event_id=f"{event.graphic_id}:{follow}:{index}",
-                        source=EventSource.GRAPHICS,
-                        kind=follow,
-                        timeline_at=rat(fr(begun) + offset),
-                        strength=max(event.strength, item.request.priority),
+                if begun is not None:
+                    # Match scene_kit.js: inAt = max(0, imp - 0.42), imp clamped to 45% of duration
+                    raw_imp = fr(event.timeline_at) - fr(begun)
+                    clamped_imp = (
+                        min(raw_imp, item_dur * Fraction(9, 20)) if item_dur > 0 else raw_imp
                     )
+                    in_at = fr(begun) + max(Fraction(0), clamped_imp - Fraction(42, 100))
+                    for offset, follow in _SCENE_FOLLOW_UPS.get(part, ()):
+                        yield SyncEvent(
+                            event_id=f"{event.graphic_id}:{follow}:{index}",
+                            source=EventSource.GRAPHICS,
+                            kind=follow,
+                            timeline_at=rat(in_at + offset),
+                            strength=max(event.strength, item.request.priority),
+                            is_mandatory=True,
+                            context_text=f"{part}:{follow}",
+                        )
             else:
                 entry = item.animation.motion.entry if item.animation else ""
                 kind = _GRAPHIC_REVEALS.get(request.kind) or _ENTRY_EVENTS.get(entry, entry)
                 if request.content.variant in ("showcase", "gallery"):
-                    kind = "showcase"  # a full-screen card: a riser leads into it
+                    kind = "showcase"
         if kind:
             at = event.timeline_at
-            start = starts.get(event.graphic_id)
-            if event.kind is EventKind.ENTER_PEAK and start is not None and kind in _APPEARS:
+            # Match skins.py / kit.js / scene_kit.js impact clamping (at most 45% of duration)
+            if event.kind is EventKind.ENTER_PEAK and start is not None and item_dur > 0:
+                span = fr(at) - fr(start)
+                max_imp = max(Fraction(12, 100), item_dur * Fraction(9, 20))
+                clamped_span = min(span, max_imp)
+                if kind in _APPEARS:
+                    at = rat(
+                        fr(start) + clamped_span * Fraction(_APPEARS[kind]).limit_denominator(100)
+                    )
+                else:
+                    at = rat(fr(start) + clamped_span)
+            elif event.kind is EventKind.ENTER_PEAK and start is not None and kind in _APPEARS:
                 span = fr(at) - fr(start)
                 at = rat(fr(start) + span * Fraction(_APPEARS[kind]).limit_denominator(100))
+
             if (
                 event.kind is EventKind.ENTER_PEAK
                 and item.request.kind is GraphicKind.PRODUCT_STICKER
                 and item.request.content.variant in ("hero", "hero_fire")
-                and item.request.content.price_cents is not None
-            ):  # the card's price pops about a second after the card lands: money is named
-                yield SyncEvent(
-                    event_id=f"{event.graphic_id}:price:{index}",
-                    source=EventSource.GRAPHICS,
-                    kind="price_reveal",
-                    timeline_at=rat(fr(event.timeline_at) + _PRICE_AFTER_CARD),
-                    strength=1.0,
+            ):
+                # Clamped visual landing timestamp matching product_sticker.js (`S = T.imp`)
+                land_at = (
+                    fr(start)
+                    + min(
+                        fr(event.timeline_at) - fr(start),
+                        max(Fraction(12, 100), item_dur * Fraction(9, 20)),
+                    )
+                    if start is not None and item_dur > 0
+                    else fr(event.timeline_at)
                 )
+                yield SyncEvent(
+                    event_id=f"{event.graphic_id}:land:{index}",
+                    source=EventSource.GRAPHICS,
+                    kind="drop",
+                    timeline_at=rat(land_at),
+                    strength=0.8,
+                    is_mandatory=True,
+                    mix_profile="SOFT_IMPACT",
+                    context_text=f"product_card_land:{ctx_label}",
+                )
+                if item.request.content.price_cents is not None:
+                    # Match product_sticker.js:74 clamp: min(S + 1.1, max(S + 0.4, exitAt - 1.0))
+                    exit_ref = exits.get(event.graphic_id)
+                    exit_at = (
+                        fr(exit_ref)
+                        if exit_ref is not None
+                        else (
+                            fr(start) + item_dur - Fraction(2, 5)
+                            if start is not None and item_dur > 0
+                            else land_at + _PRICE_AFTER_CARD + Fraction(1)
+                        )
+                    )
+                    starburst = min(
+                        land_at + _PRICE_AFTER_CARD,
+                        max(land_at + Fraction(2, 5), exit_at - Fraction(1)),
+                    )
+                    yield SyncEvent(
+                        event_id=f"{event.graphic_id}:price:{index}",
+                        source=EventSource.GRAPHICS,
+                        kind="price_reveal",
+                        timeline_at=rat(max(Fraction(0), starburst)),
+                        strength=1.0,
+                        is_mandatory=True,
+                        mix_profile="MEDIUM_ACCENT",
+                        context_text=f"price:{ctx_label}",
+                    )
             reveal = event.kind is EventKind.ENTER_PEAK and (
                 kind in _GRAPHIC_REVEALS.values()
                 or kind == "showcase"
@@ -1739,17 +1901,20 @@ def _graphic_events(plan: GraphicsPlan) -> Iterable[SyncEvent]:
                 source=EventSource.GRAPHICS,
                 kind=kind,
                 timeline_at=at,
-                # a graphic's own weight counts too: an ordered card is a moment worth a sound
                 strength=max(event.strength, _REVEAL_STRENGTH)
                 if reveal
                 else max(event.strength, item.request.priority)
                 if event.kind is EventKind.ENTER_PEAK
                 else event.strength,
+                duration=dur_rat,
+                is_mandatory=is_mandatory,
+                mix_profile=mix_profile,
+                context_text=ctx_label,
             )
 
 
 def _caption_events(plan: CaptionPlan) -> Iterable[SyncEvent]:
-    """Emphasised words (``keyword``) and emoji pops of the captions that are shown."""
+    """Emphasised words (``keyword``) and ultra-subtle emoji pops synchronized to visual arrival."""
     for segment in plan.segments:
         if segment.render.status not in _SHOWN:
             continue
@@ -1762,16 +1927,27 @@ def _caption_events(plan: CaptionPlan) -> Iterable[SyncEvent]:
                     kind="keyword",
                     timeline_at=word.timeline_start,
                     strength=strength,
+                    mix_profile="UI_CLICK",
+                    context_text=word.text,
                 )
         for emoji in segment.emojis:
             if emoji.render not in _SHOWN:
                 continue
+            # Emoji physics starts invisible (opacity=0) at timeline_start and lands/pops ~90 ms
+            # later; synchronize the subtle pop to the actual visible arrival, clamped to span.
+            start = fr(emoji.timeline_start)
+            end = fr(emoji.timeline_end)
+            arrive = min(start + _EMOJI_ARRIVAL_OFFSET, start + (end - start) * Fraction(1, 3))
             yield SyncEvent(
                 event_id=emoji.emoji_id,
                 source=EventSource.CAPTION,
                 kind="emoji",
-                timeline_at=emoji.timeline_start,
+                timeline_at=rat(max(Fraction(0), arrive)),
                 strength=1.0,
+                duration=rat(max(Fraction(0), end - start)),
+                is_mandatory=True,
+                mix_profile="EMOJI_POP",
+                context_text=getattr(emoji, "emoji", "") or "emoji",
             )
 
 
@@ -1813,6 +1989,9 @@ def screen_click_events(
                         kind="ui_click",
                         timeline_at=rat(fr(clip.timeline_start) + at - a),
                         strength=0.8,
+                        is_mandatory=True,
+                        mix_profile="UI_CLICK",
+                        context_text="screen_click",
                     )
                 )
     return tuple(out)

@@ -99,17 +99,24 @@ class TestMusic:
 class TestEffects:
     def test_each_kind_has_its_own_distance_below_the_dialogue(self) -> None:
         heard = {
-            c: -20.0 + place(effect(c, -20.0, c), reference_lufs=REF, targets=SHORTS).static_gain_db
+            c: -20.0
+            + place(
+                effect(c, -20.0, c, under_speech=False), reference_lufs=REF, targets=SHORTS
+            ).static_gain_db
             for c in (IMPACT, WHOOSH, UI)
         }
 
-        assert heard == {IMPACT: REF - 4.0, WHOOSH: REF - 8.0, UI: REF - 10.0}
+        assert heard == {
+            IMPACT: REF - SHORTS.sfx_impact_lu,
+            WHOOSH: REF - SHORTS.sfx_whoosh_lu,
+            UI: REF - SHORTS.sfx_ui_lu,
+        }
         assert heard[IMPACT] > heard[WHOOSH] > heard[UI]
 
     def test_effects_of_one_kind_sound_equally_loud_whatever_their_files(self) -> None:
         levels = [
-            place(effect("a", -9.0, UI), reference_lufs=REF, targets=SHORTS),
-            place(effect("b", -31.0, UI), reference_lufs=REF, targets=SHORTS),
+            place(effect("a", -9.0, UI, under_speech=False), reference_lufs=REF, targets=SHORTS),
+            place(effect("b", -36.0, UI, under_speech=False), reference_lufs=REF, targets=SHORTS),
         ]
 
         assert {lv.measured_lufs + lv.static_gain_db for lv in levels if lv.measured_lufs} == {
@@ -120,7 +127,7 @@ class TestEffects:
     def test_nothing_is_set_louder_than_the_dialogue(self) -> None:
         loud = replace(SHORTS, sfx_impact_lu=-6.0)  # a target above the voice
 
-        lv = place(effect("a", -20.0, IMPACT), reference_lufs=REF, targets=loud)
+        lv = place(effect("a", -20.0, IMPACT, under_speech=False), reference_lufs=REF, targets=loud)
 
         assert lv.target_lufs == REF - loud.sfx_cap_lu
 
@@ -151,10 +158,10 @@ class TestProfiles:
         shorts = level_targets(talking, delivery_profile("shorts"))
         long_form = level_targets(talking, delivery_profile("youtube"))
 
-        assert shorts.music_under_speech_lu == 15.0 and long_form.music_under_speech_lu == 18.0
+        assert shorts.music_under_speech_lu == 19.5 and long_form.music_under_speech_lu == 21.0
         assert shorts.sfx_impact_lu < long_form.sfx_impact_lu
         for t in (shorts, long_form):
-            assert t.sfx_impact_lu < t.sfx_whoosh_lu < t.sfx_ui_lu
+            assert t.sfx_impact_lu < t.sfx_whoosh_lu < t.sfx_ui_lu < t.sfx_click_lu < t.sfx_emoji_lu
             assert t.music_under_speech_lu < t.max_music_gap_lu
 
     def test_the_under_speech_music_level_passes_the_profiles_own_masking_check(self) -> None:

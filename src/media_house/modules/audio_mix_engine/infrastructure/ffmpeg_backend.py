@@ -197,14 +197,28 @@ class FfmpegAudioBackend:
     def peak_loudness(
         self, path: Path, start_seconds: float, end_seconds: float, cancellation: CancellationToken
     ) -> float | None:
-        span = ["-ss", f"{start_seconds:.6f}", "-t", f"{max(0.0, end_seconds - start_seconds):.6f}"]
-        # padded to one full 400 ms window, so an effect shorter than that is still measured
+        dur = max(0.0, end_seconds - start_seconds)
+        span = ["-ss", f"{start_seconds:.6f}", "-t", f"{dur:.6f}"]
+        # Measure momentary EBU R128 loudness (padded to 0.5 s so short effects still register)
+        # AND unpadded active RMS via astats so crisp <0.4s pops/clicks are NOT diluted by 400 ms
+        # of padded silence (which previously made 50 ms pops read ~9 dB too quiet and over-boost).
         log = self._run(
             ["-nostats", "-hide_banner", *span, "-i", str(path), "-vn", "-af",
              "apad=whole_dur=0.5,ebur128=framelog=info", "-f", "null", "-"],
             cancellation, "measure an effect",
         ).stderr  # fmt: skip
         peak = max((float(v) for v in _MOMENTARY.findall(log)), default=None)
+        if dur < 0.45:
+            rms_log = self._run(
+                ["-nostats", "-hide_banner", *span, "-i", str(path), "-vn", "-af",
+                 "astats=measure_perchannel=none", "-f", "null", "-"],
+                cancellation, "measure short effect RMS",
+            ).stderr  # fmt: skip
+            rms_match = re.search(r"RMS level dB:\s*(-?\d+(?:\.\d+)?)", rms_log)
+            if rms_match is not None:
+                rms_est = float(rms_match.group(1)) - 1.5  # approx LUFS alignment for short impulse
+                if rms_est > _GATED:
+                    peak = rms_est if peak is None else max(peak, rms_est)
         return peak if peak is not None and peak > _GATED else None
 
     def loudness_over(

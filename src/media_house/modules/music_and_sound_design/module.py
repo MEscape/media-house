@@ -10,6 +10,7 @@ from media_house.core.application.ports import Clock, ProcessRunner
 from media_house.core.modules import Container
 from media_house.modules.audio_intelligence.application.contracts import AudioCatalog
 from media_house.modules.media_library.application.contracts import MediaLibrary
+from media_house.modules.music_and_sound_design.application.advisor import SoundDesignAdvisorSlot
 from media_house.modules.music_and_sound_design.application.contracts import (
     MusicAnalysisCatalog,
     SfxProfileCatalog,
@@ -84,6 +85,7 @@ class MusicAndSoundDesignModule:
             ),
         )
         container.register_factory(SoundLibraryImporter, lambda c: c.resolve(ImportSoundLibrary))
+        container.register_instance(SoundDesignAdvisorSlot, SoundDesignAdvisorSlot())
         container.register_factory(
             PlanSoundDesign,
             lambda c: PlanSoundDesign(
@@ -94,6 +96,7 @@ class MusicAndSoundDesignModule:
                 c.resolve(PacingCatalog),
                 c.resolve(AppPaths),
                 c.resolve(Clock),
+                advisor_slot=c.resolve(SoundDesignAdvisorSlot),
             ),
         )
         container.register_factory(SoundDesignPlanner, lambda c: c.resolve(PlanSoundDesign))

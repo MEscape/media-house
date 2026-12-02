@@ -27,9 +27,11 @@ from media_house.modules.audio_mix_engine.domain.profile import (
 )
 from media_house.modules.audio_mix_engine.domain.spec import (
     AudioMixSpecification,
+    Automation,
     Crossfade,
     Dependency,
     Duck,
+    GainPoint,
     Loudness,
     MixBus,
     MixClip,
@@ -49,6 +51,7 @@ from media_house.modules.audio_mix_engine.domain.values import (
     MASTER,
     BusRole,
     DependencyState,
+    Interpolation,
     Provenance,
     Severity,
 )
@@ -159,6 +162,7 @@ def build_spec(
         ducks = [
             replace(d, depth_db=levels.duck_depth_db) if d.key == "speech" else d for d in ducks
         ]
+    automations = _music_automations(facts, roles_in_use)
     for ins in facts.instructions:
         if ins.kind == "duck" and ins.depth_db < 0:
             issues.append(
@@ -183,7 +187,7 @@ def build_spec(
         tracks=tracks,
         buses=buses,
         clips=tuple(clips),
-        automation=(),
+        automation=tuple(automations),
         ducking=tuple(ducks),
         crossfades=tuple(crossfades),
         loudness=Loudness(
@@ -348,7 +352,12 @@ def _apply_instructions(
                             clip.fade_out, _seconds(clip.end_sample - ins.start_sample, rate)
                         ),
                     )
-        elif ins.kind not in {"duck", "crossfade", "music_tail"}:
+        elif ins.kind == "sfx_profile" and ins.key:
+            for clip_id in ins.clip_ids:
+                clip = by_id.get(clip_id)
+                if clip is not None:
+                    by_id[clip_id] = replace(clip, mix_profile=ins.key)
+        elif ins.kind not in {"duck", "crossfade", "music_tail", "sfx_profile", "music_gain"}:
             issues.append(
                 SpecIssue(
                     "instruction_unknown",
@@ -358,6 +367,32 @@ def _apply_instructions(
                 )
             )
     return [by_id[c.clip_id] for c in clips]
+
+
+def _music_automations(facts: MixFacts, roles_in_use: set[str]) -> list[Automation]:
+    """Convert compiled ``music_gain`` instructions into one smooth bus-level automation curve."""
+    if BusRole.MUSIC.value not in roles_in_use:
+        return []
+    raw_pts: dict[int, float] = {}
+    for ins in facts.instructions:
+        if ins.kind != "music_gain":
+            continue
+        sample = ins.at_sample if ins.at_sample is not None else ins.start_sample
+        raw_pts[max(0, sample)] = max(-18.0, min(6.0, float(ins.depth_db)))
+    if len(raw_pts) < 2:
+        return []
+    points = tuple(GainPoint(sample=s, db=round(db, 2)) for s, db in sorted(raw_pts.items()))
+    return [
+        Automation(
+            automation_id="auto:music:dynamic",
+            target_kind="bus",
+            target_id=BusRole.MUSIC.value,
+            points=points,
+            interpolation=Interpolation.SMOOTH,
+            provenance=Provenance.COMPILED,
+            origin_ref="music_gain",
+        )
+    ]
 
 
 def _longer(a: Rational, b: Fraction) -> Rational:

@@ -31,7 +31,7 @@ from datetime import datetime
 from fractions import Fraction
 from typing import Final
 
-from media_house.modules.music_and_sound_design.domain.analysis import MusicAnalysis
+from media_house.modules.music_and_sound_design.domain.analysis import MusicAnalysis, MusicSection
 from media_house.modules.music_and_sound_design.domain.library import (
     SoundAsset,
     SoundIndex,
@@ -45,6 +45,7 @@ from media_house.modules.music_and_sound_design.domain.model import (
     InputRecord,
     ItemDecision,
     MissingAsset,
+    MusicAutomationPoint,
     MusicCue,
     MusicFreeSpan,
     MusicSegment,
@@ -144,6 +145,14 @@ class PlanInputs:
     decisions: tuple[ItemDecision, ...] = ()
     #: Tracks used by earlier projects (diversity across videos).
     recently_used: frozenset[str] = frozenset()
+    #: Optional narrative music guidance (from creative AI advisor or caller).
+    preferred_moods: tuple[str, ...] = ()
+    preferred_usages: tuple[str, ...] = ()
+    preferred_track_ids: tuple[str, ...] = ()
+    #: Intentional short music breaks: (start, end, reason).
+    music_breaks: tuple[tuple[Fraction, Fraction, str], ...] = ()
+    #: Optional advisor provider identity (included in cache key when used).
+    advisor_identity: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -221,6 +230,13 @@ def cache_key(
             [d.item_id, d.decision.value, d.asset_id or "", d.note] for d in inputs.decisions
         ),
         "recently_used": sorted(inputs.recently_used),
+        "music_direction": {
+            "moods": list(inputs.preferred_moods),
+            "usages": list(inputs.preferred_usages),
+            "tracks": list(inputs.preferred_track_ids),
+            "breaks": [[str(a), str(b), r] for a, b, r in inputs.music_breaks],
+            "advisor": inputs.advisor_identity,
+        },
         "versions": {
             "planner": PLANNER_VERSION,
             "analyzer": ANALYZER_VERSION,
@@ -275,10 +291,23 @@ def plan_sound_design(
     planned: list[_Cue] = []  # parallel to ``music`` (a continuation is a cue of its own)
     for cue in cues:
         current = cue
+        prev_bpm = music[-1].tempo_bpm if music else None
         for attempt in range(_CONTINUATIONS + 1):
-            built, gap, need = _music_cue(current, inputs, config, decisions, used, end, fps, cues)
+            built, gap, need = _music_cue(
+                current,
+                inputs,
+                config,
+                decisions,
+                used,
+                end,
+                fps,
+                cues,
+                speech=speech_raw,
+                prev_bpm=prev_bpm,
+            )
             if built.asset is not None and built.segments:
                 used.append(built.asset.asset_id)
+                prev_bpm = built.tempo_bpm or prev_bpm
             if need is not None:
                 missing.append(need)
             # the track ran out before its cue ends: the cue ends there and the next best
@@ -306,10 +335,11 @@ def plan_sound_design(
             break
     cues = planned
     music = _join(music, cues, inputs.index, end, fps)
-    music, dropouts = _dropouts(music, timeline, profile_at, fps)
+    music, dropouts = _dropouts(music, timeline, profile_at, fps, inputs.music_breaks)
     free += dropouts
     ducking = _ducking(music, speech, events, dominant, profile_at)
     crossfades = _crossfades(music, cues)
+    music_automation = _music_automation(music, speech, end, profile_at)
 
     sfx_outcome = place_sfx(
         timeline.events,
@@ -364,6 +394,7 @@ def plan_sound_design(
         "original_audio": original,
         "ducking": ducking,
         "crossfades": crossfades,
+        "music_automation": music_automation,
         "missing": missing,
         "credits": credit_list,
     }
@@ -423,6 +454,7 @@ def plan_sound_design(
         plan_hash=plan_hash,
         warnings=tuple(warnings),
         limitations=LIMITATIONS,
+        music_automation=music_automation,
         schema_version=SCHEMA_VERSION,
     )
 
@@ -649,7 +681,11 @@ def _compatible(a: _Slot, b: _Slot) -> bool:
     if a.section.section_id == b.section.section_id or b.bridged or a.bridged:
         return True
     rules = a.section.profile.music
-    if not rules.change_on_role_change or a.section.role is b.section.role:
+    if (
+        not rules.enable_music_switching
+        or not rules.change_on_role_change
+        or a.section.role is b.section.role
+    ):
         return True
     energy_a = rules.energy.of(a.section.role)
     energy_b = b.section.profile.music.energy.of(b.section.role)
@@ -733,6 +769,32 @@ _MIN_CONTINUATION = Fraction(1)
 
 
 # --- track choice and arrangement --------------------------------------------------------------
+_ROLE_USAGE: Final[dict[SectionRole, str]] = {
+    SectionRole.HOOK: "INTRO",
+    SectionRole.INTRO: "INTRO",
+    SectionRole.BODY: "MAIN_CONTENT",
+    SectionRole.EXPLANATION: "MAIN_CONTENT",
+    SectionRole.DEMONSTRATION: "PRODUCT_SHOWCASE",
+    SectionRole.REVEAL: "REVEAL",
+    SectionRole.RECAP: "MAIN_CONTENT",
+    SectionRole.CALL_TO_ACTION: "OUTRO",
+    SectionRole.OUTRO: "OUTRO",
+}
+
+
+def _role_suitability(asset: SoundAsset, role: SectionRole) -> float | None:
+    st = asset.stated
+    if st is None:
+        return None
+    if role in {SectionRole.HOOK, SectionRole.INTRO}:
+        return st.intro_suitability
+    if role in {SectionRole.OUTRO, SectionRole.CALL_TO_ACTION}:
+        return st.outro_suitability
+    if role is SectionRole.REVEAL:
+        return st.build_up_suitability or st.transition_suitability
+    return st.main_content_suitability
+
+
 def _music_cue(
     cue: _Cue,
     inputs: PlanInputs,
@@ -742,6 +804,9 @@ def _music_cue(
     end: Fraction,
     fps: Fraction,
     cues: list[_Cue],
+    *,
+    speech: list[Span] = (),  # type: ignore[assignment]
+    prev_bpm: float | None = None,
 ) -> tuple[MusicCue, _Free | None, MissingAsset | None]:
     section = cue.section
     rules = section.profile.music
@@ -750,7 +815,18 @@ def _music_cue(
     categories = rules.categories.of(role)
     length = cue.end - cue.start
     decision = decisions.get(cue.cue_id)
-    ranked, conflicts = _rank(cue, inputs, config, decision, used, length, target)
+    has_speech = any(overlap((cue.start, cue.end), s) is not None for s in speech)
+    ranked, conflicts = _rank(
+        cue,
+        inputs,
+        config,
+        decision,
+        used,
+        length,
+        target,
+        has_speech=has_speech,
+        prev_bpm=prev_bpm,
+    )
     base = {
         "cue_id": cue.cue_id,
         "section_ids": tuple(dict.fromkeys(s.section.section_id for s in cue.slots)),
@@ -842,6 +918,9 @@ def _rank(
     used: list[str],
     length: Fraction,
     target: float,
+    *,
+    has_speech: bool = False,
+    prev_bpm: float | None = None,
 ) -> tuple[list[tuple[SoundAsset, float, tuple[str, ...]]], list[str]]:
     rules = cue.section.profile.music
     conflicts: list[str] = []
@@ -881,19 +960,82 @@ def _rank(
             conflicts.append(
                 f"track limit {rules.max_tracks} reached: reusing a track of this video"
             )
+    wanted_moods = {m.upper() for m in inputs.preferred_moods}
+    if rules.mood_override:
+        wanted_moods.add(rules.mood_override.strip().upper())
+    wanted_usages = {u.upper() for u in inputs.preferred_usages}
+    role_usage = _ROLE_USAGE.get(cue.section.role)
+    if role_usage:
+        wanted_usages.add(role_usage)
+    wanted_tracks = set(inputs.preferred_track_ids)
+
     ranked = []
     for m in matches:
         score, reasons = m.score, list(m.reasons)
-        energy = track_energy(m.asset.music)
+        st = m.asset.stated
+        energy = (
+            st.energy_score
+            if st is not None and st.energy_score is not None
+            else track_energy(m.asset.music)
+        )
         if energy is None:
             reasons.append("energy not measured")
         else:
             score += 0.3 * (1.0 - abs(energy - target))
-            reasons.append(f"measured energy {energy:.2f} for target {target:.2f}")
-        tempo = m.asset.music.measurement.tempo if m.asset.music else None
-        if tempo is not None and rules.tempo_min_bpm <= tempo.bpm <= rules.tempo_max_bpm:
+            reasons.append(f"energy {energy:.2f} for target {target:.2f}")
+        # Rich YungBrooke structured metadata scoring: moods, usages, role suitability, vocals!
+        if st is not None:
+            if wanted_tracks and (
+                m.asset.asset_id in wanted_tracks or st.track_id in wanted_tracks
+            ):
+                score += 0.25
+                reasons.append("directed for content")
+            track_moods = {x.upper() for x in st.moods}
+            mood_hits = wanted_moods & track_moods
+            if mood_hits:
+                score += min(0.24, 0.12 * len(mood_hits))
+                reasons.append("mood " + "/".join(sorted(mood_hits)))
+            track_usages = {x.upper() for x in st.usages}
+            usage_hits = wanted_usages & track_usages
+            if usage_hits:
+                score += min(0.16, 0.08 * len(usage_hits))
+                reasons.append("usage " + "/".join(sorted(usage_hits)))
+            suit = _role_suitability(m.asset, cue.section.role)
+            if suit is not None:
+                score += 0.15 * (suit - 0.5)
+            # Protect spoken intelligibility: strongly penalize tracks with prominent vocal
+            # samples/chants under speech (reserve them for no-speech intros/montages/outros).
+            if has_speech and st.vocals_present is True:
+                main_suit = (
+                    st.main_content_suitability if st.main_content_suitability is not None else 0.5
+                )
+                if main_suit < 0.5:
+                    score -= 0.45
+                    reasons.append("vocal sample clashes with speech")
+                else:
+                    score -= 0.08
+                    reasons.append("subtle vocal texture under speech")
+            elif has_speech and st.vocals_present is False:
+                score += 0.08
+                reasons.append("clean instrumental under speech")
+        tempo_bpm = (
+            st.bpm
+            if st is not None and st.bpm is not None
+            else (
+                m.asset.music.measurement.tempo.bpm
+                if m.asset.music and m.asset.music.measurement.tempo
+                else None
+            )
+        )
+        if tempo_bpm is not None and rules.tempo_min_bpm <= tempo_bpm <= rules.tempo_max_bpm:
             score += 0.1
-            reasons.append(f"{tempo.bpm:.0f} BPM measured")
+            reasons.append(f"{tempo_bpm:.0f} BPM")
+        # BPM compatibility when switching tracks mid-video (including half/double-time match)
+        if prev_bpm is not None and tempo_bpm is not None and prev_bpm > 0:
+            ratios = [abs(tempo_bpm / prev_bpm - r) for r in (0.5, 1.0, 2.0)]
+            if min(ratios) <= 0.08:
+                score += 0.08
+                reasons.append("BPM-compatible transition")
         available = Fraction(m.asset.duration_seconds).limit_denominator(1000)
         if (m.asset.music is not None and m.asset.music.loopable) or available >= length:
             score += 0.1
@@ -931,12 +1073,65 @@ def _usable_end(sound: SoundAsset) -> Fraction:
     return min(duration, sound.music.seconds(ending[0].frame)) if ending else duration
 
 
+#: A section counts as "playing" from this share of the track's loudness span.
+_LIVELY = 0.4
+#: A track whose first section is this far under its loudest begins on a quiet intro (dB).
+_QUIET_INTRO_DB = 6.0
+
+
+def _first_lively(sound: SoundAsset, analysis: MusicAnalysis) -> MusicSection | None:
+    """First lively section (>= _LIVELY of loudness span, in first half) when track starts quiet."""
+    sections = analysis.measurement.sections
+    if not sections:
+        return None
+    levels = [s.energy_db for s in sections]
+    low, span = min(levels), (max(levels) - min(levels)) or 1.0
+    if levels[0] >= max(levels) - _QUIET_INTRO_DB:
+        return None
+    usable = _usable_end(sound)
+    playing = [
+        s
+        for s in sections
+        if (s.energy_db - low) / span >= _LIVELY and analysis.seconds(s.start_frame) < usable / 2
+    ]
+    if not playing or playing[0] is sections[0]:
+        return None
+    return min(playing, key=lambda s: s.start_frame)
+
+
 def _in_point(
-    sound: SoundAsset, analysis: MusicAnalysis, target: float, opening: bool, beat_ok: bool
+    sound: SoundAsset,
+    analysis: MusicAnalysis,
+    target: float,
+    opening: bool,
+    beat_ok: bool,
+    skip_intro: bool = False,
 ) -> tuple[Fraction, str, bool]:
     m = analysis.measurement
     downbeats = set(m.downbeat_frames)
+    usable = _usable_end(sound)
     if opening or not m.sections:
+        if skip_intro:
+            # Prefer verified curated best_start_seconds when available and inside usable half
+            if (
+                sound.stated is not None
+                and sound.stated.best_start_seconds is not None
+                and sound.stated.best_start_seconds > 0.5
+            ):
+                best_s = seconds(sound.stated.best_start_seconds)
+                if best_s < usable / 2:
+                    return (
+                        best_s,
+                        f"opening skips quiet intro: curated_start@{float(best_s):.2f}",
+                        False,
+                    )
+            if (lively := _first_lively(sound, analysis)) is not None:
+                at_s = analysis.seconds(lively.start_frame)
+                return (
+                    at_s,
+                    f"opening skips quiet intro: section_start@{float(at_s):.2f}",
+                    beat_ok and lively.start_frame in downbeats,
+                )
         start = next((p for p in m.edit_points if p.kind is EditPointKind.TRACK_START), None)
         frame_at = start.frame if start else 0
         return (
@@ -947,7 +1142,6 @@ def _in_point(
     levels = [s.energy_db for s in m.sections]
     low, high = min(levels), max(levels)
     span = (high - low) or 1.0
-    usable = _usable_end(sound)
     best = min(
         (s for s in m.sections if analysis.seconds(s.start_frame) < usable),
         key=lambda s: (abs((s.energy_db - low) / span - target), s.start_frame),
@@ -1028,9 +1222,21 @@ def _arrange(
             cue.end,
         )
     if analysis is None:
-        src, on_down = Fraction(0), False
+        if (
+            opening
+            and rules.skip_quiet_intro
+            and sound.stated is not None
+            and sound.stated.best_start_seconds is not None
+            and seconds(sound.stated.best_start_seconds) < usable / 2
+        ):
+            src, on_down = seconds(sound.stated.best_start_seconds), False
+            points.append(f"curated_start@{float(src):.2f}")
+        else:
+            src, on_down = Fraction(0), False
     else:
-        src, label, on_down = _in_point(sound, analysis, target, opening, beat_ok)
+        src, label, on_down = _in_point(
+            sound, analysis, target, opening, beat_ok, rules.skip_quiet_intro
+        )
         points.append(label)
     if src + length <= usable:
         fin = _ANTI_CLICK if on_down else fade_in
@@ -1141,18 +1347,34 @@ def _dropouts(
     timeline: SoundtrackTimeline,
     profile_at: Callable[[Fraction], SoundProfile],
     fps: Fraction,
+    intentional_breaks: tuple[tuple[Fraction, Fraction, str], ...] = (),
 ) -> tuple[list[MusicCue], list[_Free]]:
-    """Music stops just before a held reveal (pacing ``hold_reveal``) and comes back on it."""
-    free: list[_Free] = []
-    out = list(music)
+    """Carve intentional music breaks: pacing ``hold_reveal`` cutouts and narrative punchline
+    or dramatic pause silences (when ``enable_music_breaks`` is enabled)."""
+    holes: list[tuple[Span, str]] = []
     for cue_hint in timeline.pacing:
         if cue_hint.kind != "hold_reveal":
             continue
         at = fraction(cue_hint.timeline_start)
-        length = seconds(profile_at(at).silence.reveal_dropout_seconds)
-        if length <= 0:
+        prof = profile_at(at)
+        if not prof.music.enable_music_breaks:
             continue
-        hole = (max(Fraction(0), at - length), at)
+        length = seconds(prof.silence.reveal_dropout_seconds)
+        if length > 0:
+            holes.append(
+                (
+                    (max(Fraction(0), at - length), at),
+                    f"music drops before a held reveal ({cue_hint.cue_id})",
+                )
+            )
+    for start, end, why in intentional_breaks:
+        if end > start and profile_at(start).music.enable_music_breaks:
+            holes.append(
+                ((max(Fraction(0), start), end), why or "intentional narrative music break")
+            )
+    free: list[_Free] = []
+    out = list(music)
+    for hole, reason in holes:
         for ci, cue in enumerate(out):
             pieces: list[MusicSegment] = []
             hit = False
@@ -1174,7 +1396,9 @@ def _dropouts(
                             timeline_end=rational(b),
                             timeline_start_frame=frame(a, fps),
                             timeline_end_frame=frame(b, fps),
-                            fade_in=seg.fade_in if a == span[0] else rational(_ANTI_CLICK),
+                            fade_in=seg.fade_in
+                            if a == span[0]
+                            else rational(min(Fraction(1, 20), (b - a) / 2)),
                             fade_out=seg.fade_out
                             if b == span[1]
                             else rational(min(Fraction(1, 10), (b - a) / 2)),
@@ -1186,11 +1410,62 @@ def _dropouts(
                     _Free(
                         hole,
                         MusicMode.INTENTIONAL_SILENCE,
-                        f"music drops before a held reveal ({cue_hint.cue_id})",
+                        reason,
                         None,
                     )
                 )
     return out, free
+
+
+def _music_automation(
+    music: list[MusicCue],
+    speech: list[Span],
+    end: Fraction,
+    profile_at: Callable[[Fraction], SoundProfile],
+) -> tuple[MusicAutomationPoint, ...]:
+    """Smooth dynamic music volume curve: lifts subtly during longer no-speech montages and
+    outros, stays completely steady under active speech (avoiding pumping)."""
+    if not music or end <= 0 or not profile_at(Fraction(0)).music.enable_dynamic_automation:
+        return ()
+    # Identify speech-free windows >= 1.8 s where music can breathe organically (+3.0 dB lift).
+    gaps = subtract((Fraction(0), end), speech)
+    points: list[MusicAutomationPoint] = [
+        MusicAutomationPoint(timeline_at=rational(Fraction(0)), gain_db=0.0, reason="baseline")
+    ]
+    ramp = Fraction(7, 20)  # 350 ms smooth ramp
+    for a, b in gaps:
+        dur = b - a
+        if dur < Fraction(9, 5):  # ignore brief breaths (< 1.8 s) to prevent pumping
+            continue
+        is_outro = b >= end - Fraction(1, 2)
+        lift = 2.5 if is_outro else 3.0
+        why = "outro lift" if is_outro else "no-speech montage lift"
+        t_up = min(b, a + ramp)
+        t_down = max(t_up, b - ramp)
+        if a > Fraction(0):
+            points.append(
+                MusicAutomationPoint(timeline_at=rational(a), gain_db=0.0, reason="speech ends")
+            )
+        points.append(MusicAutomationPoint(timeline_at=rational(t_up), gain_db=lift, reason=why))
+        if not is_outro:
+            if t_down > t_up:
+                points.append(
+                    MusicAutomationPoint(timeline_at=rational(t_down), gain_db=lift, reason=why)
+                )
+            points.append(
+                MusicAutomationPoint(timeline_at=rational(b), gain_db=0.0, reason="speech resumes")
+            )
+    if len(points) <= 1:
+        return ()
+    # Deduplicate strictly monotonic timestamps
+    ordered = sorted(points, key=lambda p: fraction(p.timeline_at))
+    clean: list[MusicAutomationPoint] = []
+    for p in ordered:
+        if clean and fraction(clean[-1].timeline_at) == fraction(p.timeline_at):
+            clean[-1] = p
+        else:
+            clean.append(p)
+    return tuple(clean)
 
 
 def _ducking(

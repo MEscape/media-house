@@ -107,6 +107,23 @@ class SyncEvent:
     timeline_at: Rational
     #: 0..1: how strong the visual moment is.
     strength: float
+    #: Optional visual duration of the animation or transition.
+    duration: Rational | None = None
+    #: ``True`` for deterministic visual events that always earn an audio cue when enabled.
+    is_mandatory: bool = False
+    #: Optional mixing hierarchy profile override (e.g. ``EMOJI_POP``, ``SOFT_IMPACT``).
+    mix_profile: str = ""
+    #: Optional short visual/spoken label for contextual AI sound direction.
+    context_text: str = ""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class TranscriptCue:
+    """One spoken sentence or phrase on the timeline, for contextual sound and music direction."""
+
+    timeline_start: Rational
+    timeline_end: Rational
+    text: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -146,6 +163,8 @@ class SoundtrackTimeline:
     events: tuple[SyncEvent, ...] = ()
     pacing: tuple[PacingCue, ...] = ()
     original_events: tuple[OriginalSoundEvent, ...] = ()
+    #: Spoken phrases with timeline timestamps, for narrative-aware music and contextual SFX.
+    transcript: tuple[TranscriptCue, ...] = ()
     #: Story format name (``top_n``, ``unboxing``, ``short``, ...) when known.
     story_format: str | None = None
     #: End of the bookend span appended after the content (the end screen); ``None`` = none.

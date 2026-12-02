@@ -16,6 +16,7 @@ from media_house.modules.music_and_sound_design.domain.library import (
     ManifestEntry,
     SoundManifest,
     StatedMusic,
+    StatedSfx,
 )
 from media_house.modules.music_and_sound_design.domain.values import SoundKind
 
@@ -53,9 +54,32 @@ class _File(BaseModel):
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     mood: _Stated | None = None
     genre: _Stated | None = None
-    energy: _Stated | None = None
+    energy: _Stated | float | int | str | None = None
     bpm_source_stated: str | float | None = None
     description_source_stated: str | None = None
+    # Enriched YungBrooke music & curated SFX metadata (optional for backwards compatibility)
+    track_id: str = ""
+    bpm: float | int | None = None
+    key: str | None = None
+    moods: list[str] = Field(default_factory=list)
+    usages: list[str] = Field(default_factory=list)
+    structure: list[str] = Field(default_factory=list)
+    energy_level: str | None = None
+    instrumentation: list[str] = Field(default_factory=list)
+    description: str | None = None
+    emotional_character: str | None = None
+    vocals_present: bool | None = None
+    vocal_character: str | None = None
+    intensity: float | int | None = None
+    intro_suitability: float | int | None = None
+    outro_suitability: float | int | None = None
+    main_content_suitability: float | int | None = None
+    transition_suitability: float | int | None = None
+    build_up_suitability: float | int | None = None
+    best_start_seconds: float | int | None = None
+    drop_timestamps: list[float | int] = Field(default_factory=list)
+    suggested_mix_profile: str = ""
+    intended_usage: str = ""
 
     @field_validator("path")
     @classmethod
@@ -135,13 +159,61 @@ class JsonManifestReader:
                     sample_rate=f.sample_rate,
                     channels=f.channels,
                     stated=StatedMusic(
-                        bpm=_bpm(f.bpm_source_stated),
-                        moods=_words(f.mood),
+                        bpm=_bpm(f.bpm if f.bpm is not None else f.bpm_source_stated),
+                        moods=tuple(f.moods) if f.moods else _words(f.mood),
                         genres=_words(f.genre),
-                        energy=", ".join(_words(f.energy)) or None,
-                        description=f.description_source_stated,
+                        energy=(
+                            f.energy_level
+                            or (
+                                (", ".join(_words(f.energy)) or None)
+                                if isinstance(f.energy, _Stated)
+                                else (f.energy or None)
+                                if isinstance(f.energy, str)
+                                else None
+                            )
+                        ),
+                        description=(
+                            f.description or f.emotional_character or f.description_source_stated
+                        ),
+                        track_id=f.track_id,
+                        usages=tuple(f.usages),
+                        structure=tuple(f.structure),
+                        energy_level=f.energy_level,
+                        energy_score=float(f.energy)
+                        if isinstance(f.energy, int | float) and not isinstance(f.energy, bool)
+                        else None,
+                        instrumentation=tuple(f.instrumentation),
+                        vocals_present=f.vocals_present,
+                        vocal_character=f.vocal_character,
+                        intensity=float(f.intensity) if f.intensity is not None else None,
+                        intro_suitability=float(f.intro_suitability)
+                        if f.intro_suitability is not None
+                        else None,
+                        outro_suitability=float(f.outro_suitability)
+                        if f.outro_suitability is not None
+                        else None,
+                        main_content_suitability=float(f.main_content_suitability)
+                        if f.main_content_suitability is not None
+                        else None,
+                        transition_suitability=float(f.transition_suitability)
+                        if f.transition_suitability is not None
+                        else None,
+                        build_up_suitability=float(f.build_up_suitability)
+                        if f.build_up_suitability is not None
+                        else None,
+                        best_start_seconds=float(f.best_start_seconds)
+                        if f.best_start_seconds is not None
+                        else None,
+                        drop_timestamps=tuple(float(t) for t in f.drop_timestamps),
+                        key=f.key,
                     )
                     if kind is SoundKind.MUSIC
+                    else None,
+                    stated_sfx=StatedSfx(
+                        suggested_mix_profile=f.suggested_mix_profile,
+                        intended_usage=f.intended_usage,
+                    )
+                    if kind is SoundKind.SFX and (f.suggested_mix_profile or f.intended_usage)
                     else None,
                 )
             )
