@@ -478,11 +478,14 @@ def stage_events(stage: StageOutcome) -> tuple[SyncEvent, ...]:
         if prev.sheet.key != shot.sheet.key:
             out.append(
                 SyncEvent(
-                    event_id=f"stage:slide:{shot.start:.2f}",
-                    source=EventSource.TRANSITION,
-                    kind="slide",
+                    event_id=f"stage:page:{shot.start:.2f}",
+                    source=EventSource.GRAPHICS,
+                    kind="page_turn",
                     timeline_at=rat(Fraction(str(round(shot.start, 3)))),
-                    strength=0.6,
+                    strength=0.75,
+                    is_mandatory=True,
+                    mix_profile="TRANSITION",
+                    context_text="brochure page turn",
                 )
             )
     for f in stage.result.plan.focuses:
@@ -493,6 +496,9 @@ def stage_events(stage: StageOutcome) -> tuple[SyncEvent, ...]:
                 kind="pop_in",
                 timeline_at=rat(Fraction(str(round(f.start + 0.25, 3)))),
                 strength=0.85,
+                is_mandatory=True,
+                mix_profile="UI_POP",
+                context_text="brochure product pop",
             )
         )
     return tuple(out)

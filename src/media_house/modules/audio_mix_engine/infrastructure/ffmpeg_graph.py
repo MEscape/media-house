@@ -75,17 +75,19 @@ def limiter_filter(limiter: Limiter) -> str:
 
 
 def duck_expression(ducks: list[Duck], rate: int) -> str:
-    """The gain (linear) at time ``t`` seconds: the deepest active duck wins, never summed."""
+    """The gain (linear) at time ``t`` seconds: smooth raised-cosine ducking envelope; deepest
+    active duck wins, never summed (avoids pumping and abrupt edges)."""
     factors = []
     for d in ducks:
         start, end = d.start_sample / rate, d.end_sample / rate
         attack, release = max(d.attack_seconds, 1e-3), max(d.release_seconds, 1e-3)
         floor = 10 ** (-d.depth_db / 20)
-        envelope = (
+        raw = (
             f"clip(min((t-{start - attack:.6f})/{attack:.6f}{_ESC}"
             f"({end + release:.6f}-t)/{release:.6f})"
             f"{_ESC}0{_ESC}1)"
         )
+        envelope = f"((1-cos(PI*{raw}))/2)"
         factors.append(f"(1-{1 - floor:.6f}*{envelope})")
     if not factors:
         return "1"

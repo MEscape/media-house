@@ -21,19 +21,44 @@ from media_house.modules.audio_mix_engine.domain.result import ClipLevel, Output
 from media_house.modules.audio_mix_engine.domain.values import Certainty, Severity
 
 IMPACT, WHOOSH, UI, OTHER = "impact", "whoosh", "ui", "other"
+# Granular mixing hierarchy profiles (aligned with music_and_sound_design MixProfileClass)
+EMOJI_POP = "EMOJI_POP"
+UI_CLICK = "UI_CLICK"
+SUBTLE_TRANSITION = "SUBTLE_TRANSITION"
+UI_POP = "UI_POP"
+TRANSITION = "TRANSITION"
+UI_NOTIFICATION = "UI_NOTIFICATION"
+SOFT_IMPACT = "SOFT_IMPACT"
+MEDIUM_ACCENT = "MEDIUM_ACCENT"
+COMEDY = "COMEDY"
+RISER = "RISER"
+MAJOR_IMPACT = "MAJOR_IMPACT"
+AMBIENCE = "AMBIENCE"
 
-#: The sound library's effect categories -> level class (a sound's first category that has one
-#: wins). An unknown category is ``other``.
+_DECORATIVE_PROFILES = frozenset({EMOJI_POP, UI_CLICK, SUBTLE_TRANSITION})
+
+#: The sound library's effect categories -> fallback level class (when no explicit mix_profile
+#: instruction was compiled). An unknown category is ``other``.
 SFX_CLASSES: Mapping[str, str] = {
-    **dict.fromkeys(("impact", "cinematic_hit", "fireworks", "jingle_stinger"), IMPACT),
+    **dict.fromkeys(("impact", "cinematic_hit", "fireworks", "explosion"), IMPACT),
     **dict.fromkeys(
-        ("whoosh", "swish_swipe", "riser", "glitch", "record_scratch", "transition"), WHOOSH
+        (
+            "whoosh",
+            "swish_swipe",
+            "riser",
+            "glitch",
+            "record_scratch",
+            "transition",
+            "paper_page_turn",
+        ),
+        WHOOSH,
     ),
     **dict.fromkeys(
         (
             "pop", "click", "ui_notification", "countdown_beeps", "correct_success",
-            "fail_buzzer", "camera_shutter", "typewriter_keyboard", "paper_page_turn",
-            "scribble_marker", "cash_register", "retro_game",
+            "fail_buzzer", "camera_shutter", "typewriter_keyboard", "scribble_marker",
+            "cash_register", "money", "bell_ding", "digital_tech", "retro_game",
+            "jingle_stinger", "comedy", "funny_meme", "celebration",
         ),
         UI,
     ),
@@ -42,23 +67,46 @@ SFX_CLASSES: Mapping[str, str] = {
 
 @dataclass(frozen=True, slots=True)
 class LevelTargets:
-    """LU below the levelled dialogue. Data of a mix profile, or of a delivery that needs its own
-    balance (a phone speaker: Shorts)."""
+    """LU below the levelled dialogue (speaking voice = reference).
 
-    music_under_speech_lu: float = 18.0
-    music_in_gaps_lu: float = 8.0
-    sfx_impact_lu: float = 6.0
-    sfx_whoosh_lu: float = 10.0
-    sfx_ui_lu: float = 12.0
-    sfx_other_lu: float = 10.0
-    #: No effect is set louder than the dialogue minus this.
-    sfx_cap_lu: float = 0.0
-    #: A quiet file is never raised more than this (noise would come up with it).
+    Hierarchy:
+    1. Main speech (reference)
+    2. Background music during speech: ~18-24 dB below voice (smoothly lifting in pauses)
+    3. SFX by mixing priority:
+       - Major impacts: ~8-14 dB below voice
+       - Soft impacts / comedy / accents: ~11-14 dB below voice
+       - Transitions / risers: ~12-18 dB below voice
+       - UI pops / notifications: ~15-18 dB below voice
+       - Subtle exit transitions: ~18-20 dB below voice
+       - UI clicks / ticks / counters: ~20-26 dB below voice
+       - Emoji pops: ~24-30 dB below voice (ultra-subtle!)
+    """
+
+    music_under_speech_lu: float = 20.0
+    music_in_gaps_lu: float = 13.5
+    sfx_impact_lu: float = 10.0
+    sfx_whoosh_lu: float = 15.0
+    sfx_ui_lu: float = 16.5
+    sfx_other_lu: float = 15.0
+    sfx_emoji_lu: float = 26.5
+    sfx_click_lu: float = 22.5
+    sfx_subtle_transition_lu: float = 19.0
+    sfx_soft_impact_lu: float = 12.5
+    sfx_comedy_lu: float = 12.0
+    sfx_riser_lu: float = 14.5
+    sfx_ambience_lu: float = 24.0
+    #: Voice-aware SFX ducking: extra attenuation when non-decorative SFX overlap active speech.
+    sfx_under_speech_duck_db: float = 2.5
+    #: No effect is ever set closer to dialogue than this (voice always dominates).
+    sfx_cap_lu: float = 6.0
+    #: A quiet music file is never raised more than this.
     max_boost_db: float = 18.0
+    #: A quiet/short SFX is never boosted more than this (prevents blowing up tiny pops).
+    max_sfx_boost_db: float = 6.0
     #: Validation: music further below the dialogue than this is inaudible.
-    max_music_gap_lu: float = 22.0
+    max_music_gap_lu: float = 26.0
     #: Validation: effects of one kind may differ by this much after levelling.
-    max_sfx_spread_lu: float = 3.0
+    max_sfx_spread_lu: float = 4.0
 
     @property
     def duck_depth_db(self) -> float:
@@ -68,12 +116,26 @@ class LevelTargets:
     def sfx_lu(self, level_class: str) -> float:
         return {
             IMPACT: self.sfx_impact_lu,
+            MAJOR_IMPACT: self.sfx_impact_lu,
+            SOFT_IMPACT: self.sfx_soft_impact_lu,
+            COMEDY: self.sfx_comedy_lu,
+            MEDIUM_ACCENT: self.sfx_soft_impact_lu + 0.5,
             WHOOSH: self.sfx_whoosh_lu,
+            TRANSITION: self.sfx_whoosh_lu,
+            RISER: self.sfx_riser_lu,
             UI: self.sfx_ui_lu,
+            UI_POP: self.sfx_ui_lu,
+            UI_NOTIFICATION: self.sfx_ui_lu,
+            SUBTLE_TRANSITION: self.sfx_subtle_transition_lu,
+            UI_CLICK: self.sfx_click_lu,
+            EMOJI_POP: self.sfx_emoji_lu,
+            AMBIENCE: self.sfx_ambience_lu,
         }.get(level_class, self.sfx_other_lu)
 
 
-def sfx_class(categories: Sequence[str]) -> str:
+def sfx_class(categories: Sequence[str], mix_profile: str = "") -> str:
+    if mix_profile:
+        return mix_profile
     return next((SFX_CLASSES[c] for c in categories if c in SFX_CLASSES), OTHER)
 
 
@@ -83,7 +145,7 @@ class Placement:
 
     clip_id: str
     role: str  # music | sfx
-    #: Integrated loudness (music) or loudest momentary loudness (effect) of the part it plays.
+    #: Integrated loudness (music) or active peak loudness (effect) of the part it plays.
     measured_lufs: float | None
     #: The clip's gain as compiled, and a person's change on top of it (kept as it is).
     gain_db: float
@@ -93,13 +155,13 @@ class Placement:
     level_class: str = OTHER
     #: Music: the depth of the speech duck acting on it in the mix (``None``: none).
     duck_db: float | None = None
-    #: Music: it plays while someone speaks.
+    #: Clip overlaps active speech.
     under_speech: bool = True
 
 
 def place(p: Placement, *, reference_lufs: float, targets: LevelTargets) -> ClipLevel:
-    """The trim that puts a clip on its target after its bus, and the static gain an application
-    without buses or ducking plays it at (its under-speech level)."""
+    """The trim that puts a clip on its hierarchical target after its bus, and the static gain
+    an application without buses or ducking plays it at (its under-speech level)."""
     if p.role == "music":
         static_target = reference_lufs - targets.music_under_speech_lu
         if p.duck_db is not None:
@@ -109,16 +171,22 @@ def place(p: Placement, *, reference_lufs: float, targets: LevelTargets) -> Clip
         else:
             target = reference_lufs - targets.music_in_gaps_lu
         level_class = "music"
+        max_boost = targets.max_boost_db
     else:
         level_class = p.level_class
-        target = reference_lufs - max(targets.sfx_lu(level_class), targets.sfx_cap_lu)
+        below = max(targets.sfx_lu(level_class), targets.sfx_cap_lu)
+        # Voice-aware SFX ducking: keep prominent SFX extra polite when overlapping speech
+        if p.under_speech and level_class not in _DECORATIVE_PROFILES:
+            below += targets.sfx_under_speech_duck_db
+        target = reference_lufs - below
         static_target = target
+        max_boost = targets.max_sfx_boost_db
     if p.measured_lufs is None:
         return ClipLevel(
             p.clip_id, p.role, level_class, None, None, 0.0, p.gain_db + p.extra_db + p.bus_gain_db
         )
-    level = min(target - p.measured_lufs, targets.max_boost_db)
-    static = min(static_target - p.measured_lufs, targets.max_boost_db)
+    level = min(target - p.measured_lufs, max_boost)
+    static = min(static_target - p.measured_lufs, max_boost)
     return ClipLevel(
         clip_id=p.clip_id,
         role=p.role,

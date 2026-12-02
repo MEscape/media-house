@@ -14,7 +14,9 @@ from enum import StrEnum
 #: 5: a clip is cut from its file's audio stream counted from the stream's own first sample (the
 #:    stream's offset on the container clock is subtracted); an enhanced dialogue's room-tone floor
 #:    is measured on the enhanced file.
-ENGINE_VERSION = 5
+#: 6: full SFX mixing hierarchy, voice-aware SFX ducking, dynamic music automation, smooth ducking,
+#:    accurate short-transient loudness measurement, and bus dynamics on music/SFX.
+ENGINE_VERSION = 6
 #: 2: a clip carries ``fade_in_curve`` and ``fade_out_curve`` instead of one ``fade_curve``.
 SCHEMA_VERSION = 2
 #: 2: join kinds and room-tone outcomes.

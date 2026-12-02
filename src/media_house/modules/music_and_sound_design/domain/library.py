@@ -58,13 +58,38 @@ class Licence:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StatedMusic:
-    """What the music's source says about it (never measured, never invented)."""
+    """What the music's source or curated audit says (kept separate from DSP measurements)."""
 
     bpm: float | None = None
     moods: tuple[str, ...] = ()
     genres: tuple[str, ...] = ()
     energy: str | None = None
     description: str | None = None
+    track_id: str = ""
+    usages: tuple[str, ...] = ()
+    structure: tuple[str, ...] = ()
+    energy_level: str | None = None
+    energy_score: float | None = None
+    instrumentation: tuple[str, ...] = ()
+    vocals_present: bool | None = None
+    vocal_character: str | None = None
+    intensity: float | None = None
+    intro_suitability: float | None = None
+    outro_suitability: float | None = None
+    main_content_suitability: float | None = None
+    transition_suitability: float | None = None
+    build_up_suitability: float | None = None
+    best_start_seconds: float | None = None
+    drop_timestamps: tuple[float, ...] = ()
+    key: str | None = None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class StatedSfx:
+    """Curated metadata of an SFX asset from the manifest."""
+
+    suggested_mix_profile: str = ""
+    intended_usage: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -82,6 +107,7 @@ class ManifestEntry:
     sample_rate: int
     channels: int
     stated: StatedMusic | None = None
+    stated_sfx: StatedSfx | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -120,6 +146,7 @@ class SoundAsset:
     checksum: str
     licence: Licence
     stated: StatedMusic | None = None
+    stated_sfx: StatedSfx | None = None
     music: MusicAnalysis | None = None
     sfx: SfxProfile | None = None
     analysis_asset_id: str | None = None
@@ -201,6 +228,29 @@ def entry_metadata(entry: ManifestEntry, manifest_path: str) -> dict[str, object
             "genres": list(stated.genres),
             "energy": stated.energy,
             "description": stated.description,
+            "track_id": stated.track_id,
+            "usages": list(stated.usages),
+            "structure": list(stated.structure),
+            "energy_level": stated.energy_level,
+            "energy_score": stated.energy_score,
+            "instrumentation": list(stated.instrumentation),
+            "vocals_present": stated.vocals_present,
+            "vocal_character": stated.vocal_character,
+            "intensity": stated.intensity,
+            "intro_suitability": stated.intro_suitability,
+            "outro_suitability": stated.outro_suitability,
+            "main_content_suitability": stated.main_content_suitability,
+            "transition_suitability": stated.transition_suitability,
+            "build_up_suitability": stated.build_up_suitability,
+            "best_start_seconds": stated.best_start_seconds,
+            "drop_timestamps": list(stated.drop_timestamps),
+            "key": stated.key,
+        },
+        "stated_sfx": None
+        if entry.stated_sfx is None
+        else {
+            "suggested_mix_profile": entry.stated_sfx.suggested_mix_profile,
+            "intended_usage": entry.stated_sfx.intended_usage,
         },
     }
 
@@ -211,6 +261,16 @@ def _text(value: object) -> str | None:
 
 def _texts(value: object) -> tuple[str, ...]:
     return tuple(v for v in value if isinstance(v, str)) if isinstance(value, list) else ()
+
+
+def _opt_float(value: object) -> float | None:
+    return float(value) if isinstance(value, int | float) and not isinstance(value, bool) else None
+
+
+def _floats(value: object) -> tuple[float, ...]:
+    if not isinstance(value, list):
+        return ()
+    return tuple(float(v) for v in value if isinstance(v, int | float) and not isinstance(v, bool))
 
 
 def sound_from_metadata(
@@ -245,13 +305,37 @@ def sound_from_metadata(
     raw_stated = metadata.get("stated")
     stated = None
     if isinstance(raw_stated, Mapping):
-        bpm = raw_stated.get("bpm")
+        vp = raw_stated.get("vocals_present")
         stated = StatedMusic(
-            bpm=float(bpm) if isinstance(bpm, int | float) and not isinstance(bpm, bool) else None,
+            bpm=_opt_float(raw_stated.get("bpm")),
             moods=_texts(raw_stated.get("moods")),
             genres=_texts(raw_stated.get("genres")),
             energy=_text(raw_stated.get("energy")),
             description=_text(raw_stated.get("description")),
+            track_id=_text(raw_stated.get("track_id")) or "",
+            usages=_texts(raw_stated.get("usages")),
+            structure=_texts(raw_stated.get("structure")),
+            energy_level=_text(raw_stated.get("energy_level")),
+            energy_score=_opt_float(raw_stated.get("energy_score")),
+            instrumentation=_texts(raw_stated.get("instrumentation")),
+            vocals_present=vp if isinstance(vp, bool) else None,
+            vocal_character=_text(raw_stated.get("vocal_character")),
+            intensity=_opt_float(raw_stated.get("intensity")),
+            intro_suitability=_opt_float(raw_stated.get("intro_suitability")),
+            outro_suitability=_opt_float(raw_stated.get("outro_suitability")),
+            main_content_suitability=_opt_float(raw_stated.get("main_content_suitability")),
+            transition_suitability=_opt_float(raw_stated.get("transition_suitability")),
+            build_up_suitability=_opt_float(raw_stated.get("build_up_suitability")),
+            best_start_seconds=_opt_float(raw_stated.get("best_start_seconds")),
+            drop_timestamps=_floats(raw_stated.get("drop_timestamps")),
+            key=_text(raw_stated.get("key")),
+        )
+    raw_sfx = metadata.get("stated_sfx")
+    stated_sfx = None
+    if isinstance(raw_sfx, Mapping):
+        stated_sfx = StatedSfx(
+            suggested_mix_profile=_text(raw_sfx.get("suggested_mix_profile")) or "",
+            intended_usage=_text(raw_sfx.get("intended_usage")) or "",
         )
     return SoundAsset(
         asset_id=asset_id,
@@ -263,6 +347,7 @@ def sound_from_metadata(
         checksum=checksum,
         licence=licence,
         stated=stated,
+        stated_sfx=stated_sfx,
         favorite=favorite,
     )
 
@@ -295,6 +380,11 @@ class SoundIndex:
                 s.licence.attribution_text,
                 s.analysis_asset_id,
                 s.favorite,
+                s.stated.moods if s.stated else (),
+                s.stated.usages if s.stated else (),
+                s.stated.vocals_present if s.stated else None,
+                s.stated.best_start_seconds if s.stated else None,
+                s.stated_sfx.suggested_mix_profile if s.stated_sfx else "",
             ]
             for s in self._sounds
         ]

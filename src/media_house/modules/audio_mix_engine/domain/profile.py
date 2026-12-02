@@ -128,9 +128,10 @@ class DeliveryProfile:
 
 _VOICE_HP = EqBand("highpass", 80.0)
 _VOICE_CLEAR = EqBand("peaking", 3000.0, 1.5, 1.0)
-_MUSIC_MAKE_ROOM = EqBand("peaking", 2500.0, -2.5, 0.9)
-_MUSIC_LOW = EqBand("highpass", 40.0)
-_SFX_HP = EqBand("highpass", 60.0)
+_MUSIC_MAKE_ROOM = EqBand("peaking", 2200.0, -3.0, 0.8)
+_MUSIC_LOW = EqBand("highpass", 45.0)
+_SFX_HP = EqBand("highpass", 65.0)
+_SFX_MAKE_ROOM = EqBand("peaking", 2500.0, -2.0, 1.0)
 
 # The make-up gain gives back what the compressor takes at the dialogue target (measured on
 # levelled speech at -18 LUFS: about 3 dB and 8 dB), so the dialogue bus stays at the level the
@@ -138,6 +139,10 @@ _SFX_HP = EqBand("highpass", 60.0)
 _GENTLE_VOICE = Compressor(-20.0, 2.0, 15.0, 150.0, 3.0)
 #: One voice carries the video: louder and softer words are held closer together.
 _CREATOR_VOICE = Compressor(-26.0, 3.0, 8.0, 120.0, 8.0)
+#: Smooth music bus glue so sudden beat drops never spike over the speaker.
+_MUSIC_GLUE = Compressor(-18.0, 2.0, 15.0, 180.0, 0.0)
+#: Protective SFX bus transient control so impacts and clicks stay polite under speech.
+_SFX_PROTECT = Compressor(-16.0, 3.0, 5.0, 80.0, 0.0)
 
 
 def _profile(
@@ -149,7 +154,7 @@ def _profile(
     ambience_db: float,
     duck_db: float,
     voice_comp: Compressor | None = _GENTLE_VOICE,
-    min_gap: float = 8.0,
+    min_gap: float = 12.0,
     levelling: float = 0.7,
     max_trim: float = 6.0,
     levels: LevelTargets | None = None,
@@ -160,11 +165,11 @@ def _profile(
         buses=(
             BusProfile(BusRole.DIALOGUE, 0.0, (_VOICE_HP, _VOICE_CLEAR), voice_comp),
             BusProfile(BusRole.PRODUCTION, -2.0, (_VOICE_HP,), None),
-            BusProfile(BusRole.MUSIC, music_db, (_MUSIC_LOW, _MUSIC_MAKE_ROOM), None),
-            BusProfile(BusRole.SFX, sfx_db, (_SFX_HP,), None),
+            BusProfile(BusRole.MUSIC, music_db, (_MUSIC_LOW, _MUSIC_MAKE_ROOM), _MUSIC_GLUE),
+            BusProfile(BusRole.SFX, sfx_db, (_SFX_HP, _SFX_MAKE_ROOM), _SFX_PROTECT),
             BusProfile(BusRole.AMBIENCE, ambience_db, (_MUSIC_LOW,), None),
         ),
-        ducking=DuckingProfile(depth_db=duck_db),
+        ducking=DuckingProfile(depth_db=duck_db, attack_seconds=0.14, release_seconds=0.55),
         dialogue_levelling=levelling,
         max_dialogue_trim_db=max_trim,
         min_dialogue_over_music_lu=min_gap,
@@ -183,19 +188,34 @@ def _levels(under: float, gaps: float, impact: float, whoosh: float, ui: float) 
     )
 
 
-#: A phone speaker in a busy feed: music closer under the voice, effects up front.
-SHORTS_LEVELS = _levels(15.0, 7.0, 4.0, 8.0, 10.0)
+#: Shorts on phone speakers: voice strictly dominant; music ~19.5 LU under speech (rising to
+#: ~13 LU in gaps); SFX strictly hierarchized (major impact -9.5, whoosh -14.5, pop -16,
+#: UI click -22, emoji -26).
+SHORTS_LEVELS = LevelTargets(
+    music_under_speech_lu=19.5,
+    music_in_gaps_lu=13.0,
+    sfx_impact_lu=9.5,
+    sfx_soft_impact_lu=12.0,
+    sfx_comedy_lu=11.5,
+    sfx_whoosh_lu=14.5,
+    sfx_riser_lu=14.0,
+    sfx_ui_lu=16.0,
+    sfx_other_lu=14.5,
+    sfx_subtle_transition_lu=18.5,
+    sfx_click_lu=22.0,
+    sfx_emoji_lu=26.0,
+)
 
 
 PROFILES: tuple[MixProfile, ...] = (
     _profile(
         "generic",
-        "balanced default",
+        "balanced default: voice always dominant, music sits smoothly underneath",
         music_db=-6.0,
         sfx_db=-4.0,
         ambience_db=-10.0,
-        duck_db=9.0,
-        levels=_levels(16.0, 7.0, 5.0, 9.0, 11.0),
+        duck_db=6.5,
+        levels=_levels(20.0, 13.5, 10.0, 15.0, 16.5),
     ),
     _profile(
         "talking_head",
@@ -203,13 +223,13 @@ PROFILES: tuple[MixProfile, ...] = (
         music_db=-9.0,
         sfx_db=-6.0,
         ambience_db=-12.0,
-        duck_db=10.0,
+        duck_db=6.5,
         voice_comp=_CREATOR_VOICE,
-        min_gap=12.0,
+        min_gap=14.0,
         # every take at the same level: a cut between two recordings must not jump in volume
         levelling=1.0,
         max_trim=10.0,
-        levels=_levels(18.0, 8.0, 6.0, 10.0, 12.0),
+        levels=_levels(21.0, 14.5, 10.5, 15.5, 17.0),
     ),
     _profile(
         "tutorial",
@@ -217,9 +237,9 @@ PROFILES: tuple[MixProfile, ...] = (
         music_db=-11.0,
         sfx_db=-6.0,
         ambience_db=-14.0,
-        duck_db=10.0,
-        min_gap=11.0,
-        levels=_levels(18.0, 9.0, 6.0, 10.0, 12.0),
+        duck_db=7.0,
+        min_gap=14.0,
+        levels=_levels(22.0, 15.0, 11.0, 16.0, 17.5),
     ),
     _profile(
         "product_demo",
@@ -227,8 +247,8 @@ PROFILES: tuple[MixProfile, ...] = (
         music_db=-8.0,
         sfx_db=-5.0,
         ambience_db=-9.0,
-        duck_db=8.0,
-        levels=_levels(16.0, 7.0, 5.0, 9.0, 11.0),
+        duck_db=6.5,
+        levels=_levels(20.0, 13.5, 10.0, 15.0, 16.5),
     ),
     _profile(
         "cinematic",
@@ -238,8 +258,8 @@ PROFILES: tuple[MixProfile, ...] = (
         ambience_db=-8.0,
         duck_db=7.0,
         voice_comp=None,
-        min_gap=6.0,
-        levels=_levels(12.0, 5.0, 3.0, 7.0, 10.0),
+        min_gap=10.0,
+        levels=_levels(18.0, 11.0, 8.5, 13.0, 15.0),
     ),
 )
 

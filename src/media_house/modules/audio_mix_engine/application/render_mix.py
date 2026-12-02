@@ -289,6 +289,13 @@ class _Job:
                 ducks = [d.depth_db for d in spec.ducking
                          if d.key == "speech" and clip.clip_id in d.clip_ids]  # fmt: skip
                 added = extra.get(clip.clip_id, 0.0)
+                clip_profile = clip.mix_profile
+                if not clip_profile and role is BusRole.SFX:
+                    cid = clip.clip_id.casefold()
+                    if ":caption:" in cid and "emoji" in cid:
+                        clip_profile = "EMOJI_POP"
+                    elif ":caption:" in cid or ":click:" in cid or ":ui_click" in cid:
+                        clip_profile = "UI_CLICK"
                 placement = Placement(
                     clip_id=clip.clip_id,
                     role=role.value,
@@ -296,7 +303,7 @@ class _Job:
                     gain_db=clip.gain_db - added,
                     extra_db=added,
                     bus_gain_db=profile.bus(role).gain_db,
-                    level_class=sfx_class(self.files[clip.source_id].categories),
+                    level_class=sfx_class(self.files[clip.source_id].categories, clip_profile),
                     duck_db=max(ducks) if ducks else None,
                     under_speech=any(
                         a < clip.end_sample and clip.start_sample < b for a, b in speech

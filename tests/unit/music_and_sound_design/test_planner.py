@@ -201,7 +201,7 @@ def test_ducking_under_speech_and_loud_original_moments() -> None:
     assert [(seconds(d.timeline_start), seconds(d.timeline_end)) for d in speech_ducks] == [
         (2.0, 9.0)  # the 0.5 s pause is bridged: no pumping
     ]
-    assert speech_ducks[0].depth_db == 8.0 and speech_ducks[0].attack_seconds == 0.2
+    assert speech_ducks[0].depth_db == 6.5 and speech_ducks[0].attack_seconds == 0.14
     assert [d.key for d in p.ducking if d.key is DuckKey.ORIGINAL_AUDIO] == [DuckKey.ORIGINAL_AUDIO]
 
 
@@ -262,7 +262,11 @@ def test_every_moment_of_one_slot_gets_the_same_sound() -> None:
         sfx("long2", ("whoosh",), duration=2.6, peak_at=1.0),
     )
 
-    p = plan(timeline(duration=60.0, events=events), index=index)
+    p = plan(
+        timeline(duration=60.0, events=events),
+        SoundDesignConfig(overrides={"sfx.one_sound_per_kind": True}),
+        index=index,
+    )
 
     by_kind: dict[str, set[str]] = {}
     for e in p.sfx:
@@ -280,7 +284,11 @@ def test_different_kinds_of_moment_share_the_sound_of_their_slot() -> None:
     )
     index = library(sfx("pop_a", ("pop",)), sfx("pop_b", ("pop",)))
 
-    p = plan(timeline(duration=60.0, events=events), index=index)
+    p = plan(
+        timeline(duration=60.0, events=events),
+        SoundDesignConfig(overrides={"sfx.one_sound_per_kind": True}),
+        index=index,
+    )
 
     assert len(p.sfx) == 3
     assert len({e.asset.asset_id for e in p.sfx}) == 1
@@ -300,7 +308,11 @@ def test_a_whoosh_is_short_medium_or_long_by_the_size_of_the_move() -> None:
         ]
     )
 
-    p = plan(timeline(duration=60.0, events=events), index=index)
+    p = plan(
+        timeline(duration=60.0, events=events),
+        SoundDesignConfig(overrides={"sfx.one_sound_per_kind": True}),
+        index=index,
+    )
 
     used = {e.sync_kind: e.asset.asset_id for e in p.sfx}
     assert used == {"fly_in": "w_short", "reveal": "w_medium", "showcase": "w_long"}

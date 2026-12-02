@@ -22,6 +22,7 @@ from media_house.modules.music_and_sound_design.domain.timeline import (
     SpeechSpan,
     TimelineClip,
     TimelineSection,
+    TranscriptCue,
     rational,
 )
 from media_house.modules.music_and_sound_design.domain.values import ClipAudio
@@ -85,6 +86,51 @@ def speech_spans(
         )
         for a, b in merged
     )
+
+
+def transcript_cues(
+    timeline: SoundtrackTimeline, audio: Mapping[str, AudioIntelligenceTimeline]
+) -> tuple[TranscriptCue, ...]:
+    """Spoken phrases mapped onto the edit's timeline, grouped into sentence/pause chunks."""
+    words_on_tl: list[tuple[Fraction, Fraction, str]] = []
+    for asset_id, result in audio.items():
+        clips = _audible(timeline, asset_id)
+        for word in result.transcript.words:
+            text = (word.raw_word or word.normalized_word).strip()
+            if not text:
+                continue
+            for _, a, b in _on_timeline(clips, _exact(word.start), _exact(word.end)):
+                words_on_tl.append((a, b, text))
+    if not words_on_tl:
+        return ()
+    words_on_tl.sort(key=lambda w: (w[0], w[1]))
+    cues: list[TranscriptCue] = []
+    cur_start, cur_end = words_on_tl[0][0], words_on_tl[0][1]
+    buf: list[str] = [words_on_tl[0][2]]
+    pause_split = Fraction(7, 10)
+    for a, b, text in words_on_tl[1:]:
+        ends_sentence = buf[-1][-1:] in {".", "!", "?"}
+        if ends_sentence or (a - cur_end) >= pause_split or len(buf) >= 18:
+            cues.append(
+                TranscriptCue(
+                    timeline_start=rational(cur_start),
+                    timeline_end=rational(cur_end),
+                    text=" ".join(buf),
+                )
+            )
+            cur_start, cur_end, buf = a, b, [text]
+        else:
+            cur_end = max(cur_end, b)
+            buf.append(text)
+    if buf:
+        cues.append(
+            TranscriptCue(
+                timeline_start=rational(cur_start),
+                timeline_end=rational(cur_end),
+                text=" ".join(buf),
+            )
+        )
+    return tuple(cues)
 
 
 def original_events(

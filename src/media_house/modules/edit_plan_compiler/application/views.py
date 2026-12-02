@@ -20,6 +20,7 @@ from media_house.modules.edit_plan_compiler.domain.facts import (
     GraphicsFacts,
     MaskFact,
     MissingSoundFact,
+    MusicAutomationFact,
     MusicSegmentFact,
     OriginalAudioFact,
     PlanStamp,
@@ -440,6 +441,9 @@ def sound_facts(plan: SoundDesignPlan, document_id: str | None = None) -> SoundF
                 source_end=s.source_end,
                 gain_db=s.gain_db,
                 licence_state=s.asset.licence_state.value,
+                mix_profile=s.mix_profile,
+                track_tier=s.track_tier,
+                fade_out=s.fade_out,
             )
             for s in plan.sfx
         ),
@@ -487,6 +491,14 @@ def sound_facts(plan: SoundDesignPlan, document_id: str | None = None) -> SoundF
                 timeline_start=m.timeline_start,
             )
             for m in plan.missing_assets
+        ),
+        music_automation=tuple(
+            MusicAutomationFact(
+                timeline_at=p.timeline_at,
+                gain_db=p.gain_db,
+                reason=p.reason,
+            )
+            for p in plan.music_automation
         ),
         credits=plan.credit_lines,
         plan_hash=plan.plan_hash,

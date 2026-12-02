@@ -47,15 +47,44 @@ def kind_of(role: TrackRole) -> TrackKind:
     return TrackKind.VIDEO if role in VIDEO_ROLE_ORDER else TrackKind.AUDIO
 
 
+_SFX_TIER_LABELS = {
+    1: "Sound effects - Graphics",
+    2: "Sound effects - Contextual",
+    3: "Sound effects - Cinematic",
+}
+
+
 @dataclass(slots=True)
 class TrackPlanner:
     """Collects items by role, assigns lanes, then names the tracks."""
 
     _lanes: dict[TrackRole, list[Fraction]] = field(default_factory=dict)
+    _tiered_sfx: bool = False
 
-    def lane_for(self, role: TrackRole, start: Fraction, end: Fraction) -> int:
+    def lane_for(
+        self,
+        role: TrackRole,
+        start: Fraction,
+        end: Fraction,
+        *,
+        preferred_lane: int | None = None,
+    ) -> int:
         """The first lane of ``role`` free at ``[start, end)``. Call in (start, end, id) order."""
         ends = self._lanes.setdefault(role, [])
+        if preferred_lane is not None and role not in _SINGLE_LANE:
+            if role is TrackRole.SFX and preferred_lane > 1:
+                self._tiered_sfx = True
+            while len(ends) < preferred_lane:
+                ends.append(Fraction(-1))
+            if ends[preferred_lane - 1] <= start:
+                ends[preferred_lane - 1] = max(ends[preferred_lane - 1], end)
+                return preferred_lane
+            for lane in range(preferred_lane, len(ends)):
+                if ends[lane] <= start:
+                    ends[lane] = max(ends[lane], end)
+                    return lane + 1
+            ends.append(end)
+            return len(ends)
         if role not in _SINGLE_LANE:
             for lane, last in enumerate(ends):
                 if last <= start:
@@ -77,6 +106,10 @@ class TrackPlanner:
             for role in order:
                 for lane in range(1, max(1, len(self._lanes.get(role, ()))) + 1):
                     index += 1
+                    if role is TrackRole.SFX and self._tiered_sfx:
+                        label = _SFX_TIER_LABELS.get(lane, f"{_LABELS[role]} {lane}")
+                    else:
+                        label = _LABELS[role] + (f" {lane}" if lane > 1 else "")
                     found.append(
                         Track(
                             track_id=_id(kind, index),
@@ -85,7 +118,7 @@ class TrackPlanner:
                             index=index,
                             lane=lane,
                             composite=_COMPOSITE.get(role, Composite.NORMAL),
-                            label=_LABELS[role] + (f" {lane}" if lane > 1 else ""),
+                            label=label,
                         )
                     )
         return tuple(found)

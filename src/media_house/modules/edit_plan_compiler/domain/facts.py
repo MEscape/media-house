@@ -417,6 +417,16 @@ class SfxFact:
     source_end: Rational
     gain_db: float
     licence_state: str
+    mix_profile: str = ""
+    track_tier: str = "mandatory"
+    fade_out: Rational | None = None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MusicAutomationFact:
+    timeline_at: Rational
+    gain_db: float
+    reason: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -471,6 +481,7 @@ class SoundFacts:
     crossfades: tuple[CrossfadeFact, ...] = ()
     original_audio: tuple[OriginalAudioFact, ...] = ()
     missing: tuple[MissingSoundFact, ...] = ()
+    music_automation: tuple[MusicAutomationFact, ...] = ()
     credits: str = ""
     plan_hash: str = ""
 

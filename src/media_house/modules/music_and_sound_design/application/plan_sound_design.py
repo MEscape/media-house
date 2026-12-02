@@ -16,6 +16,7 @@ plan and computes nothing.
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
+from fractions import Fraction
 from typing import cast
 
 from media_house.core.application.ports import Clock
@@ -31,6 +32,15 @@ from media_house.modules.media_library.application.contracts import (
     MediaError,
     MediaLibrary,
 )
+from media_house.modules.music_and_sound_design.application.advisor import (
+    CatalogMusicSummary,
+    CatalogSfxSummary,
+    NarrativePhrase,
+    SoundDesignAdvisorSlot,
+    SoundDirectionAdvice,
+    SoundDirectionRequest,
+    VisualMoment,
+)
 from media_house.modules.music_and_sound_design.application.results import (
     SoundDesignResults,
     SoundLibraryResults,
@@ -39,6 +49,7 @@ from media_house.modules.music_and_sound_design.application.views import (
     original_events,
     pacing_cues,
     speech_spans,
+    transcript_cues,
     with_story,
 )
 from media_house.modules.music_and_sound_design.domain.errors import (
@@ -47,6 +58,7 @@ from media_house.modules.music_and_sound_design.domain.errors import (
     NothingToScore,
     SoundDesignError,
 )
+from media_house.modules.music_and_sound_design.domain.library import SoundIndex
 from media_house.modules.music_and_sound_design.domain.model import (
     InputRecord,
     ItemDecision,
@@ -59,17 +71,28 @@ from media_house.modules.music_and_sound_design.domain.planner import (
     cache_key,
     plan_sound_design,
 )
-from media_house.modules.music_and_sound_design.domain.profile import SoundDesignConfig
+from media_house.modules.music_and_sound_design.domain.profile import (
+    SoundDesignConfig,
+    SoundProfile,
+)
 from media_house.modules.music_and_sound_design.domain.serialization import (
     plan_from_json,
     plan_to_json,
 )
-from media_house.modules.music_and_sound_design.domain.timeline import SoundtrackTimeline
+from media_house.modules.music_and_sound_design.domain.timeline import (
+    SoundtrackTimeline,
+    SyncEvent,
+    fraction,
+    rational,
+)
 from media_house.modules.music_and_sound_design.domain.validation import validate_plan
 from media_house.modules.music_and_sound_design.domain.values import (
     PLANNER_VERSION,
     SOUND_DESIGN_PLAN,
+    Decision,
+    EventSource,
     InputHow,
+    SoundKind,
     StageState,
 )
 from media_house.modules.pacing_intelligence.application.contracts import (
@@ -130,6 +153,7 @@ class PlanSoundDesign:
         pacing: PacingCatalog,
         paths: AppPaths,
         clock: Clock,
+        advisor_slot: SoundDesignAdvisorSlot | None = None,
     ) -> None:
         self._library = library
         self._sounds = sounds
@@ -137,6 +161,7 @@ class PlanSoundDesign:
         self._stories = stories
         self._pacing = pacing
         self._clock = clock
+        self._advisor_slot = advisor_slot
         self._documents = DerivedDocuments(library, paths)
         self._results = SoundDesignResults(library)
 
@@ -173,11 +198,20 @@ class PlanSoundDesign:
             anchor, edit_plan_id=edit_id or "none", profile=profile.name
         )
         prior = previous.value[0] if isinstance(previous, Ok) and previous.value else None
+        advisor_id = ""
+        advisor = self._advisor_slot.advisor if self._advisor_slot is not None else None
+        if advisor is not None and (
+            profile.sfx.contextual_sfx or profile.music.enable_music_breaks
+        ):
+            advisor_id = advisor.identity()
+        base_decisions = _decisions(command, prior)
+        # Check cache with advisor identity before invoking remote/local creative direction
         inputs = PlanInputs(
             timeline=timeline,
             index=index,
-            decisions=_decisions(command, prior),
+            decisions=base_decisions,
             recently_used=frozenset(command.recently_used),
+            advisor_identity=advisor_id,
         )
         key = cache_key(inputs, command.config, profile)
         spec = DocumentSpec(SOUND_DESIGN_PLAN, PLANNER_VERSION, _json(key))
@@ -188,6 +222,22 @@ class PlanSoundDesign:
         if cached is not None:
             _log.info("Sound design plan reused", asset_id=cached[1].id, cache_hit=True)
             return Ok(SoundDesignResult(cached[0], cached[1], created=False))
+
+        # Batched contextual AI creative sound & music direction (validated strictly against index)
+        if advisor is not None and advisor_id and timeline.transcript:
+            advice = self._consult_advisor(
+                advisor, timeline, index, profile, command.config.short_form, anchor, ctx
+            )
+            if advice is not None:
+                inputs = _apply_advice(inputs, advice, profile, command.config)
+                n_breaks = len(advice.music_direction.breaks) if advice.music_direction else 0
+                stages.append(
+                    StageReport(
+                        stage="creative_advisor",
+                        state=StageState.OK,
+                        detail=f"{len(advice.creative_sfx)} creative SFX; {n_breaks} breaks",
+                    )
+                )
 
         ctx.raise_if_cancelled()
         ctx.progress.report(3, _STEPS, "Planning music and sound effects")
@@ -254,12 +304,17 @@ class PlanSoundDesign:
         timeline = command.timeline
         if timeline.speech or timeline.original_events:
             records.append(InputRecord(kind="speech", how=InputHow.SUPPLIED))
+            if not timeline.transcript and command.use_audio_intelligence:
+                audio = self._audio_of(command, timeline, records)
+                if audio:
+                    timeline = replace(timeline, transcript=transcript_cues(timeline, audio))
         elif command.use_audio_intelligence:
             audio = self._audio_of(command, timeline, records)
             timeline = replace(
                 timeline,
                 speech=speech_spans(timeline, audio),
                 original_events=original_events(timeline, audio),
+                transcript=transcript_cues(timeline, audio),
             )
         stages.append(
             StageReport(
@@ -360,6 +415,199 @@ class PlanSoundDesign:
             return 1, None
         newest = max(earlier, key=lambda a: (a.created_at, a.id))
         return len(earlier) + 1, newest.id
+
+    def _consult_advisor(
+        self,
+        advisor: object,
+        timeline: SoundtrackTimeline,
+        index: SoundIndex,
+        profile: SoundProfile,
+        short_form: bool,
+        anchor: str,
+        ctx: JobContext,
+    ) -> SoundDirectionAdvice | None:
+        from media_house.modules.music_and_sound_design.application.advisor import (
+            SoundDesignAdvisor,
+        )
+
+        if not isinstance(advisor, SoundDesignAdvisor):
+            return None
+        music_catalog = tuple(
+            CatalogMusicSummary(
+                asset_id=s.asset_id,
+                track_id=(s.stated.track_id if s.stated and s.stated.track_id else s.asset_id),
+                title=s.title,
+                duration_seconds=round(s.duration_seconds, 1),
+                bpm=s.stated.bpm if s.stated else None,
+                moods=s.stated.moods if s.stated else (),
+                usages=s.stated.usages if s.stated else (),
+                energy_level=(s.stated.energy_level or "") if s.stated else "",
+                vocals_present=bool(s.stated.vocals_present) if s.stated else False,
+                description=(s.stated.description or "") if s.stated else "",
+            )
+            for s in index.sounds
+            if s.kind is SoundKind.MUSIC and s.licence.commercial_use is True
+        )
+        sfx_catalog = tuple(
+            CatalogSfxSummary(
+                asset_id=s.asset_id,
+                title=s.title,
+                categories=s.categories,
+                duration_seconds=round(s.duration_seconds, 2),
+                mix_profile=s.stated_sfx.suggested_mix_profile if s.stated_sfx else "",
+                intended_usage=s.stated_sfx.intended_usage if s.stated_sfx else "",
+            )
+            for s in index.sounds
+            if s.kind is SoundKind.SFX
+            and s.licence.commercial_use is True
+            and any(
+                c in s.categories
+                for c in (
+                    "comedy",
+                    "funny_meme",
+                    "record_scratch",
+                    "cash_register",
+                    "money",
+                    "bell_ding",
+                    "celebration",
+                    "crowd_cheer_applause",
+                    "cinematic_hit",
+                    "impact",
+                    "riser",
+                    "explosion",
+                    "weather",
+                    "glitch",
+                    "fail_buzzer",
+                    "suspense_drone",
+                )
+            )
+        )[:80]
+        request = SoundDirectionRequest(
+            profile_name=profile.name,
+            story_format=timeline.story_format or "generic",
+            short_form=short_form,
+            duration_seconds=round(float(timeline.timeline_end), 2),
+            transcript=tuple(
+                NarrativePhrase(
+                    start_seconds=round(float(fraction(t.timeline_start)), 3),
+                    end_seconds=round(float(fraction(t.timeline_end)), 3),
+                    text=t.text,
+                )
+                for t in timeline.transcript[:120]
+            ),
+            visual_moments=tuple(
+                VisualMoment(
+                    event_id=e.event_id,
+                    source=e.source.value,
+                    kind=e.kind,
+                    at_seconds=round(float(fraction(e.timeline_at)), 3),
+                    strength=round(e.strength, 2),
+                    context_text=e.context_text,
+                )
+                for e in timeline.events[:120]
+            ),
+            music_catalog=music_catalog,
+            sfx_catalog=sfx_catalog,
+            allow_comedy=profile.sfx.comedy_sfx,
+            allow_cinematic=profile.sfx.cinematic_sfx,
+            allow_risers=profile.sfx.riser_usage,
+            allow_music_breaks=profile.music.enable_music_breaks,
+            source_asset_id=anchor,
+        )
+        try:
+            return advisor.advise(request, ctx.cancellation)
+        except Exception as exc:  # noqa: BLE001  # pragma: no cover - graceful fallback
+            _log.warning("Creative sound advisor failed; falling back to rules", reason=str(exc))
+            return None
+
+
+def _apply_advice(
+    inputs: PlanInputs,
+    advice: SoundDirectionAdvice,
+    profile: SoundProfile,
+    config: SoundDesignConfig,
+) -> PlanInputs:
+    """Validate advisor proposals strictly against the real catalog before planning."""
+    tl_end = inputs.timeline.timeline_end
+    extra_events: list[SyncEvent] = []
+    extra_decisions: list[ItemDecision] = list(inputs.decisions)
+    decided_ids = {d.item_id for d in extra_decisions}
+    if profile.sfx.contextual_sfx:
+        for idx, prop in enumerate(advice.creative_sfx[:12]):
+            if prop.confidence < 0.65:
+                continue
+            rule = profile.sfx.rule_for(EventSource.CREATIVE, prop.sfx_kind)
+            if rule is None:
+                continue
+            at_s = prop.timestamp_seconds + prop.start_offset_ms / 1000.0
+            at_f = Fraction(at_s).limit_denominator(1000)
+            if at_f < 0 or at_f > tl_end:
+                continue
+            ev_id = f"ai:{prop.sfx_kind}:{idx}"
+            ev = SyncEvent(
+                event_id=ev_id,
+                source=EventSource.CREATIVE,
+                kind=prop.sfx_kind,
+                timeline_at=rational(at_f),
+                strength=min(1.0, max(0.5, prop.confidence)),
+                is_mandatory=False,
+                mix_profile=prop.mix_profile or rule.mix_profile,
+                context_text=prop.reason,
+            )
+            extra_events.append(ev)
+            # Only pin a proposed asset_id if it genuinely exists & is commercially cleared!
+            if prop.asset_id:
+                asset = inputs.index.get(prop.asset_id)
+                item = f"sfx:{EventSource.CREATIVE.value}:{ev_id}"
+                if (
+                    asset is not None
+                    and asset.kind is SoundKind.SFX
+                    and config.licence.allows(asset.licence)
+                    and item not in decided_ids
+                ):
+                    extra_decisions.append(
+                        ItemDecision(item, Decision.ACCEPTED, asset.asset_id, prop.reason)
+                    )
+                    decided_ids.add(item)
+    timeline = inputs.timeline
+    if extra_events:
+        merged = tuple(
+            sorted(
+                (*timeline.events, *extra_events),
+                key=lambda e: (fraction(e.timeline_at), e.event_id),
+            )
+        )
+        timeline = replace(timeline, events=merged)
+    pref_moods = inputs.preferred_moods
+    pref_usages = inputs.preferred_usages
+    pref_tracks = inputs.preferred_track_ids
+    breaks: list[tuple[Fraction, Fraction, str]] = list(inputs.music_breaks)
+    md = advice.music_direction
+    if md is not None:
+        valid_tracks = {s.asset_id for s in inputs.index.sounds if s.kind is SoundKind.MUSIC} | {
+            s.stated.track_id
+            for s in inputs.index.sounds
+            if s.kind is SoundKind.MUSIC and s.stated and s.stated.track_id
+        }
+        pref_tracks = tuple(t for t in md.preferred_track_ids if t in valid_tracks) or pref_tracks
+        pref_moods = md.preferred_moods or pref_moods
+        pref_usages = md.preferred_usages or pref_usages
+        if profile.music.enable_music_breaks:
+            for br in md.breaks[:4]:
+                a = Fraction(br.start_seconds).limit_denominator(1000)
+                b = Fraction(br.end_seconds).limit_denominator(1000)
+                dur = b - a
+                if Fraction(2, 5) <= dur <= Fraction(5, 2) and Fraction(0) <= a < b <= tl_end:
+                    breaks.append((a, b, br.reason or "intentional music break"))
+    return replace(
+        inputs,
+        timeline=timeline,
+        decisions=tuple(extra_decisions),
+        preferred_moods=pref_moods,
+        preferred_usages=pref_usages,
+        preferred_track_ids=pref_tracks,
+        music_breaks=tuple(breaks),
+    )
 
 
 def _json(key: Mapping[str, object]) -> Mapping[str, JsonValue]:

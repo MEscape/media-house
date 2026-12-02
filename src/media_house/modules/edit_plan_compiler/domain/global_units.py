@@ -256,7 +256,7 @@ def soundtrack_unit(ctx: Context, previous: TimelineSpecification | None) -> Uni
         )
         cue_items.setdefault(m.cue_id, []).append(item)
     for s in sorted(plan.sfx, key=lambda s: (fr(s.timeline_start), s.item_id)):
-        _sound(
+        sfx_id = _sound(
             ctx,
             unit,
             item_id=f"a:sfx:{s.item_id}",
@@ -269,9 +269,41 @@ def soundtrack_unit(ctx: Context, previous: TimelineSpecification | None) -> Uni
             s1=fr(s.source_end),
             gain=s.gain_db,
             fade_in=None,
-            fade_out=None,
+            fade_out=s.fade_out,
             licence=s.licence_state,
+            note=f"tier={s.track_tier}" + (f";profile={s.mix_profile}" if s.mix_profile else ""),
         )
+        if s.mix_profile:
+            unit.automation.append(
+                AudioAutomation(
+                    automation_id=f"x:sfx_profile:{s.item_id}",
+                    unit_id=unit.unit_id,
+                    kind="sfx_profile",
+                    timeline_start=s.timeline_start,
+                    timeline_end=s.timeline_end,
+                    target_item_ids=(sfx_id,),
+                    key=s.mix_profile,
+                    source_ref=s.item_id,
+                )
+            )
+    all_music_ids = tuple(item for ids in cue_items.values() for item in ids)
+    if all_music_ids and plan.music_automation:
+        for idx, pt in enumerate(plan.music_automation):
+            unit.automation.append(
+                AudioAutomation(
+                    automation_id=f"x:music_gain:{idx}",
+                    unit_id=unit.unit_id,
+                    kind="music_gain",
+                    timeline_start=pt.timeline_at,
+                    timeline_end=pt.timeline_at,
+                    target_item_ids=all_music_ids,
+                    key="music",
+                    depth_db=pt.gain_db,
+                    timeline_at=pt.timeline_at,
+                    sample_rate=ctx.sample_rate,
+                    source_ref=pt.reason or "music_automation",
+                )
+            )
     for d in plan.ducking:
         targets = tuple(cue_items.get(d.cue_id, ()))
         if not targets:
@@ -341,6 +373,7 @@ def _sound(
     fade_in: Rational | None,
     fade_out: Rational | None,
     licence: str,
+    note: str = "",
 ) -> str:
     facts = ctx.facts(asset_id)
     if facts is None or not facts.exists:
@@ -405,6 +438,7 @@ def _sound(
             fade_in=fade_in or zero,
             fade_out=fade_out or zero,
             speed=rat((s1 - s0) / (t1 - t0)) if t1 > t0 else Rational(1, 1),
+            note=note,
         )
     )
     return item_id

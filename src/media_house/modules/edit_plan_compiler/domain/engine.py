@@ -438,19 +438,34 @@ def _place(
             ItemOrigin.CAPTIONS: TrackRole.CAPTIONS,
         }.get(o.origin, TrackRole.EFFECTS)
 
-    # (role, start, end, rank, id): at the same time a picture takes its lane before a graphic,
-    # so a full-frame card's background sits under the card
-    entries: list[tuple[TrackRole, Fraction, Fraction, int, str]] = []
+    def sfx_lane(a: AudioItem) -> int | None:
+        if a.role is not TrackRole.SFX or not a.note:
+            return None
+        if "tier=contextual" in a.note:
+            return 2
+        if "tier=cinematic" in a.note:
+            return 3
+        if "tier=mandatory" in a.note:
+            return 1
+        return None
+
+    # (role, start, end, rank, id, preferred_lane): picture before graphic; SFX split by tier
+    entries: list[tuple[TrackRole, Fraction, Fraction, int, str, int | None]] = []
     entries += [
-        (role_of_video(v), fr(v.timeline_start), fr(v.timeline_end), 0, v.item_id) for v in video
+        (role_of_video(v), fr(v.timeline_start), fr(v.timeline_end), 0, v.item_id, None)
+        for v in video
     ]
     entries += [
-        (role_of_overlay(o), fr(o.timeline_start), fr(o.timeline_end), 1, o.item_id)
+        (role_of_overlay(o), fr(o.timeline_start), fr(o.timeline_end), 1, o.item_id, None)
         for o in overlays
     ]
-    entries += [(a.role, fr(a.timeline_start), fr(a.timeline_end), 2, a.item_id) for a in audio]
-    for role, start, end, _, item_id in sorted(entries, key=lambda e: (e[1], e[2], e[3], e[4])):
-        lanes[item_id] = (role, planner.lane_for(role, start, end))
+    entries += [
+        (a.role, fr(a.timeline_start), fr(a.timeline_end), 2, a.item_id, sfx_lane(a)) for a in audio
+    ]
+    for role, start, end, _, item_id, pref_lane in sorted(
+        entries, key=lambda e: (e[1], e[2], e[3], e[4])
+    ):
+        lanes[item_id] = (role, planner.lane_for(role, start, end, preferred_lane=pref_lane))
     tracks = planner.tracks()
 
     def tid(item_id: str) -> str:

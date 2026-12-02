@@ -203,6 +203,31 @@ class MusicRules:
         "Use the track's own ending",
         "Back-time the last cue so the track ends naturally instead of fading",
     )
+    skip_quiet_intro: bool = knob(
+        False,
+        "Skip a track's quiet intro",
+        "An opening cue starts where the track plays rather than on a quiet ambient intro",
+    )
+    enable_music_switching: bool = knob(
+        True,
+        "Allow narrative music switching",
+        "Switch tracks intentionally on major narrative or emotional shifts",
+    )
+    enable_music_breaks: bool = knob(
+        True,
+        "Allow intentional music breaks",
+        "Briefly mute music on comedic punchlines, dramatic pauses, or major reveals",
+    )
+    enable_dynamic_automation: bool = knob(
+        True,
+        "Dynamic music volume automation",
+        "Smoothly lift music in pauses/montages and lower under dense speech",
+    )
+    mood_override: str = knob(
+        "",
+        "Preferred music mood",
+        "Optional explicit mood tag (e.g. ENERGETIC, EMOTIONAL, DARK, PLAYFUL, CALM)",
+    )
     beat_align: bool = knob(True, "Start cues on a downbeat")
     reuse_penalty: float = knob(
         0.3,
@@ -241,16 +266,16 @@ class MixIntent:
         advanced=True,
     )
     bed_below_speech_lu: float = knob(
-        18.0,
+        20.0,
         "Music bed below speech",
-        "How far music sits below speech while someone talks",
+        "How far music sits below speech while someone talks (typically 18-24 LU)",
         unit="LU",
         min=6.0,
         max=40.0,
         step=0.5,
     )
     duck_depth_db: float = knob(
-        8.0,
+        6.5,
         "Ducking depth",
         "How much louder music is between speech than under it",
         unit="dB",
@@ -259,10 +284,10 @@ class MixIntent:
         step=0.5,
     )
     duck_attack_seconds: float = knob(
-        0.2, "Duck attack", unit="s", min=0.01, max=2.0, step=0.01, kind="seconds"
+        0.14, "Duck attack", unit="s", min=0.01, max=2.0, step=0.01, kind="seconds"
     )
     duck_release_seconds: float = knob(
-        0.6, "Duck release", unit="s", min=0.05, max=5.0, step=0.05, kind="seconds"
+        0.55, "Duck release", unit="s", min=0.05, max=5.0, step=0.05, kind="seconds"
     )
     speech_merge_gap_seconds: float = knob(
         1.2,
@@ -372,6 +397,17 @@ class SfxRule:
         "A sound whose title or tags has one of these is not chosen while another fits",
         kind="words",
     )
+    mix_profile: str = knob(
+        "",
+        "Mixing priority profile",
+        "Relative loudness class (EMOJI_POP, UI_CLICK, SUBTLE_TRANSITION, UI_POP, TRANSITION,"
+        " SOFT_IMPACT, MEDIUM_ACCENT, COMEDY, RISER, MAJOR_IMPACT)",
+    )
+    track_tier: str = knob(
+        "mandatory",
+        "Track tier",
+        "Resolve track grouping: mandatory (graphics), contextual (creative), or cinematic",
+    )
 
 
 def _rule(
@@ -390,6 +426,8 @@ def _rule(
     gain_db: float = 0.0,
     prefer: tuple[str, ...] = (),
     avoid: tuple[str, ...] = (),
+    mix_profile: str = "",
+    track_tier: str = "mandatory",
 ) -> SfxRule:
     return SfxRule(
         source=source.value,
@@ -406,129 +444,253 @@ def _rule(
         gain_db=gain_db,
         prefer=prefer,
         avoid=avoid,
+        mix_profile=mix_profile,
+        track_tier=track_tier,
     )
 
 
 #: What makes a sound wrong for a light accent (water, toys, a weapon, a room's objects).
-_NOT_UI = ("water", "bubble", "soap", "cartoon")
-_NOT_HIT = ("bell", "glass", "wood", "metal", "soft", "punch", "explosion", "cannon")
+_NOT_UI = ("water", "soap", "cartoon", "pluck")
+_NOT_HIT = ("bell", "glass", "wood", "metal", "explosion", "cannon")
 _NOT_WHOOSH = ("sword", "cloth", "paper", "sand", "rocket", "magic", "tunnel", "vacuum", "windy")
 #: The words that say a sound fits (a hit lands, a whoosh passes, a pop is short and dry).
-_HIT = ("bass", "hit", "boom", "cinematic")
-_WHOOSH = ("fast", "whoosh", "transition")
+_HIT = ("bass", "hit", "boom", "cinematic", "punch")
+_WHOOSH = ("fast", "whoosh", "transition", "elastic")
+_SOFT_POP = ("droplet", "pop_soft", "explainer", "subtle", "warm", "pop")
 
 
-#: A video's whole sound vocabulary is a handful of slots, each ONE file for the whole video:
-#: ``pop`` (anything that appears), ``whoosh_short`` / ``whoosh_medium`` / ``whoosh_long`` (a
-#: small move, a transition, a full-screen change) and ``impact`` (a hit that lands). Restraint by
-#: default: no rule for plain cuts, dissolves, highlights or counters.
-_G, _T, _C, _E = EventSource.GRAPHICS, EventSource.TRANSITION, EventSource.CAPTION, EventSource.EDIT
-_SHORT, _MEDIUM, _LONG = (0.0, 0.9), (0.9, 1.9), (1.9, 3.6)
+_G, _T, _C, _E, _CR = (
+    EventSource.GRAPHICS,
+    EventSource.TRANSITION,
+    EventSource.CAPTION,
+    EventSource.EDIT,
+    EventSource.CREATIVE,
+)
+_SHORT, _MEDIUM, _LONG = (0.0, 1.1), (0.9, 2.0), (1.7, 3.6)
 _WH = ("whoosh", "swish_swipe")
 DEFAULT_RULES: Final = (
+    # --- Mandatory deterministic motion-graphics & UI rules ---
     _rule(_G, "rank_reveal", "rank reveal accent", ("impact", "cinematic_hit"),
-          need=Need.RECOMMENDED, soft=True, gain_db=-8.0, prefer=_HIT, avoid=_NOT_HIT,
-          role="impact"),
-    _rule(_G, "price_reveal", "price accent", ("pop",), min_strength=0.7, soft=True,
-          max_seconds=0.6, prefer=("dry", "pop"), avoid=_NOT_UI, role="pop"),
-    _rule(_G, "pop_in", "graphic pops in", ("pop",), min_strength=0.8, soft=True, gain_db=-3.0,
-          max_seconds=0.6, prefer=("dry", "pop"), avoid=_NOT_UI, role="pop"),
-    _rule(_G, "fly_in", "graphic flies in", _WH, min_strength=0.8, soft=True, gain_db=-3.0,
-          min_seconds=_SHORT[0], max_seconds=_SHORT[1], prefer=("small", "fast", "whoosh"),
-          avoid=_NOT_WHOOSH, role="whoosh_short"),
-    _rule(_G, "drop", "object lands", ("impact", "pop"), min_strength=0.7, soft=True,
-          gain_db=-7.0, prefer=_HIT, avoid=_NOT_HIT, role="impact"),
+          need=Need.RECOMMENDED, soft=True, gain_db=-4.0, prefer=_HIT, avoid=_NOT_HIT,
+          role="impact", mix_profile="MAJOR_IMPACT", track_tier="cinematic"),
+    _rule(_G, "price_reveal", "price accent", ("pop", "bell_ding"), min_strength=0.7, soft=True,
+          gain_db=-8.0, max_seconds=0.8, prefer=("pop", "warm", "dry", "ding"), avoid=_NOT_UI,
+          role="pop", mix_profile="UI_POP", track_tier="mandatory"),
+    _rule(_G, "pop_in", "graphic pops in", ("pop",), min_strength=0.7, soft=True, gain_db=-8.0,
+          max_seconds=0.8, prefer=("pop", "warm", "dry", "explainer"), avoid=_NOT_UI,
+          role="pop", mix_profile="UI_POP", track_tier="mandatory"),
+    _rule(_G, "text_reveal", "text headline reveals", ("pop", "swish_swipe"), min_strength=0.7,
+          soft=True, gain_db=-10.0, max_seconds=0.8, prefer=("soft", "warm", "pop", "swipe"),
+          avoid=_NOT_UI, role="pop_soft", mix_profile="UI_POP", track_tier="mandatory"),
+    _rule(_G, "fly_in", "graphic flies in", _WH, min_strength=0.7, soft=True, gain_db=-7.0,
+          min_seconds=_SHORT[0], max_seconds=_SHORT[1], prefer=("small", "fast", "elastic"),
+          avoid=_NOT_WHOOSH, role="whoosh_short", mix_profile="TRANSITION", track_tier="mandatory"),
+    _rule(_G, "wipe_in", "graphic wipes in", _WH, min_strength=0.6, soft=True, gain_db=-7.0,
+          min_seconds=_SHORT[0], max_seconds=_MEDIUM[1], prefer=("swipe", "slide", "elastic"),
+          avoid=_NOT_WHOOSH, role="whoosh_short", mix_profile="TRANSITION", track_tier="mandatory"),
+    _rule(_G, "wipe_out", "graphic wipes out", _WH, min_strength=0.4, soft=True, gain_db=-12.0,
+          min_seconds=_SHORT[0], max_seconds=_MEDIUM[1], prefer=("reverse_whoosh", "exit", "soft"),
+          avoid=_NOT_WHOOSH, role="whoosh_exit", mix_profile="SUBTLE_TRANSITION",
+          track_tier="mandatory"),
+    _rule(_G, "graphic_exit", "graphic exits", _WH, min_strength=0.4, soft=True, gain_db=-13.0,
+          min_seconds=_SHORT[0], max_seconds=_MEDIUM[1], prefer=("reverse_whoosh", "exit", "soft"),
+          avoid=_NOT_WHOOSH, role="whoosh_exit", mix_profile="SUBTLE_TRANSITION",
+          track_tier="mandatory"),
+    _rule(_G, "drop", "card lands", ("impact", "pop"), min_strength=0.6, soft=True,
+          gain_db=-5.0, max_seconds=1.5, prefer=("soft_impact", "punch", "bass", "hit"),
+          avoid=_NOT_HIT, role="impact_soft", mix_profile="SOFT_IMPACT", track_tier="mandatory"),
+    _rule(_G, "camera_impact", "camera punch-in", ("impact",), min_strength=0.5, soft=True,
+          gain_db=-6.0, max_seconds=1.2, prefer=("soft_impact", "punch", "tight"),
+          avoid=_NOT_HIT, role="impact_soft", mix_profile="SOFT_IMPACT", track_tier="mandatory"),
     _rule(_G, "reveal", "product reveal", _WH, min_strength=0.7, need=Need.RECOMMENDED,
-          soft=True, gain_db=-5.0, min_seconds=_MEDIUM[0], max_seconds=_MEDIUM[1], prefer=("cinematic", "whoosh", "fast"),
-          avoid=_NOT_WHOOSH, role="whoosh_medium"),
+          soft=True, gain_db=-6.0, min_seconds=_MEDIUM[0], max_seconds=_MEDIUM[1],
+          prefer=("elastic", "cinematic", "whoosh", "fast"), avoid=_NOT_WHOOSH,
+          role="whoosh_medium", mix_profile="TRANSITION", track_tier="mandatory"),
     _rule(_G, "showcase", "full-screen card", _WH, min_strength=0.7, need=Need.RECOMMENDED,
-          soft=True, gain_db=-4.0, min_seconds=_LONG[0], max_seconds=_LONG[1], prefer=("cinematic", "whoosh", "fast"),
-          avoid=_NOT_WHOOSH, role="whoosh_long"),
-    _rule(_G, "typing", "an address is typed", ("typewriter_keyboard",), min_strength=0.5,
-          align=SfxAlign.START, soft=True, gain_db=-9.0, max_seconds=1.8),
-    # what a scene part does, heard (media_pipeline maps each part to one of these)
-    _rule(_G, "register", "basket total changes", ("cash_register",), min_strength=0.6,
-          soft=True, gain_db=-4.0, max_seconds=1.6, role="register"),
-    _rule(_G, "counter", "a figure counts up", ("click", "ui_notification"), min_strength=0.6,
-          soft=True, gain_db=-6.0, max_seconds=0.5, prefer=("click", "tick", "select"),
-          avoid=_NOT_UI, role="tick"),
-    _rule(_G, "tick", "a clock or timer runs", ("click",), min_strength=0.6, soft=True,
-          gain_db=-6.0, max_seconds=0.5, prefer=("tick", "click"), avoid=_NOT_UI, role="tick"),
-    _rule(_G, "notify", "a chip or notice appears", ("ui_notification", "pop"),
-          min_strength=0.6, soft=True, gain_db=-5.0, max_seconds=1.2, avoid=_NOT_UI,
-          role="notify"),
-    # VFX overlays (vfx_engine effect decisions drawn as overlay parts): the sound of the thing
+          soft=True, gain_db=-6.0, min_seconds=_MEDIUM[0], max_seconds=_LONG[1],
+          prefer=("elastic", "cinematic", "whoosh", "fast"), avoid=_NOT_WHOOSH,
+          role="whoosh_long", mix_profile="TRANSITION", track_tier="mandatory"),
+    _rule(_G, "page_turn", "brochure or paper page turns", ("paper_page_turn", "swish_swipe"),
+          min_strength=0.5, soft=True, gain_db=-9.0, max_seconds=1.8, prefer=("page", "paper"),
+          role="page_turn", mix_profile="TRANSITION", track_tier="mandatory"),
+    _rule(_G, "typing", "text or address is typed", ("typewriter_keyboard", "digital_tech"),
+          min_strength=0.5, align=SfxAlign.START, soft=True, gain_db=-12.0, max_seconds=1.5,
+          prefer=("text", "typing", "keyboard"), mix_profile="UI_CLICK", track_tier="mandatory"),
+    _rule(_G, "register", "basket total or purchase", ("cash_register", "money"), min_strength=0.6,
+          soft=True, gain_db=-6.0, max_seconds=1.6, role="register",
+          mix_profile="MEDIUM_ACCENT", track_tier="mandatory"),
+    _rule(_G, "counter", "a figure counts up", ("click", "countdown_beeps"), min_strength=0.6,
+          soft=True, gain_db=-14.0, max_seconds=0.5, prefer=("tick", "scroll", "glass", "click"),
+          avoid=_NOT_UI, role="tick", mix_profile="UI_CLICK", track_tier="mandatory"),
+    _rule(_G, "tick", "a clock or timer runs", ("click", "countdown_beeps"), min_strength=0.6,
+          soft=True, gain_db=-14.0, max_seconds=0.5, prefer=("tick", "glass", "click"),
+          avoid=_NOT_UI, role="tick", mix_profile="UI_CLICK", track_tier="mandatory"),
+    _rule(_G, "highlight", "graphic emphasis beat", ("click", "pop"), min_strength=0.5,
+          soft=True, gain_db=-15.0, max_seconds=0.5, prefer=("subtle", "tick", "tap", "micro"),
+          avoid=_NOT_UI, role="tick", mix_profile="UI_CLICK", track_tier="mandatory"),
+    _rule(_G, "notify", "a chip or notice appears", ("ui_notification", "bell_ding", "pop"),
+          min_strength=0.6, soft=True, gain_db=-9.0, max_seconds=1.2, avoid=_NOT_UI,
+          role="notify", mix_profile="UI_NOTIFICATION", track_tier="mandatory"),
+    _rule(_G, "cta_appear", "call-to-action", ("bell_ding", "ui_notification", "correct_success"),
+          min_strength=0.5, soft=True, gain_db=-9.0, max_seconds=1.2,
+          prefer=("ding", "cta", "confirmation", "uplifting"), avoid=_NOT_UI,
+          role="notify", mix_profile="UI_NOTIFICATION", track_tier="mandatory"),
+    _rule(_G, "ui_click", "a UI element is activated", ("click", "digital_tech"),
+          min_strength=0.5, soft=True, gain_db=-14.0, max_seconds=0.5,
+          prefer=("select", "click", "subtle", "tap"), avoid=_NOT_UI,
+          role="click", mix_profile="UI_CLICK", track_tier="mandatory"),
+    # Screen clicks emitted by media_pipeline with EventSource.EDIT
+    _rule(_E, "ui_click", "a button is clicked on the recorded screen", ("click",),
+          min_strength=0.5, soft=True, gain_db=-14.0, max_seconds=0.5,
+          prefer=("select", "mouse", "click"), avoid=_NOT_UI,
+          role="click", mix_profile="UI_CLICK", track_tier="mandatory"),
+    # VFX overlays (vfx_engine effect decisions drawn as overlay parts)
     _rule(_G, "fx_vehicle", "a vehicle drives through the picture", ("vehicle_pass",),
-          min_strength=0.5, soft=True, gain_db=-9.0, max_seconds=3.0),
+          min_strength=0.5, soft=True, gain_db=-9.0, max_seconds=3.0,
+          mix_profile="MEDIUM_ACCENT", track_tier="contextual"),
     _rule(_G, "fx_doorbell", "a doorbell rings", ("doorbell",), min_strength=0.5, soft=True,
-          gain_db=-6.0, max_seconds=2.0),
-    _rule(_G, "ui_click", "a button is clicked on the recorded screen", ("click",),
-          min_strength=0.5, soft=True, gain_db=-8.0, max_seconds=0.4, prefer=("mouse", "click"),
-          role="click"),
-    _rule(_G, "fx_cash", "money rains down", ("cash_register",), min_strength=0.5, soft=True,
-          gain_db=-5.0, max_seconds=1.8),
-    _rule(_G, "fx_coins", "coins burst", ("cash_register", "retro_game"), min_strength=0.5,
-          soft=True, gain_db=-7.0, max_seconds=1.2, prefer=("coin", "cash")),
-    _rule(_G, "fx_party", "confetti cannons", ("crowd_cheer_applause", "festive_new_year"),
-          min_strength=0.5, soft=True, gain_db=-8.0, max_seconds=2.5),
-    _rule(_G, "fx_sparkle", "sparks burst", ("fireworks",), min_strength=0.5, soft=True,
-          gain_db=-10.0, max_seconds=1.6, prefer=("crackl", "spark", "fizz")),
+          gain_db=-7.0, max_seconds=2.0, mix_profile="MEDIUM_ACCENT", track_tier="contextual"),
+    _rule(_G, "fx_cash", "money rains down", ("cash_register", "money"), min_strength=0.5,
+          soft=True, gain_db=-6.0, max_seconds=1.8, mix_profile="MEDIUM_ACCENT",
+          track_tier="contextual"),
+    _rule(_G, "fx_coins", "coins burst", ("money", "cash_register"), min_strength=0.5,
+          soft=True, gain_db=-8.0, max_seconds=1.4, prefer=("coin", "coins", "cash"),
+          mix_profile="MEDIUM_ACCENT", track_tier="contextual"),
+    _rule(_G, "fx_party", "confetti cannons", ("celebration", "crowd_cheer_applause"),
+          min_strength=0.5, soft=True, gain_db=-8.0, max_seconds=2.5,
+          mix_profile="MEDIUM_ACCENT", track_tier="contextual"),
+    _rule(_G, "fx_sparkle", "sparks burst", ("fireworks", "bell_ding"), min_strength=0.5, soft=True,
+          gain_db=-11.0, max_seconds=1.6, prefer=("crackl", "spark", "fizz"),
+          mix_profile="UI_NOTIFICATION", track_tier="contextual"),
     _rule(_G, "fx_firework", "aerial shells burst", ("fireworks",), min_strength=0.5,
-          soft=True, gain_db=-8.0, max_seconds=3.0),
+          soft=True, gain_db=-8.0, max_seconds=3.0, mix_profile="MAJOR_IMPACT",
+          track_tier="cinematic"),
     _rule(_G, "fx_impact", "a shockwave hits", ("impact", "cinematic_hit"), min_strength=0.5,
-          soft=True, gain_db=-7.0, prefer=_HIT, avoid=_NOT_HIT, role="impact"),
-    _rule(_G, "fx_zap", "lightning strikes", ("glitch", "impact"), min_strength=0.5,
-          soft=True, gain_db=-10.0, max_seconds=1.0),
-    _rule(_G, "fx_shine", "glints twinkle", ("correct_success", "ui_notification"),
-          min_strength=0.5, soft=True, gain_db=-12.0, max_seconds=1.0),
-    _rule(_G, "logo_sting", "channel sting", ("jingle_stinger",), min_strength=0.5,
-          align=SfxAlign.START, need=Need.RECOMMENDED, max_seconds=8.0),
-    # transition kinds exactly as transition_engine publishes them (``TransitionKind`` values)
-    _rule(_T, "zoom", "zoom transition", _WH, min_strength=0.6, min_seconds=_MEDIUM[0],
-          max_seconds=_MEDIUM[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH, role="whoosh_medium"),
-    _rule(_T, "whip_pan", "whip transition", _WH, min_strength=0.6, min_seconds=_MEDIUM[0],
-          max_seconds=_MEDIUM[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH, role="whoosh_medium"),
-    _rule(_T, "slide", "slide transition", _WH, min_strength=0.7, soft=True,
-          min_seconds=_SHORT[0], max_seconds=_SHORT[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH,
-          role="whoosh_short"),
-    _rule(_T, "push", "push transition", _WH, min_strength=0.7, soft=True,
-          min_seconds=_SHORT[0], max_seconds=_SHORT[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH,
-          role="whoosh_short"),
-    _rule(_T, "wipe", "wipe transition", _WH, min_strength=0.7, soft=True,
-          min_seconds=_SHORT[0], max_seconds=_SHORT[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH,
-          role="whoosh_short"),
-    _rule(_T, "flash", "flash transition", ("cinematic_hit", "impact"), min_strength=0.8,
-          prefer=_HIT, avoid=_NOT_HIT, role="impact"),
-    _rule(_T, "glitch", "glitch transition", ("glitch",), min_strength=0.6),
-    _rule(_T, "zoom_tunnel", "zoom tunnel into the membership plug", ("whoosh",),
-          min_strength=0.5, min_seconds=_LONG[0], max_seconds=_LONG[1], role="whoosh_long"),
-    _rule(_T, "pixel_dissolve", "pixel dissolve into the end screen", _WH, min_strength=0.5,
-          soft=True, gain_db=-3.0, min_seconds=_LONG[0], max_seconds=_LONG[1],
-          avoid=_NOT_WHOOSH, role="whoosh_long"),
-    _rule(_C, "emoji", "emoji pop", ("pop",), min_strength=0.85, soft=True, gain_db=-4.0,
-          max_seconds=0.6, prefer=("dry", "pop"), avoid=_NOT_UI, role="pop"),
-    # a lighter, drier pop than the emoji's: a word is a smaller moment than a picture
-    _rule(_C, "keyword", "key word emphasis", ("pop",), min_strength=0.9, soft=True,
-          gain_db=-6.0, max_seconds=0.6, prefer=("dry", "pop"), avoid=_NOT_UI, role="pop"),
-    # sounds the script's stage directions ask for (media_pipeline: ``direction_<category>``)
-    _rule(_E, "direction_record_scratch", "the script asks for a record scratch",
+          soft=True, gain_db=-4.0, prefer=_HIT, avoid=_NOT_HIT,
+          role="impact", mix_profile="MAJOR_IMPACT", track_tier="cinematic"),
+    _rule(_G, "fx_zap", "lightning or glitch strikes", ("glitch", "digital_tech", "weather"),
+          min_strength=0.5, soft=True, gain_db=-10.0, max_seconds=1.2,
+          mix_profile="MEDIUM_ACCENT", track_tier="contextual"),
+    _rule(_G, "fx_shine", "glints twinkle", ("bell_ding", "correct_success", "ui_notification"),
+          min_strength=0.5, soft=True, gain_db=-13.0, max_seconds=1.0,
+          mix_profile="UI_NOTIFICATION", track_tier="mandatory"),
+    _rule(_G, "logo_sting", "branded logo reveal", ("ui_notification", "bell_ding", "pop"),
+          min_strength=0.5, align=SfxAlign.START, need=Need.RECOMMENDED, soft=True, gain_db=-10.0,
+          max_seconds=1.5, prefer=("confirmation", "uplifting", "ding", "chime", "subtle"),
+          avoid=("music-jingles", "jingles_", *_NOT_UI),
+          mix_profile="UI_NOTIFICATION", track_tier="mandatory"),
+    # --- Transition rules (thresholds aligned to TransitionEvent.strength = intensity / 4) ---
+    _rule(_T, "zoom", "zoom transition", _WH, min_strength=0.5, soft=True, gain_db=-7.0,
+          min_seconds=_SHORT[0], max_seconds=_MEDIUM[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH,
+          role="whoosh_medium", mix_profile="TRANSITION", track_tier="mandatory"),
+    _rule(_T, "whip_pan", "whip transition", _WH, min_strength=0.5, soft=True, gain_db=-7.0,
+          min_seconds=_SHORT[0], max_seconds=_MEDIUM[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH,
+          role="whoosh_medium", mix_profile="TRANSITION", track_tier="mandatory"),
+    _rule(_T, "slide", "slide transition", _WH, min_strength=0.5, soft=True, gain_db=-8.0,
+          min_seconds=_SHORT[0], max_seconds=_MEDIUM[1], prefer=("swipe", "slide", "elastic"),
+          avoid=_NOT_WHOOSH, role="whoosh_short", mix_profile="TRANSITION", track_tier="mandatory"),
+    _rule(_T, "push", "push transition", _WH, min_strength=0.5, soft=True, gain_db=-8.0,
+          min_seconds=_SHORT[0], max_seconds=_MEDIUM[1], prefer=("swipe", "elastic", "fast"),
+          avoid=_NOT_WHOOSH, role="whoosh_short", mix_profile="TRANSITION", track_tier="mandatory"),
+    _rule(_T, "wipe", "wipe transition", _WH, min_strength=0.5, soft=True, gain_db=-8.0,
+          min_seconds=_SHORT[0], max_seconds=_MEDIUM[1], prefer=("swipe", "wipe", "fast"),
+          avoid=_NOT_WHOOSH, role="whoosh_short", mix_profile="TRANSITION", track_tier="mandatory"),
+    _rule(_T, "flash", "flash transition", ("cinematic_hit", "impact"), min_strength=0.7,
+          soft=False, gain_db=-4.0, prefer=_HIT, avoid=_NOT_HIT,
+          role="impact", mix_profile="MAJOR_IMPACT", track_tier="cinematic"),
+    _rule(_T, "glitch", "glitch transition", ("glitch", "digital_tech"), min_strength=0.5,
+          soft=True, gain_db=-9.0, max_seconds=1.5, mix_profile="MEDIUM_ACCENT",
+          track_tier="mandatory"),
+    _rule(_T, "zoom_tunnel", "zoom tunnel transition", ("whoosh",), min_strength=0.5, soft=True,
+          gain_db=-7.0, min_seconds=_MEDIUM[0], max_seconds=_LONG[1],
+          role="whoosh_long", mix_profile="TRANSITION", track_tier="mandatory"),
+    _rule(_T, "pixel_dissolve", "pixel dissolve transition", _WH, min_strength=0.5,
+          soft=True, gain_db=-8.0, min_seconds=_MEDIUM[0], max_seconds=_LONG[1],
+          avoid=_NOT_WHOOSH, role="whoosh_long", mix_profile="TRANSITION", track_tier="mandatory"),
+    # --- Captions & Emojis: ALWAYS ultra-subtle, never dominant! ---
+    _rule(_C, "emoji", "subtle emoji accent", ("pop",), min_strength=0.85, soft=True,
+          gain_db=-18.0, max_seconds=0.8, prefer=_SOFT_POP, avoid=_NOT_UI,
+          role="pop_soft", mix_profile="EMOJI_POP", track_tier="mandatory"),
+    _rule(_C, "keyword", "subtle key word accent", ("pop", "click"), min_strength=0.9, soft=True,
+          gain_db=-16.0, max_seconds=0.6, prefer=("subtle", "pop_soft", "explainer", "tap"),
+          avoid=_NOT_UI, role="pop_soft", mix_profile="UI_CLICK", track_tier="mandatory"),
+    # --- Script stage directions ---
+    _rule(_E, "direction_record_scratch", "script asks for a record scratch",
           ("record_scratch",), min_strength=0.5, align=SfxAlign.START, need=Need.RECOMMENDED,
-          soft=True, gain_db=-2.0, max_seconds=2.0),
-    _rule(_E, "direction_cash_register", "the script asks for a till", ("cash_register",),
-          min_strength=0.5, align=SfxAlign.START, max_seconds=2.0),
-    _rule(_E, "direction_crowd_cheer_applause", "the script asks for applause",
-          ("crowd_cheer_applause",), min_strength=0.5, align=SfxAlign.START, max_seconds=4.0),
-    _rule(_E, "direction_fail_buzzer", "the script asks for a buzzer", ("fail_buzzer",),
-          min_strength=0.5, align=SfxAlign.START, max_seconds=2.0),
-    _rule(_E, "direction_fireworks", "the script asks for fireworks", ("fireworks",),
-          min_strength=0.5, align=SfxAlign.START, max_seconds=4.0),
-    _rule(_E, "section_change", "section change", _WH, min_strength=0.75,
-          min_seconds=_LONG[0], max_seconds=_LONG[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH,
-          role="whoosh_long"),
-    # a riser under speech with nothing shown is a promise the picture does not keep: only the
-    # strongest editorial reveals get one (graphics bring their own)
-    _rule(_E, "reveal", "editorial reveal", ("riser",), min_strength=0.95, align=SfxAlign.END,
-          max_seconds=4.0),
+          soft=True, gain_db=-5.0, max_seconds=2.0, mix_profile="COMEDY", track_tier="contextual"),
+    _rule(_E, "direction_cash_register", "script asks for a till", ("cash_register",),
+          min_strength=0.5, align=SfxAlign.START, soft=True, gain_db=-6.0, max_seconds=2.0,
+          mix_profile="MEDIUM_ACCENT", track_tier="contextual"),
+    _rule(_E, "direction_crowd_cheer_applause", "script asks for applause",
+          ("crowd_cheer_applause", "celebration"), min_strength=0.5, align=SfxAlign.START,
+          soft=True, gain_db=-8.0, max_seconds=4.0, mix_profile="MEDIUM_ACCENT",
+          track_tier="contextual"),
+    _rule(_E, "direction_fail_buzzer", "script asks for a buzzer", ("fail_buzzer", "comedy"),
+          min_strength=0.5, align=SfxAlign.START, soft=True, gain_db=-6.0, max_seconds=2.0,
+          mix_profile="COMEDY", track_tier="contextual"),
+    _rule(_E, "direction_fireworks", "script asks for fireworks", ("fireworks",),
+          min_strength=0.5, align=SfxAlign.START, soft=True, gain_db=-7.0, max_seconds=4.0,
+          mix_profile="MAJOR_IMPACT", track_tier="cinematic"),
+    _rule(_E, "section_change", "section change", _WH, min_strength=0.75, soft=True, gain_db=-7.0,
+          min_seconds=_MEDIUM[0], max_seconds=_LONG[1], prefer=_WHOOSH, avoid=_NOT_WHOOSH,
+          role="whoosh_long", mix_profile="TRANSITION", track_tier="mandatory"),
+    _rule(_E, "reveal", "justified cinematic riser", ("riser",), min_strength=0.95,
+          align=SfxAlign.END, soft=True, gain_db=-7.0, min_seconds=0.8, max_seconds=4.0,
+          prefer=("riser_short", "riser_medium", "riser", "cinematic"),
+          mix_profile="RISER", track_tier="cinematic"),
+    # --- Contextual AI Creative Sound Design rules (placed ONLY via contextual reasoning) ---
+    _rule(_CR, "comedy_horn", "comedic horn accent", ("comedy", "funny_meme"), min_strength=0.5,
+          align=SfxAlign.START, soft=True, gain_db=-6.0, max_seconds=1.5,
+          prefer=("horn", "honk", "clown"), mix_profile="COMEDY", track_tier="contextual"),
+    _rule(_CR, "comedy_boing", "comedic boing accent", ("comedy", "funny_meme"), min_strength=0.5,
+          align=SfxAlign.START, soft=True, gain_db=-6.0, max_seconds=2.0,
+          prefer=("boing", "spring"), mix_profile="COMEDY", track_tier="contextual"),
+    _rule(_CR, "comedy_fail", "comedic fail accent", ("comedy", "fail_buzzer"), min_strength=0.5,
+          align=SfxAlign.START, soft=True, gain_db=-6.0, max_seconds=2.5,
+          prefer=("cartoon_fail", "error", "wrong"), mix_profile="COMEDY", track_tier="contextual"),
+    _rule(_CR, "comedy_crash", "comedic crash punchline", ("comedy",), min_strength=0.5,
+          align=SfxAlign.PEAK, soft=True, gain_db=-6.0, max_seconds=2.2,
+          prefer=("crash", "drumset"), mix_profile="COMEDY", track_tier="contextual"),
+    _rule(_CR, "comedy_whistle", "comedic whistle accent", ("comedy", "whistle"), min_strength=0.5,
+          align=SfxAlign.START, soft=True, gain_db=-7.0, max_seconds=2.0,
+          prefer=("whistle", "siren"), mix_profile="COMEDY", track_tier="contextual"),
+    _rule(_CR, "comedy_bonk", "comedic bonk impact", ("comedy",), min_strength=0.5,
+          align=SfxAlign.PEAK, soft=True, gain_db=-6.0, max_seconds=1.8,
+          prefer=("bonk", "funny_impact"), mix_profile="COMEDY", track_tier="contextual"),
+    _rule(_CR, "record_scratch", "comedic record scratch", ("record_scratch",), min_strength=0.5,
+          align=SfxAlign.START, soft=True, gain_db=-6.0, max_seconds=2.0,
+          mix_profile="COMEDY", track_tier="contextual"),
+    _rule(_CR, "cash_register", "contextual cash register", ("cash_register", "money"),
+          min_strength=0.5, align=SfxAlign.START, soft=True, gain_db=-6.0, max_seconds=2.0,
+          mix_profile="MEDIUM_ACCENT", track_tier="contextual"),
+    _rule(_CR, "coins", "contextual coin accent", ("money", "cash_register"), min_strength=0.5,
+          align=SfxAlign.START, soft=True, gain_db=-8.0, max_seconds=2.0, prefer=("coin", "coins"),
+          mix_profile="MEDIUM_ACCENT", track_tier="contextual"),
+    _rule(_CR, "bell_ding", "contextual positive bell ding", ("bell_ding", "correct_success"),
+          min_strength=0.5, align=SfxAlign.PEAK, soft=True, gain_db=-9.0, max_seconds=1.5,
+          prefer=("bell", "ding"), mix_profile="UI_NOTIFICATION", track_tier="contextual"),
+    _rule(_CR, "celebration", "contextual celebration", ("celebration", "crowd_cheer_applause"),
+          min_strength=0.5, align=SfxAlign.START, soft=True, gain_db=-7.0, max_seconds=3.0,
+          mix_profile="MEDIUM_ACCENT", track_tier="contextual"),
+    _rule(_CR, "cinematic_impact", "contextual dramatic impact", ("cinematic_hit", "impact"),
+          min_strength=0.6, align=SfxAlign.PEAK, soft=True, gain_db=-3.0, max_seconds=4.0,
+          prefer=_HIT, avoid=_NOT_HIT, mix_profile="MAJOR_IMPACT", track_tier="cinematic"),
+    _rule(_CR, "riser", "contextual justified riser", ("riser",), min_strength=0.6,
+          align=SfxAlign.END, soft=True, gain_db=-7.0, min_seconds=0.8, max_seconds=4.0,
+          prefer=("riser_short", "riser_medium", "riser"),
+          mix_profile="RISER", track_tier="cinematic"),
+    _rule(_CR, "explosion", "contextual explosion", ("explosion", "impact"), min_strength=0.6,
+          align=SfxAlign.PEAK, soft=True, gain_db=-4.0, max_seconds=4.5, prefer=("explosion",),
+          mix_profile="MAJOR_IMPACT", track_tier="cinematic"),
+    _rule(_CR, "thunder", "contextual thunder boom", ("weather", "cinematic_hit"), min_strength=0.6,
+          align=SfxAlign.PEAK, soft=True, gain_db=-6.0, max_seconds=4.0, prefer=("thunder", "boom"),
+          mix_profile="MAJOR_IMPACT", track_tier="cinematic"),
+    _rule(_CR, "digital_glitch", "contextual digital glitch", ("glitch", "digital_tech"),
+          min_strength=0.5, align=SfxAlign.PEAK, soft=True, gain_db=-9.0, max_seconds=1.5,
+          mix_profile="MEDIUM_ACCENT", track_tier="contextual"),
+    _rule(_CR, "suspense_drone", "contextual suspense tension bed", ("suspense_drone",),
+          min_strength=0.6, align=SfxAlign.START, soft=True, gain_db=-14.0, max_seconds=5.0,
+          mix_profile="AMBIENCE", track_tier="cinematic"),
 )  # fmt: skip
 
 
@@ -575,9 +737,9 @@ class SfxRules:
         choices=_UNDER_SPEECH,
     )
     one_sound_per_kind: bool = knob(
-        True,
-        "One sound per kind of moment",
-        "Every moment of one kind (each card reveal, each emoji) gets the same sound",
+        False,
+        "Lock one sound per kind of moment",
+        "When off, varies cleanly across matching library assets using repeat_window",
     )
     repeat_window: int = knob(
         3,
@@ -587,6 +749,33 @@ class SfxRules:
         min=0,
         max=20,
         step=1,
+    )
+    mandatory_animation_sfx: bool = knob(
+        True, "Mandatory animation SFX", "Always place deterministic SFX on visual graphic events"
+    )
+    contextual_sfx: bool = knob(
+        True, "Contextual creative SFX", "Allow context-aware AI creative sound design"
+    )
+    comedy_sfx: bool = knob(
+        True, "Comedy effects", "Allow comedic accents (horn, boing, fail, record scratch)"
+    )
+    cinematic_sfx: bool = knob(
+        True, "Cinematic effects", "Allow cinematic impacts, hits, and dramatic accents"
+    )
+    riser_usage: bool = knob(
+        True, "Justified risers", "Allow risers only before validated major reveals"
+    )
+    emoji_sfx_enabled: bool = knob(
+        True, "Subtle emoji SFX", "Allow ultra-subtle pops when caption emojis appear"
+    )
+    emoji_gain_db: float = knob(
+        -18.0,
+        "Emoji SFX relative gain",
+        "Extra attenuation applied to caption emoji pops so they stay decorative",
+        unit="dB",
+        min=-32.0,
+        max=-6.0,
+        step=1.0,
     )
     rules: tuple[SfxRule, ...] = knob(DEFAULT_RULES, "Event rules", kind="rules")
 
@@ -912,61 +1101,123 @@ PROFILES: Final[dict[str, SoundProfile]] = {
         _format(
             "shorts_haul",
             "Haul Short: fast voice-over montage (about 220 wpm) over an energetic bed; a register"
-            " sound on prices.",
+            " or bell accent on prices.",
             music=replace(
                 _BASE.music,
                 categories=replace(
                     _BASE.music.categories,
                     body=("hype_energetic", "upbeat_positive"),
-                    hook=("hype_energetic",),
+                    explanation=("hype_energetic", "upbeat_positive"),
+                    demonstration=("hype_energetic", "upbeat_positive"),
+                    hook=("hype_energetic", "upbeat_positive"),
                 ),
+                energy=replace(
+                    _BASE.music.energy,
+                    hook=0.82,
+                    body=0.76,
+                    explanation=0.75,
+                    demonstration=0.75,
+                ),
+                skip_quiet_intro=True,
                 min_cue_seconds=2.0,
                 fade_out_seconds=0.5,
             ),
-            sfx=replace(_BASE.sfx, max_per_minute=10.0, min_spacing_seconds=1.5),
+            sfx=replace(_BASE.sfx, max_per_minute=14.0, min_spacing_seconds=1.2),
         ),
     )
 }
 DEFAULT_PROFILE: Final = "generic"
 
+#: Mixing hierarchy gain offsets for Shorts (dB added to ``sfx_below_speech_lu``):
+#: decorations sit far under voice; landings/impacts sit closer without competing with speech.
+_SHORTS_CLASS_GAIN: Final[dict[tuple[str, str], float]] = {
+    (_C.value, "emoji"): -18.0,
+    (_C.value, "keyword"): -16.0,
+    (_G.value, "counter"): -13.0,
+    (_G.value, "tick"): -13.0,
+    (_G.value, "highlight"): -14.0,
+    (_G.value, "ui_click"): -13.0,
+    (_E.value, "ui_click"): -13.0,
+    (_G.value, "graphic_exit"): -12.0,
+    (_G.value, "wipe_out"): -11.0,
+    (_G.value, "text_reveal"): -9.0,
+    (_G.value, "notify"): -9.0,
+    (_G.value, "cta_appear"): -8.0,
+    (_G.value, "pop_in"): -7.0,
+    (_G.value, "cut"): -9.0,
+    (_G.value, "fly_in"): -7.0,
+    (_G.value, "wipe_in"): -7.0,
+    (_G.value, "page_turn"): -8.0,
+    (_G.value, "price_reveal"): -5.0,
+    (_G.value, "drop"): -3.0,
+    (_G.value, "rank_reveal"): -2.0,
+    (_G.value, "fx_impact"): -2.0,
+}
+
 #: The sources whose every moment gets an effect in a Short (the edit's own cues keep restraint).
 _SHORTS_SOURCES: Final = frozenset({_G.value, _T.value, _C.value})
 _SHORTS_MIN_STRENGTH: Final = 0.5
-#: A Short is dense: a sound on most moments (a graphic, an emoji, a key word, a transition), about
-#: one every 2.5 seconds, never two within a second.
+#: A Short is dense: deterministic animations get crisp varied sounds while keeping hierarchy.
 _SHORTS_PER_MINUTE: Final = 40.0
 _SHORTS_SPACING: Final = 0.7
 
 
 def for_shorts(profile: SoundProfile) -> SoundProfile:
-    """A 9:16 Short: a sound on every graphic, emoji, key word and transition (at least
-    ``min_spacing_seconds`` apart, the same sound for every moment of one kind), allowed under
-    the voice that runs through it, and the music closer under the voice (a phone speaker)."""
+    """A 9:16 Short: deterministic visual events earn crisp, varied, strictly hierarchized SFX;
+    voice stays dominant while music skips quiet intros and sits cleanly under speech."""
     rules = tuple(
         replace(r, min_strength=min(r.min_strength, _SHORTS_MIN_STRENGTH))
         if r.source in _SHORTS_SOURCES
         else r
         for r in profile.sfx.rules
     )
-    # money named in a Short is always the till (not a pop): every price reveal sounds the same, every time
+    # money named in a Short gets a crisp till/coin accent (never overpowering speech)
     rules = tuple(
-        replace(r, purpose="money named: the till", categories=("cash_register",), role="register",
-                prefer=(), avoid=(), max_seconds=1.6, gain_db=-6.0)
+        replace(
+            r,
+            purpose="money named: till/coin accent",
+            categories=("cash_register",),
+            role="register",
+            prefer=("coin", "register"),
+            avoid=(),
+            max_seconds=1.6,
+            gain_db=-5.0,
+            mix_profile="MEDIUM_ACCENT",
+        )
         if r.source == _G.value and r.kind == "price_reveal"
         else r
         for r in rules
-    )  # fmt: skip
+    )
+    rules = tuple(
+        replace(r, gain_db=_SHORTS_CLASS_GAIN[(r.source, r.kind)])
+        if (r.source, r.kind) in _SHORTS_CLASS_GAIN
+        else r
+        for r in rules
+    )
+    rules = tuple(
+        replace(r, role="pop_soft", prefer=_SOFT_POP, mix_profile="EMOJI_POP")
+        if r.source == _C.value and r.kind == "emoji"
+        else replace(r, role="pop_soft", mix_profile="UI_CLICK")
+        if r.source == _C.value and r.kind == "keyword"
+        else r
+        for r in rules
+    )
     if not any(r.source == _G.value and r.kind == "cut" for r in rules):
-        # a graphic that simply appears is a moment too
         rules += (
             _rule(_G, "cut", "graphic appears", ("pop",), min_strength=_SHORTS_MIN_STRENGTH,
-                  soft=True, gain_db=-3.0, max_seconds=0.6, prefer=("dry", "pop"), avoid=_NOT_UI,
-                  role="pop"),
+                  soft=True, gain_db=-9.0, max_seconds=0.6, prefer=_SOFT_POP, avoid=_NOT_UI,
+                  role="pop_soft", mix_profile="UI_POP", track_tier="mandatory"),
         )  # fmt: skip
     return replace(
         profile,
+        music=replace(profile.music, skip_quiet_intro=True),
         mix=replace(
-            profile.mix, bed_below_speech_lu=15.0, duck_depth_db=8.0, sfx_below_speech_lu=10.0
+            profile.mix,
+            bed_below_speech_lu=19.5,
+            duck_depth_db=6.5,
+            duck_attack_seconds=0.12,
+            duck_release_seconds=0.50,
+            sfx_below_speech_lu=10.0,
         ),
         sfx=replace(
             profile.sfx,
@@ -974,7 +1225,8 @@ def for_shorts(profile: SoundProfile) -> SoundProfile:
             min_spacing_seconds=_SHORTS_SPACING,
             spacing_per_kind=True,
             under_speech="allow",
-            one_sound_per_kind=True,
+            one_sound_per_kind=False,
+            repeat_window=3,
             rules=rules,
         ),
     )

@@ -9,7 +9,7 @@ renamed or removed. Vocabulary additions bump ``VOCABULARY_VERSION`` and are add
 from enum import StrEnum
 from typing import Final
 
-ANALYZER_VERSION: Final = 1
+ANALYZER_VERSION: Final = 2  # 2: peak_sample uses RMS envelope peak, not single waveform sample
 #: 2: incidental speech keeps a take's sound in front; 3: the appended end screen is an outro
 #: 4: a track that ends before its cue fades out instead of a negative tail
 #: 5: a loud moment inside the speech of a talking clip is the voice, not protected sound
@@ -18,10 +18,12 @@ ANALYZER_VERSION: Final = 1
 #: 8: effects are levelled by how loud they are heard (a short pop is lifted)
 #: 9: one sound per event kind, chosen by the rule's words; a Short gets an effect on every moment
 #: 11: a channel intro / outro is its own sound: no music bed over it (or ducked under it)
-PLANNER_VERSION: Final = 12  # 12: a track that runs out is continued by another
+#: 12: a track that runs out is continued by another
+#: 13: unified audio events, hierarchy mix profiles, rich music tagging, creative AI director
+PLANNER_VERSION: Final = 14
 RENDERER_VERSION: Final = 1
 SCHEMA_VERSION: Final = 1
-VOCABULARY_VERSION: Final = 2  # 2: transition rules use transition_engine kind names
+VOCABULARY_VERSION: Final = 3  # 3: creative source, mix profiles, music mood/usage/energy/structure
 PROFILE_VERSION: Final = 1
 
 #: Stored documents (top-level ``document_type``) and derived-asset operations.
@@ -118,6 +120,73 @@ class EventSource(StrEnum):
     TRANSITION = "transition"
     CAPTION = "caption"
     EDIT = "edit"
+    CREATIVE = "creative"
+
+
+class MixProfileClass(StrEnum):
+    """Mixing hierarchy tier for sound effects (relative to speaking voice)."""
+
+    EMOJI_POP = "EMOJI_POP"
+    UI_CLICK = "UI_CLICK"
+    SUBTLE_TRANSITION = "SUBTLE_TRANSITION"
+    UI_POP = "UI_POP"
+    TRANSITION = "TRANSITION"
+    UI_NOTIFICATION = "UI_NOTIFICATION"
+    SOFT_IMPACT = "SOFT_IMPACT"
+    MEDIUM_ACCENT = "MEDIUM_ACCENT"
+    COMEDY = "COMEDY"
+    RISER = "RISER"
+    MAJOR_IMPACT = "MAJOR_IMPACT"
+    AMBIENCE = "AMBIENCE"
+
+
+class SfxTrackTier(StrEnum):
+    """Logical Resolve / timeline audio track grouping for editable multi-track SFX."""
+
+    MANDATORY = "mandatory"
+    CONTEXTUAL = "contextual"
+    CINEMATIC = "cinematic"
+
+
+class MusicMood(StrEnum):
+    ENERGETIC = "ENERGETIC"
+    HAPPY = "HAPPY"
+    EMOTIONAL = "EMOTIONAL"
+    DARK = "DARK"
+    SUSPENSEFUL = "SUSPENSEFUL"
+    MOTIVATIONAL = "MOTIVATIONAL"
+    PLAYFUL = "PLAYFUL"
+    DRAMATIC = "DRAMATIC"
+    CALM = "CALM"
+    AGGRESSIVE = "AGGRESSIVE"
+
+
+class MusicUsage(StrEnum):
+    INTRO = "INTRO"
+    OUTRO = "OUTRO"
+    MAIN_CONTENT = "MAIN_CONTENT"
+    PRODUCT_SHOWCASE = "PRODUCT_SHOWCASE"
+    REVEAL = "REVEAL"
+    BUILD_UP = "BUILD_UP"
+    TRANSITION = "TRANSITION"
+    COMEDY = "COMEDY"
+    EMOTIONAL_MOMENT = "EMOTIONAL_MOMENT"
+    BACKGROUND = "BACKGROUND"
+
+
+class MusicEnergy(StrEnum):
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+    VERY_HIGH = "VERY_HIGH"
+
+
+class MusicStructure(StrEnum):
+    STABLE = "STABLE"
+    BUILDING = "BUILDING"
+    DROPPING = "DROPPING"
+    DYNAMIC = "DYNAMIC"
+    AMBIENT = "AMBIENT"
 
 
 class BridgeKind(StrEnum):

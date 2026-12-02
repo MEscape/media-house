@@ -201,6 +201,21 @@ class SfxEvent:
     alternatives: tuple[Candidate, ...] = ()
     conflicts: tuple[str, ...] = ()
     decision: Decision | None = None
+    #: Mixing hierarchy profile (e.g. ``EMOJI_POP``, ``UI_CLICK``, ``MAJOR_IMPACT``).
+    mix_profile: str = ""
+    #: Logical multi-track tier for Resolve / timeline editing (``mandatory|contextual|cinematic``).
+    track_tier: str = "mandatory"
+    #: Smooth tail fade-out when the sound is truncated (``None`` = natural full tail).
+    fade_out: Rational | None = None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MusicAutomationPoint:
+    """One relative dB point on the dynamic music volume envelope (smoothed by the mix engine)."""
+
+    timeline_at: Rational
+    gain_db: float
+    reason: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -316,6 +331,8 @@ class SoundDesignPlan:
     plan_hash: str
     warnings: tuple[str, ...]
     limitations: tuple[str, ...]
+    #: Dynamic music volume automation envelope points (relative dB offsets over time).
+    music_automation: tuple[MusicAutomationPoint, ...] = ()
     schema_version: int
 
     @property
