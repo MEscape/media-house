@@ -601,3 +601,256 @@ def test_end_to_end_noisy_breath_audio_through_acoustic_extractor_to_rendered_mk
     }
     assert SpeechClassification.INCORRECT_STATEMENT.value in applied_kinds
     assert SpeechClassification.UNNECESSARY_SILENCE.value in applied_kinds
+
+
+def test_render_fast_paced_unboxing_cuts_micro_pauses_and_packaging_while_preserving_demo(
+    tmp_path: Path,
+) -> None:
+    """Full end-to-end audio extraction -> timeline -> views.audio_facts -> plan_edit -> FFmpeg
+    render comparing legacy slow unboxing against the upgraded fast-paced unboxing pipeline."""
+    from dataclasses import replace
+    from datetime import UTC, datetime
+
+    from scipy import signal as dsp
+
+    from media_house.core.domain import Rational
+    from media_house.modules.audio_intelligence.domain.analysis.config import (
+        AudioIntelligenceConfig,
+    )
+    from media_house.modules.audio_intelligence.domain.analysis.fusion import build_timeline
+    from media_house.modules.audio_intelligence.domain.analysis.scoring import HeuristicScorer
+    from media_house.modules.audio_intelligence.domain.builder import BuildContext, build_transcript
+    from media_house.modules.audio_intelligence.infrastructure.acoustic_extractor import (
+        AcousticExtractor,
+    )
+    from media_house.modules.editing_intelligence.application.views import audio_facts
+    from media_house.modules.editing_intelligence.domain.profile import PROFILES
+    from media_house.shared.concurrency import CancellationToken
+    from tests.support.analysis_fakes import raw_segments
+    from tests.support.audio_fakes import CREATED
+
+    runner = SubprocessRunner()
+    sr = 16_000
+    rng = np.random.default_rng(123)
+
+    # Timeline layout (total ~16.0 s):
+    # S0 (0.40 - 1.40): "hier ist box"  [micro-pause 0.55 s -> 1.95]
+    # S1 (1.95 - 2.95): "jetzt packen aus"  [3.40 s plastic packaging crinkle -> 6.35]
+    # S2 (6.35 - 7.35): "super teil"  [3.40 s cardboard/object put-away -> 10.75]
+    # S3 (10.75 - 11.75): "hört den knall"  [1.80 s intentional product sound impulse -> 13.55]
+    # S4 (13.55 - 14.55): "richtig gut"  (spoken WHILE soft plastic rustle plays underneath!)
+    word_specs = [
+        # (seg, text, start, end)
+        (0, "hier", 0.40, 0.70),
+        (0, "ist", 0.74, 1.04),
+        (0, "box.", 1.08, 1.40),
+        (1, "jetzt", 1.95, 2.25),
+        (1, "packen", 2.29, 2.59),
+        (1, "aus.", 2.63, 2.95),
+        (2, "super", 6.35, 6.80),
+        (2, "teil.", 6.85, 7.35),
+        (3, "hört", 10.75, 11.05),
+        (3, "den", 11.09, 11.39),
+        (3, "knall.", 11.43, 11.75),
+        (4, "richtig", 13.55, 14.00),
+        (4, "gut.", 14.05, 14.55),
+    ]
+    duration = 15.60
+    sig16 = (rng.standard_normal(round(duration * sr)) * 3e-4).astype(np.float64)
+
+    def _add_voice(start: float, end: float, f0: float = 140.0) -> None:
+        lo, hi = round(start * sr), round(end * sr)
+        t = np.arange(hi - lo, dtype=np.float64) / sr
+        w = sum((0.20 / k) * np.sin(2 * np.pi * k * f0 * t) for k in range(1, 7))
+        env = np.minimum(1.0, np.minimum(t / 0.015, (end - start - t) / 0.015))
+        sig16[lo:hi] += w * np.clip(env, 0.0, 1.0)
+
+    for idx, (_, _, s, e) in enumerate(word_specs):
+        _add_voice(s, e, f0=130.0 + (idx % 4) * 12.0)
+
+    # Gap 1 (2.95 - 6.35): loud high-frequency plastic packaging crinkle (3.30 - 5.90)
+    lo, hi = round(3.30 * sr), round(5.90 * sr)
+    crinkle_raw = rng.standard_normal(hi - lo)
+    crinkle = dsp.sosfilt(dsp.butter(4, 3200.0, "highpass", fs=sr, output="sos"), crinkle_raw)
+    t_c = np.arange(hi - lo) / sr
+    mod = 0.5 + 0.5 * np.sin(2 * np.pi * 14 * t_c)
+    sig16[lo:hi] += crinkle / (np.std(crinkle) + 1e-9) * 0.22 * mod
+
+    # Gap 2 (7.35 - 10.75): cardboard box / putting product away handling (7.70 - 10.30)
+    lo, hi = round(7.70 * sr), round(10.30 * sr)
+    box_raw = rng.standard_normal(hi - lo)
+    box_sos = dsp.butter(4, [250.0, 1800.0], "bandpass", fs=sr, output="sos")
+    box_noise = dsp.sosfilt(box_sos, box_raw)
+    sig16[lo:hi] += box_noise / (np.std(box_noise) + 1e-9) * 0.20
+
+    # Gap 3 (11.75 - 13.55): intentional product sound demo (sharp transient impulse at 12.40s)
+    imp_lo = round(12.40 * sr)
+    imp_len = round(0.06 * sr)
+    t_imp = np.arange(imp_len) / sr
+    sig16[imp_lo : imp_lo + imp_len] += (
+        rng.standard_normal(imp_len) * 0.45 * np.exp(-t_imp / 0.010)
+    )
+    # Also add slight unvoiced settling sound right around impulse so gap is non-silent
+    lo, hi = round(12.35 * sr), round(12.75 * sr)
+    settle_sos = dsp.butter(4, [300.0, 2000.0], "bandpass", fs=sr, output="sos")
+    sig16[lo:hi] += dsp.sosfilt(settle_sos, rng.standard_normal(hi - lo)) * 0.08
+
+    # S4 (13.55 - 14.55): speech MIXED with simultaneous background plastic rustle (Example D!)
+    lo, hi = round(13.55 * sr), round(14.55 * sr)
+    mix_sos = dsp.butter(4, 3200.0, "highpass", fs=sr, output="sos")
+    mix_raw = dsp.sosfilt(mix_sos, rng.standard_normal(hi - lo))
+    sig16[lo:hi] += mix_raw / (np.std(mix_raw) + 1e-9) * 0.06
+
+    sig16 = np.clip(sig16, -0.95, 0.95)
+    wav16 = tmp_path / "unboxing16.wav"
+    with wave.open(str(wav16), "wb") as w_out:
+        w_out.setnchannels(1)
+        w_out.setsampwidth(2)
+        w_out.setframerate(sr)
+        w_out.writeframes(np.round(sig16 * 32767).astype("<i2").tobytes())
+
+    # Upsample to 48 kHz for MKV rendering
+    sig48 = dsp.resample_poly(sig16, 3, 1)
+    wav48 = tmp_path / "unboxing48.wav"
+    with wave.open(str(wav48), "wb") as w_out:
+        w_out.setnchannels(1)
+        w_out.setsampwidth(2)
+        w_out.setframerate(RATE)
+        w_out.writeframes(np.round(np.clip(sig48, -0.98, 0.98) * 32767).astype("<i2").tobytes())
+
+    # Run real production AcousticExtractor + build_timeline + views.audio_facts!
+    cfg = AudioIntelligenceConfig()
+    measurements = AcousticExtractor().measure(wav16, cfg.acoustic, CancellationToken())
+    groups = [
+        [(text, s, e) for seg, text, s, e in word_specs if seg == sid]
+        for sid in range(5)
+    ]
+    transcript = build_transcript(
+        raw_segments(groups, language="de"),
+        BuildContext("a1", "a1-wav", duration, 0.0, sr, 1, 1, CREATED),
+    )
+    segments = transcript.segments
+    tl = build_timeline(
+        transcript=transcript,
+        measurements=measurements,
+        config=cfg,
+        scorer=HeuristicScorer(),
+        audio_offset=0.0,
+        created_at=datetime.now(UTC),
+    )
+    real_facts = audio_facts(tl, "a1")
+
+    # Build Recording shell with real acoustic AudioFacts
+    rec_shell = talk(
+        [S(seg.text) for seg in segments],
+        duration=duration,
+        fps=Rational(FPS, 1),
+    )
+    spans = [(seg.start, seg.end) for seg in segments]
+    assert rec_shell.evidence.content is not None
+    real_units = tuple(
+        replace(u, start=s, end=e)
+        for u, (s, e) in zip(rec_shell.evidence.content.units, spans, strict=True)
+    )
+    ev = replace(
+        rec_shell.evidence,
+        audio=real_facts,
+        content=replace(rec_shell.evidence.content, units=real_units),
+        source=replace(rec_shell.evidence.source, duration=duration),
+    )
+    rec_real = Recording(evidence=ev, spans=spans)
+    st = story(rec_real, [Sec("unboxing", (0, 1, 2, 3, 4), "essential")])
+
+    legacy_profile = EditingProfile(
+        name="legacy_unboxing",
+        pause_max=1.6,
+        pause_keep=0.7,
+        keep_unconfirmed_gaps=True,
+        cut_handling_noise=False,
+        cut_fillers=False,
+    )
+    legacy_plan = plan_edit(st, {"a1": ev}, EditConfig(profile=legacy_profile), meta())
+    upgraded_plan = plan_edit(st, {"a1": ev}, EditConfig(profile=PROFILES["unboxing"]), meta())
+
+    # Render source video and BOTH edited outputs with FFmpeg
+    boxes = [
+        f"drawbox=x=0:y=0:w=iw:h=ih:color=white:t=fill:enable='gte(t,{s:.6f})*lt(t,{e:.6f})'"
+        for _, _, s, e in word_specs
+    ]
+    source_mkv = tmp_path / "unboxing_source.mkv"
+    _run(
+        runner,
+        "ffmpeg",
+        [
+            "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+            "-f", "lavfi", "-i", f"color=c=black:s=160x90:r={FPS}:d={duration:.6f}",
+            "-i", str(wav48),
+            "-vf", ",".join(boxes),
+            "-map", "0:v", "-map", "1:a",
+            "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+            "-c:a", "pcm_s16le", "-t", f"{duration:.6f}",
+            str(source_mkv),
+        ],
+    )
+    legacy_mkv = tmp_path / "legacy_out.mkv"
+    upgraded_mkv = tmp_path / "upgraded_out.mkv"
+    _render(runner, source_mkv, legacy_plan, legacy_mkv)
+    _render(runner, source_mkv, upgraded_plan, upgraded_mkv)
+
+    legacy_samples = _samples(runner, legacy_mkv, tmp_path / "legacy.wav")
+    upgraded_samples = _samples(runner, upgraded_mkv, tmp_path / "upgraded.wav")
+    legacy_dur = len(legacy_samples) / RATE
+    upgraded_dur = len(upgraded_samples) / RATE
+
+    # 1. Dramatic measurable pacing improvement: > 5.5 s of dead air & packaging/handling removed!
+    assert legacy_dur - upgraded_dur >= 5.5
+    assert upgraded_dur <= 9.5
+
+    # 2. Check exact trim classifications applied in upgraded plan
+    applied_classes = {
+        t.classification
+        for d in upgraded_plan.decisions
+        for t in d.trims
+        if t.executability.name == "EXECUTABLE"
+    }
+    assert SpeechClassification.UNNECESSARY_SILENCE.value in applied_classes
+    assert SpeechClassification.PACKAGING_NOISE.value in applied_classes
+    assert SpeechClassification.OBJECT_HANDLING.value in applied_classes
+
+    # 3. Every single spoken word (including S4 mixed with background rustle!) is 100% retained!
+    for w in real_facts.words:
+        matches = [
+            p
+            for p in upgraded_plan.track(TrackKind.AUDIO)
+            if p.source.start.value <= w.start + 1e-6 and p.source.end.value >= w.end - 1e-6
+        ]
+        assert len(matches) == 1, f"word {w.index} ({w.text!r}) lost or split!"
+        mid = (
+            matches[0].timeline_start.value
+            + (w.start + w.end) / 2
+            - matches[0].source.start.value
+        )
+        center = round(mid * RATE)
+        probe = upgraded_samples[center - RATE // 20 : center + RATE // 20]
+        assert math.sqrt(float(np.mean(probe**2))) > 0.05, f"word {w.text!r} audio missing!"
+
+    # 4. Intentional product sound demonstration (12.40 s impulse after "hört den knall.") is KEPT!
+    demo_placements = [
+        p
+        for p in upgraded_plan.track(TrackKind.AUDIO)
+        if p.source.start.value <= 12.40 <= p.source.end.value
+    ]
+    assert len(demo_placements) == 1, "Intentional product sound demo impulse was wrongly cut!"
+
+    # 5. Audio and video streams remain frame-synchronized within 1 frame
+    pixels = tmp_path / "upgraded_sync.gray"
+    _run(
+        runner,
+        "ffmpeg",
+        [
+            "-nostdin", "-v", "error", "-y", "-i", str(upgraded_mkv),
+            "-map", "0:v", "-vf", "scale=1:1,format=gray", "-f", "rawvideo", str(pixels),
+        ],
+    )
+    video_frames = len(pixels.read_bytes())
+    assert abs(video_frames / FPS - upgraded_dur) <= 1 / FPS + 1e-3

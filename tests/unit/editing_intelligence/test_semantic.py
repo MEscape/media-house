@@ -10,6 +10,7 @@ from media_house.modules.editing_intelligence.domain.facts import WordFact
 from media_house.modules.editing_intelligence.domain.model import EditPlan
 from media_house.modules.editing_intelligence.domain.profile import EditConfig, EditingProfile
 from media_house.modules.editing_intelligence.domain.semantic import (
+    ACOUSTIC_ONLY_CLASSIFICATIONS,
     SpeechClassification,
     SpeechEdit,
     reliable_words,
@@ -112,10 +113,7 @@ def test_only_supported_semantic_categories_can_authorize_a_cut(
         0.9,
     )
 
-    if classification in {
-        SpeechClassification.UNNECESSARY_SILENCE,
-        SpeechClassification.BACKGROUND_NOISE,
-    }:
+    if classification in ACOUSTIC_ONLY_CLASSIFICATIONS:
         assert not validated.executable
         assert validated.validation == "classification requires acoustic evidence"
     else:

@@ -40,9 +40,11 @@ def snap_to_speech(
         return transcript
     silent_run = max(1, round(min_silence / track.hop))
     lead_frames = max(0, round(max_lead / track.hop))
+    onset_frames = max(lead_frames, round(_ONSET_LEAD / track.hop))
     snapped: dict[int, TranscriptWord] = {}
     floor = 0.0  # where the previous (snapped) word ends
-    for word in transcript.words:
+    ordered = transcript.words
+    for position, word in enumerate(ordered):
         frames = track.span(word.start, word.end)
         active = [f for f in frames if track.speech[f]]
         if not active:
@@ -64,10 +66,19 @@ def snap_to_speech(
             lead -= 1
         if lead < first:
             start = track.frame_start(lead)
-        last = _speech_end(track, range(first, frames.stop), silent_run)
+        last = _speech_end(track, range(first, frames.stop), silent_run, onset_frames)
         end = min(word.end, track.frame_start(last) + track.hop + hangover)
+        if last >= frames.stop - 2 and position + 1 < len(ordered):
+            # Speech runs on straight past the word's end (recogniser ended early): keep its tail,
+            # only before a substantial gap so short natural pauses (< 0.5 s) are never swallowed.
+            nxt = ordered[position + 1].start
+            if nxt - word.end >= _TAIL_EXTEND_MIN_GAP:
+                following = track.span(nxt, nxt + track.hop)
+                reach = _extend_tail(track, last, following.start - 1)
+                if reach - last >= _TAIL_EXTEND_MIN_FRAMES:
+                    end = max(end, min(track.frame_start(reach) + track.hop + hangover, nxt))
         start = max(start, min(floor, word.start))  # never into the earlier word
-        if end <= start or (word.end - end) + abs(word.start - start) < min_change:
+        if end <= start or abs(word.end - end) + abs(word.start - start) < min_change:
             start, end = word.start, word.end
         moved = (start, end) != (word.start, word.end)
         snapped[word.index] = _refined(word, start, end) if moved else word
@@ -82,16 +93,74 @@ def _refined(word: TranscriptWord, start: float, end: float) -> TranscriptWord:
     return replace(word, start=start, end=end, raw_start=raw[0], raw_end=raw[1])
 
 
-def _speech_end(track: AcousticTrack, frames: range, silent_run: int) -> int:
-    """Trim trailing inactivity only; speech after an internal pause still belongs to the word."""
-    last = frames.start
-    quiet = 0
+#: A run of speech frames after an internal pause inside a stretched word must reach this many
+#: frames (160 ms at 20 ms hop) to count as more of that word: a click or breath is shorter.
+_TAIL_RUN = 8
+#: Speech starting this long (s) before the next word after a long silence is the next word's
+#: onset (breath-in or initial consonant), not the end of the stretched word.
+_ONSET_LEAD = 0.5
+#: Silence duration (s) separating a stretched word from a following word's onset or noise burst.
+_ONSET_SILENCE = 1.0
+#: How far (s) an early-ended word may extend over its own continuous decaying speech tail.
+_TAIL_EXTEND = 1.0
+#: Only extend an early-ended word when the gap to the next word is at least this long (s)
+#: and at least ``_TAIL_EXTEND_MIN_FRAMES`` continuous active frames follow ``word.end``.
+_TAIL_EXTEND_MIN_GAP = 0.5
+_TAIL_EXTEND_MIN_FRAMES = 3
+#: Voicing threshold used to distinguish real continuation speech from post-silence handling noise.
+_SNAP_VOICING = 0.45
+
+
+def _speech_end(
+    track: AcousticTrack, frames: range, silent_run: int, lead_frames: int = 0
+) -> int:
+    """Trim trailing inactivity and post-silence blips/handling noise from a stretched word.
+
+    The word's own first active run always counts; later runs count only when sustained
+    (``_TAIL_RUN``), outside the next word's onset zone after a long silence, and not purely
+    unvoiced noise following a voiced word across a long silence.
+    """
+    runs: list[tuple[int, int]] = []
     for f in frames:
         if track.speech[f]:
-            last, quiet = f, 0
+            if runs and runs[-1][1] == f - 1:
+                runs[-1] = (runs[-1][0], f)
+            else:
+                runs.append((f, f))
+    if not runs:
+        return frames.start
+    own: list[tuple[int, int]] = runs[:1]
+    first_voiced = any(track.is_voiced(f, _SNAP_VOICING) for f in range(own[0][0], own[0][1] + 1))
+    long_gap = max(silent_run, round(_ONSET_SILENCE / track.hop))
+    for start, end in runs[1:]:
+        if end - start + 1 < _TAIL_RUN:
+            continue
+        gap = start - own[-1][1]
+        if gap > long_gap:
+            if lead_frames and start >= frames.stop - lead_frames:
+                continue  # next word's onset reaching back into the stretched span
+            if first_voiced and not any(
+                track.is_voiced(f, _SNAP_VOICING) for f in range(start, end + 1)
+            ):
+                continue  # unvoiced handling/packaging noise inside a stretched word
+        own.append((start, end))
+    last = own[-1][1]
+    return last if frames.stop - 1 - last >= silent_run else frames.stop - 1
+
+
+def _extend_tail(track: AcousticTrack, last: int, limit: int) -> int:
+    """Last frame of continuous speech immediately after ``last``, up to ``limit``."""
+    cap = min(limit, last + round(_TAIL_EXTEND / track.hop), len(track) - 1)
+    f, quiet, end = last, 0, last
+    while f < cap:
+        f += 1
+        if track.speech[f]:
+            end, quiet = f, 0
         else:
             quiet += 1
-    return last if quiet >= silent_run else frames.stop - 1
+            if quiet > 2:
+                break
+    return end
 
 
 def _segment(segment: TranscriptSegment, words: dict[int, TranscriptWord]) -> TranscriptSegment:

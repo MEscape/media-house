@@ -32,6 +32,7 @@ from media_house.modules.editing_intelligence.application.plan_edit import Advis
 from media_house.modules.editing_intelligence.application.results import EditResults
 from media_house.modules.editing_intelligence.application.review_edit import ReviewEdit
 from media_house.modules.editing_intelligence.application.review_queue import ListReviewItems
+from media_house.modules.editing_intelligence.infrastructure.gap_advisor import JevGapAdvisor
 from media_house.modules.editing_intelligence.infrastructure.llm_advisors import (
     LlmContinuityAdvisor,
     LlmCoverageAdvisor,
@@ -84,23 +85,29 @@ class EditingIntelligenceModule:
 
 
 def _build_advisors(container: Container) -> Advisors:
-    try:
-        generator = container.resolve(TaskTextGenerator)
-    except DependencyError:
-        return Advisors()
-    if (
-        not generator.is_enabled(TaskProfile.REASONING_EDITORIAL)
-        or generator.unavailable(TaskProfile.REASONING_EDITORIAL) is not None
-    ):
-        return Advisors()
     decision: DecisionService | None
     try:
         decision = container.resolve(DecisionService)
     except DependencyError:
         decision = None
+    gap_advisor = (
+        JevGapAdvisor(decision)
+        if decision is not None and decision.is_enabled() and decision.unavailable() is None
+        else None
+    )
+    try:
+        generator = container.resolve(TaskTextGenerator)
+    except DependencyError:
+        return Advisors(gap=gap_advisor)
+    if (
+        not generator.is_enabled(TaskProfile.REASONING_EDITORIAL)
+        or generator.unavailable(TaskProfile.REASONING_EDITORIAL) is not None
+    ):
+        return Advisors(gap=gap_advisor)
     return Advisors(
         coverage=LlmCoverageAdvisor(generator),
         continuity=LlmContinuityAdvisor(generator),
         narrative=LlmNarrativeAdvisor(generator),
         speech=LlmSpeechAdvisor(generator, decision=decision),
+        gap=gap_advisor,
     )

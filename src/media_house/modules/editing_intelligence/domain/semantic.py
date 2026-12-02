@@ -30,6 +30,12 @@ class SpeechClassification(StrEnum):
     UNINTENDED_SPEECH = "UNINTENDED_SPEECH"
     BACKGROUND_NOISE = "BACKGROUND_NOISE"
     INTENTIONAL_PAUSE = "INTENTIONAL_PAUSE"
+    NON_SPEECH = "NON_SPEECH"
+    OBJECT_HANDLING = "OBJECT_HANDLING"
+    PACKAGING_NOISE = "PACKAGING_NOISE"
+    INTENTIONAL_PRODUCT_SOUND = "INTENTIONAL_PRODUCT_SOUND"
+    MEANINGFUL_DEMONSTRATION = "MEANINGFUL_DEMONSTRATION"
+    UNNECESSARY_ACTIVITY = "UNNECESSARY_ACTIVITY"
 
 
 KEEP_CLASSIFICATIONS = frozenset(
@@ -38,9 +44,33 @@ KEEP_CLASSIFICATIONS = frozenset(
         SpeechClassification.NATURAL_PAUSE,
         SpeechClassification.THINKING_PAUSE,
         SpeechClassification.INTENTIONAL_PAUSE,
+        SpeechClassification.INTENTIONAL_PRODUCT_SOUND,
+        SpeechClassification.MEANINGFUL_DEMONSTRATION,
         SpeechClassification.SELF_CORRECTION,
         SpeechClassification.RETAKE,
     }
+)
+#: Gap-level classifications that require acoustic evidence (never authorized from text alone).
+GAP_CUT_CLASSIFICATIONS = frozenset(
+    {
+        SpeechClassification.UNNECESSARY_SILENCE,
+        SpeechClassification.NON_SPEECH,
+        SpeechClassification.OBJECT_HANDLING,
+        SpeechClassification.PACKAGING_NOISE,
+        SpeechClassification.UNNECESSARY_ACTIVITY,
+    }
+)
+GAP_KEEP_CLASSIFICATIONS = frozenset(
+    {
+        SpeechClassification.NATURAL_PAUSE,
+        SpeechClassification.THINKING_PAUSE,
+        SpeechClassification.INTENTIONAL_PAUSE,
+        SpeechClassification.INTENTIONAL_PRODUCT_SOUND,
+        SpeechClassification.MEANINGFUL_DEMONSTRATION,
+    }
+)
+ACOUSTIC_ONLY_CLASSIFICATIONS = GAP_CUT_CLASSIFICATIONS | frozenset(
+    {SpeechClassification.BACKGROUND_NOISE}
 )
 REMOVE_CLASSIFICATIONS = frozenset(
     {
@@ -99,6 +129,49 @@ class SpeechQuery:
     asset_id: str
     words: tuple[WordFact, ...]
     central_word_ids: frozenset[str]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class GapContext:
+    """Surrounding speech and measured acoustics of one inter-word gap for contextual judgment."""
+
+    asset_id: str
+    gap_id: str
+    left_word_index: int
+    right_word_index: int
+    start: float
+    end: float
+    duration: float
+    silence_ratio: float | None
+    voiced_share: float | None
+    handling_seconds: float
+    packaging_seconds: float
+    peak_relative_db: float | None
+    has_impulse: bool
+    has_breath: bool
+    looking_away: float
+    before_text: str
+    after_text: str
+    profile_name: str
+    profile_description: str
+
+    @property
+    def has_non_speech_activity(self) -> bool:
+        return self.packaging_seconds > 0.0 or self.handling_seconds > 0.0 or self.has_impulse
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class GapVerdict:
+    """Contextual AI classification of a single inter-word gap (evidence, never overrides voice)."""
+
+    gap_id: str
+    left_word_index: int
+    right_word_index: int
+    classification: SpeechClassification
+    confidence: float
+    keep: bool
+    reason: str
+    probabilities: tuple[tuple[str, float], ...] = ()
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

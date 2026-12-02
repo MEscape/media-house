@@ -30,14 +30,17 @@ MEASUREMENTS_OPERATION = "acoustic_measurements"
 #: Bump when frame extraction changes in a way that alters measured values.
 #: 2: time-local recording defects stored with the measurements.
 #: 3: local_hysteresis (speech-band, speech-aware floor, breath rejection) is default activity.
-MEASUREMENTS_VERSION = 3
+#: 4: non-speech acoustic event detection (packaging crinkle & object handling).
+MEASUREMENTS_VERSION = 4
 #: Selectable speech-activity methods (``AcousticConfig.activity_detector``).
 ACTIVITY_DETECTORS = frozenset({"adaptive", "local_hysteresis"})
 ANALYSIS_OPERATION = "audio_intelligence"
 #: Bump when the derivation pipeline (baselines, events, features, fusion) changes.
 #: 2: word edges snapped to measured speech (aligners stretch a word across the next pause).
 #: 3: snapped words keep their pre-snap times; recogniser word times labelled ``provider``.
-ANALYSIS_VERSION = 3
+#: 4: refined word snapping (onset zone, tail run guard, unvoiced post-silence rejection,
+#:    early-ended word tail extension).
+ANALYSIS_VERSION = 4
 
 
 @dataclass(frozen=True, slots=True)

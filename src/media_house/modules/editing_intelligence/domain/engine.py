@@ -89,6 +89,7 @@ from media_house.modules.editing_intelligence.domain.profile import EditConfig, 
 from media_house.modules.editing_intelligence.domain.ranges import make_range
 from media_house.modules.editing_intelligence.domain.semantic import (
     KEEP_CLASSIFICATIONS,
+    GapVerdict,
     SpeechEdit,
     validate_speech_edits,
 )
@@ -202,6 +203,7 @@ def plan_edit(
     continuity: ContinuityFacts | None = None,
     framing: FramingFacts | None = None,
     speech_edits: Mapping[str, tuple[SpeechEdit, ...]] | None = None,
+    gap_verdicts: Mapping[str, Mapping[tuple[int, int], GapVerdict]] | None = None,
 ) -> EditPlan:
     hooks = hooks or Hooks()
     profile = config.resolve(story.target_format)
@@ -219,7 +221,13 @@ def plan_edit(
     }
     contexts = {
         a: CutContext(
-            e.source, indexes.get(a), e.video, profile, pacing, (speech_edits or {}).get(a, ())
+            e.source,
+            indexes.get(a),
+            e.video,
+            profile,
+            pacing,
+            (speech_edits or {}).get(a, ()),
+            (gap_verdicts or {}).get(a),
         )
         for a, e in evidence.items()
     }
@@ -569,6 +577,7 @@ def plan_edit(
                 profile,
                 contexts[asset_id].kept_speech,
                 [t for d in ordered_decisions if d.asset_id == asset_id for t in d.trims],
+                (gap_verdicts or {}).get(asset_id),
             )
         ),
         placements=ordered_placements,

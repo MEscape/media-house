@@ -27,7 +27,9 @@ SCHEMA_VERSION = 1
 #: 57: validated contextual speech repairs, explained pauses and conservative trim execution.
 #: 58: integrated speech-quality review workflow (proposals/verdicts/pause classes) with
 #:     validated contextual semantic speech repairs, closing holds and away-cuts.
-EDITOR_VERSION = 59
+#: 59: calibrated semantic confidence and OpenRouter Jev screening/verification.
+#: 60: fast-paced micro-pause cutting, acoustic packaging/handling classification, and Jev gap AI.
+EDITOR_VERSION = 60
 # 56: the last cut of an edit keeps a closing tail (closing_hold); 55: a word the aligner
 # stretched over the time the speaker turned away ends where they turned; 54: a re-recorded or
 # dropped passage (replaces) leaves the edit; 53: a correction is read from the punctuated words

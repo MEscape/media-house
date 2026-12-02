@@ -23,8 +23,23 @@ LAUGHTER = "laughter"
 BREATH = "breath"
 #: A bang, explosion or slam: a sudden broadband level jump (``ImpulseDetector``).
 IMPULSE = "impulse"
+#: Unvoiced high-frequency crinkling/rustling (plastic bags, foil, tape, wrapping).
+PACKAGING_NOISE = "packaging_noise"
+#: Unvoiced broadband handling noise (cardboard boxes, objects set down, table scrapes, knocks).
+OBJECT_HANDLING = "object_handling"
 NONVERBAL_KINDS = frozenset(
-    {LAUGHTER, BREATH, IMPULSE, "scream", "cry", "sigh", "music", "noise"},
+    {
+        LAUGHTER,
+        BREATH,
+        IMPULSE,
+        PACKAGING_NOISE,
+        OBJECT_HANDLING,
+        "scream",
+        "cry",
+        "sigh",
+        "music",
+        "noise",
+    },
 )
 
 # --- recording defects (``AcousticMeasurements.defects``): faults of the recording, not content --

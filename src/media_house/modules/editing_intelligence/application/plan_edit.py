@@ -42,6 +42,10 @@ from media_house.modules.continuity_intelligence.application.contracts import (
     ContinuityAnalysis,
     ContinuityCatalog,
 )
+from media_house.modules.editing_intelligence.application.gap_analysis import (
+    GapAdvisor,
+    analyze_gaps,
+)
 from media_house.modules.editing_intelligence.application.results import EditResults
 from media_house.modules.editing_intelligence.application.speech_analysis import (
     SpeechAdvisor,
@@ -197,6 +201,7 @@ class Advisors:
     continuity: ContinuityAdvisor | None = None
     narrative: NarrativeAdvisor | None = None
     speech: SpeechAdvisor | None = None
+    gap: GapAdvisor | None = None
 
     def hooks(self) -> Hooks:
         return Hooks(
@@ -214,6 +219,7 @@ class Advisors:
                 ("continuity", self.continuity),
                 ("narrative", self.narrative),
                 ("speech", self.speech),
+                ("gap", self.gap),
             )
             if advisor is not None
         )
@@ -396,21 +402,35 @@ class PlanEdit:
         }
         if self._advisors.speech is not None and profile.semantic_analysis:
             key["speech_analysis_state"] = "complete"
+        if self._advisors.gap is not None and profile.gap_ai_analysis:
+            key["gap_analysis_state"] = "complete"
         spec = DocumentSpec(RESULT_OPERATION, EDITOR_VERSION, key)
         fingerprint = self._documents.fingerprint(anchor, spec)
         if isinstance(fingerprint, Err):
             return fingerprint
         cached = self._documents.load(anchor, fingerprint.value, plan_from_json)
+
         def _needs_speech_retry(loaded: tuple[EditPlan, object] | None) -> bool:
-            return (
-                loaded is not None
-                and self._advisors.speech is not None
+            if loaded is None:
+                return False
+            stages = loaded[0].stages
+            speech_retry = (
+                self._advisors.speech is not None
                 and profile.semantic_analysis
                 and any(
                     s.stage == "speech_semantics" and s.state is StageState.NOT_AVAILABLE
-                    for s in loaded[0].stages
+                    for s in stages
                 )
             )
+            gap_retry = (
+                self._advisors.gap is not None
+                and profile.gap_ai_analysis
+                and any(
+                    s.stage == "gap_semantics" and s.state is StageState.NOT_AVAILABLE
+                    for s in stages
+                )
+            )
+            return speech_retry or gap_retry
 
         if cached is not None and command.newest and not _needs_speech_retry(cached):
             _, newest = self._history(anchor, profile.name, assets)
@@ -435,11 +455,23 @@ class PlanEdit:
         speech_edits, speech_stages = analyze_speech(
             gathered.value.evidence, self._advisors.speech, profile, ctx
         )
+        gap_verdicts, gap_stages = analyze_gaps(
+            gathered.value.evidence, self._advisors.gap, profile, ctx
+        )
+        all_stages = (*speech_stages, *gap_stages)
+        key_changed = False
         if self._advisors.speech is not None and any(
             s.state is StageState.NOT_AVAILABLE for s in speech_stages
         ):
             # Preserve the fallback in history without occupying the successful-plan cache key.
             key["speech_analysis_state"] = "incomplete"
+            key_changed = True
+        if self._advisors.gap is not None and any(
+            s.state is StageState.NOT_AVAILABLE for s in gap_stages
+        ):
+            key["gap_analysis_state"] = "incomplete"
+            key_changed = True
+        if key_changed:
             spec = DocumentSpec(RESULT_OPERATION, EDITOR_VERSION, key)
             digest = _digest(key)
         meta = PlanMeta(
@@ -459,7 +491,7 @@ class PlanEdit:
             warnings=tuple(plan.warnings),
             overrides=overrides,
             advisors=advisors,
-            stages=speech_stages,
+            stages=all_stages,
             approvals=approvals,
             inputs_fingerprint=inputs_fingerprint(key),
             request=request,
@@ -477,6 +509,7 @@ class PlanEdit:
                 continuity,
                 framing,
                 speech_edits,
+                gap_verdicts,
             )
         except NothingToEdit as exc:
             return Err(exc)
