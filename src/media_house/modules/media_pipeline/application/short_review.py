@@ -46,6 +46,10 @@ class PlanCounts:
     present_parts: tuple[str, ...]
 
 
+#: A frame this black is a dark scene, not footage shown inside bars.
+_NIGHT = 0.85
+
+
 def measure_short(
     analyzer: MediaAnalyzer,
     sources: ShortSources,
@@ -62,13 +66,19 @@ def measure_short(
     for before, after in pairwise(samples):
         if before.path is not None and after.path is not None:
             similarity = analyzer.compare_frames(before.path, after.path).similarity
+            if before.black_fraction > _NIGHT and after.black_fraction > _NIGHT:
+                similarity = 0.0  # a night clip moves in a few bright pixels, it is no still
             changes.append((float(after.requested), similarity))
     whole = analyzer.loudness(sources.video, span=None, cancellation=cancellation)
     framing = _framing(faces, samples)
     return ShortFacts(
         duration_s=float(duration),
         changes=tuple(changes),
-        letterbox=tuple(max(s.border_black[0], s.border_black[1]) for s in samples),
+        # a night sky is black all over (a letterbox leaves a picture between its bars)
+        letterbox=tuple(
+            0.0 if s.black_fraction > _NIGHT else max(s.border_black[0], s.border_black[1])
+            for s in samples
+        ),
         integrated_lufs=whole.integrated_lufs,
         true_peak_dbtp=whole.true_peak_dbtp,
         dialogue_lufs=_over(analyzer, sources.dialogue, sources.speech, cancellation),

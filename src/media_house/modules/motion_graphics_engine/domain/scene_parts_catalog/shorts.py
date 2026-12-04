@@ -167,4 +167,42 @@ PARTS: tuple[ScenePart, ...] = (
         "show pictures, never by a sentence).",
         fields=(("corner", "'right' (default) or 'left'"),),
     ),
+    part(
+        "class_mosaic",
+        F,
+        ("tiles", "focus"),
+        "one article per class as a mosaic of soft cards; the spoken class un-blurs and takes the focus",
+        images=(0, 4),
+        use="Classes or levels are named one after the other (the F1 to F4 classes of fireworks, tiers) "
+        "and each has an article to show: the mosaic opens blurred and the focus moves on with the speaker.",
+        fields=(
+            ("tiles", "the classes, lowest first: [{'label': 'F1', 'title': 'Kleinstfeuerwerk', 'pic': 0}, ...] "
+             "(at most four; pic = index of its picture, -1 for none)"),
+            ("focus", "index of the spoken class, -2 for the overview before the first one"),
+            ("ribbon", "optional: the count for the overview, e.g. '4 Kategorien'"),
+            ("chips", "optional: up to two rules said next, e.g. 'ab 18 Jahren'"),
+            ("beats", "optional: one local second per chip"),
+        ),
+    ),
+    part(
+        "rules_board",
+        F,
+        ("rows",),
+        "what is allowed and what is not: a tick or a cross per rule, each on the words that say it",
+        use="The speaker states rules in a row: what may be bought or used, when, by whom, and what may "
+        "not ('ab 18', 'das ganze Jahr', 'nicht als Silvesterfeuerwerk').",
+        fields=(
+            ("rows", "up to four rows [{'ok': true|false, 'text': the spoken words}]"),
+            ("title", "optional: the class or topic as spoken, e.g. 'P1'"),
+            ("beats", "optional: one local second per row"),
+        ),
+    ),
+    part(
+        "credit_tag",
+        Stage.OVERLAY,
+        ("text",),
+        "the credit of a third-party clip, a small chip centred under the captions while it plays",
+        use="A clip of somebody else plays (placed by the pipeline, never by a sentence): 'Video: <creator>'.",
+        fields=(("text", "'Video: <creator>'"),),
+    ),
 )

@@ -125,6 +125,27 @@ class ClipRuntime:
             vectors.extend(self._run(model, "image", inputs, device, torch))
         return vectors
 
+    def encode_images(
+        self, pictures: list[Any], requested: DeviceKind, allow_downloads: bool
+    ) -> list[tuple[float, ...]]:
+        """L2-normalised embeddings of uint8 RGB arrays, outside an analysis run."""
+        import torch
+        from PIL import Image
+
+        model, processor, _ = self._model(allow_downloads)
+        device = "cpu" if self._cpu_only else resolve_device(requested)
+        vectors: list[tuple[float, ...]] = []
+        for start in range(0, len(pictures), _BATCH):
+            images = [
+                Image.fromarray(np.ascontiguousarray(p)) for p in pictures[start : start + _BATCH]
+            ]
+            vectors.extend(
+                self._run(
+                    model, "image", processor(images=images, return_tensors="pt"), device, torch
+                )
+            )
+        return vectors
+
     def embed_texts(self, texts: list[str], request: MeasureRequest) -> list[tuple[float, ...]]:
         return self.encode_texts(texts, request.device, request.allow_downloads)
 

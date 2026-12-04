@@ -305,6 +305,11 @@ def _squash(text: str) -> str:
     return "".join(c for c in text.replace("ß", "ss") if c.isalnum())
 
 
+def says_phrase(text: str, phrase: str) -> bool:
+    """Whether ``text`` says ``phrase``, allowing a recogniser's spelling."""
+    return _says(text, phrase)
+
+
 def _says(text: str, phrase: str) -> bool:
     """Whether ``text`` contains ``phrase``, allowing a recogniser's spelling ("Ballerino")."""
     t, p = _squash(text), _squash(phrase)

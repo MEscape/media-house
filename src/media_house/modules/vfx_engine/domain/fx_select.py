@@ -183,6 +183,8 @@ _MIN_WORDS = 4
 _MIN_RELEVANCE = 0.35
 _REFERENCE_AMOUNT = 300.0
 _AMOUNT = re.compile(r"(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?\s*(?:€|euro\b)", re.IGNORECASE)
+#: "495 und 52 Cent": a total read aloud in euros and cents, the word "Euro" left out.
+_EURO_CENT = re.compile(r"\b(\d{1,3}(?:\.\d{3})+|\d+)\s+und\s+(\d{1,2})\s*cent\b", re.IGNORECASE)
 _WORD_NUMBERS: Final = {
     "hundert": 100.0,
     "tausend": 1000.0,
@@ -329,6 +331,10 @@ def _amount(text: str) -> float | None:
     found = [
         float(m.group(1).replace(".", "") + "." + (m.group(2) or "0"))
         for m in _AMOUNT.finditer(text)
+    ]
+    found += [
+        float(m.group(1).replace(".", "") + "." + m.group(2).zfill(2))
+        for m in _EURO_CENT.finditer(text)
     ]
     low = text.casefold()
     found += [v for w, v in _WORD_NUMBERS.items() if f"{w} euro" in low]
@@ -492,7 +498,9 @@ def decide(
                 )
                 continue
             if not _serves_main(el, m):
-                rejected.append(FxRejected(el.element_id, at, 0.0, "a side meaning of the sentence"))
+                rejected.append(
+                    FxRejected(el.element_id, at, 0.0, "a side meaning of the sentence")
+                )
                 continue
             if el.category in ctx.topic and rel < _TOPIC_RELEVANCE:
                 rejected.append(

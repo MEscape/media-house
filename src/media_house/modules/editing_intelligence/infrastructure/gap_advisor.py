@@ -30,13 +30,17 @@ from media_house.shared.errors import MediaHouseError, OperationCancelledError
 from media_house.shared.logging import get_logger
 
 _log = get_logger(__name__)
-_PROMPT_VERSION = "1"
+_PROMPT_VERSION = "2"  # 2: a Short cuts mostly silent gaps itself (dead air guard)
 #: Gaps batched into one ``DecisionService.decide`` call (keeps latency ~0.35 s and cost tiny).
 DEFAULT_BATCH_SIZE = 8
 #: If combined probability of protective classes reaches this threshold, fail safe and KEEP.
 DEFAULT_KEEP_BIAS_THRESHOLD = 0.35
 #: Minimum top-class probability required to authorize an aggressive cut classification.
 DEFAULT_MIN_CUT_CONFIDENCE = 0.60
+#: A Short has no dead air: a mostly silent gap past this length is cut whatever the model fears
+#: (it called 5-8 s of a silent speaker "intentional product sound" and kept them).
+SHORT_DEAD_AIR_SECONDS = 1.0
+SHORT_DEAD_AIR_SILENCE = 0.8
 
 _SILENCE_CRITERIA: dict[str, str] = {
     "unnecessary_silence": (
@@ -105,6 +109,16 @@ _LABEL_TO_CLASS: dict[str, SpeechClassification] = {
 }
 
 
+def _short_dead_air(gap: GapContext) -> bool:
+    """A long, mostly silent gap in a Short: cut (a click beside the next word is not a sound the
+    viewer needs; a sound worth showing is a clip of its own)."""
+    return (
+        gap.profile_name == "short"
+        and gap.duration > SHORT_DEAD_AIR_SECONDS
+        and (gap.silence_ratio or 0.0) >= SHORT_DEAD_AIR_SILENCE
+    )
+
+
 def _acoustic_profile(gap: GapContext) -> str:
     if gap.packaging_seconds > 0.0 and gap.packaging_seconds >= gap.handling_seconds:
         return "packaging_crinkle_and_impulse" if gap.has_impulse else "packaging_crinkle"
@@ -165,6 +179,20 @@ def _interpret_answer(
     min_cut_confidence: float,
 ) -> GapVerdict:
     probs = dict(answer.probabilities)
+    if _short_dead_air(gap):
+        return GapVerdict(
+            gap_id=gap.gap_id,
+            left_word_index=gap.left_word_index,
+            right_word_index=gap.right_word_index,
+            classification=SpeechClassification.UNNECESSARY_SILENCE,
+            confidence=1.0,
+            keep=False,
+            reason=(
+                f"dead air in a Short ({gap.duration:.1f} s, silent for "
+                f"{(gap.silence_ratio or 0.0):.0%}): cut, whatever the model says"
+            ),
+            probabilities=tuple(sorted((k, round(v, 4)) for k, v in probs.items())),
+        )
     choice = (answer.choice or "uncertain").strip()
     top_prob = (
         answer.probability

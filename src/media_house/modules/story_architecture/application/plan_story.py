@@ -260,6 +260,7 @@ class PlanStory:
         self, command: PlanStoryCommand, ctx: JobContext
     ) -> Result[_Gathered, PlanStoryError]:
         out = _Gathered()
+        silent: list[str] = []
         for asset_id in command.asset_ids:
             found = self._library.get(asset_id)
             if isinstance(found, Err):
@@ -269,7 +270,10 @@ class PlanStory:
             if isinstance(analysis, Err):
                 return analysis
             if analysis.value.state is ContentState.NOT_APPLICABLE:
-                return Err(NothingToPlan(f"{asset.display_name} has no analysed speech"))
+                # a recording without speech (an inserted montage, a screen capture) is no
+                # chapter of the story; only a project without any speech has nothing to plan
+                silent.append(asset.display_name)
+                continue
             alignment = self._alignment(command, asset_id, out)
             facts = content_facts(analysis.value, asset_id, asset.display_name, alignment)
             out.facts.append(facts)
@@ -278,6 +282,8 @@ class PlanStory:
                 "content": facts.analysis_identity,
                 "alignment": facts.alignment_identity,
             }
+        if not out.facts and silent:
+            return Err(NothingToPlan(f"{silent[0]} has no analysed speech"))
         if command.use_relationships and len(command.asset_ids) > 1:
             self._related(command.asset_ids, out)
         return Ok(out)

@@ -1342,6 +1342,10 @@ def _join(
     return out
 
 
+#: A piece of music left beside a break must last this long, or it is dropped.
+_MIN_PIECE = Fraction(1, 2)
+
+
 def _dropouts(
     music: list[MusicCue],
     timeline: SoundtrackTimeline,
@@ -1385,6 +1389,8 @@ def _dropouts(
                     continue
                 hit = True
                 for k, (a, b) in enumerate(subtract(span, [hole])):
+                    if b - a < _MIN_PIECE:
+                        continue  # a sliver beside a break is no music, and no fade fits it
                     shift = a - span[0]
                     pieces.append(
                         replace(
@@ -1400,8 +1406,8 @@ def _dropouts(
                             if a == span[0]
                             else rational(min(Fraction(1, 20), (b - a) / 2)),
                             fade_out=seg.fade_out
-                            if b == span[1]
-                            else rational(min(Fraction(1, 10), (b - a) / 2)),
+                            if b == span[1] and fraction(seg.fade_out) <= (b - a) / 4
+                            else rational(min(Fraction(1, 10), (b - a) / 4)),
                         )
                     )
             if hit:

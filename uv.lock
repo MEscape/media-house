@@ -1521,6 +1521,9 @@ documents = [
     { name = "pypdf" },
     { name = "pypdfium2" },
 ]
+vad = [
+    { name = "silero-vad" },
+]
 vision = [
     { name = "mediapipe" },
     { name = "rapidocr" },
@@ -1552,6 +1555,7 @@ requires-dist = [
     { name = "rapidocr", marker = "extra == 'vision'", specifier = ">=3.10,<4" },
     { name = "rembg", extras = ["cpu"], specifier = ">=2.0.60" },
     { name = "scipy", specifier = ">=1.14" },
+    { name = "silero-vad", marker = "extra == 'vad'", specifier = ">=6,<7" },
     { name = "torch", marker = "sys_platform != 'darwin'", specifier = ">=2.8,<2.9", index = "https://download.pytorch.org/whl/cu128" },
     { name = "torch", marker = "sys_platform == 'darwin'", specifier = ">=2.8,<2.9" },
     { name = "torchaudio", marker = "sys_platform != 'darwin'", specifier = ">=2.8,<2.9", index = "https://download.pytorch.org/whl/cu128" },
@@ -1561,7 +1565,7 @@ requires-dist = [
     { name = "transformers", marker = "extra == 'vision'", specifier = ">=4.57,<5" },
     { name = "whisperx", specifier = ">=3.8.6" },
 ]
-provides-extras = ["vision", "documents"]
+provides-extras = ["vision", "documents", "vad"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -3562,6 +3566,20 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/56/05/79ed0697515d4fc7435459e4ed4c4a3b5621a55b7c91d0f3f2cc3d617aa0/shiboken6-6.11.2-cp310-abi3-manylinux_2_39_aarch64.whl", hash = "sha256:4bbbd6fa4d7cff5ec5e12bc4c10e1d845fa30c89457ecb13cc64f7bddb77f6f9", size = 270668, upload-time = "2026-08-18T06:37:15.025Z" },
     { url = "https://files.pythonhosted.org/packages/ce/6b/fee1b4814317e4664e318644c9c007676c65a71e5b2b9d3ac4121a94dc0a/shiboken6-6.11.2-cp310-abi3-win_amd64.whl", hash = "sha256:6ab0eba1c904455df621f9a6df3ca2bb896bab8670572d2bc4e37804ae91f19a", size = 1226578, upload-time = "2026-08-18T06:37:18.002Z" },
     { url = "https://files.pythonhosted.org/packages/4d/b5/80c4e5aafeb8ac777cf5a1becfe87ac7197c35051df00b5f7819787e09d5/shiboken6-6.11.2-cp310-abi3-win_arm64.whl", hash = "sha256:97c49432488df958f0308736f3d15b6915d8826fc380af17bb4b9ec5c4a5e81b", size = 1784669, upload-time = "2026-08-18T06:37:21.046Z" },
+]
+
+[[package]]
+name = "silero-vad"
+version = "6.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "packaging" },
+    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'darwin'" },
+    { name = "torch", version = "2.8.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "sys_platform != 'darwin'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f0/05/a31b79c4a1e4939cb9212b59bb366b1d53715eb0f838163399db6cabc0e3/silero_vad-6.3.tar.gz", hash = "sha256:5f865b6e0dc352a2b8f49626bb5cb58c356d4d17e2dd3557c7c1b285af699a83", size = 25129741, upload-time = "2026-11-23T09:19:48.928Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/45/e4/5b8e7edbd7dd64c56a5f2b6794cef3479a9cf6953cd369386a94e5a45f21/silero_vad-6.3-py3-none-any.whl", hash = "sha256:4ac390372ab796e13051684f3f61bb87e2ee49ed947626285f4d55a19e6a3b90", size = 7169709, upload-time = "2026-11-23T09:19:47.07Z" },
 ]
 
 [[package]]

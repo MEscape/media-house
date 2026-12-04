@@ -52,12 +52,14 @@ class ShortBar:
     #: shape leaves bars of a third or more.
     letterbox_fraction: float = 0.15
     music_gap_lu: tuple[float, float] = (12.0, 22.0)
-    sfx_below_dialogue_lu: tuple[float, float] = (0.0, 16.0)
-    sfx_spread_lu: float = 8.0
+    #: The owner wants effects far under the voice, by class (emoji pops 25-35 LU, landings 8-14).
+    sfx_below_dialogue_lu: tuple[float, float] = (0.0, 38.0)
+    sfx_spread_lu: float = 30.0
     sfx_per_minute: float = 10.0
     caption_coverage: float = 0.85
     emoji_per_minute: float = 8.0
-    duration_s: tuple[float, float] = (30.0, 60.0)
+    #: As the edit plan's own soft target (15-60 s): a Short with all its dead air cut is short.
+    duration_s: tuple[float, float] = (15.0, 60.0)
     integrated_lufs: tuple[float, float] = (-15.0, -13.0)
     max_true_peak_dbtp: float = -1.0
 

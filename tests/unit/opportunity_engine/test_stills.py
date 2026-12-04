@@ -51,3 +51,28 @@ def test_a_brochure_page_is_shown_when_the_sentence_says_what_its_file_name_says
     said = _said("Ab dem 3. Dezember gibt es bei Aldi Süd endlich wieder Jugendfeuerwerk zu kaufen.")
     cues = still_cues(said, [page], ["Pyro Superstars"])
     assert len(cues) == 1 and cues[0].full and cues[0].regions[0].label == "jugendfeuerwerk"
+
+
+def test_the_circled_block_of_a_brochure_is_where_the_named_products_are_printed() -> None:
+    page = StillIn(
+        key="still:aldi-sued-prospekt-jugendfeuerwerk",
+        name="aldi-sued-prospekt-jugendfeuerwerk",
+        texts=(("Pyro Kiste", 0.22, 0.22, 0.2, 0.03), ("Pyro-Superstars", 0.06, 0.36, 0.2, 0.03),
+               ("Dicke Brrummer", 0.06, 0.47, 0.2, 0.03), ("Pflanzen", 0.6, 0.2, 0.2, 0.03)),
+    )
+    said = _said("Bei Aldi Süd gibt es Jugendfeuerwerk zu kaufen.")
+    cue = still_cues(said, [page], ["Pyro Kiste", "Pyro Superstars", "Dicke Brummer"])[0]
+    r = cue.regions[0]
+    assert r.label == "jugendfeuerwerk" and r.x < 0.1 and r.y < 0.2 and r.x + r.w < 0.6  # the products, not the plants
+
+
+def test_the_brochure_comes_with_the_first_word_of_its_name_and_the_marker_on_the_longest() -> None:
+    page = StillIn(
+        key="still:aldi-sued-prospekt-jugendfeuerwerk",
+        name="aldi-sued-prospekt-jugendfeuerwerk",
+        texts=(("Jugendfeuerwerk", 0.1, 0.4, 0.3, 0.03),),
+    )
+    said = _said("Bei Aldi Süd gibt es Jugendfeuerwerk zu kaufen.")
+    cue = still_cues(said, [page], [])[0]
+    assert cue.at == said[0].words[1].start  # "Aldi", not "Jugendfeuerwerk"
+    assert cue.beats[0] > 1.0  # the ring is drawn when the long word is said

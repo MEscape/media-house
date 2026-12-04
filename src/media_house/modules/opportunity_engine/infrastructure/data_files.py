@@ -56,6 +56,12 @@ def load_profile(path: Path) -> Profile:
         scene_clear_s=float(d.get("scene_clear_s", 2.5)),
         scene_full_apart_s=float(d.get("scene_full_apart_s", 12.0)),
         dense_beats=bool(d.get("dense_beats", False)),
+        still_full_s=float(d.get("still_full_s", 5.5)),
+        still_side_s=float(d.get("still_side_s", 4.0)),
+        scene_overlap_ok_s=float(d.get("scene_overlap_ok_s", 0.0)),
+        hold_scale=float(d.get("hold_scale", 1.0)),
+        scene_blocked=frozenset(d.get("scene_blocked", ())),
+        scene_allowed=frozenset(d.get("scene_allowed", ())),
     )
 
 

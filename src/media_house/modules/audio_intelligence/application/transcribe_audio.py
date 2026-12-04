@@ -38,6 +38,7 @@ from media_house.modules.audio_intelligence.domain.values import (
     PreparationConfig,
     TranscriptionConfig,
 )
+from media_house.modules.audio_intelligence.domain.vocabulary import vocabulary_terms
 from media_house.modules.media_inspection.application.contracts import InspectionCatalog
 from media_house.modules.media_library.application.contracts import (
     DerivedDocuments,
@@ -170,6 +171,7 @@ class TranscribeAudio:
                 channels=audio_info.channels,
                 processing_version=TRANSCRIPTION_VERSION,
                 created_at=self._clock.now(),
+                vocabulary=vocabulary_terms(config.prompt),
             ),
         )
 

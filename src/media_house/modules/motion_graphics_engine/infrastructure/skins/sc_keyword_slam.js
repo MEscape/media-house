@@ -9,8 +9,9 @@ SKINS.sc_keyword_slam = (P, K, tl) => {
   const lines = words.length > 2 ? [words.slice(0, half), words.slice(half)] : words.map((w) => [w]);
   const norm = (s) => String(s).toUpperCase().replace(/[^\p{L}\p{N}]+/gu, "");
   const acc = S.accent == null ? -1 : words.findIndex((w) => norm(w) === norm(S.accent));
-  const size = Math.min(250, ...lines.map((l) => SH.fit(l.join("  "), W * 0.84, 250, 70, "heavy")));
-  const lh = Math.round(size * 1.05), top = H * 0.3 - (lines.length * lh) / 2;
+  /* above the head (4-20 % of the height): the face and the captions stay free */
+  const size = Math.min(Math.floor((H * 0.17) / (lines.length * 1.05)), ...lines.map((l) => SH.fit(l.join("  "), W * 0.84, 250, 70, "heavy")));
+  const lh = Math.round(size * 1.05), top = H * 0.12 - (lines.length * lh) / 2;
   const t = SH.beats(words.length, Math.max(0.05, T.imp - 0.25), Math.max(T.imp, T.exitAt - 0.6));
   let n = 0;
   lines.forEach((ln, li) => {

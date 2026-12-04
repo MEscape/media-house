@@ -6,6 +6,7 @@ of one edit. Each table is the owning module's README "EditPlan -> DTO" mapping;
 reads itself from the stored analyses (words, story, pacing) are not re-derived here.
 """
 
+import dataclasses
 import json
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -42,6 +43,7 @@ from media_house.modules.media_pipeline.application.edit_view import (
     rat,
     seconds,
 )
+from media_house.modules.media_pipeline.application.graphic_patch import apply_patch
 from media_house.modules.media_pipeline.application.script_grounding import ground_concept
 from media_house.modules.motion_graphics_engine.application.contracts import (
     SCENE_PARTS,
@@ -145,6 +147,9 @@ _SCENE_SOUNDS: dict[str, str | None] = {
     "coupon": "typing", "two_lane": "fly_in", "matrix": "fly_in", "scatter": "pop_in",
     "waterfall": "pop_in", "leaderboard": "rank_reveal", "lineup": "fly_in", "title": "text_reveal",
     "source_tag": None,
+    # the long-form creator family (scene_parts_catalog/creator.py)
+    "cinema_bars": "cinema_open", "part_rewind": "tape_rewind", "part_recap": "tape_rewind",
+    "window_card": "reveal",
     # Charts 15
     "columns": "pop_in", "donut": "pop_in", "line_chart": "fly_in", "dot_plot": "pop_in",
     "slope_chart": "fly_in", "treemap": "pop_in", "sparklines": "pop_in", "receipt": "page_turn",
@@ -175,8 +180,9 @@ _SCENE_SOUNDS: dict[str, str | None] = {
     # Shorts 11
     "calendar_flip": "page_turn", "stamp_slam": "drop", "keyword_slam": "drop",
     "facts_board": "pop_in", "cta_vote": "cta_appear", "doc_cross": "fly_in",
-    "hero_lines": "drop", "ribbon_minis": "fly_in", "brochure_page": "page_turn",
+    "hero_lines": "hero_open", "ribbon_minis": "fly_in", "brochure_page": "page_turn",
     "wipe_slab": "wipe_in", "logo_pop": "logo_sting",
+    "class_mosaic": "drop", "rules_board": "pop_in",
     # Typography 13
     "lower_third": "fly_in", "quote_card": "text_reveal", "typewriter": "typing",
     "overlay_text": "text_reveal", "marker_swipe": "wipe_in", "location_stamp": "pop_in",
@@ -229,7 +235,32 @@ _CARDED = Fraction(40)
 #: Parts whose drawing has a second action that makes its own sound: (seconds after inAt, kind).
 _SCENE_FOLLOW_UPS: dict[str, tuple[tuple[Fraction, str], ...]] = {
     "fx_delivery": ((Fraction(177, 100), "fx_doorbell"),),
+    # the riser ends where the bars have closed; the impact lands with them
+    "cinema_bars": ((Fraction(4, 5), "cinema_riser"),),
 }
+
+
+def _follow_ups(part: str, scene: str) -> tuple[tuple[Fraction, str], ...]:
+    """The sounds a scene part makes after it starts: the part's fixed ones (seconds after inAt),
+    and for the previous part's recap the beats its own timing sets (the thumbnail lands, the
+    window opens, the new part's name slams in; seconds after its start), read from its spec."""
+    fixed = _SCENE_FOLLOW_UPS.get(part, ())
+    if part != "part_recap":
+        return fixed
+    try:
+        spec = json.loads(scene or "{}")
+        ins = Fraction(str(spec.get("ins", 1.0)))
+        thumb = Fraction(str(spec.get("thumb", 3.2)))
+        tail = Fraction(str(spec.get("tail", 1.4)))
+        dur = Fraction(str(spec["dur"])) if "dur" in spec else None
+    except (ValueError, TypeError, ArithmeticError):
+        return fixed
+    cues = [(ins, "drop"), (ins + thumb, "reveal")]
+    if dur is not None:
+        cues.append((dur - tail, "drop"))
+    return (*fixed, *cues)
+
+
 #: How far into its entry a graphic "appears" for the ear: a pop is heard when the shape starts
 #: to grow, not when it has settled (a share of start -> peak; the others land on arrival).
 _APPEARS = {"pop_in": 0.4, "price_reveal": 0.4, "text_reveal": 0.2}
@@ -411,6 +442,9 @@ def graphics_brief(
     stills: Sequence["StillPicture"] = (),
     brand: str = "",
     brand_url: str = "",
+    brief_notes: str = "",
+    clip_credits: Sequence[tuple[str, str]] = (),
+    patch: Sequence[Mapping[str, Any]] = (),
 ) -> GraphicsBrief:
     """Sections with their rank and product facts (content's ``commerce_facts`` of the words
     heard in them, each with the time it is spoken), editorial GRAPHIC requests, the text the
@@ -462,6 +496,7 @@ def graphics_brief(
         opportunities,
         opportunity_script,
         sponsored=sponsored,
+        brief_notes=brief_notes,
         # the library's clean cut-out where one was made, else the supplied picture
         pictures={**(product_images or {}), **{name: cut for name, cut, _ in product_cards}},
         stills=stills,
@@ -472,7 +507,9 @@ def graphics_brief(
         ),
         profile="shorts_dense" if height > width else "",
     )
+    credit_chips = _clip_credit_orders(view, clip_credits)
     if scenes:
+        scenes = (*scenes, *credit_chips)
         # The Opportunity Engine composed the graphics of the whole timeline from the verified
         # facts: the legacy per-section planners (ranks, prices, product cards, editorial cards)
         # would say the same things twice. Brand moments, the label and owner wishes stay.
@@ -507,6 +544,7 @@ def graphics_brief(
                 show_pictures,
                 fire_plate=fire_plate,
                 rapid=height > width,
+                patch=patch,
             ),
         )
     by_section = {s.section_id: s.product_id for s in sections}
@@ -546,20 +584,25 @@ def graphics_brief(
         end_screen=end_screen,
         brand=brand,
         brand_url=brand_url,
-        orders=_showcased(
-            view,
-            heard,
-            _merged(
-                (
-                    *spoken_urls(heard),
-                    *card_orders(heard, product_cards, products),
-                    *wished(heard, wishes),
+        orders=_known_urls(
+            _showcased(
+                view,
+                heard,
+                _merged(
+                    (
+                        *spoken_urls(heard, known=(brand_url,) if brand_url else ()),
+                        *card_orders(heard, product_cards, products),
+                        *wished(heard, wishes),
+                    ),
+                    opportunity_orders(
+                        heard, opportunities, opportunity_script, sponsored=sponsored
+                    ),
                 ),
-                opportunity_orders(heard, opportunities, opportunity_script, sponsored=sponsored),
+                show_pictures,
+                fire_plate=fire_plate,
+                rapid=height > width,
             ),
-            show_pictures,
-            fire_plate=fire_plate,
-            rapid=height > width,
+            (brand_url,) if brand_url else (),
         ),
     )
 
@@ -851,6 +894,45 @@ def showcase_orders(
     return tuple(out), notes
 
 
+def _priced_heroes(
+    placed: Sequence[GraphicOrder], shows: Sequence[GraphicOrder]
+) -> list[GraphicOrder]:
+    """A Short names a product with its price: the packshot that says it becomes the hero card
+    (floating product, name letters, starburst price counting up), not a small sticker on the side.
+    A hero card that already stands there keeps the place."""
+    heroes = [fr(o.at) for o in shows if o.variant in {"hero", "hero_fire"}]
+    out: list[GraphicOrder] = []
+    for o in placed:
+        spec = (
+            json.loads(str(o.slots.get("spec") or "{}"))
+            if o.slots.get("component") == "packshot"
+            else {}
+        )
+        images = o.slots.get("images")
+        digits = re.fullmatch(r"\s*(\d+)(?:,(\d{1,2}))?\s*€?\s*", str(spec.get("price", "")))
+        if not (digits and images and not any(abs(fr(o.at) - h) < _CARRIED for h in heroes)):
+            out.append(o)
+            continue
+        cents = int(digits[1]) * 100 + int((digits[2] or "0").ljust(2, "0"))
+        out.append(
+            GraphicOrder(
+                kind=GraphicKind.PRODUCT_STICKER,
+                at=o.at,
+                slots={
+                    "image": str(images[0]),  # type: ignore[index]
+                    "title": str(spec.get("name", ""))[:32],
+                    "price": cents,
+                },
+                variant="hero",
+                duration=rat(max(Fraction(16, 5), fr(o.duration or rat(Fraction(3))))),
+                request_id=o.request_id,
+                priority=0.8,
+                reason=f"{o.reason}: a named price is a hero card in a Short",
+            )
+        )
+    return out
+
+
 def _showcased(
     view: EditView,
     heard: Mapping[str, _Heard],
@@ -859,6 +941,7 @@ def _showcased(
     *,
     fire_plate: bool,
     rapid: bool = False,
+    patch: Sequence[Mapping[str, Any]] = (),
 ) -> tuple[GraphicOrder, ...]:
     shows, notes = showcase_orders(
         view, heard, orders, pictures, fire_plate=fire_plate, rapid=rapid
@@ -883,13 +966,16 @@ def _showcased(
             )
         )
     ]  # a hero card that shows the price replaces the packshot that said it
-    wipes = _scene_wipes((*placed, *shows)) if rapid else ()
+    if rapid:
+        placed = _priced_heroes(placed, shows)
+    core = apply_patch((*placed, *shows), patch) if patch else (*placed, *shows)
+    wipes = _scene_wipes(core) if rapid else ()
     slams: tuple[GraphicOrder, ...] = ()
     if rapid:
         words = _timeline_words(heard)
-        _log_motion_gaps((*placed, *shows), words, fr(view.duration))
-        slams = _gap_slams((*placed, *shows), words, fr(view.duration))
-    return (*placed, *shows, *wipes, *slams, *_chapter_cuts(view, (*placed, *shows)))
+        _log_motion_gaps(core, words, fr(view.duration))
+        slams = _gap_slams(core, words, fr(view.duration))
+    return (*core, *wipes, *slams, *_chapter_cuts(view, core))
 
 
 #: A stretch of a Short with no graphic for this long is a gap the catalog did not fill (s).
@@ -928,12 +1014,45 @@ _STOPWORDS = frozenset(
 )
 
 
+#: Nouns that say nothing on their own: never a slam word.
+_GENERIC = frozenset(
+    "jahren jahre jahr mal stück leute sachen sache ding dinge zeit fakten euro".split()
+)
+
+
+def _punchline(inside: Sequence[tuple[str, Fraction]]) -> list[tuple[str, Fraction]]:
+    """The slam words of a stretch: the best run of up to three telling words that stand right
+    next to each other (a noun, written capitalised in German, counts double); words from
+    different places are never glued together."""
+    ok = [len(w) >= 4 and fold(w) not in _STOPWORDS and fold(w) not in _GENERIC for w, _ in inside]
+    runs: list[list[int]] = []
+    for i, good in enumerate(ok):
+        if good:
+            if runs and runs[-1][-1] == i - 1 and len(runs[-1]) < 3:
+                runs[-1].append(i)
+            else:
+                runs.append([i])
+    if not runs:
+        return []
+
+    def score(run: list[int]) -> int:
+        return sum(len(inside[i][0]) * (2 if inside[i][0][0].isupper() else 1) for i in run)
+
+    return [inside[i] for i in max(runs, key=score)]
+
+
+#: A stretch of a Short with no graphic for this long is filled (s): something new every 1-2 s.
+_FILL_GAP = Fraction(9, 5)
+#: Slam words keep this far apart (s).
+_FILL_SLAM_APART = Fraction(5)
+
+
 def _gap_slams(
     planned: Sequence[GraphicOrder], words: Sequence[tuple[str, Fraction]], total: Fraction
 ) -> tuple[GraphicOrder, ...]:
-    """A stretch of a Short with no graphic gets the sentence's punchline as a slam word: the (up to
-    three) most telling spoken words of the stretch, each on the moment it is said (nothing is
-    invented: only what is said). A bare pause (no words) stays bare."""
+    """A stretch of a Short with no graphic gets the sentence's punchline as a slam word (at most
+    one per ``_FILL_SLAM_APART``): the most telling spoken words of the stretch, each on the moment
+    it is said. Only what is said; a bare pause (no words) stays bare."""
     spans = sorted(
         (fr(o.at), fr(o.at) + (fr(o.duration) if o.duration is not None else Fraction(3)))
         for o in planned
@@ -941,13 +1060,14 @@ def _gap_slams(
     )
     out: list[GraphicOrder] = []
     cursor = Fraction(0)
+    last_slam = Fraction(-100)
     for a, b in [*spans, (total, total)]:
-        if a - cursor >= _MOTION_GAP:
+        if a - cursor >= _FILL_GAP:
             inside = [(w.strip(".,!?;:"), t) for w, t in words if cursor + Fraction(1, 5) <= t < a]
-            tell = [(w, t) for w, t in inside if len(w) >= 4 and fold(w) not in _STOPWORDS]
-            tell = sorted(sorted(tell, key=lambda x: -len(x[0]))[:3], key=lambda x: x[1])
-            if tell:
+            tell = _punchline(inside)
+            if tell and tell[0][1] - last_slam >= _FILL_SLAM_APART:
                 start = tell[0][1] - Fraction(1, 5)
+                last_slam = start
                 out.append(
                     GraphicOrder(
                         kind=GraphicKind.SCENE,
@@ -1087,6 +1207,39 @@ def _short_spec(was: str, now: str, spec: Mapping[str, Any]) -> Mapping[str, Any
     return out
 
 
+def _clip_credit_orders(
+    view: EditView, clip_credits: Sequence[tuple[str, str]]
+) -> tuple[GraphicOrder, ...]:
+    """A small "Video: <creator>" chip while a third-party clip plays (its creator is named,
+    the source is never hidden)."""
+    named = dict(clip_credits)
+    out: list[GraphicOrder] = []
+    for n, c in enumerate(view.picture()):
+        creator = named.get(c.asset_id)
+        if not creator:
+            continue
+        start, end = fr(c.timeline_start), fr(c.timeline_end)
+        hold = min(end - start, Fraction(7, 2))
+        if hold < Fraction(1):
+            continue
+        out.append(
+            GraphicOrder(
+                kind=GraphicKind.SCENE,
+                at=rat(start + Fraction(3, 10)),
+                slots={
+                    "component": "credit_tag",
+                    "spec": json.dumps({"text": f"Video: {creator}"}, ensure_ascii=False),
+                },
+                variant="overlay",
+                duration=rat(hold),
+                request_id=f"credit:{n}:{c.asset_id[:8]}",
+                priority=0.9,
+                reason=f"third-party clip: its creator ({creator}) is named while it plays",
+            )
+        )
+    return tuple(out)
+
+
 def opportunity_scenes(
     heard: Mapping[str, _Heard],
     suggester: OpportunitySuggester | None,
@@ -1097,6 +1250,7 @@ def opportunity_scenes(
     footage: tuple[tuple[float, float], ...] = (),
     stills: Sequence["StillPicture"] = (),
     profile: str = "",
+    brief_notes: str = "",
 ) -> tuple[GraphicOrder, ...]:
     """The Opportunity Engine's scene parts for the words of this edit (data-filled from the
     script's verified facts), as ``scene`` orders. Without a script the take is the script
@@ -1113,7 +1267,9 @@ def opportunity_scenes(
             for i, (w, t) in enumerate(words)
         )
     )
-    script_text = script_text or speech_brief(timed, tuple(pictures))
+    # the take's own brief, plus what the owner names for it but a take does not carry (the
+    # discount code, the shop address): a script of the owner's replaces both
+    script_text = script_text or (speech_brief(timed, tuple(pictures)) + brief_notes)
     result = suggester.suggest(
         SuggestCommand(
             "edit",
@@ -1135,7 +1291,8 @@ def opportunity_scenes(
             continue  # a part that draws a picture we do not have is not drawn
         # a Short draws a quiet part with the loud look of the same spec (date chip -> flip)
         component = SHORTS_LOOK.get(c.component, c.component) if profile else c.component
-        stage = SCENE_PARTS[component].stage.value if component != c.component else c.stage
+        # the part's own stage (a full-screen part drawn as "side" is dropped by the graphics engine)
+        stage = SCENE_PARTS[component].stage.value if component in SCENE_PARTS else c.stage
         spec = _short_spec(c.component, component, c.spec)
         slots: dict[str, SlotValue] = {
             "component": component,
@@ -1157,6 +1314,53 @@ def opportunity_scenes(
             )
         )
     return tuple(out)
+
+
+#: What a stock clip's emotion sounds like where it cuts in (a sound library category).
+EMOTION_SOUNDS: dict[str, str] = {
+    "shock": "record_scratch",
+    "no": "fail_buzzer",
+    "yes": "correct_success",
+    "laugh": "laugh",
+    "fail": "comedy",
+    "cheer": "crowd_cheer_applause",
+}
+
+
+def emotion_sounds(
+    view: EditView, emotions: Sequence[tuple[str, str]]
+) -> tuple[SyncEvent, ...]:
+    """The sound of the emotion a stock clip shows (``--cover-clip ...|emotion``), at the moment
+    the clip cuts in: a shock gets a record scratch, a shaken head a buzzer, a thumbs up a ding."""
+    named = dict(emotions)
+    out: list[SyncEvent] = []
+    for n, c in enumerate(view.picture()):
+        category = EMOTION_SOUNDS.get(named.get(c.asset_id, ""))
+        if category is None or c.layer < 1:
+            continue
+        out.append(
+            SyncEvent(
+                event_id=f"emotion:{n}:{category}",
+                source=EventSource.EDIT,
+                kind=f"direction_{category}",
+                timeline_at=rat(fr(c.timeline_start)),
+                strength=0.9,
+            )
+        )
+    return tuple(out)
+
+
+def opening_sounds(view: EditView) -> tuple[SyncEvent, ...]:
+    """A Short opens with a hit on its first frame (the sound of the cut that starts it)."""
+    return (
+        SyncEvent(
+            event_id="opening:hit",
+            source=EventSource.EDIT,
+            kind="opening_hit",
+            timeline_at=rat(Fraction(1, 8)),
+            strength=0.9,
+        ),
+    )
 
 
 def direction_sounds(
@@ -1449,9 +1653,59 @@ _DOMAIN = re.compile(r"^[a-z0-9-]+\.(de|com|net|org|eu|at|ch)$")
 _JOINERS = {"slash": "/", "schrägstrich": "/", "minus": "-", "bindestrich": "-", "punkt": "."}
 
 
-def spoken_urls(heard: Mapping[str, _Heard]) -> tuple[GraphicOrder, ...]:
+def _known_urls(orders: Sequence[GraphicOrder], known: Sequence[str]) -> tuple[GraphicOrder, ...]:
+    """Every address a graphic shows, in the spelling of the known address with the same letters
+    (whoever composed it: a URL card, a typed search, an address bar)."""
+    if not known:
+        return tuple(orders)
+
+    def walk(value: object) -> object:
+        if isinstance(value, dict):
+            return {
+                k: _written_as_known(v, known)
+                if k in ("url", "query") and isinstance(v, str)
+                else walk(v)
+                for k, v in value.items()
+            }
+        return [walk(v) for v in value] if isinstance(value, list) else value
+
+    out: list[GraphicOrder] = []
+    for o in orders:
+        slots = dict(o.slots)
+        if o.kind is GraphicKind.URL_CARD and isinstance(slots.get("url"), str):
+            slots["url"] = _written_as_known(str(slots["url"]), known)
+        elif o.kind is GraphicKind.SCENE and isinstance(slots.get("spec"), str):
+            try:
+                spec = json.loads(str(slots["spec"]))
+            except ValueError:
+                spec = None
+            if isinstance(spec, dict):
+                slots["spec"] = json.dumps(walk(spec), ensure_ascii=False, sort_keys=True)
+        out.append(dataclasses.replace(o, slots=slots))
+    return tuple(out)
+
+
+def _written_as_known(url: str, known: Sequence[str]) -> str:
+    """``url`` in the spelling of the known address with the same letters, else unchanged."""
+
+    def squash(text: str) -> str:
+        return re.sub(r"[^a-z0-9]", "", text.casefold())
+
+    host, slash, rest = url.partition("/")
+    for k in known:
+        k_host = (
+            k.strip().casefold().removeprefix("https://").removeprefix("www.").partition("/")[0]
+        )
+        if k_host and squash(k_host) == squash(host):
+            return k_host + slash + rest
+    return url
+
+
+def spoken_urls(heard: Mapping[str, _Heard], known: Sequence[str] = ()) -> tuple[GraphicOrder, ...]:
     """An address read out ("lidl.de slash feuerwerk minus vorbestellung") is typed in on a
-    URL card while it is said."""
+    URL card while it is said. A recogniser spells a name its own way ("pyro-team-store.de"): an
+    address whose letters and digits are those of a ``known`` one is shown as that one is written
+    ("pyroteam-store.de")."""
     words = _timeline_words(heard)
     out: list[GraphicOrder] = []
     i = 0
@@ -1467,6 +1721,7 @@ def spoken_urls(heard: Mapping[str, _Heard]) -> tuple[GraphicOrder, ...]:
             url += _JOINERS[words[j][0].casefold().strip(".,!?;:")]
             url += words[j + 1][0].casefold().strip(".,!?;:")
             j += 2
+        url = _written_as_known(url, known)
         if url != token or "/" in url:
             out.append(
                 GraphicOrder(
@@ -1808,12 +2063,14 @@ def _graphic_events(plan: GraphicsPlan) -> Iterable[SyncEvent]:
                         min(raw_imp, item_dur * Fraction(9, 20)) if item_dur > 0 else raw_imp
                     )
                     in_at = fr(begun) + max(Fraction(0), clamped_imp - Fraction(42, 100))
-                    for offset, follow in _SCENE_FOLLOW_UPS.get(part, ()):
+                    # a recap's cues are timed from its start, every other part's from its entry
+                    origin = fr(begun) if part == "part_recap" else in_at
+                    for offset, follow in _follow_ups(part, request.content.scene):
                         yield SyncEvent(
                             event_id=f"{event.graphic_id}:{follow}:{index}",
                             source=EventSource.GRAPHICS,
                             kind=follow,
-                            timeline_at=rat(in_at + offset),
+                            timeline_at=rat(origin + offset),
                             strength=max(event.strength, item.request.priority),
                             is_mandatory=True,
                             context_text=f"{part}:{follow}",

@@ -21,7 +21,7 @@ SKINS.sc_facts_board = (P, K, tl) => {
   }
   const n = items.length, cw = n >= 4 ? 230 : 300, sp = n >= 4 ? 245 : 320, y = H * 0.73;
   const cols = [C.yellow, "#fff", C.yellow, C.red];
-  const t = SH.beats(n, 0.9, Math.max(1.2, T.exitAt - 0.8));
+  const t = SH.beats(n, 0.4, Math.max(1.2, T.exitAt - 0.8));
   items.forEach((it, i) => {
     const x = W / 2 - ((n - 1) * sp) / 2 + i * sp, bg = cols[i % 4], fg = bg === C.red ? "#fff" : "#14141c";
     const c = SH.box(x, y, cw, 290, { background: bg, borderRadius: "36px", boxShadow: "0 18px 0 rgba(0,0,0,.45)" });

@@ -384,7 +384,7 @@ class SfxRule:
         " a medium and a long whoosh, an impact). Empty = the first category",
     )
     soft: bool = knob(False, "Soft (may sit under speech)")
-    gain_db: float = knob(0.0, "Extra gain", unit="dB", min=-24.0, max=12.0, step=0.5)
+    gain_db: float = knob(0.0, "Extra gain", unit="dB", min=-60.0, max=12.0, step=0.5)
     prefer: tuple[str, ...] = knob(
         (),
         "Preferred words",
@@ -513,6 +513,20 @@ DEFAULT_RULES: Final = (
     _rule(_G, "page_turn", "brochure or paper page turns", ("paper_page_turn", "swish_swipe"),
           min_strength=0.5, soft=True, gain_db=-9.0, max_seconds=1.8, prefer=("page", "paper"),
           role="page_turn", mix_profile="TRANSITION", track_tier="mandatory"),
+    _rule(_G, "hero_open", "the Short opens on its claim: a big hit", ("cinematic_hit", "explosion"),
+          min_strength=0.5, need=Need.RECOMMENDED, soft=True, gain_db=-8.0, max_seconds=2.5,
+          prefer=_HIT, avoid=_NOT_HIT, role="impact", mix_profile="MAJOR_IMPACT",
+          track_tier="mandatory"),
+    _rule(_G, "cinema_open", "cinematic bars close", ("impact", "cinematic_hit"), min_strength=0.5,
+          need=Need.RECOMMENDED, soft=True, gain_db=-6.0, prefer=_HIT, avoid=_NOT_HIT,
+          role="impact", mix_profile="MAJOR_IMPACT", track_tier="cinematic"),
+    _rule(_G, "cinema_riser", "a riser leads into the cinematic bars", ("riser",),
+          min_strength=0.5, align=SfxAlign.END, soft=True, gain_db=-9.0, max_seconds=3.5,
+          mix_profile="RISER", track_tier="cinematic"),
+    _rule(_G, "tape_rewind", "the video rewinds into the previous part", _WH, min_strength=0.5,
+          soft=True, gain_db=-6.0, min_seconds=_MEDIUM[0], max_seconds=_MEDIUM[1],
+          prefer=("fast", "whoosh"), avoid=_NOT_WHOOSH, role="whoosh_medium",
+          mix_profile="TRANSITION", track_tier="mandatory"),
     _rule(_G, "typing", "text or address is typed", ("typewriter_keyboard", "digital_tech"),
           min_strength=0.5, align=SfxAlign.START, soft=True, gain_db=-12.0, max_seconds=1.5,
           prefer=("text", "typing", "keyboard"), mix_profile="UI_CLICK", track_tier="mandatory"),
@@ -627,6 +641,21 @@ DEFAULT_RULES: Final = (
           track_tier="contextual"),
     _rule(_E, "direction_fail_buzzer", "script asks for a buzzer", ("fail_buzzer", "comedy"),
           min_strength=0.5, align=SfxAlign.START, soft=True, gain_db=-6.0, max_seconds=2.0,
+          mix_profile="COMEDY", track_tier="contextual"),
+    # A Short opens with a hit at its first frame (a riser belongs before a reveal, not here)
+    _rule(_E, "opening_hit", "the Short opens with a hit", ("cinematic_hit", "impact"),
+          min_strength=0.5, align=SfxAlign.START, need=Need.RECOMMENDED, soft=True, gain_db=-9.0,
+          max_seconds=2.0, prefer=_HIT, avoid=_NOT_HIT, role="impact", mix_profile="MAJOR_IMPACT",
+          track_tier="mandatory"),
+    # An emotion a stock clip shows (cover clips with an ``emotion``): its sound where it cuts in
+    _rule(_E, "direction_correct_success", "a stock clip says yes", ("correct_success", "bell_ding"),
+          min_strength=0.5, align=SfxAlign.START, soft=True, gain_db=-9.0, max_seconds=1.5,
+          mix_profile="MEDIUM_ACCENT", track_tier="contextual"),
+    _rule(_E, "direction_laugh", "a stock clip laughs", ("laugh",), min_strength=0.5,
+          align=SfxAlign.START, soft=True, gain_db=-10.0, max_seconds=2.5,
+          mix_profile="COMEDY", track_tier="contextual"),
+    _rule(_E, "direction_comedy", "a stock clip is funny or fails", ("comedy",), min_strength=0.5,
+          align=SfxAlign.START, soft=True, gain_db=-7.0, max_seconds=2.0,
           mix_profile="COMEDY", track_tier="contextual"),
     _rule(_E, "direction_fireworks", "script asks for fireworks", ("fireworks",),
           min_strength=0.5, align=SfxAlign.START, soft=True, gain_db=-7.0, max_seconds=4.0,

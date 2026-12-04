@@ -3,7 +3,7 @@
 from dataclasses import replace
 
 from media_house.modules.audio_intelligence.application.contracts import AcousticSample, WordTiming
-from media_house.modules.editing_intelligence.application.views import _speech_like, audio_facts
+from media_house.modules.editing_intelligence.application.views import _classify_run, audio_facts
 from tests.support.analysis_fakes import speech_track, timeline
 
 
@@ -25,21 +25,27 @@ def _frame(i: int, *, voiced: bool, level: float | None) -> AcousticSample:
 
 def test_unvoiced_quiet_activity_is_noise() -> None:
     # typing on the laptop: never voiced, 27 dB under the speaker's speech level
-    assert not _speech_like([_frame(i, voiced=False, level=-27.0) for i in range(50)])
+    assert _classify_run([_frame(i, voiced=False, level=-27.0) for i in range(50)]) == "noise"
 
 
 def test_voiced_activity_is_speech() -> None:
     frames = [_frame(i, voiced=i % 2 == 0, level=3.0) for i in range(50)]
-    assert _speech_like(frames)
+    assert _classify_run(frames) == "speech"
 
 
-def test_loud_unvoiced_activity_is_speech() -> None:
-    # whispered or fricative-heavy speech at speech level
-    assert _speech_like([_frame(i, voiced=False, level=-4.0) for i in range(50)])
+def test_loud_unvoiced_activity_is_handling_noise() -> None:
+    # packaging, a box put away: as loud as speech, no voice in it (0-8 % voiced on the real takes)
+    assert _classify_run([_frame(i, voiced=False, level=-4.0) for i in range(50)]) == "handling"
+
+
+def test_loud_activity_with_some_voice_is_kept_as_speech() -> None:
+    # in doubt keep: a whisper or a laugh has some voicing
+    frames = [_frame(i, voiced=i % 7 == 0, level=-4.0) for i in range(50)]
+    assert _classify_run(frames) == "speech"
 
 
 def test_without_baseline_activity_stays_speech() -> None:
-    assert _speech_like([_frame(i, voiced=False, level=None) for i in range(50)])
+    assert _classify_run([_frame(i, voiced=False, level=None) for i in range(50)]) == "speech"
 
 
 def test_near_pure_long_silence_still_exposes_short_untranscribed_speech() -> None:

@@ -27,3 +27,9 @@ def test_a_short_gets_overlay_effects_by_default() -> None:
 
     source = inspect.getsource(executors)
     assert 'creator_fun" if _portrait(s.output_format)' in source
+
+
+def test_a_haul_short_removes_confirmed_dead_air_without_waiting_for_a_person() -> None:
+    from media_house.modules.media_pipeline.domain.auto_brief import FORMAT_DEFAULTS
+
+    assert FORMAT_DEFAULTS["shorts_haul"].accept_review_trims is True

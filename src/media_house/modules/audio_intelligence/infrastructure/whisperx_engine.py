@@ -200,6 +200,7 @@ class WhisperXEngine:
             runtime.compute_type,
             config.vad_onset,
             config.vad_offset,
+            config.prompt,
         )
         if key not in self._asr_models:
             whisperx = _import_whisperx()
@@ -219,6 +220,7 @@ class WhisperXEngine:
                     # pinned, not the package default: they are part of the result's identity
                     vad_method="pyannote",
                     vad_options={"vad_onset": config.vad_onset, "vad_offset": config.vad_offset},
+                    asr_options={"initial_prompt": config.prompt or None},
                 ),
                 missing_hint=None
                 if config.allow_model_download

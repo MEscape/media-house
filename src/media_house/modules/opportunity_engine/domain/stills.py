@@ -14,7 +14,7 @@ script's asset table when it has one ("| S03 | `…vitrine_03…` | „Vitrine: 
 
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from difflib import SequenceMatcher
 
 from media_house.modules.opportunity_engine.domain.beats import Sentence, fold
@@ -107,6 +107,24 @@ def _topic(subject: set[str], said: set[str]) -> set[str]:
     }  # fmt: skip
 
 
+def _block(
+    entities: Sequence[str], texts: Sequence[tuple[str, float, float, float, float]]
+) -> Region | None:
+    """The block of a page that holds the named products: where each label is printed (its
+    centre), grown up (the picture sits above its label) and sideways. Needs two products."""
+    spots = [
+        (r.x + r.w / 2, r.y + r.h / 2)
+        for e in entities
+        if (r := locate(e, texts)) is not None
+    ]
+    if len(spots) < 2:
+        return None
+    xs, ys = [s[0] for s in spots], [s[1] for s in spots]
+    x0, x1 = max(0.0, min(xs) - 0.17), min(1.0, max(xs) + 0.17)
+    y0, y1 = max(0.0, min(ys) - 0.25), min(1.0, max(ys) + 0.12)
+    return Region(round(x0, 3), round(y0, 3), round(x1 - x0, 3), round(y1 - y0, 3), "block")
+
+
 def _stem_words(name: str) -> set[str]:
     """Every word of a file name (brands and products included) that can be spoken."""
     return {
@@ -182,10 +200,12 @@ def still_cues(
         # 0) the sentence names the still by what its file name says ("Aldi Süd ... Jugendfeuerwerk"
         # for ``aldi-sued-prospekt-...-jugendfeuerwerk``): two or more of its words, a brand's
         # brochure page: shown whole, the block of the longest of those words marked
+        # (a page named by its file name is shown even when the same page was shown before for a
+        # product printed on it: the shop page for "Pyrounion", again for "bei Röder Feuerwerk")
         named = next(
             (
                 (s, hits)
-                for s in fresh
+                for s in stills
                 if (s.key, "*") not in used
                 and len(hits := _topic(_stem_words(s.name), words) - product_words) >= 2
             ),
@@ -194,13 +214,18 @@ def still_cues(
         if named is not None:
             page, hits = named
             word = max(hits, key=len)
-            mark = locate(word, page.texts)
+            block = _block(entities, page.texts)
+            mark = replace(block, label=word) if block is not None else locate(word, page.texts)
             used.add((page.key, "*"))
             last_shown[page.key] = sentence.start
-            at = next((w.start for w in sentence.words if fold(w.text) == word), sentence.start)
+            # the page comes with the first of its words said, the marker is drawn on the longest
+            said_at = next(
+                (w.start for w in sentence.words if fold(w.text) == word), sentence.start
+            )
+            at = min((w.start for w in sentence.words if fold(w.text) in hits), default=said_at)
             out.append(StillCue(
                 page.key, at, (mark or Region(0.05, 0.05, 0.9, 0.9),),
-                (round(at - sentence.start, 2),), _credit(page, sources), True,
+                (round(said_at - at + 0.5, 2),), _credit(page, sources), True,
                 "the sentence names the picture by its file name: " + ", ".join(sorted(hits)),
                 " ".join(w.text.strip(".,!?") for w in sentence.words
                          if fold(w.text) in hits and fold(w.text) != word),

@@ -240,9 +240,16 @@ class TimelineFacts:
     sidecar: SidecarFacts | None = None
 
     def primary(self) -> tuple[ClipFacts, ...]:
+        """The main picture: primary clips, and a clip baked by the VFX stage that stands on the
+        main picture's own track (a zoom or slow motion replaces the footage it treats)."""
         return tuple(
             sorted(
-                (c for c in self.clips if c.kind == "primary" and c.enabled),
+                (
+                    c
+                    for c in self.clips
+                    if c.enabled
+                    and (c.kind == "primary" or (c.kind == "vfx" and c.role == "primary"))
+                ),
                 key=lambda c: c.start_frame,
             )
         )

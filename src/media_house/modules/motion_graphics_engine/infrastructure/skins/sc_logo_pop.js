@@ -4,8 +4,8 @@
 SKINS.sc_logo_pop = (P, K, tl) => {
   const S = (P.content && P.content.scene) || {}, T = K.timing(0.4), W = P.w, H = P.h;
   if (!P.images.length) return;
-  const left = S.corner === "left", size = Math.round(W * 0.3);
-  const d = SH.box(left ? W * 0.2 : W * 0.8, H * 0.115, size, size, { filter: "drop-shadow(0 12px 16px rgba(0,0,0,.4))" });
+  const left = S.corner === "left", size = Math.round(W * 0.46);
+  const d = SH.box(left ? W * 0.27 : W * 0.73, H * 0.125, size, size, { filter: "drop-shadow(0 12px 16px rgba(0,0,0,.4))" });
   SH.pic(P.images[0], { left: "0px", top: "0px", width: "100%", height: "100%", borderRadius: "18px" }, d);
   const rot = left ? -7 : 7, at = Math.max(0, T.imp - 0.3);
   SH.pop(tl, d, { autoAlpha: 0, scale: 2.6, rotation: rot * 3 }, { autoAlpha: 1, scale: 1, rotation: rot, duration: 0.42, ease: "back.out(1.7)" }, at);

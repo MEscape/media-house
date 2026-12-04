@@ -140,7 +140,7 @@
         "shells": 3
       },
       "sfx": "fx_firework",
-      "quality": 0.85
+      "quality": 0.6
     },
     {
       "id": "firework_willow",
@@ -163,7 +163,7 @@
         "style": "willow"
       },
       "sfx": "fx_firework",
-      "quality": 0.8
+      "quality": 0.6
     },
     {
       "id": "shockwave",

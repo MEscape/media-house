@@ -31,6 +31,16 @@ SAMPLES: dict[str, dict[str, object]] = {
     "brochure_page": {"hl": [0.1, 0.4, 0.8, 0.3], "chip": "Aldi Süd ab 3.12."},
     "wipe_slab": {"cut": 0.3},
     "logo_pop": {"corner": "right"},
+    "credit_tag": {"text": "Video: Röder Feuerwerk Onlineshop"},
+    "rules_board": {
+        "title": "P1",
+        "rows": [{"ok": True, "text": "ab 18 Jahren erhältlich"}, {"ok": False, "text": "als gewöhnliches Silvesterfeuerwerk"}],
+    },
+    "class_mosaic": {
+        "tiles": [{"label": "F1", "title": "Kleinstfeuerwerk", "pic": 0}, {"label": "F2", "title": "Silvesterfeuerwerk", "pic": -1}],
+        "focus": 1,
+        "chips": ["ab 18 Jahren"],
+    },
 }
 
 

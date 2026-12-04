@@ -504,6 +504,9 @@ class _Validator:
             items.sort(key=lambda p: (p.timeline_start.value, p.placement_id))
             for a, b in pairwise(items):
                 end, start = to_fraction(a.timeline_end), to_fraction(b.timeline_start)
+                # overlapping voices: the sound fades out over the whole of the overlap
+                if track is TrackKind.AUDIO and start < end <= start + to_fraction(a.fade_out):
+                    continue
                 if start < end:
                     self._issue(
                         IssueKind.OVERLAP,
@@ -702,12 +705,7 @@ class _Validator:
             if p.linked is None:
                 continue
             other = by_id.get(p.linked)
-            if (
-                other is None
-                or other.source != p.source
-                or other.timeline_start != p.timeline_start
-                or other.timeline_duration != p.timeline_duration
-            ):
+            if other is None or not _in_sync(p, other):
                 self._issue(
                     IssueKind.INVALID_RANGE,
                     Severity.ERROR,
@@ -718,8 +716,8 @@ class _Validator:
         self._check(
             "av_linked",
             self._errors_since(mark),
-            "every picture clip and its sound clip share one source range and one place (sync by "
-            "construction)",
+            "every picture clip and its sound clip start at the same place of the same source "
+            "moment (sync by construction); only the sound may run on past its picture (an L-cut)",
         )
 
     def _black(self) -> None:
@@ -790,3 +788,25 @@ class _Validator:
                 detail="synchronisation of a rendered result is not assessable from a proposal",
             )
         )
+
+
+def _in_sync(a: Placement, b: Placement) -> bool:
+    """Picture and sound of one piece agree on where they start (same moment of the same
+    recording, same place on the timeline). They agree on the end too, except where the sound
+    rings out past its picture (overlapping voices): the picture may be the shorter one."""
+    if (
+        a.source.asset_id != b.source.asset_id
+        or a.source.start != b.source.start
+        or a.timeline_start != b.timeline_start
+    ):
+        return False
+    if a.source == b.source and a.timeline_duration == b.timeline_duration:
+        return True
+    picture, sound = (a, b) if a.track is TrackKind.VIDEO else (b, a)
+    return (
+        picture.track is TrackKind.VIDEO
+        and sound.track is TrackKind.AUDIO
+        and to_fraction(picture.timeline_duration) <= to_fraction(sound.timeline_duration)
+        and to_fraction(picture.source.end) - to_fraction(picture.source.start)
+        == to_fraction(picture.timeline_duration)
+    )

@@ -83,6 +83,9 @@ class TranscriptionConfig:
     #: ISO 639-1/3 code such as ``"de"``; ``None`` detects the language.
     language: str | None = None
     align: bool = True
+    #: Names and terms the recogniser should spell as given (a brand it would otherwise hear as
+    #: another word: "Pyrounion"); sent to Whisper as its initial prompt. Part of the identity.
+    prompt: str = ""
     #: Override the alignment model (wav2vec2 name); ``None`` uses the engine's default.
     alignment_model: str | None = None
     on_alignment_failure: AlignmentFailurePolicy = AlignmentFailurePolicy.ERROR
@@ -138,6 +141,9 @@ class TranscriptionConfig:
             "on_alignment_failure": self.on_alignment_failure.value,
             "preparation": self.preparation.to_config(),
         }
+        if self.prompt:
+            key["prompt"] = self.prompt
+            key["respell"] = 1  # names are also written as given (domain.vocabulary)
         if (self.vad_onset, self.vad_offset) != (VAD_ONSET, VAD_OFFSET):
             key["vad"] = {"method": "pyannote", "onset": self.vad_onset, "offset": self.vad_offset}
         return key

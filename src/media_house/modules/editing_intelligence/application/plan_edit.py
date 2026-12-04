@@ -377,7 +377,11 @@ class PlanEdit:
         for wish in command.config.cover_wishes:
             if wish.footage_asset_id not in story_assets:
                 self._cover_asset(wish.footage_asset_id, wish.footage_asset_id, gathered.value)
-        for bookend in (command.config.intro_asset_id, command.config.outro_asset_id):
+        for bookend in (
+            command.config.intro_asset_id,
+            command.config.outro_asset_id,
+            *(a for a, _ in command.config.interludes),
+        ):
             if bookend is not None and bookend not in story_assets:
                 self._cover_asset(bookend, bookend, gathered.value)
         complete = len(gathered.value.known) == len(plan.source_assets)

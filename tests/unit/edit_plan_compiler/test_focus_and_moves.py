@@ -90,6 +90,12 @@ class TestCameraArcs:
             start = self.keys_of(moved[b.item_id])[0][1]
             assert abs(end - start) < 0.004  # one key step of a slow path, never a jump
 
+    def test_a_clip_placed_whole_beside_the_talk_gets_no_push(self) -> None:
+        video = [clip("a", 0, 20), clip("outro", 20, 26, asset="third-party")]
+        moved = {v.item_id: v for v in camera_arcs(video, 1.15, Fraction(9), FPS)}
+        assert moved["a"].reframe  # the talking head breathes
+        assert not moved["outro"].reframe  # a landscape clip keeps its fill, no push
+
     def test_cut_punch_frames_every_second_clip_tighter_with_varying_strength(self) -> None:
         video = [clip(f"c{i}", i * 2.0, i * 2.0 + 2.0) for i in range(8)]
         plain = {v.item_id: v for v in camera_arcs(video, 1.15, Fraction(9), FPS)}

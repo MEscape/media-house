@@ -76,3 +76,13 @@ def test_snapping_with_source_offset_preserves_internal_speech() -> None:
 
     assert word.start == 1.25
     assert word.end == pytest.approx(2.61, abs=0.021)
+
+
+def test_a_word_stretched_to_the_next_sentences_onset_ends_with_its_own_voice() -> None:
+    # "werden." is spoken 0.0-0.4 s, the aligner stretched it to 3.0 s, and the next sentence
+    # starts at 2.75 s: the word keeps only its own voice
+    voice = [("werden", 0.0, 0.4), ("Nicht einfach", 2.75, 3.6)]
+
+    word = timeline([[("werden.", 0.0, 3.0), ("Nicht", 3.0, 3.6)]], speech_track(voice, seconds=4.0)).words[0]
+
+    assert word.end == pytest.approx(0.46, abs=0.03)

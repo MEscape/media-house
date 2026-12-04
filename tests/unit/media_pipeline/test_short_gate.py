@@ -60,7 +60,7 @@ def test_the_measured_short_fails_where_the_owner_saw_it_fail() -> None:
         _facts(
             changes=((5.0, 0.5), (16.0, 0.5)),
             music_under_speech_lufs=-51.0,
-            sfx_lufs=(-30.0, -40.0),
+            sfx_lufs=(-26.0, -58.0),
             present_parts=("item 2", "payoff"),
             emoji=3,
         )
@@ -77,7 +77,7 @@ def test_the_measured_short_fails_where_the_owner_saw_it_fail() -> None:
 
 
 def test_an_effect_far_under_the_voice_asks_for_louder_effects() -> None:
-    verdict = judge_short(_facts(sfx_lufs=(-45.0,) * 10))
+    verdict = judge_short(_facts(sfx_lufs=(-70.0,) * 10))
 
     assert verdict.remedies == (Remedy.SFX_UP,)
 

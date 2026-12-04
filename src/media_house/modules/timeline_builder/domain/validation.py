@@ -892,7 +892,8 @@ def _audio(t: BuiltTimeline, config: BuilderConfig, caps: Capabilities, out: _Fo
         v = video.get(a.video_link)
         if v is None:
             continue
-        if a.timeline_start != v.timeline_start or a.timeline_end != v.timeline_end:
+        # sound may ring out past its picture (overlapping voices), never end before it
+        if a.timeline_start != v.timeline_start or fr(a.timeline_end) < fr(v.timeline_end):
             out.add(
                 "av_sync",
                 Severity.ERROR,

@@ -125,6 +125,92 @@ PARTS: tuple[ScenePart, ...] = (
         catalog=("pap_light_leaks",),
     ),
     part(
+        "cinema_bars",
+        OV,
+        (),
+        "cinematic letterbox: black bars close in top and bottom, hold, open again; optional label",
+        use=(
+            "A showpiece stretch starts (the complete assortment, a hero shot, a flashback): black"
+            " cinematic bars close in for the whole stretch and a small label may name it."
+            " Footage underneath is untouched; at most one stretch per video. Place it for the full"
+            " length of the stretch, with the music switch at its start."
+        ),
+        fields=(
+            ("ratio", "optional picture ratio 1.78..3 (default 2.39)"),
+            ("label", "optional short label on the lower bar, e.g. 'Das komplette Sortiment'"),
+        ),
+        catalog=("cre_cinematic_letterbox",),
+    ),
+    part(
+        "part_rewind",
+        OV,
+        (),
+        "transition: VHS rewind into a sequel, '<< TEIL 1' badge with backwards timecode, then 'TEIL 2 >'",
+        use=(
+            "A sequel opens by looking back at the previous part ('in unserem letzten Video',"
+            " 'Teil 1'): tape-tracking bands and a rewinding timecode cover the cut, the badge"
+            " flips from the old part's name to the new one's." + _TRANSITION
+        ),
+        fields=(
+            _CUT,
+            ("from", "optional name of the previous part (default 'TEIL 1')"),
+            ("to", "optional name of this part (default 'TEIL 2')"),
+            ("span", "optional length of the previous part in seconds: the timecode runs back from it"),
+        ),
+        catalog=("cre_part_rewind_transition",),
+    ),
+    part(
+        "part_recap",
+        OV,
+        (),
+        "'previously' recap of a sequel: rewind, previous part's thumbnail beside its name, then a window onto its excerpt",
+        (1, 1),
+        use=(
+            "A sequel opens by pointing back to the previous part ('in unserem letzten Video',"
+            " 'Teil 1 ist hier verlinkt'): a VHS rewind covers the cut, the previous part's"
+            " thumbnail slams in beside its name and a rewinding timeline, a rounded window opens on"
+            " the recap clip (its excerpt, placed in that window), then the window grows past the"
+            " frame and the new part's name slams in. Needs the thumbnail as the image; the recap"
+            " clip plays beneath it from `ins` seconds on. At most once per video."
+        ),
+        fields=(
+            ("from", "optional name of the previous part (default 'TEIL 1')"),
+            ("to", "optional name of this part (default 'TEIL 2')"),
+            ("title", "optional title of the previous part, e.g. '500 € - Reicht das?'"),
+            ("sub", "optional line under the title"),
+            ("span", "optional length of the previous part in seconds (the rewind timeline)"),
+            ("ins", "optional seconds before the recap clip starts (default 1.0)"),
+            ("thumb", "optional seconds the thumbnail shows before the window opens (default 3.2)"),
+            ("tail", "optional seconds after the window has closed (default 1.4)"),
+            ("dur", "optional total length of the graphic in seconds (its sound cues need it)"),
+            ("marks", "optional [[seconds after the window opens, second of the previous part]]"),
+            ("hole", "optional [x, y, width] of the window in 1920x1080 px (default [330, 110, 1260])"),
+        ),
+        catalog=("cre_part_recap_sequence",),
+    ),
+    part(
+        "window_card",
+        OV,
+        (),
+        "a recording shown small in a rounded window on the channel's black grid ground with sparks",
+        (0, 1),
+        use=(
+            "A recording or clip is shown that should sit small on a designed background instead of"
+            " filling the frame (the shop's website while the shop is named): the dark grid ground"
+            " with rising sparks everywhere but a rounded window; above the window the logo and"
+            " the address, below it a title. The clip beneath is placed in the window; at the end"
+            " the window grows past the frame and hands the picture back."
+        ),
+        fields=(
+            ("title", "optional line under the window, e.g. 'Der Shop'"),
+            ("url", "optional address above the window, e.g. 'pyroteam-store.de'"),
+            ("hole", "optional [x, y, w, h] of the window in 1920x1080 px (default [410, 190, 1100, 560])"),
+            ("ins", "optional seconds the ground takes to come in (default 0.6)"),
+            ("tail", "optional seconds after the window has grown away (default 0.9)"),
+        ),
+        catalog=("cre_window_card",),
+    ),
+    part(
         "trans_burn",
         OV,
         (),

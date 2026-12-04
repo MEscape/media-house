@@ -17,7 +17,9 @@ SKINS.sc_brochure_page = (P, K, tl) => {
   SH.pop(tl, page, { y: 1300, rotationX: 42, rotationZ: -7 }, { y: 0, rotationX: 6, rotationZ: -1.5, duration: 0.8, ease: "expo.out" }, 0.0);
   const hold = Math.max(0.5, d - 0.9 - T.ex);
   tl.set(page, { transformOrigin: ((rx + rw / 2) / pw * 100) + "% " + ((ry + rh / 2) / ph * 100) + "%" }, 0.9);
-  tl.to(page, { scale: Number(S.zoom) || 1.6, y: 100, duration: hold, ease: "power2.inOut" }, 0.95);
+  /* the marked block fills about 85 % of the page's width: a big block zooms little, a small one more */
+  const zoom = Number(S.zoom) || Math.max(1.15, Math.min(2.0, 0.85 / Math.max(R[2], R[3] * (ph / pw) * 0.9)));
+  tl.to(page, { scale: zoom, y: 100, duration: hold, ease: "power2.inOut" }, 0.95);
   const mk = S.beats && S.beats.length ? Number(S.beats[0]) : 1.0;
   tl.to(rect, { strokeDashoffset: 0, duration: 0.55, ease: "power2.out" }, mk);
   tl.to(page, { rotationZ: 1.5, duration: hold, ease: "sine.inOut" }, 0.9);

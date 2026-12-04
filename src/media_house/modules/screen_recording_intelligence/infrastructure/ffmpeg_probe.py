@@ -25,6 +25,9 @@ from media_house.modules.screen_recording_intelligence.domain.model import (
 _STATIC_BAND = 6.0
 _STATIC_SHARE = 0.9
 _LAYOUT_MATCH = 0.85
+#: A sample belongs to the page layout when its top and bottom strips (tab strip, address bar,
+#: taskbar) differ from the typical ones by less than this (gray levels).
+_LAYOUT_SIGNATURE = 8.0
 _ROW_STATIC = 0.55
 _MAX_STD_FRAMES = 400
 _CURSOR_MAX = 0.06
@@ -154,6 +157,7 @@ class FfmpegRecordingProbe:
         n = frames.shape[0]
         step = max(1, n // _MAX_STD_FRAMES)
         sub = np.asarray(frames[::step], dtype=np.float32)
+        sub = _on_layout(sub, h)
         median = np.median(sub, axis=0)
         # static = the pixel sits at its median in nearly every sample (a recorder window or a
         # video at the start must not turn the browser chrome into 'content')
@@ -198,6 +202,16 @@ class FfmpegRecordingProbe:
             samples=tuple(samples),
             static_bands=bands,
         )
+
+
+def _on_layout(sub: NDArray[np.float32], h: int) -> NDArray[np.float32]:
+    """The samples that show the page layout. A recorder window or the desktop before and after
+    the page (on a short capture a fifth or more of the samples) must not decide which pixels
+    are static: the typical strips decide, the samples that differ are left out."""
+    top, bottom = max(1, h // 10), max(1, h // 14)
+    sig = np.concatenate([sub[:, :top].mean(axis=2), sub[:, h - bottom :].mean(axis=2)], axis=1)
+    near = np.abs(sig - np.median(sig, axis=0)).mean(axis=1) < _LAYOUT_SIGNATURE
+    return sub[near] if near.sum() >= max(8, int(0.3 * len(sub))) else sub
 
 
 def _bands(static_rows: NDArray[np.float64], h: int) -> tuple[Rect, ...]:

@@ -112,11 +112,11 @@ const UI = (() => {
   function room(dw, dh, align, valign) {
     const tallFull = P.h > P.w && P.full;
     if (tallFull) tallGround();
-    /* a portrait part that is not a full-screen card is a banner over the picture's top, above the
-       speaker's head: the face and the captions stay free */
+    /* a portrait part that is not a full-screen card is a banner over the picture's top (4-20 %), above the
+       speaker's head: the face (20-46 %) and the caption band (60-74 %) stay free */
     const banner = P.h > P.w && !tallFull;
     const z = tallFull ? { left: P.w * 0.03, top: P.h * 0.08, width: P.w * 0.94, height: P.h * 0.82 }
-      : banner ? { left: P.w * 0.04, top: P.h * 0.05, width: P.w * 0.92, height: P.h * 0.26 } : P.zone;
+      : banner ? { left: P.w * 0.04, top: P.h * 0.04, width: P.w * 0.92, height: P.h * 0.16 } : P.zone;
     if (tallFull) valign = "center"; else if (banner) valign = "top";
     const s = Math.min(z.width / dw, z.height / dh, tallFull ? 4.2 : P.h > P.w ? 2.4 : 1.6);
     const w = dw * s, h = dh * s;

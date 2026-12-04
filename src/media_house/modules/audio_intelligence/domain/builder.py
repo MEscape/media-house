@@ -31,6 +31,7 @@ from media_house.modules.audio_intelligence.domain.transcript import (
     WordTiming,
 )
 from media_house.modules.audio_intelligence.domain.validation import summarize, validate_transcript
+from media_house.modules.audio_intelligence.domain.vocabulary import respell, respell_text
 
 #: A word is "long" when its seconds-per-character exceed the median by this factor ...
 _LONG_FACTOR = 2.0
@@ -53,6 +54,8 @@ class BuildContext:
     channels: int
     processing_version: int
     created_at: datetime
+    #: Names to spell as given (see ``vocabulary``); empty: the recogniser's words stand.
+    vocabulary: tuple[str, ...] = ()
 
 
 def build_transcript(raw: RawTranscription, context: BuildContext) -> Transcript:
@@ -64,7 +67,10 @@ def build_transcript(raw: RawTranscription, context: BuildContext) -> Transcript
         else WordTiming.PROVIDER
     )
     for segment_id, raw_segment in enumerate(raw.segments):
-        timed = _timed_words(raw_segment, delivered)
+        timed = [
+            (respell(text, context.vocabulary), *rest)
+            for text, *rest in _timed_words(raw_segment, delivered)
+        ]
         words = tuple(
             TranscriptWord(
                 index=index + i,
@@ -84,7 +90,7 @@ def build_transcript(raw: RawTranscription, context: BuildContext) -> Transcript
                 id=segment_id,
                 start=raw_segment.start + context.audio_offset,
                 end=raw_segment.end + context.audio_offset,
-                text=raw_segment.text.strip(),
+                text=respell_text(raw_segment.text.strip(), context.vocabulary),
                 words=words,
             ),
         )

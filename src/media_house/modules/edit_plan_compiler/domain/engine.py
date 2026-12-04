@@ -63,6 +63,7 @@ from media_house.modules.edit_plan_compiler.domain.validation import check_timel
 from media_house.modules.edit_plan_compiler.domain.values import (
     COMPILER_VERSION,
     FULL_FRAME_ZONE,
+    OVERLAY_ZONE,
     SCHEMA_VERSION,
     VOCABULARY_VERSION,
     AssetRelation,
@@ -429,9 +430,12 @@ def _place(
         return TrackRole.PRIMARY if v.layer == 0 else TrackRole.COVER
 
     def role_of_overlay(o: OverlayItem) -> TrackRole:
-        if o.zone == FULL_FRAME_ZONE:
-            # a full-screen card replaces the picture: it sits under the other graphics (the
-            # sponsor label stays on top of it)
+        if o.zone == FULL_FRAME_ZONE or (
+            o.zone == OVERLAY_ZONE and o.origin is ItemOrigin.GRAPHICS
+        ):
+            # a full-screen card replaces the picture, a full-frame effect layer (cinema bars,
+            # a recap's ground, embers) lies over it: both sit under the other graphics, so the
+            # sponsor label stays on top of them (transitions are another origin and cover it)
             return TrackRole.COVER
         return {
             ItemOrigin.GRAPHICS: TrackRole.GRAPHICS,

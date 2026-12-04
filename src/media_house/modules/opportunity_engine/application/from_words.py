@@ -6,7 +6,7 @@ the module is built with (``PlanningData``).
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from media_house.modules.opportunity_engine.application.beat_planner import (
     BeatRequest,
@@ -144,9 +144,24 @@ class SuggestFromWords:
         )
         speech = speech_from_truth(truth, fps=cmd.fps)
         scenes, sounds = compose_scenes(plan, speech, cmd)
+        scale = self._data.profiles.get(cmd.profile, self._data.profile).hold_scale
+        if scale != 1.0:  # a Short plays its parts shorter (not the closing vote: it ends the take)
+            scenes = tuple(
+                c
+                if c.component == "cta_vote"
+                else replace(c, duration=round(c.duration * scale, 3))
+                for c in scenes
+            )
         if cmd.beats and cmd.script_text is not None:
             profile = self._data.profiles.get(cmd.profile, self._data.profile)
             scenes = (*scenes, *self._semantic(cmd, scenes, profile))
+        shaped = self._data.profiles.get(cmd.profile, self._data.profile)
+        scenes = tuple(
+            c
+            for c in scenes
+            if c.component not in shaped.scene_blocked
+            and (not shaped.scene_allowed or c.component in shaped.scene_allowed)
+        )
         return SuggestResult(plan, suggest(plan, speech), scenes, sounds)
 
     def _semantic(
@@ -173,8 +188,9 @@ class SuggestFromWords:
                 "beats": list(sc.beats),
                 "chip": sc.chip,
             }
-            found.append(SceneCue("photo_focus", sc.at + 0.1, 5.5 if sc.full else 4.0, spec,
-                                  0.78, sc.reason, products=(sc.key,), side="left",
+            hold = profile.still_full_s if sc.full else profile.still_side_s
+            found.append(SceneCue("photo_focus", sc.at + 0.1, hold, spec, 0.78, sc.reason,
+                                  products=(sc.key,), side="left",
                                   stage_hint="full" if sc.full else "side"))  # fmt: skip
         found += _comparisons(said, cmd.pictures, facts)
         mentions = ranks(said, entities)
@@ -192,34 +208,71 @@ class SuggestFromWords:
                 found.append(SceneCue(b.part, b.at, b.duration, dict(b.spec), 0.66,
                                       f"semantic: {b.reason}", products=b.products,
                                       side="right", stage_hint=b.stage))  # fmt: skip
-        return _room(scenes, found, profile.scene_clear_s, profile.scene_full_apart_s)
+        return _room(
+            scenes, found, profile.scene_clear_s, profile.scene_full_apart_s,
+            profile.scene_overlap_ok_s,
+        )
+
+
+def _blocker(
+    c: SceneCue,
+    taken: Sequence[SceneCue],
+    clear: float,
+    full_apart: float,
+    overlap_ok: float,
+) -> SceneCue | None:
+    """The kept cue that leaves no room for ``c`` (``None``: it fits)."""
+    found = next(
+        (
+            t
+            for t in taken
+            if abs(c.at - t.at) < clear
+            or (
+                min(c.end, t.end) - max(c.at, t.at) > overlap_ok
+                and (t.lane == c.lane or "full" in (t.lane, c.lane))
+            )
+        ),
+        None,
+    )
+    if found is None and c.stage == "full":
+        found = next(
+            (t for t in taken if t.stage == "full" and abs(t.at - c.at) < full_apart), None
+        )
+    return found
+
+
+#: A full-screen cue that only just collides with an earlier one waits for it, at most (s).
+_MAX_WAIT = 1.6
+
+
+def _after(c: SceneCue, blocker: SceneCue) -> SceneCue:
+    """``c`` moved to start when ``blocker`` ends (its marker beats move with it)."""
+    delta = blocker.end - c.at + 0.05
+    spec = dict(c.spec)
+    beats = spec.get("beats")
+    if isinstance(beats, list):
+        spec["beats"] = [max(0.4, float(b) - delta) for b in beats if isinstance(b, int | float)]
+    return replace(c, at=round(c.at + delta, 3), spec=spec)
 
 
 def _room(
-    scenes: Sequence[SceneCue], extra: Sequence[SceneCue], clear: float, full_apart: float
+    scenes: Sequence[SceneCue],
+    extra: Sequence[SceneCue],
+    clear: float,
+    full_apart: float,
+    overlap_ok: float = 0.0,
 ) -> list[SceneCue]:
     """The extra cues that fit: each keeps ``clear`` s from any kept cue, a full-screen one
-    ``full_apart`` s from the previous full-screen scene."""
+    ``full_apart`` s from the previous full-screen scene. A full-screen cue that only just
+    collides with an earlier cue waits for it instead of being dropped."""
     kept: list[SceneCue] = []
     taken = list(scenes)
     for c in sorted(extra, key=lambda c: c.at):
-        crowded = next(
-            (
-                t
-                for t in taken
-                if abs(c.at - t.at) < clear
-                or (
-                    c.at < t.end
-                    and t.at < c.end
-                    and (t.lane == c.lane or "full" in (t.lane, c.lane))
-                )
-            ),
-            None,
-        )
-        if crowded is None and c.stage == "full":
-            crowded = next(
-                (t for t in taken if t.stage == "full" and abs(t.at - c.at) < full_apart), None
-            )
+        crowded = _blocker(c, taken, clear, full_apart, overlap_ok)
+        if crowded is not None and c.stage == "full" and 0 < crowded.end - c.at <= _MAX_WAIT:
+            later = _after(c, crowded)
+            if _blocker(later, taken, clear, full_apart, overlap_ok) is None:
+                c, crowded = later, None
         if crowded is not None:
             _log.info(
                 "Scene left out",

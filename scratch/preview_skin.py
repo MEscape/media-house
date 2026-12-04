@@ -53,8 +53,13 @@ def main() -> None:
     ap.add_argument("--price", default="")
     ap.add_argument("--image", action="append", default=[])
     ap.add_argument("--back", default="")
+    ap.add_argument("--landscape", action="store_true", help="a 1920x1080 frame (long-form parts)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    global W, H
+    if a.landscape:
+        W, H = 1920, 1080
+    thumb = "scale=640:360" if a.landscape else "scale=360:640"
     out = Path(a.out)
     work = out.parent / (out.stem + "_work")
     if work.exists():
@@ -79,7 +84,7 @@ def main() -> None:
     spec = json.loads(a.spec)
     full = a.variant in ("full", "overlay", "hero", "hero_fire")
     params = {
-        "w": W, "h": H, "full": full, "portrait": True, "duration": a.duration, "impact": a.impact,
+        "w": W, "h": H, "full": full, "portrait": not a.landscape, "duration": a.duration, "impact": a.impact,
         "seed": 12345, "side": "left",
         "zone": {"left": 0, "top": 0, "width": W, "height": H} if full
         else {"left": 43, "top": 96, "width": 994, "height": 500},
@@ -110,18 +115,18 @@ def main() -> None:
         raw, png = work / f"raw{i}.png", work / f"f{i}.png"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(t), "-i", str(mov),
                         "-frames:v", "1", "-vf", "format=rgba", str(raw)], check=True)
-        back = (["-i", a.back, "-filter_complex", f"[0]scale={W}:{H}[b];[b][1]overlay=format=auto,scale=360:640"]
+        back = (["-i", a.back, "-filter_complex", f"[0]scale={W}:{H}[b];[b][1]overlay=format=auto,{thumb}"]
                 if a.back else
                 ["-f", "lavfi", "-i", f"color=c=0x707070:s={W}x{H}", "-filter_complex",
-                 "[0][1]overlay=format=auto,scale=360:640"])
+                 f"[0][1]overlay=format=auto,{thumb}"])
         if a.back:
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", a.back, "-i", str(raw),
-                            "-filter_complex", f"[0]scale={W}:{H}[b];[b][1]overlay=format=auto,scale=360:640",
+                            "-filter_complex", f"[0]scale={W}:{H}[b];[b][1]overlay=format=auto,{thumb}",
                             "-frames:v", "1", str(png)], check=True)
         else:
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
                             f"color=c=0x707070:s={W}x{H}", "-i", str(raw), "-filter_complex",
-                            "[0][1]overlay=format=auto,scale=360:640", "-frames:v", "1", str(png)], check=True)
+                            f"[0][1]overlay=format=auto,{thumb}", "-frames:v", "1", str(png)], check=True)
         pngs.append(png)
         del back
     inputs = [x for p in pngs for x in ("-i", str(p))]

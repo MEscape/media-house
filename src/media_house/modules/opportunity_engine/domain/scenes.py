@@ -18,10 +18,10 @@ facts, the words and the scene directions. Pure: no I/O.
 """
 
 import re
-from itertools import pairwise
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
+from itertools import pairwise
 
 from media_house.modules.opportunity_engine.domain.model import (
     Chosen,
@@ -33,6 +33,9 @@ from media_house.modules.opportunity_engine.domain.model import (
     SpeechNumber,
     SpeechScene,
     SpeechWord,
+)
+from media_house.modules.opportunity_engine.domain.written import (
+    UNIT_WORDS as _SPOKEN_UNITS,
 )
 
 type Json = str | int | float | bool | None | list["Json"] | dict[str, "Json"]
@@ -50,12 +53,15 @@ HOLD: dict[str, float] = {
     "search": 5.5, "two_lane": 9.0, "matrix": 7.0, "scatter": 6.5, "waterfall": 6.0,
     "leaderboard": 6.5, "lineup": 4.2, "title": 3.0,
     "cta_vote": 4.2, "ribbon_minis": 3.2, "facts_board": 4.2, "calendar_flip": 2.6,
+    "class_mosaic": 6.5, "fx_delivery": 3.6, "rules_board": 5.0,
 }  # fmt: skip
 STAGE: dict[str, str] = {
     "keyword": "band", "url_bar": "band", "source_tag": "band", "coupon": "band",
     "search": "full", "two_lane": "full", "matrix": "full", "scatter": "full",
     "waterfall": "full", "leaderboard": "full", "lineup": "full", "title": "full",
     "cta_vote": "full", "facts_board": "full", "ribbon_minis": "band",
+    "class_mosaic": "full", "fx_delivery": "overlay",
+    "rules_board": "full",
 }  # fmt: skip
 #: Stage-direction words -> the sound library category they ask for.
 DIRECTION_SOUNDS: tuple[tuple[tuple[str, ...], str], ...] = (
@@ -70,7 +76,87 @@ DIRECTION_SOUNDS: tuple[tuple[tuple[str, ...], str], ...] = (
 MIN_SEEN: dict[str, float] = {
     "equation": 3.8, "bars": 3.0, "stat": 2.8, "barcode": 3.2, "stopwatch": 2.8, "cart": 2.6,
     "waterfall": 5.0, "two_lane": 8.0, "matrix": 5.0, "scatter": 6.0, "rank": 2.0,
+    "class_mosaic": 1.0,
 }  # fmt: skip
+#: A class token ("F1,"): the classes of fireworks said in a row make a mosaic of their articles.
+_FCLASS = re.compile(r"f([1-4])")
+#: How long a class holds the mosaic at most (the rules said right after it are its chips).
+_LADDER_HOLD = 6.5
+#: The project pictures that are the articles of the classes F1..F4 (names nobody says aloud).
+_CLASS_PICTURES = ("kachela", "kachelb", "kachelc", "kacheld")
+_DATE_RANGE = re.compile(r"(\d{1,2})\.,?\s*(\d{1,2})\.\s*(?:und|bis)\s*(\d{1,2})\.(\d{1,2})\.?")
+
+
+def _classes_named(words: Sequence[SpeechWord]) -> set[int]:
+    return {int(m.group(1)) for x in words if (m := _FCLASS.fullmatch(_bare(x.text)))}
+
+
+def _rule_chips(words: Sequence[SpeechWord]) -> list[tuple[str, float]]:
+    """The rules a class carries, as the speaker says them: (chip text, the second it is said)."""
+    bare = [_bare(w.text) for w in words]
+    text = " ".join(w.text for w in words)
+    out: list[tuple[str, float]] = []
+    if m := _DATE_RANGE.search(text):
+        at = next((w.start for w in words if w.text.startswith(m.group(1))), words[0].start)
+        out.append((f"{m.group(1)}.{m.group(2)}. - {m.group(3)}.{m.group(4)}.", at))
+    for a, w in enumerate(words):
+        nxt = bare[a + 1] if a + 1 < len(bare) else ""
+        if bare[a] == "ab" and nxt.isdigit():
+            out.append((f"ab {nxt} Jahren", w.start))
+        elif bare[a].startswith("ganzj") or (bare[a] == "ganz" and nxt.startswith("jähr")):
+            out.append(("ganzjährig", w.start))
+        elif bare[a].startswith("behördlich"):
+            out.append(("behördliche Erlaubnis", w.start))
+        elif bare[a] == "fachkunde":
+            out.append(("Fachkunde", w.start))
+        elif bare[a].startswith("professionell"):
+            out.append(("professionelle Pyrotechniker", w.start))
+        elif bare[a] == "silvester" and "neujahr" in bare[a : a + 4] and "nur" in bare[max(0, a - 3) : a]:
+            out.append(("nur an Silvester und Neujahr", w.start))
+    return sorted(dict.fromkeys(out), key=lambda c: c[1])
+
+
+#: The same picture comes back after this long at the earliest; any picture after this long.
+#: "bei Röder Feuerwerk erhältlich": the place a product is available.
+_SHOP = re.compile(
+    r"(?:bei|im|auf) (?P<shop>[A-ZÄÖÜ][\w-]+(?: [A-ZÄÖÜ][\w-]+)?).{0,40}?"
+    r"(?:erhältlich|bestellen|kaufen|bekommst|findest)"
+)
+_CLAUSE_START = frozenset({"und", "aber", "dass", "weil", "denn", "sondern", "doch"})
+#: What a speaker says is allowed (a tick) or not (a cross): the run of words that says it.
+_RULES: tuple[tuple[bool, re.Pattern[str]], ...] = (
+    (True, re.compile(r"das ganze jahr(?: über)? (?:gekauft|verkauft|gezündet|verwendet|erworben) werden")),
+    (True, re.compile(r"ab \d{1,2} jahren (?:erhältlich|erlaubt|gekauft|verkauft)")),
+    (True, re.compile(r"nur (?:für|an|in|zwischen|bei) [^.!?]{3,60}? (?:verwendet|gezündet|gekauft|erworben|abgebrannt) werden")),
+    (False, re.compile(r"nicht (?:einfach |mal |nur )?(als [^.!?,]{3,50})")),
+)
+#: Rules said within this long of the first are one board (a board hides the speaker), at most
+#: this many rows; the title (the class) is looked for this long before the first.
+_BOARD_SPAN = 8.0
+_BOARD_APART = 9.0
+_BOARD_ROWS = 4
+
+
+def _rule_rows(words: Sequence[SpeechWord]) -> list[tuple[bool, str, float, float]]:
+    """(allowed, the spoken words, start, end) of every rule the words state, in time order."""
+    text, starts = "", []
+    for w in words:
+        starts.append(len(text))
+        text += w.text.casefold() + " "
+    out: list[tuple[bool, str, float, float]] = []
+    for ok, pat in _RULES:
+        for m in pat.finditer(text):
+            span = m.group(1) if m.groups() else m.group(0)
+            a = m.start(1) if m.groups() else m.start()
+            first = max(k for k, s in enumerate(starts) if s <= a)
+            last = max(k for k, s in enumerate(starts) if s < a + len(span))
+            said = " ".join(w.text for w in words[first : last + 1]).strip(".,!?")
+            out.append((ok, said, words[first].start, words[last].end))
+    return sorted(out, key=lambda r: r[2])
+
+
+
+
 #: Side parts that sit on the left of the speaker (pictures, the basket); the rest right.
 LEFT_PARTS = frozenset({"packshot", "cart", "silhouette", "price_ladder", "clock", "stamp"})
 
@@ -187,7 +273,33 @@ def _with_unit(value: Decimal, unit: str) -> str:
     return de_number(value) + (f" {text}" if text else "")
 
 
-UNIT_TEXT = {"shots": "", "pcs": "", "EUR": "€", "g": "g", "m": "m", "s": "s", "": ""}
+UNIT_TEXT = {
+    "shots": "", "pcs": "", "EUR": "€", "g": "g", "kg": "kg", "m": "m", "mm": "mm", "s": "s",
+    "min": "min", "days": "Tage", "": "",
+}  # fmt: skip
+#: What a measure is, when the speaker names no noun for it ("Beide 25 mm,").
+_MEASURE_NOUN = {"mm": "Kaliber", "s": "Brenndauer", "shots": "Schuss", "days": "Tage"}
+#: Words that are never the noun of a measure.
+_NOT_A_NOUN = frozenset(
+    {"und", "mit", "hier", "die", "der", "das", "den", "dem", "ein", "eine", "wie", "ihr", "wir",
+     "haben", "noch", "auch", "sogar", "maximale", "maximal", "richtig", "extrem", "beide", "ganz"}
+)  # fmt: skip
+
+
+def _measure_noun(sent: Sequence[SpeechWord], n: SpeechNumber, until: float) -> str:
+    """The noun that says what a measure is: the first capitalised word after it in its clause
+    ("25 mm Kaliber," -> "Kaliber", "20 Sekunden Brenndauer" -> "Brenndauer"), else the default
+    noun of its unit. Never a unit word (the unit is in the number) and never the NEXT measure's."""
+    for x in sent:
+        if x.start < n.end - 0.01 or x.start >= until - 0.01:
+            continue
+        word = x.text.strip(".,!?;:")
+        bare = _bare(word)
+        if word and word[0].isupper() and bare not in _NOT_A_NOUN and bare not in _SPOKEN_UNITS:
+            return word
+        if x.text.rstrip().endswith((",", ".", ";", "!", "?")):
+            break  # the clause is over
+    return _MEASURE_NOUN.get(n.unit, "")
 
 
 def _distance(a: str, b: str) -> int:
@@ -256,6 +368,21 @@ class _Words:
         return [s for s in out if s]
 
 
+#: "der lauteste Single-Shot in Deutschland": a claim of the best, the biggest, the most.
+_SUPERLATIVE = re.compile(
+    r"^(lauteste|größte|beste|stärkste|schnellste|krasseste|günstigste|teuerste|schönste|längste|"
+    r"hellste|beliebteste|wildeste|heißeste|gefragteste)(r|n|s|m)?$"
+)
+#: Where a claim's second line ends ("Single-Shot | in Deutschland").
+_CLAIM_BREAK = frozenset("in auf im aus der von für".split())  # noqa: SIM905
+#: "F2", "F3": the category of fireworks.
+_CATEGORY = re.compile(r"(F[1-4])(?:-\w+)?")
+#: "nicht mal einen Schein", "ohne Anmeldung": what is usually needed and is not.
+_NO_NEED = re.compile(
+    r"(?P<lead>nicht mal einen?|keinen?|ohne(?: eine?n?)?)\s+(?P<noun>Schein|Anmeldung|Lizenz|"
+    r"Erlaubnis|Führerschein|Waffenschein|Genehmigung|Registrierung)(?!\w)",
+    re.I,
+)
 #: A running basket total must reach this share of the table's prices to be shown.
 _BASKET_SHARE = 0.8
 #: The running basket card shows each time the total passes another step of this size.
@@ -275,6 +402,19 @@ _SHARED_WINDOW = 30.0
 _PRICE_WINDOW = 25.0
 #: Table columns that hold how many of a product are in the order.
 _QUANTITY = frozenset({"menge", "anzahl", "stück", "stueck", "qty", "quantity"})
+
+
+def _is_age_or_day(sent: Sequence[SpeechWord], n: SpeechNumber) -> bool:
+    """"ab 18 Jahren", "am 29. Dezember", "29.12.": an age or a day, never a measure of a product."""
+    want = _bare(n.text)
+    for k, x in enumerate(sent):
+        if _bare(x.text) == want or (want and _bare(x.text).startswith(want) and "." in x.text):
+            nxt = _bare(sent[k + 1].text) if k + 1 < len(sent) else ""
+            return nxt in _AGE_DAY_WORDS or "." in x.text.strip()[-2:]
+    return False
+
+
+_AGE_DAY_WORDS = frozenset({"jahre", "jahren", "jahr", "tage", "tagen", "tag", "monate", "dezember", "januar", "uhr"})
 
 
 def _spoken_address(
@@ -679,7 +819,44 @@ class SceneComposer:
                     products=(p.name,),
                     duration=hold,
                 )
+        self._lone_price(priced, basket)
         self._running_basket(sorted(basket, key=lambda b: b[0]))
+
+    def _lone_price(
+        self, priced: set[str], basket: list[tuple[float, _Product, str | None]]
+    ) -> None:
+        """A take about ONE pictured product ("Preislich liegt er bei etwa 1,65 Euro"): the price
+        is the product's whatever word names it, so its card (and the hero with the counting
+        starburst the Short draws from it) comes when the price is said."""
+        lone = [p for p in self.products.values() if p.name in self.d.pictures]
+        if len(self.products) != 1 or len(lone) != 1 or lone[0].name in priced:
+            return
+        p = lone[0]
+        fact = self._price_fact(p)
+        if fact is None:
+            return
+        said = next(
+            (
+                n
+                for n in self.d.speech.numbers
+                if n.unit == "EUR" and _says_price(n, fact, self._approx(n))
+            ),
+            None,
+        )
+        at = self._word_of(said) if said is not None else None
+        if at is None or any(c.component == "packshot" and abs(c.at - at.start) < 3.0 for c in self.cues):
+            return
+        priced.add(p.name)
+        basket.append((at.start, p, None))
+        self.add(
+            "packshot",
+            at,
+            {"name": p.name, "price": money(fact.value)},
+            priority=0.9,
+            reason="the take's one product and the price said for it",
+            products=(p.name,),
+            duration=HOLD["packshot"],
+        )
 
     def _running_basket(self, basket: list[tuple[float, _Product, str | None]]) -> None:
         total = Decimal(0)
@@ -1255,11 +1432,19 @@ class SceneComposer:
             self._comment_prompt(s)
             self._rule_notes(s)
             self._legal(s)
+            self._claim(s)
+            self._no_need(s)
+            self._category(s)
+            self._silvester(s)
+            self._delivery(s)
+            self._facts(s)
             self._lineup(s, words)
             self._picks(s, words)
             if k == len(scenes) - 1:
                 self._callback(s, words)
         self._ribbon()
+        self._ladders()
+        self._rules_boards()
 
     def _named_pictured(self, before: float) -> list[str]:
         """The products with a supplied picture the speech names before ``before``, in the order
@@ -1325,6 +1510,293 @@ class SceneComposer:
                 scene=n.scene_id,
                 products=tuple(names[:4]),
                 duration=3.4,
+            )
+            return
+
+    def _claim(self, s: SpeechScene) -> None:
+        """The take opens on a superlative ("Das hier ist der lauteste Single-Shot in
+        Deutschland"): the product slams in, the claim lands line by line on the spoken words."""
+        if any(x.component == "hero_lines" for x in self.cues) or s.start > 1.5:
+            return
+        names = self._named_pictured(s.end + 30.0)
+        sentences = self.w.sentences(s.start, s.end)
+        if not names or not sentences:
+            return
+        sent = sentences[0]
+        sup = next((k for k, x in enumerate(sent) if _SUPERLATIVE.search(_bare(x.text))), None)
+        if sup is None:
+            return
+        start = sup - 1 if sup and _bare(sent[sup - 1].text) in {"der", "die", "das"} else sup
+        claim = sent[start:]
+        # "... der lauteste Böller in ganz Deutschland und das Besondere, ...": the claim ends
+        # where the sentence goes on with another clause
+        end = next(
+            (k for k, x in enumerate(claim) if k >= 2 and _bare(x.text) in _CLAUSE_START), None
+        )
+        claim = claim[:end] if end else claim
+        if len(claim) > 8:
+            return
+        cut = next((k for k, x in enumerate(claim) if k > 2 and _bare(x.text) in _CLAIM_BREAK), None)
+        parts = [claim[:2], claim[2:cut], claim[cut:]] if cut else [claim[:2], claim[2:]]
+        parts = [p for p in parts if p]
+        lines = [" ".join(x.text.strip(".,!?") for x in p).upper() for p in parts]
+        self.add(
+            "hero_lines",
+            claim[0],
+            {"lines": list[Json](lines)},
+            priority=0.88,
+            reason="the take opens on a superlative claim about the product",
+            scene=s.scene_id,
+            products=(names[0],),
+            beats=[p[0].start for p in parts],
+            duration=max(3.4, sent[-1].end - claim[0].start + 1.0),
+        )
+
+    def _category(self, s: SpeechScene) -> None:
+        """"F2-Feuerwerksartikel", "Kategorie F3": the class as a stamp."""
+        for x in self.w.between(s.start, s.end):
+            m = _CATEGORY.fullmatch(x.text.strip(".,!?"))
+            if m is None or len(_classes_named(self.w.words)) >= 2:
+                continue  # classes named in a row get the ladder (``_ladders``), not a stamp each
+            self.add(
+                "stamp",
+                x,
+                {"text": f"Kategorie {m.group(1).upper()}"},
+                priority=0.8,
+                reason="the fireworks category the speaker names",
+                scene=s.scene_id,
+                duration=2.4,
+            )
+            return
+
+    def _ladders(self) -> None:
+        """Classes named in a row ("F1, Kleinstfeuerwerk ... F2 ist das klassische Silvesterfeuerwerk
+        ... F3 ... F4"): a mosaic of their articles, blurred before the first class; at each class its
+        article un-blurs and takes the focus, the rules said next (age, season, permit) as chips on
+        the words that say them; the closing question gets the articles as the choices."""
+        words = self.w.words
+        first: dict[int, int] = {}
+        for i, x in enumerate(words):
+            if m := _FCLASS.fullmatch(_bare(x.text)):
+                first.setdefault(int(m.group(1)), i)
+        if len(first) < 2:
+            return
+        order = sorted(first)
+        pics = [n for n in _CLASS_PICTURES if n in self.d.pictures]
+        slot = {k: pics.index(_CLASS_PICTURES[k - 1]) if _CLASS_PICTURES[k - 1] in pics else -1 for k in order}
+        if not pics:
+            return
+        stops = {k: min([j for j in first.values() if j > first[k]] or [len(words)]) for k in order}
+        titles = {
+            k: next(
+                (
+                    words[j].text.strip(".,!?")
+                    for j in range(first[k] + 1, stops[k])
+                    if _bare(words[j].text).endswith(("feuerwerk", "feuerwerks"))
+                ),
+                "",
+            )
+            for k in order
+        }
+        tiles = [{"label": f"F{k}", "title": titles[k], "pic": slot[k]} for k in order]
+        products = tuple(pics)
+        # "... gibt es ganze vier Feuerwerkskategorien": the soft mosaic of all of them, none lit yet
+        count = next(
+            (
+                (x, words[k + 1])
+                for k, x in enumerate(words[:-1])
+                if _bare(x.text) == "vier"
+                and _bare(words[k + 1].text).endswith(("kategorien", "klassen"))
+                and x.start < words[first[order[0]]].start
+            ),
+            None,
+        )
+        if count is not None:
+            self.add(
+                "class_mosaic",
+                count[0],
+                {"tiles": list[Json](tiles), "focus": -2, "ribbon": "4 Kategorien"},  # type: ignore[arg-type]
+                priority=0.88,
+                reason="the number of classes is said before the first one: their articles, still soft",
+                scene=None,
+                products=products,
+                duration=min(3.6, max(2.6, words[first[order[0]]].start - count[0].start + 0.5)),
+            )
+        # the closing question about the classes: the articles as the choices to vote for
+        closing = next(
+            (
+                x
+                for x in reversed(words)
+                if _bare(x.text).startswith("kategorie") and words[-1].text.endswith("?")
+            ),
+            None,
+        )
+        if closing is not None and closing.start > words[first[order[-1]]].start:
+            sent = next(
+                (s for s in self.w.sentences(words[0].start, words[-1].end) if closing in s), None
+            )
+            if sent:
+                said = [x.text for x in sent]
+                half = (len(said) + 1) // 2
+                lines = [" ".join(said)] if len(said) <= 3 else [" ".join(said[:half]), " ".join(said[half:])]
+                self.add(
+                    "cta_vote",
+                    sent[0],
+                    {
+                        "lines": [ln.rstrip("?,.!") + ("?" if ln is lines[-1] else "") for ln in lines],
+                        "items": [{"name": f"F{k}"} for k in order if slot[k] >= 0],
+                    },
+                    priority=0.92,
+                    reason="the closing question about the classes: their articles as the choices",
+                    scene=None,
+                    products=products,
+                    duration=max(4.0, sent[-1].end - sent[0].start + 1.6),
+                )
+        for pos, k in enumerate(order):
+            i, stop = first[k], stops[k]
+            head = words[i]
+            limit = min(words[stop - 1].end, head.start + _LADDER_HOLD)
+            near = [w for w in words[i:stop] if w.start <= limit]
+            chips = _rule_chips(near)[:2]
+            end = near[-1].end if near else head.end
+            self.add(
+                "class_mosaic",
+                head,
+                {
+                    "tiles": list[Json](tiles),  # type: ignore[arg-type]
+                    "focus": pos,
+                    "chips": [c for c, _ in chips],
+                },
+                priority=0.88,
+                reason=f"the class F{k} the speaker names: its article takes the focus in the mosaic",
+                scene=None,
+                products=products,
+                beats=[t for _, t in chips],
+                duration=min(_LADDER_HOLD + 0.8, max(3.4, end - head.start + 1.0)),
+            )
+
+    def _rules_boards(self) -> None:
+        """Rules the speaker states in a row (what is allowed, what is not): one board, a tick or
+        a cross per row, each popping on the words that say it."""
+        words = self.w.words
+        rows = _rule_rows(words)
+        boards: list[list[tuple[bool, str, float, float]]] = []
+        for r in rows:
+            if boards and r[2] - boards[-1][0][2] <= _BOARD_SPAN and len(boards[-1]) < _BOARD_ROWS:
+                boards[-1].append(r)
+            else:
+                boards.append([r])
+        for b in boards:
+            if len(b) < 2:
+                continue
+            around = " ".join(
+                x.text for x in words if b[0][2] - _BOARD_APART <= x.start <= b[-1][3]
+            )
+            title = "P1" if re.search(r"\bP1\b", around) else ""
+            head = next(x for x in words if x.start >= b[0][2] - 0.01)
+            self.add(
+                "rules_board",
+                head,
+                {"title": title, "rows": [{"ok": ok, "text": text} for ok, text, _, _ in b]},
+                priority=0.86,
+                reason="rules the speaker states in a row: what is allowed and what is not",
+                scene=None,
+                beats=[a for _, _, a, _ in b],
+                duration=max(4.0, b[-1][3] - b[0][2] + 1.8),
+            )
+
+    def _delivery(self, s: SpeechScene) -> None:
+        """"... ist bei Röder Feuerwerk erhältlich": a shop is named as the place to get it: the
+        delivery van drops a parcel and the doorbell rings (the fun way to say "order it")."""
+        for sent in self.w.sentences(s.start, s.end):
+            text = " ".join(x.text for x in sent)
+            m = _SHOP.search(text)
+            if m is None:
+                continue
+            at = next((x for x in sent if _bare(x.text) == _bare(m.group("shop").split()[0])), sent[0])
+            self.add(
+                "fx_delivery",
+                at,
+                {"bell": True, "from": "left"},
+                priority=0.8,
+                reason=f"a shop is named as the place to get it ({m.group('shop')})",
+                scene=s.scene_id,
+                duration=3.6,
+            )
+            return
+
+    def _silvester(self, s: SpeechScene) -> None:
+        """"... an Silvester ...": the day on a calendar (31. Dezember)."""
+        for x in self.w.between(s.start, s.end):
+            if any(c.component == "date_chip" and abs(c.at - x.start) < 6.0 for c in self.cues):
+                return
+            if _bare(x.text) in ("silvester", "silvesterabend"):
+                self.add(
+                    "date_chip",
+                    x,
+                    {"label": "SILVESTER", "date": "31.12."},
+                    priority=0.75,
+                    reason="a day the viewer must remember",
+                    scene=s.scene_id,
+                )
+                return
+
+    def _no_need(self, s: SpeechScene) -> None:
+        """"... brauchst du nicht mal einen Schein": the form crossed out, the spoken words as the
+        good news."""
+        for sent in self.w.sentences(s.start, s.end):
+            text = " ".join(x.text for x in sent)
+            m = _NO_NEED.search(text)
+            if m is None or len(sent) > 16:
+                continue
+            at = next((x for x in sent if _bare(x.text) == _bare(m.group("noun"))), sent[0])
+            lead = m.group("lead").strip(" ,")
+            self.add(
+                "doc_cross",
+                at,
+                {"title": m.group("noun").capitalize(), "banner": f"{lead} {m.group('noun')}"},
+                priority=0.84,
+                reason="something usually needed is not needed",
+                scene=s.scene_id,
+                duration=3.0,
+            )
+            return
+
+    def _facts(self, s: SpeechScene) -> None:
+        """Two to four measures named in one sentence ("vier 30 Millimeter Rohre ... 25 Gramm NEM"):
+        a chip per number, popping as it is said, the noun after it as the label."""
+        for sent in self.w.sentences(s.start, s.end):
+            a, b = sent[0].start, sent[-1].end
+            nums = [
+                n
+                for n in self.d.speech.numbers
+                if a <= n.start <= b
+                and n.unit not in ("EUR", "%", "pcs", "date", "time", "uhr")
+                and not _is_age_or_day(sent, n)
+            ]
+            if not 2 <= len(nums) <= 4:
+                continue
+            items: list[Json] = []
+            beats: list[float] = []
+            for k, n in enumerate(nums):
+                # the number and its unit sign once ("25 mm", never "25 mm mm"), then the noun
+                # that names the measure; a neighbour's unit word is never this one's label
+                big = _with_unit(n.value, n.unit)
+                until = nums[k + 1].start if k + 1 < len(nums) else b + 1.0
+                items.append({"big": big, "small": _measure_noun(sent, n, until)})
+                beats.append(n.start)
+            pictured = self._named_pictured(b)
+            first = next(x for x in sent if x.end > nums[0].start)
+            self.add(
+                "facts_board",
+                first,
+                {"items": items, "title": "Das steckt drin"},
+                priority=0.83,
+                reason="measures of one product named in one breath",
+                scene=s.scene_id,
+                products=tuple(pictured[:1]),
+                beats=beats,
+                duration=max(3.4, nums[-1].end - nums[0].start + 2.2),
             )
             return
 
@@ -2382,6 +2854,10 @@ def _conflicts(c: SceneCue, k: SceneCue) -> bool:
     return c.lane == k.lane
 
 
+#: A cue cut short by a later, stronger one still plays at least this long (s).
+_MIN_TRIMMED_HOLD = 2.0
+
+
 def _place(c: SceneCue, kept: list[SceneCue]) -> SceneCue | None:
     for shift in (0.0, 0.3, 0.6, 0.9):
         cand = replace(c, at=round(c.at + shift, 3))
@@ -2392,15 +2868,18 @@ def _place(c: SceneCue, kept: list[SceneCue]) -> SceneCue | None:
         ]
         if not clash:
             return cand
-        # an earlier, already seen part makes room: cut it short (only side/band parts)
-        trimmable = all(
-            k.at < cand.at
-            and cand.at - k.at >= MIN_SEEN.get(k.component, 3.0 if k.stage == "full" else 2.0)
+        # an earlier, already seen part makes room (it is cut short), and a stronger cue that starts
+        # later shortens this one instead of driving it out (the closing recap after the last class)
+        earlier = [k for k in clash if k.at < cand.at]
+        later = [k for k in clash if k.at >= cand.at]
+        seen = all(
+            cand.at - k.at >= MIN_SEEN.get(k.component, 3.0 if k.stage == "full" else 2.0)
             and (k.stage == "full") == (cand.stage == "full")
-            for k in clash
+            for k in earlier
         )
-        if trimmable:
-            for k in clash:
+        room = min(k.at for k in later) - GAP - cand.at if later else None
+        if seen and (room is None or (shift == 0.0 and room >= _MIN_TRIMMED_HOLD)):
+            for k in earlier:
                 kept[kept.index(k)] = replace(k, duration=round(cand.at - GAP - k.at, 3))
-            return cand
+            return cand if room is None else replace(cand, duration=round(room, 3))
     return None

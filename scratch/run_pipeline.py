@@ -110,14 +110,27 @@ import os
 import re
 import signal
 import sys
+import tempfile
 import threading
 import tomllib
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from fractions import Fraction
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import urlsplit
 
+from derived_clips import (
+    BookendEntry,
+    CoverSpec,
+    MontageEntry,
+    OverviewEntry,
+    ProductReelEntry,
+    RecapEntry,
+    ScreenCardEntry,
+    ShowcaseEntry,
+    SkipSpec,
+    derive,
+)
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, ValidationError
 
 from media_house.bootstrap.application import Application, StartupOptions
@@ -135,7 +148,11 @@ from media_house.modules.content_intelligence.domain.config import (
     LlmSettings,
 )
 from media_house.modules.content_intelligence.module import ContentIntelligenceModule
-from media_house.modules.media_inspection.application.contracts import InspectionCatalog
+from media_house.modules.media_inspection.application.contracts import (
+    InspectionCatalog,
+    InspectMediaCommand,
+    MediaInspector,
+)
 from media_house.modules.media_library.application.contracts import (
     SHOWABLE,
     AssetVault,
@@ -301,6 +318,7 @@ class RunConfig(BaseModel):
     cpu_only: bool | None = None
     allow_model_download: bool | None = None
     transcription_language: str | None = None
+    transcription_prompt: str = ""
     gpu_slots: PositiveInt | None = None
     cpu_slots: PositiveInt | None = None
     light_slots: PositiveInt | None = None
@@ -334,6 +352,11 @@ class RunConfig(BaseModel):
     output_resolution: str | None = None
     format_profile: str | None = None
     sponsored: bool | None = None
+    #: Overlapping voices: the next sentence starts up to this many seconds into the last word of
+    #: the one before (technique for fast Shorts; None/0 = off).
+    voice_overlap: float | None = None
+    #: False: earlier manual cuts of the recording are not carried into this plan.
+    carry_overrides: bool | None = None
     #: Plan the graphics with the Opportunity Engine (needs ``--script``).
     opportunities: bool | None = None
     graphics_feel: str | None = None
@@ -344,6 +367,9 @@ class RunConfig(BaseModel):
     #: The shop / channel a Short is about (named on screen over the opening and the end).
     brand: str = ""
     brand_url: str = ""
+    #: Added to the brief a take makes of itself: the discount code and the address the speaker
+    #: names ("Gutscheincode 5MESCYT. Shop: pyroteam-store.de").
+    brief_notes: str = ""
     #: The shop recording's capture (shop-capture.json): when each article's page is on screen.
     shop_capture: str = ""
     #: The whole text of ``--script`` (facts table, scenes): the number truth.
@@ -366,6 +392,25 @@ class RunConfig(BaseModel):
     #: every item, verdict) or ``contiguous`` (one stretch).
     edit_excerpt_mode: Literal["narrative", "condensed", "contiguous"] | None = None
     cover: list[CoverEntry] | None = None
+    #: Clips the run makes itself before it plans (``derived_clips``): the hook (a second
+    #: recording in a window over the talking head, replacing that take in the inputs), the recap
+    #: of the earlier part, a firework montage and the shop recording in a window. The last
+    #: three are placed as ``interludes`` with their graphics.
+    showcase: ShowcaseEntry | None = None
+    recap: RecapEntry | None = None
+    montage: MontageEntry | None = None
+    #: A second montage (a Short's ending: the whole collection again), only covering speech.
+    montage_end: MontageEntry | None = None
+    screen_card: ScreenCardEntry | None = None
+    #: Short-shaped (9:16) channel intro and outro with a mosaic at their opening and closing.
+    short_bookends: BookendEntry | None = None
+    #: The fireworks overview as a mosaic (a Short's opening) and every product the take says,
+    #: shown from the long recordings (covers over its sentences + a fast reel).
+    overview: OverviewEntry | None = None
+    product_reel: ProductReelEntry | None = None
+    #: Where derived clips that are not named in an entry (the intro without its leading black)
+    #: are written.
+    derived_dir: Path | None = None
     screens: list[ScreenEntry] | None = None
     graphics: list[GraphicEntry] | None = None
     thumbnail: ThumbnailEntry | None = None
@@ -386,6 +431,9 @@ class RunConfig(BaseModel):
     #: right after the sentence that says it). Without an entry the file name is read
     #: ("...-nach-balerino-kommen").
     inserts: dict[str, str] = Field(default_factory=dict)
+    #: Whole clips with no sentences to edit (a montage, a screen capture, a recap): file path ->
+    #: anchor phrase. Each plays untouched right after the sentence that says the phrase.
+    interludes: dict[Path, str] = Field(default_factory=dict)
     #: Re-recorded passages: file name -> "first phrase | last phrase" (the sentences from the one
     #: saying the first phrase to the one saying the last leave, the recording plays instead).
     replaces: dict[str, str] = Field(default_factory=dict)
@@ -586,6 +634,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="pin the transcription language (ISO code such as de); default: auto-detect",
     )
     add(
+        "--transcription-prompt",
+        help="names the recogniser must spell right, e.g. 'Pyrounion, Röder Feuerwerk' (Whisper's initial prompt)",
+    )
+    add(
         "--story-format",
         help="story format to plan for (generic, review, tutorial, interview, short ...)",
     )
@@ -716,6 +768,18 @@ def build_parser() -> argparse.ArgumentParser:
         help='a sponsored video: the mandatory "Werbung" label is planned',
     )
     add(
+        "--overlap-voices",
+        dest="voice_overlap",
+        nargs="?",
+        type=float,
+        const=0.3,
+        default=None,
+        metavar="SECONDS",
+        help="overlapping voices (fast creator style): the next sentence starts while the last "
+        "word of the one before still rings out, by at most SECONDS (default 0.3); every word "
+        "stays understandable, off by default",
+    )
+    add(
         "--opportunities",
         action="store_true",
         default=None,
@@ -844,6 +908,40 @@ def build_parser() -> argparse.ArgumentParser:
         "ordered by the scene they speak (stored transcripts needed: run the analysis first); "
         "recordings that speak no script line stay out of the story (B-roll still finds them); "
         "speech the script excludes (approval-gated, unfilled {SLOT}) is cut",
+    )
+    add(
+        "--clip",
+        action="append",
+        default=[],
+        help="a third-party video by URL: 'URL|start|end|name|anchor phrase or end' (seconds; the name keeps it "
+        "in the asset vault with its creator as credit and reuses it next time; it plays right after "
+        "the sentence that says the anchor phrase, with a small creator credit)",
+    )
+    add(
+        "--cover-clip",
+        action="append",
+        default=[],
+        help="a kept vault clip over the sentence that says a phrase, the voice playing on: "
+        "'vault name|phrase said|footage start|seconds' (the creator credit chip shows with it)",
+    )
+    add(
+        "--cut-word",
+        action="append",
+        default=[],
+        help="a spoken word to cut out, the first time it is said (a false start such as 'erwerblich,')",
+    )
+    add(
+        "--patch",
+        type=Path,
+        help="the owner's fixes to a finished Short: a JSON file {'graphics': [{'at': 30.0, 'drop': true}, "
+        "{'at': 31.2, 'add': {'component': 'stamp_slam', 'spec': {'text': 'AB 18'}}}]} at TIMELINE "
+        "seconds of the last render; only those graphics change, everything else is reused",
+    )
+    add(
+        "--gate-iterations",
+        type=int,
+        help="how many times the Short is rendered again while the gate still fails (default 3; "
+        "1 for a quick fix run)",
     )
     add(
         "--product-images",
@@ -1283,6 +1381,7 @@ def brief_graphics(
     background: Path | None = None,
     inserts: Sequence[tuple[Path, str]] = (),
     replaces: Sequence[tuple[Path | None, str, str]] = (),
+    interludes: Mapping[Path, str] | None = None,
 ) -> StageSettings:
     """Screen windows and the brief's graphics, with their files as library asset ids."""
     library = app.container.resolve(MediaLibrary)
@@ -1337,6 +1436,11 @@ def brief_graphics(
         edit_inserts=tuple(
             (a, phrase) for path, phrase in inserts if (a := asset(path)) is not None
         ),
+        edit_interludes=tuple(
+            (a, phrase)
+            for path, phrase in (interludes or {}).items()
+            if (a := asset(path)) is not None
+        ),
         edit_replaces=tuple(
             ("" if path is None else a, first, last)
             for path, first, last in replaces
@@ -1348,6 +1452,111 @@ def brief_graphics(
 #: A recording named for its spot ("...-muss-nach-balerino-kommen-...", "direkt-nach-seite-11-
 #: also-nach-double-crusher-..."): the anchor is the last "nach-<words>" before a filler word.
 _INSERT_NAME = re.compile(r"nach-([a-z0-9-]+?)-(?:kommen|also|das|regional|info|rein)\b")
+
+
+def clip_inserts(
+    app: Application, settings: StageSettings, specs: Sequence[str], files: list[Path]
+) -> StageSettings:
+    """Third-party clips by URL ('URL|start|end|name|anchor phrase'): fetched, cut and kept in the
+    asset vault with the creator as credit (a kept one with the same name is reused), added to the
+    run's recordings and placed after the anchor phrase."""
+    if not specs:
+        return settings
+    vault = app.container.resolve(AssetVault)
+    library = app.container.resolve(MediaLibrary)
+    inserts = list(settings.edit_inserts)
+    credited = list(settings.clip_credits)
+    for spec in specs:
+        url, start, end, name, anchor = ([*spec.split("|"), "", "", "", ""] + [""])[:5]
+        entry = next(
+            (e for e in vault.entries() if name and e.entity.casefold() == name.strip().casefold()),
+            None,
+        )
+        if entry is None:
+            made = vault.add_clip(
+                url.strip(),
+                entity=name.strip() or url.strip(),
+                start=float(start) if start.strip() else None,
+                end=float(end) if end.strip() else None,
+            )
+            if isinstance(made, Err):
+                print(f"  ! clip {url}: {made.error.user_message}")
+                continue
+            entry = made.value
+        path = vault.root / entry.file
+        imported = library.import_file(path)
+        if isinstance(imported, Err):
+            print(f"  ! clip {path.name}: {imported.error.user_message}")
+            continue
+        asset_id = imported.value.asset.id
+        inspect_extra(app, asset_id)
+        if anchor.strip() and anchor.strip() != "end":
+            files.append(path)  # a clip with speech: placed after the sentence saying the anchor
+            inserts.append((asset_id, anchor.strip()))
+        else:
+            # a clip without speech (fireworks, a sound check) plays whole, after the last sentence
+            settings = dataclasses.replace(settings, outro_asset_id=asset_id)
+        if entry.credit:
+            credited.append((asset_id, entry.credit))
+        print(
+            f"clip: {entry.entity} (credit: {entry.credit or '-'}), after '{anchor.strip() or 'end'}'"
+        )
+    return dataclasses.replace(settings, edit_inserts=tuple(inserts), clip_credits=tuple(credited))
+
+
+def inspect_extra(app: Application, asset_id: str) -> None:
+    """Probe a kept clip the run places but does not take as an input (an outro, a cover): its
+    frame rate and size are what the timeline cuts it by (a 60 fps clip cut by 29.97 fps frame
+    counts played for half its time)."""
+    result = app.container.resolve(MediaInspector).execute(
+        InspectMediaCommand(asset_id), JobContext.detached()
+    )
+    if isinstance(result, Err):
+        print(f"  ! inspect {asset_id[:8]}: {result.error.user_message}")
+
+
+def cover_clips(app: Application, settings: StageSettings, specs: Sequence[str]) -> StageSettings:
+    """Kept vault clips as covers over the sentence that says their phrase (credit chip too)."""
+    if not specs:
+        return settings
+    vault = app.container.resolve(AssetVault)
+    library = app.container.resolve(MediaLibrary)
+    covers = list(settings.cover_clips)
+    emotions = list(settings.cover_emotions)
+    credited = list(settings.clip_credits)
+    for spec in specs:
+        name, phrase, start, seconds, emotion = ([*spec.split("|"), "", "", "", "", ""])[:5]
+        entry = next(
+            (e for e in vault.entries() if e.entity.casefold() == name.strip().casefold()), None
+        )
+        if entry is None:
+            print(f"  ! cover clip: no vault clip named {name!r} (fetch it with asset_vault.py)")
+            continue
+        imported = library.import_file(vault.root / entry.file)
+        if isinstance(imported, Err):
+            print(f"  ! cover clip {entry.file}: {imported.error.user_message}")
+            continue
+        asset_id = imported.value.asset.id
+        inspect_extra(app, asset_id)
+        if emotion.strip():
+            emotions.append((asset_id, emotion.strip()))
+        covers.append(
+            (
+                asset_id,
+                phrase.strip(),
+                float(start) if start.strip() else 0.0,
+                float(seconds) if seconds.strip() else 6.0,
+            )
+        )
+        if entry.credit:
+            credited.append((asset_id, entry.credit))
+        print(f"cover clip: {entry.entity} (credit: {entry.credit or '-'}) over '{phrase.strip()}'")
+    return dataclasses.replace(
+        settings,
+        cover_clips=tuple(covers),
+        clip_credits=tuple(credited),
+        cover_emotions=tuple(emotions),
+    )
 
 
 def insert_anchor(stem: str) -> str | None:
@@ -1395,6 +1604,59 @@ def _line_saying(lines: list[TranscriptLine], phrase: str) -> TranscriptLine | N
         if any(words[i : i + len(wanted)] == wanted for i in range(len(words))):
             return line
     return None
+
+
+def skipped_speech(app: Application, skips: Sequence[SkipSpec]) -> tuple[ExcludedSpeech, ...]:
+    """The derived skips of whole lines as speech the editor cuts (an override on every sentence
+    inside)."""
+    out = [
+        ExcludedSpeech(_asset_of(app, k.take), k.start, k.end, k.reason)
+        for k in skips
+        if not k.words
+    ]
+    print(f"brief: {len(out)} product line(s) are left out, not played")
+    return tuple(out)
+
+
+def skipped_words(
+    app: Application, skips: Sequence[SkipSpec]
+) -> tuple[tuple[str, float, float, str], ...]:
+    """The derived skips of words (a price off a name) as the editor's word cuts."""
+    out = tuple((_asset_of(app, k.take), k.start, k.end, k.reason) for k in skips if k.words)
+    print(f"brief: {len(out)} stretch(es) of words are cut out of kept sentences")
+    return out
+
+
+def _asset_of(app: Application, path: Path) -> str:
+    imported = app.container.resolve(MediaLibrary).import_file(path)
+    if isinstance(imported, Err):
+        raise SystemExit(f"cannot import {path}: {imported.error}")
+    return imported.value.asset.id
+
+
+def product_cover_wishes(
+    app: Application, covers: Sequence[CoverSpec]
+) -> tuple[tuple[str, str, float, float, float, float, str], ...]:
+    """The derived product covers as the editor's cover wishes (footage asset id, asset id of the
+    recording it covers, the covered stretch, where the footage starts, longest, note)."""
+    library = app.container.resolve(MediaLibrary)
+    ids: dict[Path, str] = {}
+
+    def asset(path: Path) -> str:
+        if path not in ids:
+            imported = library.import_file(path)
+            if isinstance(imported, Err):
+                raise SystemExit(f"cannot import {path}: {imported.error}")
+            ids[path] = imported.value.asset.id
+        return ids[path]
+
+    return tuple(
+        (
+            asset(c.footage), asset(c.over), c.over_start, c.over_end, c.footage_start, c.most,
+            c.note,
+        )
+        for c in covers
+    )  # fmt: skip
 
 
 def cover_wishes(
@@ -1658,16 +1920,20 @@ def settings_from(config: RunConfig) -> StageSettings:
         cpu_only=bool(config.cpu_only),
         allow_model_download=bool(config.allow_model_download),
         transcription_language=config.transcription_language,
+        transcription_prompt=config.transcription_prompt,
         output_format=config.output_format,
         output_resolution=parse_resolution(config.output_resolution, "--output-resolution"),
         format_profile=config.format_profile,
         sponsored=bool(config.sponsored),
+        voice_overlap=float(config.voice_overlap or 0.0),
+        carry_overrides=config.carry_overrides is not False,
         opportunities=bool(config.opportunities),
         graphics_feel=config.graphics_feel,
         fx_style=config.fx_style,
         fx_topic=tuple(config.fx_topic),
         brand=config.brand,
         brand_url=config.brand_url,
+        brief_notes=f"\n{config.brief_notes}\n" if config.brief_notes else "",
         shop_pages=_shop_pages(config.shop_capture),
         opportunity_script=config.opportunity_script or "",
         graphics_profile=config.graphics_profile,
@@ -1676,8 +1942,8 @@ def settings_from(config: RunConfig) -> StageSettings:
         vfx_profile=config.vfx_profile,
         sound_profile=config.sound_profile,
         sound_overrides=_overrides(config.sound_overrides),
-        jump_cut_zoom=config.jump_cut_zoom or 1.0,
-        cut_punch=config.cut_punch or 0.0,
+        jump_cut_zoom=config.jump_cut_zoom,
+        cut_punch=config.cut_punch,
         camera_beat=config.camera_beat,
         edit_excerpt=config.edit_excerpt,
         edit_excerpt_mode=config.edit_excerpt_mode or "narrative",
@@ -1945,6 +2211,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "cpu_only",
                 "allow_model_download",
                 "transcription_language",
+                "transcription_prompt",
                 "content_uses_video",
                 "gpu_slots",
                 "cpu_slots",
@@ -1968,6 +2235,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "output_resolution",
                 "format_profile",
                 "sponsored",
+                "voice_overlap",
                 "opportunities",
                 "graphics_feel",
                 "graphics_profile",
@@ -2059,7 +2327,64 @@ def main(argv: Sequence[str] | None = None) -> int:
             merged = merged.model_copy(
                 update={"opportunity_script": args.script.read_text(encoding="utf-8")}
             )
+        derived_covers: list[CoverSpec] = []
+        derived_skips: list[SkipSpec] = []
+        if (
+            merged.showcase
+            or merged.recap
+            or merged.montage
+            or merged.montage_end
+            or merged.screen_card
+            or merged.intro
+            or merged.short_bookends
+            or merged.overview
+            or merged.product_reel
+        ):
+            derived = derive(
+                app,
+                files,
+                scratch=Path(tempfile.gettempdir()) / "media-house-screen-probe",
+                showcase=merged.showcase,
+                recap=merged.recap,
+                montage=merged.montage,
+                montage_end=merged.montage_end,
+                screen_card=merged.screen_card,
+                intro=merged.intro,
+                intro_out=merged.derived_dir / "intro_trimmed.mov" if merged.derived_dir else None,
+                outro=merged.outro,
+                bookends=merged.short_bookends,
+                overview=merged.overview,
+                product_reel=merged.product_reel,
+            )
+            files = derived.files
+            derived_covers = derived.covers
+            derived_skips = derived.skips
+            merged = merged.model_copy(
+                update={
+                    "intro": derived.intro or merged.intro,
+                    "outro": derived.outro or merged.outro,
+                    "interludes": {**merged.interludes, **derived.interludes},
+                    "graphics": [
+                        *(merged.graphics or []),
+                        *(GraphicEntry.model_validate(g) for g in derived.graphics),
+                    ],
+                }
+            )
         settings = settings_from(merged)
+        if derived_skips:
+            settings = dataclasses.replace(
+                settings,
+                excluded_speech=(
+                    *settings.excluded_speech,
+                    *skipped_speech(app, derived_skips),
+                ),
+                speech_cuts=(*settings.speech_cuts, *skipped_words(app, derived_skips)),
+            )
+        if derived_covers:
+            settings = dataclasses.replace(
+                settings,
+                cover_wishes=(*settings.cover_wishes, *product_cover_wishes(app, derived_covers)),
+            )
         if args.script is not None:
             if not args.project:
                 parser.error("--script needs --project")
@@ -2076,7 +2401,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             merged.background_footage,
             insert_files(args.input, merged.inserts),
             replace_files(args.input, merged.replaces, merged.drops),
+            merged.interludes,
         )
+        settings = clip_inserts(app, settings, args.clip, files)
+        settings = cover_clips(app, settings, args.cover_clip)
+        if args.cut_word:
+            settings = dataclasses.replace(settings, cut_words=tuple(args.cut_word))
+        if args.patch is not None:
+            fixes = json.loads(args.patch.read_text(encoding="utf-8")).get("graphics", [])
+            settings = dataclasses.replace(
+                settings, graphic_patch=tuple(json.dumps(e, sort_keys=True) for e in fixes)
+            )
+            print(f"patch: {len(fixes)} fix(es) from {args.patch.name}")
         folder = project_folder(merged, args.script, args.input[0] if args.input else None)
         auto = folder is not None and merged.auto_brief is not False
         pictures = args.product_images
@@ -2093,7 +2429,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if auto and folder is not None:
             settings = auto_brief(app, settings, merged, folder, files, args.script, args.output)
         settings = thumbnail_settings(app, settings, merged.thumbnail)
-        attempts = max(1, merged.gate_iterations or 3)
+        attempts = max(1, args.gate_iterations or merged.gate_iterations or 3)
         for attempt in range(1, attempts + 1):
             result = pipeline.execute(
                 RunPipelineCommand(

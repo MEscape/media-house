@@ -26,7 +26,9 @@ const K = (() => {
   /* Design box scaled into the planner's zone: the skin draws in dw x dh design pixels.
      align: "left" | "center" | "right" (inside the zone), vertical centred. */
   function fit(dw, dh, align) {
-    const z = P.zone, s = Math.min(z.width / dw, z.height / dh);
+    /* a portrait part that is no full-screen card sits above the speaker's head, never over the face or the captions */
+    const z = (P.h > P.w && !P.full) ? { left: P.w * 0.04, top: P.h * 0.04, width: P.w * 0.92, height: P.h * 0.16 } : P.zone;
+    const s = Math.min(z.width / dw, z.height / dh);
     const w = dw * s, h = dh * s;
     const x = align === "right" ? z.left + z.width - w : align === "center" ? z.left + (z.width - w) / 2 : z.left;
     const y = z.top + (z.height - h) / 2;

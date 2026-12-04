@@ -370,3 +370,171 @@ def test_a_price_card_leaves_before_the_next_product_shows() -> None:
     alpha = next(c for c in cues if c.component == "packshot" and c.products == ("Alpha",))
     bomber_named = 4 * 0.4  # "Bomber" is the 5th word
     assert alpha.at + alpha.duration <= bomber_named + 1.2 + 1e-6
+
+
+def _spoken(text: str, numbers: list[tuple[str, str, str]]) -> tuple[SceneCue, ...]:
+    speech, words = _speech([("S1", 0.0, text)])
+    nums = tuple(_num(words, tok, value, unit, "S1") for tok, value, unit in numbers)
+    speech = Speech(words=speech.words, scenes=speech.scenes, numbers=nums)
+    return SceneComposer(ComposeInput(speech=speech, facts=(), chosen=())).compose()
+
+
+def test_a_form_that_is_not_needed_is_crossed_out_in_the_speakers_words() -> None:
+    cues = _spoken("Du brauchst dafür nicht mal einen Schein.", [])
+    cross = next(c for c in cues if c.component == "doc_cross")
+    assert cross.spec["title"] == "Schein" and cross.spec["banner"] == "nicht mal einen Schein"
+
+
+def test_measures_named_in_one_sentence_become_a_facts_board_beat_per_number() -> None:
+    cues = _spoken(
+        "Jedes der vier 30 Millimeter Rohre enthält satte 25 Gramm NEM.",
+        [("vier", "4", ""), ("30", "30", "mm"), ("25", "25", "g")],
+    )
+    board = next(c for c in cues if c.component == "facts_board")
+    items = board.spec["items"]
+    assert isinstance(items, list) and len(items) == 3
+    assert [i["big"] for i in items] == ["4", "30 mm", "25 g"]  # printed, not as said
+    assert len(board.spec["beats_at"]) == 3  # type: ignore[arg-type]
+
+
+def test_each_measure_prints_its_unit_once_and_names_what_it_is() -> None:
+    # "20 millimeter mm", a shot count labelled "millimeter": the unit is in the number, the noun
+    # is the speaker's own word for THIS measure, never a neighbour's unit word
+    cues = _spoken(
+        "Wir haben 25 mm Kaliber, 20 Sekunden Brenndauer und 13 Schuss.",
+        [("25", "25", "mm"), ("20", "20", "s"), ("13", "13", "shots")],
+    )
+    items = next(c for c in cues if c.component == "facts_board").spec["items"]
+    assert items == [
+        {"big": "25 mm", "small": "Kaliber"},
+        {"big": "20 s", "small": "Brenndauer"},
+        {"big": "13", "small": "Schuss"},
+    ]
+
+
+def test_a_measure_without_a_noun_gets_the_noun_of_its_unit() -> None:
+    cues = _spoken(
+        "Beide 25 mm, 20 Sekunden und 13 Schuss.",
+        [("25", "25", "mm"), ("20", "20", "s"), ("13", "13", "shots")],
+    )
+    items = next(c for c in cues if c.component == "facts_board").spec["items"]
+    assert [i["small"] for i in items] == ["Kaliber", "Brenndauer", "Schuss"]  # type: ignore[index]
+
+
+def test_a_take_that_opens_on_a_superlative_claim_slams_the_product_and_the_claim_lines() -> None:
+    speech, _ = _speech(
+        [("S1", 0.0, "Das hier ist der lauteste Single-Shot in Deutschland. Der Gaohammer ist da.")]
+    )
+    facts = (FactIn("Preis", Decimal("16"), "EUR", "Gaohammer", "Preis"),)
+    cues = SceneComposer(
+        ComposeInput(speech=speech, facts=facts, chosen=(), pictures=frozenset({"Gaohammer"}))
+    ).compose()
+    claim = next(c for c in cues if c.component == "hero_lines")
+    assert claim.spec["lines"] == ["DER LAUTESTE", "SINGLE-SHOT", "IN DEUTSCHLAND"]
+    assert claim.products == ("Gaohammer",)
+
+
+def test_a_claim_in_a_long_sentence_stops_before_the_next_clause() -> None:
+    speech, _ = _speech(
+        [("S1", 0.0, "Das hier ist der lauteste Single-Shot in Deutschland und das Besondere ist der Preis. Der Gaohammer ist da.")]
+    )
+    facts = (FactIn("Preis", Decimal("16"), "EUR", "Gaohammer", "Preis"),)
+    cues = SceneComposer(
+        ComposeInput(speech=speech, facts=facts, chosen=(), pictures=frozenset({"Gaohammer"}))
+    ).compose()
+    lines = next(c for c in cues if c.component == "hero_lines").spec["lines"]
+    assert lines == ["DER LAUTESTE", "SINGLE-SHOT", "IN DEUTSCHLAND"]
+
+
+def test_the_category_and_the_day_get_a_stamp_and_a_calendar() -> None:
+    cues = _spoken("Ein F2-Feuerwerksartikel und darf an Silvester gezündet werden.", [])
+    stamp = next(c for c in cues if c.component == "stamp")
+    assert stamp.spec["text"] == "Kategorie F2"
+    day = next(c for c in cues if c.component == "date_chip")
+    assert day.spec["date"] == "31.12."
+
+
+
+
+
+
+
+
+
+
+
+def test_the_price_of_a_takes_one_product_gets_its_card_when_it_is_said() -> None:
+    speech, words = _speech(
+        [
+            ("S1", 0.0, "Der Schallerzeuger von Pyrounion gehört zur Klasse P1."),
+            ("S2", 20.0, "Preislich liegt er bei etwa 1,65 Euro pro Stück."),
+        ]
+    )
+    nums = (_num(words, "1,65", "1.65", "EUR", "S2"),)
+    speech = Speech(words=speech.words, scenes=speech.scenes, numbers=nums)
+    facts = (FactIn("Preis", Decimal("1.65"), "EUR", "Pyrounion", "Preis"),)
+    cues = SceneComposer(
+        ComposeInput(speech=speech, facts=facts, chosen=(), pictures=frozenset({"Pyrounion"}))
+    ).compose()
+    card = next(c for c in cues if c.component == "packshot" and c.spec.get("price"))
+    assert card.products == ("Pyrounion",)
+    assert card.at > 20.0  # when the price is said, not where the name was
+
+
+_KACHELN = frozenset({"kachela", "kachelb", "kachelc", "kacheld"})
+
+
+def _classes(extra: list[tuple[str, float, str]] | None = None) -> list[SceneCue]:
+    speech, _ = _speech(
+        [
+            ("S0", 0.0, "Es gibt ganze vier Feuerwerkskategorien."),
+            ("S1", 4.0, "F1, Kleinstfeuerwerk."),
+            ("S2", 7.0, "Bereits ab 12 Jahren erhältlich und ganzjährig erlaubt."),
+            ("S3", 16.0, "F2 ist das klassische Silvesterfeuerwerk."),
+            ("S4", 20.0, "Es ist ab 18 Jahren und zwischen dem 29., 12. und 31.12. erhältlich."),
+            ("S5", 34.0, "F3, das Mittelfeuerwerk."),
+            ("S6", 37.0, "Hierbei brauchst du bereits eine behördliche Erlaubnis und Fachkunde."),
+            ("S7", 44.0, "F4, Großfeuerwerk für professionelle Pyrotechniker."),
+            *(extra or []),
+        ]
+    )
+    return SceneComposer(ComposeInput(speech=speech, facts=(), chosen=(), pictures=_KACHELN)).compose()
+
+
+def test_classes_named_in_a_row_get_a_mosaic_that_moves_its_focus_with_the_speaker() -> None:
+    cues = _classes()
+    mosaic = [c for c in cues if c.component == "class_mosaic"]
+    assert [c.spec["focus"] for c in mosaic] == [-2, 0, 1, 2, 3]
+    assert mosaic[0].spec["ribbon"] == "4 Kategorien"
+    tiles = mosaic[1].spec["tiles"]
+    assert [x["title"] for x in tiles] == [  # type: ignore[union-attr]
+        "Kleinstfeuerwerk", "Silvesterfeuerwerk", "Mittelfeuerwerk", "Großfeuerwerk",
+    ]  # fmt: skip
+    assert [x["pic"] for x in tiles] == [0, 1, 2, 3]  # type: ignore[union-attr]
+    assert mosaic[1].spec["chips"] == ["ab 12 Jahren", "ganzjährig"]
+    assert mosaic[2].spec["chips"][0] == "ab 18 Jahren"  # type: ignore[index]
+    assert mosaic[3].spec["chips"] == ["behördliche Erlaubnis", "Fachkunde"]
+    assert all(c.products == ("kachela", "kachelb", "kachelc", "kacheld") for c in mosaic)
+    assert not any(c.component == "stamp" for c in cues)  # the mosaic replaces a stamp per class
+
+
+def test_without_the_class_articles_there_is_no_mosaic() -> None:
+    speech, _ = _speech([("S1", 0.0, "F1, Kleinstfeuerwerk."), ("S2", 6.0, "F2 ist das Silvesterfeuerwerk.")])
+    cues = SceneComposer(ComposeInput(speech=speech, facts=(), chosen=())).compose()
+    assert not any(c.component == "class_mosaic" for c in cues)
+
+
+def test_the_closing_question_about_the_classes_offers_their_articles_as_the_choices() -> None:
+    cues = _classes([("S8", 52.0, "Welche dieser Kategorien habt ihr schon alle gezündet?")])
+    vote = next(c for c in cues if c.component == "cta_vote")
+    assert [i["name"] for i in vote.spec["items"]] == ["F1", "F2", "F3", "F4"]  # type: ignore[union-attr]
+    assert vote.spec["lines"][-1].endswith("?")  # type: ignore[index]
+    assert not any(c.component == "category_ladder" for c in cues)
+
+
+def test_a_stronger_cue_that_starts_later_shortens_an_earlier_one_instead_of_dropping_it() -> None:
+    early = SceneCue("class_mosaic", 10.0, 9.0, {"focus": 3}, 0.88, "F4 head")
+    late = SceneCue("cta_vote", 16.0, 4.2, {"lines": ["x"]}, 0.9, "closing")
+    kept = schedule([early, late])
+    assert [c.at for c in kept] == [10.0, 16.0]
+    assert kept[0].duration < 6.0 and kept[0].end <= 16.0

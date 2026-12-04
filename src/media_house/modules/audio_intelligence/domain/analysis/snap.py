@@ -38,6 +38,7 @@ def snap_to_speech(
 ) -> Transcript:
     if not transcript.words or not len(track):
         return transcript
+    speech_level = _speech_level(track)
     silent_run = max(1, round(min_silence / track.hop))
     lead_frames = max(0, round(max_lead / track.hop))
     onset_frames = max(lead_frames, round(_ONSET_LEAD / track.hop))
@@ -48,6 +49,12 @@ def snap_to_speech(
         frames = track.span(word.start, word.end)
         active = [f for f in frames if track.speech[f]]
         if not active:
+            if word.end - word.start > _LONG_WORD:
+                # nothing measured says where it is, but a word cannot be seconds of silence long
+                end = word.start + _SILENT_WORD
+                snapped[word.index] = _refined(word, word.start, end)
+                floor = max(floor, end)
+                continue
             snapped[word.index] = word
             floor = max(floor, word.end)
             continue
@@ -77,6 +84,8 @@ def snap_to_speech(
                 reach = _extend_tail(track, last, following.start - 1)
                 if reach - last >= _TAIL_EXTEND_MIN_FRAMES:
                     end = max(end, min(track.frame_start(reach) + track.hop + hangover, nxt))
+        if end - start > _LONG_WORD:  # a long word ends where its own energy gives out
+            end = min(end, _energy_end(track, start, end, hangover, speech_level))
         start = max(start, min(floor, word.start))  # never into the earlier word
         if end <= start or abs(word.end - end) + abs(word.start - start) < min_change:
             start, end = word.start, word.end
@@ -86,6 +95,56 @@ def snap_to_speech(
     if all(snapped[w.index] is w for w in transcript.words):
         return transcript
     return Transcript(transcript.metadata, tuple(_segment(s, snapped) for s in transcript.segments))
+
+
+#: A word longer than this (s) is checked against its own energy: a recogniser stretches the last
+#: word before a pause over it, and room noise inside the stretch counts as "speech" to the gate.
+_LONG_WORD = 1.2
+#: The word's voice ends where its energy is this far (dB) below its own loudest frame.
+_ENERGY_DROP = 30.0
+#: A silent run this long (s) ends a long word.
+_SILENT_RUN = 0.4
+#: A burst of speech at a long word's far end shorter than this (s) is the next word's onset.
+_ONSET_BURST = 0.36
+#: A long word without any speech frame keeps this much (s).
+_SILENT_WORD = 0.5
+
+
+def _speech_level(track: AcousticTrack) -> float:
+    """The loudness of the recording's own speech: the 90th percentile of its speech frames."""
+    levels = sorted(track.rms_db[f] for f in range(len(track)) if track.speech[f])
+    return levels[int(len(levels) * 0.9)] if levels else -30.0
+
+
+def _energy_end(
+    track: AcousticTrack, start: float, end: float, hangover: float, level: float
+) -> float:
+    """Where a long word's voice stops: the first silent run (this far below the recording's own
+    speech level) after its first moment. What comes after it (the next sentence's onset at the
+    far end of a stretched word) is not this word."""
+    frames = track.span(start, end)
+    floor = level - _ENERGY_DROP
+    need = max(2, round(_SILENT_RUN / track.hop))
+    run = 0
+    for f in frames:
+        if track.rms_db[f] < floor:
+            run += 1
+            if run >= need and f - run + 1 > frames.start:
+                # speech that goes on afterwards for a while (or ends inside the word) means this was
+                # a pause inside the word: it stays whole; a short burst touching the word's far end
+                # is the next word's onset
+                after = [g for g in range(f + 1, frames.stop) if track.rms_db[g] >= floor]
+                burst_end = after[-1] if after else f
+                onset = (
+                    not after
+                    or (burst_end >= frames.stop - 3 and len(after) < round(_ONSET_BURST / track.hop))
+                )
+                if onset:
+                    return track.frame_start(f - run + 1) + hangover
+                run = 0
+        else:
+            run = 0
+    return end
 
 
 def _refined(word: TranscriptWord, start: float, end: float) -> TranscriptWord:

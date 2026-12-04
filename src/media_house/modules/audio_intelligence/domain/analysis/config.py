@@ -40,7 +40,7 @@ ANALYSIS_OPERATION = "audio_intelligence"
 #: 3: snapped words keep their pre-snap times; recogniser word times labelled ``provider``.
 #: 4: refined word snapping (onset zone, tail run guard, unvoiced post-silence rejection,
 #:    early-ended word tail extension).
-ANALYSIS_VERSION = 4
+ANALYSIS_VERSION = 7  # 7: a stretched word ends at its first sustained silence unless speech goes on; 6: long words without speech frames keep 0.5 s
 
 
 @dataclass(frozen=True, slots=True)

@@ -82,6 +82,9 @@ class EditingProfile:
     #: repairs, 0 false positives on guards; 0.92 previously demoted 94% of valid repairs).
     semantic_analysis: bool = True
     semantic_confidence: float = 0.80
+    #: A spoken word removed between two others with no frame-wide gap ("werden" in "verkauft
+    #: werden und gezündet werden"): the cut may take this much (s) of a neighbour's edge.
+    frame_slop: float = 0.0
     detect_self_corrections: bool = True
     detect_failed_takes: bool = True
     remove_repetitions: bool = True
@@ -124,6 +127,7 @@ class EditingProfile:
             ("min_auto_confidence", self.min_auto_confidence),
             ("pause_edge_confidence", self.pause_edge_confidence),
             ("semantic_confidence", self.semantic_confidence),
+            ("frame_slop", self.frame_slop),
             ("cover_appetite", self.cover_appetite),
             ("cover_threshold", self.cover_threshold),
             ("graphic_threshold", self.graphic_threshold),
@@ -351,11 +355,11 @@ _PROFILES: tuple[EditingProfile, ...] = (
         cut_threshold=0.55,
         cut_margin=0.2,
         trim_greeting=True,
-        cover_appetite=0.6,
-        static_seconds=4.0,
+        cover_appetite=0.85,
+        static_seconds=2.5,
         max_cover_seconds=3.0,
         emphasis_reframe=True,
-        effects_per_minute=8.0,
+        effects_per_minute=14.0,
     ),
     _profile(
         "creator_ranking",
@@ -489,6 +493,17 @@ class EditConfig:
     #: Recordings made later for one spot: (recording asset id, anchor phrase). The whole
     #: recording plays right after the last sentence that says the phrase.
     inserts: tuple[tuple[str, str], ...] = ()
+    #: Overlapping voices (a fast creator style): the next sentence starts up to this many
+    #: seconds before the last word of the one before has died away (never over a word's body:
+    #: see ``assemble.voice_overlaps``). 0 = off.
+    voice_overlap: float = 0.0
+    #: The channel intro opens the video (a Short) instead of coming before the greeting.
+    intro_first: bool = False
+    #: Words the owner wants out of kept sentences: (asset id, start, end, reason), seconds.
+    speech_cuts: tuple[tuple[str, float, float, str], ...] = ()
+    #: Whole clips that play right after the sentence saying their phrase, untouched: (clip asset
+    #: id, anchor phrase).
+    interludes: tuple[tuple[str, str], ...] = ()
     #: Passages that are re-recorded or dropped: (replacement recording asset id or "" for a plain
     #: cut, first phrase, last phrase). The sentences from the first one that says the first
     #: phrase to the first one after it that says the last phrase leave; the replacement plays in
@@ -548,6 +563,10 @@ class EditConfig:
             "brand": self.brand,
             "product_pages": [list(p) for p in self.product_pages],
             "inserts": [list(i) for i in self.inserts],
+            "interludes": [list(i) for i in self.interludes],
+            "voice_overlap": self.voice_overlap,
+            "intro_first": self.intro_first,
+            "speech_cuts": [list(c) for c in self.speech_cuts],
             "replaces": [list(r) for r in self.replaces],
             "accept_review_trims": self.accept_review_trims,
             "conform_cuts": [

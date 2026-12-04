@@ -91,12 +91,14 @@ def camera_arcs(
     if arc <= 0:
         arc = Fraction(9)
     covers = _covered_spans(video)
+    talking = _talking_recordings(video)
     main = sorted(
         (
             v
             for v in video
             if v.layer == 0
             and v.origin is ItemOrigin.EDIT
+            and v.original_asset_id in talking
             and all(r.target != "source" for r in v.reframe)
         ),
         key=lambda v: fr(v.timeline_start),
@@ -126,6 +128,20 @@ def camera_arcs(
         else v
         for v in video
     )
+
+
+def _talking_recordings(video: Sequence[VideoItem]) -> frozenset[str]:
+    """The recordings that carry the talk (a quarter of the main picture or more): a clip placed
+    whole beside them (a channel outro, a third-party clip) is not a talking head and gets no push
+    (it keeps its fill, never a landscape picture floating small in a portrait frame)."""
+    length: dict[str, Fraction] = {}
+    for v in video:
+        if v.layer == 0 and v.origin is ItemOrigin.EDIT:
+            length[v.original_asset_id] = length.get(v.original_asset_id, Fraction(0)) + (
+                fr(v.timeline_end) - fr(v.timeline_start)
+            )
+    total = sum(length.values(), Fraction(0))
+    return frozenset(a for a, n in length.items() if total and n * 4 >= total)
 
 
 class _Rhythm:

@@ -26,6 +26,7 @@ orientation. See the module README for the full contract.
 """
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
@@ -199,6 +200,27 @@ class ShotIndexCatalog(Protocol):
     def shot_index(self, asset_id: str) -> Result[IndexedAsset | None, MediaError]: ...
 
 
+@dataclass(frozen=True, slots=True)
+class ProductSpot:
+    """Where a named product is held up in a recording: the second, the centre of the 9:16 crop
+    (0..1 of the picture), the crop's height (0..1 of the picture's height) and how sure it is
+    (above 1: the name was read on the box itself)."""
+
+    start: float
+    cx: float
+    cy: float
+    height: float
+    score: float
+
+
+class ProductSpotter(Protocol):
+    """The moment and crop in a long recording that show a named product large, in focus and in
+    the middle: the seconds around ``around`` (where the name is said) are read for the name
+    written on the box and compared with a description of a box held up. Blocking."""
+
+    def spot(self, recording: Path, around: float, name: str) -> ProductSpot: ...
+
+
 class VisualTextEncoder(Protocol):
     """Words into the embedding space of the shots (the CLIP text tower the embeddings come from).
 
@@ -317,6 +339,8 @@ __all__ = [
     "OverlayKind",
     "ProcessingHistory",
     "ProcessingProfile",
+    "ProductSpot",
+    "ProductSpotter",
     "Provenance",
     "QualityAssessment",
     "QualityMetrics",

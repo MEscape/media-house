@@ -164,6 +164,18 @@ class Profile:
     scene_clear_s: float = 2.5
     scene_full_apart_s: float = 12.0
     dense_beats: bool = False
+    #: How long a supplied picture (a brochure page) stays full-screen / beside the speaker (s).
+    still_full_s: float = 5.5
+    still_side_s: float = 4.0
+    #: Two cues may overlap this much (s) before the later one is left out.
+    scene_overlap_ok_s: float = 0.0
+    #: Composed parts hold this share of their usual length (a Short plays them shorter).
+    hold_scale: float = 1.0
+    #: Scene parts this profile never draws (a Short: small cards that sit on the speaker's face).
+    scene_blocked: frozenset[str] = frozenset()
+    #: When not empty, the ONLY scene parts this profile draws (a Short: the channel's own set;
+    #: a model that proposes a checklist or a chat bubble for every sentence is never trusted).
+    scene_allowed: frozenset[str] = frozenset()
 
 
 # --- signals and opportunities -----------------------------------------------------------------

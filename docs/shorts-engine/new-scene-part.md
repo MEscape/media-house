@@ -49,3 +49,38 @@ tumbling name letters, starburst price counting up (+ till); facts -> `facts_boa
 `stamp_slam`; the punchline -> `keyword_slam`; "no X needed" -> `doc_cross`; a big money moment -> dollar
 rain (vfx_engine, `creator_fun`); the closing question -> `cta_vote`; a wipe before every full-screen
 scene; pop on every pop-up, whoosh on every fly-in, till on every price; third-party clip -> credit chip.
+
+## Zones of a 9:16 frame (parts must respect them)
+
+| Zone | Height | Use |
+| --- | --- | --- |
+| above the head | 4-20 % | banners (`UI.room`/`K.fit` portrait), ribbons, keyword slams, logo stickers |
+| face | 20-46 % | nothing |
+| chest | 46-60 % | stamps |
+| captions | 60-74 % | reserved for the captions |
+| below the captions | 75-88 % | mini cards |
+| platform buttons | 88-100 % | nothing |
+
+Full-screen parts (`K.ground`) own the frame but leave the caption band free.
+
+## Fix a finished Short without a full rerun (`--patch`, `--cover-clip`, `--cut-word`)
+
+A run is never right at every second. Do not re-plan the Short: say what is wrong at a **timeline second of
+the last render** and run the same command again with `--gate-iterations 1 --patch patch.json`. Only the
+named graphics change; every other graphic keeps its cache key (only new parts are drawn), and the stages
+before the graphics (analysis, story, edit) are reused as they are.
+
+```json
+{"graphics": [
+  {"at": 30.0, "drop": true},                           // every graphic that starts within 0.6 s of 30 s
+  {"at": 30.0, "window": 1.5, "drop": "keyword_slam"},  // only that part
+  {"at": 31.2, "add": {"component": "stamp_slam", "spec": {"text": "AB 18"}, "duration": 2.4}}
+]}
+```
+
+* `drop` + `add` at the same second is a replacement; wipes follow the scenes that remain.
+* `--cover-clip "vault name|phrase said|footage start|seconds"` lays a kept vault clip over the sentence that
+  says the phrase (the voice plays on, the creator credit chip shows); fetch clips with `scripts/asset_vault.py`.
+* `--cut-word "erwerblich,"` cuts a spoken false start (the first time that word is said).
+* `--transcription-prompt "Pyrounion, Röder"` names the brands; near misses in the transcript are written as given.
+* A clip that is not a take (an outro, a cover) is inspected by the runner: its frame rate decides how it is cut.

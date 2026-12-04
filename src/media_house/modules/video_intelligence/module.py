@@ -20,6 +20,7 @@ from media_house.modules.media_library.application.contracts import MediaLibrary
 from media_house.modules.video_intelligence.application.analyze_video import AnalyzeVideo
 from media_house.modules.video_intelligence.application.contracts import (
     FaceFinder,
+    ProductSpotter,
     RemoteVisionRegistry,
     ShotIndexCatalog,
     VideoAnalyzer,
@@ -57,6 +58,9 @@ from media_house.modules.video_intelligence.infrastructure.numpy_picture import 
 from media_house.modules.video_intelligence.infrastructure.numpy_signals import (
     NumpyQualityAnalyzer,
     NumpyShotAnalyzer,
+)
+from media_house.modules.video_intelligence.infrastructure.product_spotter import (
+    ClipProductSpotter,
 )
 from media_house.modules.video_intelligence.infrastructure.rapidocr_text import (
     RapidOcrAnalyzer,
@@ -133,6 +137,12 @@ class VideoIntelligenceModule:
         )
         container.register_factory(
             FrameSource, lambda c: FfmpegFrameSource(c.resolve(ProcessRunner))
+        )
+        container.register_factory(
+            ProductSpotter,
+            lambda c: ClipProductSpotter(
+                c.resolve(ProcessRunner), c.resolve(ClipRuntime), RapidOcrStillEngine()
+            ),
         )
         container.register_factory(
             AnalyzeVideo,

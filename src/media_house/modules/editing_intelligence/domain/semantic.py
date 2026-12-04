@@ -242,6 +242,72 @@ def is_structural_restart(span: Sequence[WordFact], replacement: Sequence[WordFa
     )
 
 
+#: Verbs that end both halves of "verkauft werden und gezündet werden": said twice, written once.
+_ELLIDED = frozenset(
+    "werden wird wurde wurden sind ist war waren haben hat hatte kann können muss müssen darf "  # noqa: SIM905
+    "dürfen soll sollen".split()
+)
+#: How many words may lie between the two (the first verb, "und", the second half).
+_ELLIPSIS_SPAN = 5
+
+
+def coordinated_ellipsis(words: Sequence[WordFact]) -> tuple[SpeechEdit, ...]:
+    """ "... verkauft werden und gezündet werden" -> "... verkauft und gezündet werden": the first of
+    two equal auxiliary verbs around an "und"/"oder" in one sentence is dead weight (German allows
+    one verb for both halves). Language-specific, deterministic, and only a local repair."""
+    out: list[SpeechEdit] = []
+    token = [_norm_token(w) for w in words]
+    for i, tok in enumerate(token):
+        if tok not in _ELLIDED:
+            continue
+        for j in range(i + 3, min(len(words), i + _ELLIPSIS_SPAN + 2)):
+            if any(
+                (w.raw or w.text or "").rstrip().endswith((".", "?", "!")) for w in words[i + 1 : j]
+            ):
+                break
+            if token[j] == tok and any(token[k] in {"und", "oder"} for k in range(i + 1, j)):
+                out.append(
+                    SpeechEdit(
+                        first_word_id=str(words[i].index),
+                        last_word_id=str(words[i].index),
+                        classification=SpeechClassification.UNINTENTIONAL_REPETITION,
+                        confidence=0.9,
+                        reason=f"'{tok}' is said again after 'und': one verb serves both halves",
+                        replacement_word_ids=(str(words[j].index),),
+                    )
+                )
+                break
+    return tuple(out)
+
+
+def span_cuts(
+    words: Sequence[WordFact], spans: Sequence[tuple[float, float, str]]
+) -> tuple[SpeechEdit, ...]:
+    """The words said inside ``spans`` ((start, end, reason), seconds of the recording) as removals
+    the owner asked for: a run of neighbouring words is one removal. Whole sentences are not
+    meant (those are cut by ``ExcludedSpeech``); this takes the price off a name, the lead-in off a
+    list entry. The editor still places each cut in the measured gap beside the words."""
+    out: list[SpeechEdit] = []
+    for start, end, reason in spans:
+        run: list[WordFact] = []
+        for w in [*words, None]:
+            inside = w is not None and start <= (w.start + w.end) / 2 < end
+            if inside and w is not None:
+                run.append(w)
+            elif run:
+                out.append(
+                    SpeechEdit(
+                        first_word_id=str(run[0].index),
+                        last_word_id=str(run[-1].index),
+                        classification=SpeechClassification.FILLER_WORD,
+                        confidence=1.0,
+                        reason=reason,
+                    )
+                )
+                run = []
+    return tuple(out)
+
+
 def reliable_words(words: Sequence[WordFact], minimum: float = 0.7) -> bool:
     return bool(words) and all(
         w.timing == "aligned"

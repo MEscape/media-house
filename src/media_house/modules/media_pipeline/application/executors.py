@@ -6,6 +6,7 @@ stored, then states honestly whether it computed (``SUCCEEDED``), served a store
 tasks that need them as ``payload``, so downstream owners are never asked to find them again.
 """
 
+import json
 import re
 import tempfile
 from collections.abc import Mapping, Sequence
@@ -155,6 +156,8 @@ from media_house.modules.media_pipeline.application.layer4_inputs import (
     StillPicture,
     caption_timeline,
     direction_sounds,
+    emotion_sounds,
+    opening_sounds,
     graphics_brief,
     screen_click_events,
     soundtrack_timeline,
@@ -177,6 +180,7 @@ from media_house.modules.media_pipeline.application.tasks import (
     TaskPeek,
     TaskResult,
 )
+from media_house.modules.media_pipeline.domain.cover_clips import cover_span
 from media_house.modules.media_pipeline.domain.short_gate import ShortVerdict, judge_short
 from media_house.modules.media_pipeline.domain.values import TaskId, TaskKind, TaskStatus
 from media_house.modules.motion_graphics_engine.application.contracts import (
@@ -463,9 +467,15 @@ def conform_cuts(excluded: Sequence[ExcludedSpeech]) -> tuple[ConformCut, ...]:
     )
 
 
-def excluded_cuts(plan: EditPlan, excluded: Sequence[ExcludedSpeech]) -> tuple[ManualOverride, ...]:
+def excluded_cuts(
+    plan: EditPlan,
+    excluded: Sequence[ExcludedSpeech],
+    word_cuts: Sequence[tuple[str, float, float, str]] = (),
+) -> tuple[ManualOverride, ...]:
     """A CUT override for every not-yet-cut decision whose source range lies mostly (over half)
-    inside an excluded span of the same recording. Retakes are not overrides (``conform_cuts``)."""
+    inside an excluded span of the same recording. Retakes are not overrides (``conform_cuts``).
+    A sentence that the word cuts cover entirely (their words cannot be cut cleanly where the
+    recogniser's timing is unsure) goes as a whole."""
     out: list[ManualOverride] = []
     for d in plan.decisions:
         if d.subject is None or d.action is Action.CUT:
@@ -480,7 +490,35 @@ def excluded_cuts(plan: EditPlan, excluded: Sequence[ExcludedSpeech]) -> tuple[M
                     ManualOverride(decision_id=d.decision_id, action=Action.CUT, note=e.reason)
                 )
                 break
+        else:
+            gone = sum(
+                max(0.0, min(end, b) - max(start, a))
+                for who, a, b, _why in _merged(word_cuts)
+                if who == d.asset_id
+            )
+            if end > start and gone / (end - start) >= _WHOLE:
+                why = next(
+                    w for who, a, b, w in word_cuts if who == d.asset_id and a < end and b > start
+                )
+                out.append(ManualOverride(decision_id=d.decision_id, action=Action.CUT, note=why))
     return tuple(out)
+
+
+#: How much of a sentence the word cuts must cover for the sentence to go as a whole.
+_WHOLE = 0.95
+
+
+def _merged(
+    spans: Sequence[tuple[str, float, float, str]],
+) -> list[tuple[str, float, float, str]]:
+    """The word cuts with touching or overlapping spans of one recording joined."""
+    out: list[tuple[str, float, float, str]] = []
+    for who, a, b, why in sorted(spans, key=lambda s: (s[0], s[1])):
+        if out and out[-1][0] == who and a <= out[-1][2] + 0.05:
+            out[-1] = (who, out[-1][1], max(out[-1][2], b), out[-1][3])
+        else:
+            out.append((who, a, b, why))
+    return out
 
 
 @dataclass(frozen=True, slots=True)
@@ -521,6 +559,16 @@ class StageSettings:
     #: Footage asked for over named speech: (footage asset, over asset, over start s, over end s,
     #: footage start s, most seconds, note). The edit places it as cover, never judged.
     cover_wishes: tuple[tuple[str, str, float, float, float, float, str], ...] = ()
+    #: (footage asset id, phrase said, footage start, seconds): a clip over the sentence that
+    #: says the phrase, the voice playing on (resolved against the take's words at edit time)
+    cover_clips: tuple[tuple[str, str, float, float], ...] = ()
+    #: The owner's fixes to the graphics of a finished Short (``graphic_patch``), as JSON objects
+    graphic_patch: tuple[str, ...] = ()
+    #: (footage asset id, emotion) of the cover clips that show one: their sound where they cut in
+    cover_emotions: tuple[tuple[str, str], ...] = ()
+    #: Spoken words the owner cuts out (a false start: "erwerblich," before "erhältlich"): the
+    #: first time each is said, as a word cut of the edit
+    cut_words: tuple[str, ...] = ()
     #: Product pictures by product name ("Pure Impact" -> library asset id) for stickers/cards.
     product_images: tuple[tuple[str, str], ...] = ()
     #: Pictures shown whenever their brand or product is named (asset vault, packshots, logos):
@@ -565,6 +613,8 @@ class StageSettings:
     reframing_keep_out: tuple[KeepOut, ...] = ()
     #: Pin the transcription language (ISO code such as ``de``); ``None`` = auto-detect.
     transcription_language: str | None = None
+    #: Names the recogniser must spell right (a brand it hears as another word).
+    transcription_prompt: str = ""
     # --- Layer 4 ---------------------------------------------------------------------------
     #: The delivery shape every Layer 4 plan is made for (``16:9``, ``9:16`` or ``1:1``: the
     #: shapes the channel style defines). ``None`` = the reframing target, else the format
@@ -578,6 +628,14 @@ class StageSettings:
     format_profile: str | None = None
     #: A sponsored video (the "Werbung" label is mandatory over the whole timeline).
     sponsored: bool = False
+    #: Overlapping voices: seconds the next sentence may start into the last word of the one before
+    #: (0 = off, the default).
+    voice_overlap: float = 0.0
+    #: Carry the manual cuts of the earlier plans of the recording forward (off: the cuts of this
+    #: run are the whole truth, e.g. a Short that names every stretch it cuts).
+    carry_overrides: bool = True
+    #: Words cut out of kept sentences: (asset id, start, end, reason), seconds.
+    speech_cuts: tuple[tuple[str, float, float, str], ...] = ()
     #: Plan the graphics of the whole timeline with the Opportunity Engine (needs
     #: ``opportunity_script``: the owner's whole script with its facts table, the number truth).
     opportunities: bool = False
@@ -592,6 +650,8 @@ class StageSettings:
     #: The shop or channel a Short is about, named on screen over its opening and its end.
     brand: str = ""
     brand_url: str = ""
+    #: Lines added to the brief a take makes of itself ("Gutscheincode 5MESCYT", the shop address).
+    brief_notes: str = ""
     #: The article pages of the shop recording (name, first, last second on screen), from the
     #: recording's capture: a cover of a named article is that article's page.
     shop_pages: tuple[tuple[str, float, float], ...] = ()
@@ -610,10 +670,12 @@ class StageSettings:
     #: Render Layer 4 assets (graphics, captions, transition overlays, VFX clips, the sound
     #: stem). Off = plans only (every plan is still complete and stored).
     layer4_render: bool = True
-    #: Tightest framing of the camera moves on the talking picture; 1.0 = off.
-    jump_cut_zoom: float = 1.0
-    #: Every second clip of a jump-cut run framed this much tighter (0.08 = 108 %); 0 = off.
-    cut_punch: float = 0.0
+    #: Tightest framing of the camera moves on the talking picture; 1.0 = off, ``None`` = the
+    #: format's default (a long video: ``_LONG_ZOOM``).
+    jump_cut_zoom: float | None = None
+    #: Every second clip of a jump-cut run framed this much tighter (0.08 = 108 %); 0 = off,
+    #: ``None`` = the format's default.
+    cut_punch: float | None = None
     #: Screen recordings shown as their page only: (asset id, x, y, w, h), sorted.
     screen_windows: tuple[tuple[str, float, float, float, float], ...] = ()
     #: ``crop`` (the page fills the frame) or ``card`` (the whole page floats over a ground).
@@ -627,6 +689,11 @@ class StageSettings:
     brochures: tuple[tuple[str, str, str, tuple[str, ...]], ...] = ()
     #: Recordings that play right after the sentence saying their phrase: (asset id, phrase).
     edit_inserts: tuple[tuple[str, str], ...] = ()
+    #: Whole clips (a montage, a screen capture, a recap) that play right after the sentence
+    #: saying their phrase: (asset id, phrase).
+    edit_interludes: tuple[tuple[str, str], ...] = ()
+    #: Third-party clips of the run (asset id, creator): each gets a small credit while it plays.
+    clip_credits: tuple[tuple[str, str], ...] = ()
     #: Re-recorded or dropped passages: (replacement asset id or "", first phrase, last phrase).
     edit_replaces: tuple[tuple[str, str, str], ...] = ()
     #: Product names the edit knows (a brochure's products): they end a passage.
@@ -737,6 +804,9 @@ def _codes_of(script: str) -> tuple[str, ...]:
 #: A Short's default framing cut (share tighter on every second clip) and camera-path turn (s).
 _SHORT_PUNCH = 0.09
 _SHORT_BEAT = 2.6
+#: A long video's default camera path (tightest framing) and framing cut (creators: 1.08-1.15).
+_LONG_ZOOM = 1.10
+_LONG_PUNCH = 0.06
 #: A Short blurs the talking picture behind a floating screen recording (card).
 _SHORT_CARD_BLUR = 9.0
 
@@ -1081,6 +1151,7 @@ class ModuleExecutors:
             return _NO_AUDIO
         transcription = TranscriptionConfig(
             language=self._settings.transcription_language,
+            prompt=self._settings.transcription_prompt,
             device="cpu" if self._settings.cpu_only else "auto",
         )
         command = AnalyzeAudioCommand(
@@ -1485,6 +1556,66 @@ class ModuleExecutors:
             case Err(error):
                 return _from_error(error)
 
+    def _take_audio(self, job: TaskJob, take_id: str) -> AudioIntelligenceTimeline | None:
+        """The take's words: this run's analysis, else the stored one (a reused analysis hands no
+        payload on; the analyser answers from the library at once)."""
+        found = self._transcripts(job).get(take_id) or self._upstream(
+            job, TaskKind.AUDIO_ANALYSIS, AudioIntelligenceTimeline
+        )
+        if found is not None:
+            return found
+        transcription = TranscriptionConfig(
+            language=self._settings.transcription_language,
+            prompt=self._settings.transcription_prompt,
+            device="cpu" if self._settings.cpu_only else "auto",
+        )
+        match self._audio_analyzer.execute(
+            AnalyzeAudioCommand(take_id, AudioIntelligenceConfig(transcription=transcription)),
+            job.ctx,
+        ):
+            case Ok(result):
+                return result.timeline
+            case _:
+                return None
+
+    def _clip_wishes(
+        self, job: TaskJob, take_id: str
+    ) -> tuple[tuple[str, str, float, float, float, float, str], ...]:
+        """The cover clips as cover wishes: each over the sentence of the take that says it."""
+        audio = self._take_audio(job, take_id) if self._settings.cover_clips else None
+        if audio is None:
+            return ()
+        words = [(w.raw_word, w.start, w.end) for w in audio.transcript.words]
+        out: list[tuple[str, str, float, float, float, float, str]] = []
+        for footage, phrase, offset, seconds in self._settings.cover_clips:
+            span = cover_span(words, phrase)
+            if span is None:  # nobody says it: the clip stays out (never placed by guess)
+                continue
+            out.append((footage, take_id, span.start, span.end, offset, seconds, phrase))
+        return tuple(out)
+
+    def _word_cuts(
+        self, job: TaskJob, take_id: str
+    ) -> tuple[tuple[str, float, float, str], ...]:
+        """The owner's ``cut_words`` as word cuts: the first time each word is said in the take."""
+        audio = self._take_audio(job, take_id) if self._settings.cut_words else None
+        if audio is None:
+            return ()
+        out: list[tuple[str, float, float, str]] = []
+        for want in self._settings.cut_words:
+            key = "".join(c for c in want.casefold() if c.isalnum())
+            hit = next(
+                (
+                    w
+                    for w in audio.transcript.words
+                    if "".join(c for c in w.raw_word.casefold() if c.isalnum()) == key
+                ),
+                None,
+            )
+            if hit is not None:
+                out.append((take_id, hit.start, hit.end, f"owner: cut the false start {want!r}"))
+        return tuple(out)
+
     def edit_plan(self, job: TaskJob) -> TaskResult:
         """Plan the edit from the story plan and the in-memory upstream results (nothing is
         recomputed). A hard target the material cannot meet is PARTIAL: a plan exists, a hard
@@ -1496,7 +1627,11 @@ class ModuleExecutors:
         video = self._upstream(job, TaskKind.VIDEO_ANALYSIS, VideoAnalysis)
         alignment = self._upstream(job, TaskKind.ALIGNMENT, AlignmentDocument)
         seconds = self._settings.edit_target_seconds
-        s_wishes = self._settings.cover_wishes
+        s_wishes = (
+            *self._settings.cover_wishes,
+            *self._clip_wishes(job, asset_id),
+        )
+        s_cuts = (*self._settings.speech_cuts, *self._word_cuts(job, asset_id))
         target = (
             None
             if seconds is None
@@ -1516,6 +1651,10 @@ class ModuleExecutors:
                 brand=self._settings.brand,
                 product_pages=self._product_pages(),
                 inserts=self._settings.edit_inserts,
+                interludes=self._settings.edit_interludes,
+                voice_overlap=self._settings.voice_overlap,
+                speech_cuts=s_cuts,
+                intro_first=self._settings.story_format == "short",
                 replaces=self._settings.edit_replaces,
                 entities=tuple(
                     dict.fromkeys(
@@ -1552,10 +1691,15 @@ class ModuleExecutors:
             broll=self._upstream(job, TaskKind.BROLL, BrollAnalysis),
             reframing=self._upstream(job, TaskKind.REFRAMING, ReframingAnalysis),
             reframing_target=self._settings.reframing_target,
+            carry_overrides=self._settings.carry_overrides,
         )
         result_or_error = self._edit_planner.execute(command, job.ctx)
         if isinstance(result_or_error, Ok) and (
-            cuts := excluded_cuts(result_or_error.value.plan, self._settings.excluded_speech)
+            cuts := excluded_cuts(
+                result_or_error.value.plan,
+                self._settings.excluded_speech,
+                s_cuts,
+            )
         ):
             result_or_error = self._edit_planner.execute(
                 replace(command, overrides=(*command.overrides, *cuts)), job.ctx
@@ -1772,6 +1916,9 @@ class ModuleExecutors:
             fire_plate=s.background_footage is not None,
             brand=s.brand,
             brand_url=s.brand_url,
+            brief_notes=s.brief_notes,
+            clip_credits=s.clip_credits,
+            patch=tuple(json.loads(p) for p in s.graphic_patch),
             # the channel's own outro is the end screen; a Short ends on its payoff
             end_screen=(
                 False if s.outro_asset_id or s.edit_excerpt or _portrait(s.output_format) else None
@@ -1966,6 +2113,8 @@ class ModuleExecutors:
                 s.opportunity_script,
                 sponsored=s.sponsored,
             )
+            + emotion_sounds(basis.view, s.cover_emotions)
+            + (opening_sounds(basis.view) if s.story_format == "short" else ())
             + screen_click_events(basis.view, s.screen_clicks)
             + (stage_events(stage) if (stage := self._stage(job)) is not None else ()),
         )
@@ -2232,10 +2381,15 @@ class ModuleExecutors:
         try:
             config = CompilerConfig(
                 derivative_policy=DerivativePolicy(s.timeline_derivatives or "original"),
-                jump_cut_zoom=s.jump_cut_zoom,
-                # a Short keeps its picture moving: a framing cut every other clip and a turn of
-                # the camera path every 2.6 s, unless the settings say otherwise
-                cut_punch=s.cut_punch or (_SHORT_PUNCH if short else 0.0),
+                # every video keeps its picture moving unless the settings say otherwise: a long
+                # video a slow camera path and a small framing cut; a Short a framing cut every
+                # other clip and a turn of the camera path every 2.6 s
+                jump_cut_zoom=s.jump_cut_zoom if s.jump_cut_zoom is not None else _LONG_ZOOM,
+                cut_punch=(
+                    s.cut_punch
+                    if s.cut_punch is not None
+                    else (_SHORT_PUNCH if short else _LONG_PUNCH)
+                ),
                 camera_beat=(
                     s.camera_beat if s.camera_beat is not None else (_SHORT_BEAT if short else None)
                 ),

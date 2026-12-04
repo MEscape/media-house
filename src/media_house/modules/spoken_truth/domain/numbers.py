@@ -99,6 +99,8 @@ _UNIT_WORDS: dict[str, str] = {
     "millimeter": "mm",
     "mm": "mm",
 }
+#: "30mm", "38mm", "25g": a recogniser writes a measure without the space.
+_GLUED_UNIT = re.compile(r"^(\d+(?:,\d+)?)(mm|g|kg|m)\.?$")
 _DIGITS = re.compile(r"^\d{1,3}(\.\d{3})*(,\d+)?$|^\d+(,\d+)?$|^\d+\.\d+$")
 _DATE = re.compile(r"^(\d{1,2})\.(\d{1,2})\.?$")
 _TIME = re.compile(r"^(\d{1,2}):(\d{2})$")
@@ -218,6 +220,15 @@ def extract_mentions(tokens: Sequence[str]) -> list[Mention]:
                 out.append(Mention(i, i + 1, val, "date", raw))
                 i += 1
                 continue
+        glued = _GLUED_UNIT.match(raw)
+        if glued is not None:  # "30mm": one token, a number and its unit
+            out.append(
+                Mention(
+                    i, i + 1, parse_digits(glued[1]) or Decimal(0), _UNIT_WORDS[glued[2]], raw
+                )
+            )
+            i += 1
+            continue
         d = parse_digits(raw)
         if d is not None:
             # "22. November"

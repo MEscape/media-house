@@ -73,6 +73,8 @@ _COMEDY_KINDS = frozenset(
         "record_scratch",
         "direction_record_scratch",
         "direction_fail_buzzer",
+        "direction_comedy",
+        "direction_laugh",
     }
 )
 _CINEMATIC_PROFILES = frozenset({"MAJOR_IMPACT", "RISER", "AMBIENCE"})

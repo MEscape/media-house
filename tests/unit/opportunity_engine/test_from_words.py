@@ -59,3 +59,18 @@ def test_a_number_the_speaker_changed_is_not_shown() -> None:
     )
     for g in result.suggestions.graphics:
         assert "8999" not in g.slots.get("price", "") and "89,99" not in g.slots.get("value", "")
+
+
+def test_a_full_screen_scene_that_only_just_collides_waits_for_the_earlier_one() -> None:
+    from media_house.modules.opportunity_engine.application.from_words import _room
+    from media_house.modules.opportunity_engine.domain.scenes import SceneCue
+
+    def cue(part: str, at: float, hold: float, stage: str) -> SceneCue:
+        return SceneCue(part, at, hold, {"beats": [1.0]}, 0.8, "t", side="right", stage_hint=stage)
+
+    first = cue("date_chip", 0.8, 2.0, "side")
+    page = cue("photo_focus", 1.9, 3.0, "full")
+    kept = _room([first], [page], 0.7, 3.5, 0.6)
+    assert len(kept) == 1 and kept[0].at >= first.end and kept[0].spec["beats"][0] >= 0.4
+    far = cue("photo_focus", 2.2, 3.0, "full")
+    assert _room([cue("date_chip", 0.0, 5.0, "side")], [far], 0.7, 3.5, 0.6) == []  # waits too long

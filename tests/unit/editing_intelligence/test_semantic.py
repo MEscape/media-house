@@ -577,3 +577,29 @@ def test_semantic_repair_takes_precedence_over_overlapping_heuristic_marker_cut(
         if trim.classification == SpeechClassification.INCORRECT_STATEMENT.value
     ]
     assert semantic_trims and all(trim.validation == "PASSED" for trim in semantic_trims)
+
+
+def test_one_verb_serves_both_halves_so_the_first_of_two_equal_verbs_goes() -> None:
+    from media_house.modules.editing_intelligence.domain.facts import WordFact
+    from media_house.modules.editing_intelligence.domain.semantic import (
+        coordinated_ellipsis,
+        validate_speech_edits,
+    )
+
+    said = "ab 18 Jahren verkauft werden. und gezündet werden.".split()
+    words = tuple(
+        WordFact(index=i, start=i * 0.5, end=i * 0.5 + 0.3, text=t, confidence=0.95)
+        for i, t in enumerate(said)
+    )
+    (edit,) = coordinated_ellipsis(words)
+    assert (edit.first_word_id, edit.replacement_word_ids) == ("4", ("7",))
+    (checked,) = validate_speech_edits(words, [edit], 0.7)
+    assert checked.executable
+    other = tuple(replace_text(w, t) for w, t in zip(words, "Das wird gut. Und das wird so".split()))
+    assert coordinated_ellipsis(other) == ()  # a sentence ends between the two
+
+
+def replace_text(word: object, text: str) -> object:
+    from dataclasses import replace
+
+    return replace(word, text=text)  # type: ignore[type-var]

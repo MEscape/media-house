@@ -8,7 +8,7 @@ SKINS.sc_stamp_slam = (P, K, tl) => {
   const text = String(S.text == null ? "" : S.text).toUpperCase(), sub = S.sub ? String(S.sub).toUpperCase() : "";
   const size = SH.fit(text, W * 0.74, 150, 60, "heavy");
   const bw = Math.min(W * 0.92, text.length * size * 0.56 + 120), bh = size + 90 + (sub ? 70 : 0);
-  const s = SH.box(W / 2, H * 0.5, bw, bh, SH.txt(size, col, { paddingTop: "34px", boxSizing: "border-box", border: "14px solid " + col,
+  const s = SH.box(W / 2, H * 0.52, bw, bh, SH.txt(size, col, { paddingTop: "34px", boxSizing: "border-box", border: "14px solid " + col,
     borderRadius: "34px", background: "rgba(255,255,255,.93)" }, "heavy"));
   s.textContent = text;
   if (sub) { const e = K.div(SH.txt(46, "#14141c", { left: "0px", top: (size + 52) + "px", width: "100%" }), s); e.textContent = sub; }

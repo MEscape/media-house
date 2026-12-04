@@ -180,7 +180,9 @@ DELIVERY = FxElement(
 
 
 def test_delivery_is_understood_from_the_words() -> None:
-    s = (FxSentence("Und das komplette Paket wird direkt zu mir nach Hause geliefert.", 30.0, 34.0),)
+    s = (
+        FxSentence("Und das komplette Paket wird direkt zu mir nach Hause geliefert.", 30.0, 34.0),
+    )
     found = moments(s, [{"delivery": 0.62}])  # the sentence model's similarity to the prototypes
     assert max(found[0].intents, key=lambda k: found[0].intents[k]) == "delivery"
     assert found[0].intents["delivery"] >= 0.6

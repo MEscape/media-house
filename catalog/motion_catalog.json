@@ -3879,6 +3879,84 @@
       "style_risk": "low",
       "compliance_flags": [],
       "implemented": null
+    },
+    {
+      "id": "cre_cinematic_letterbox",
+      "group": "creator",
+      "name": "Cinematic letterbox bars",
+      "look": "Black bars close in top and bottom for a showpiece stretch, optional label",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "Pyroteam unboxing part 2 (2026-12-01)",
+      "triggers": [
+        "flagship_title",
+        "scene_open"
+      ],
+      "required_capabilities": [
+        "none"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": "skin:cinema_bars"
+    },
+    {
+      "id": "cre_part_rewind_transition",
+      "group": "creator",
+      "name": "Part 1 to Part 2 rewind transition",
+      "look": "VHS rewind with a backwards timecode flips from the old part's name to the new one",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "Pyroteam unboxing part 2 (2026-12-01)",
+      "triggers": [
+        "flagship_title",
+        "scene_open"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": "skin:part_rewind"
+    },
+    {
+      "id": "cre_part_recap_sequence",
+      "group": "creator",
+      "name": "Previous part recap sequence",
+      "look": "rewind, previous part's thumbnail beside its name and a rewinding timeline, a rounded window onto its excerpt, then the new part's name slams in",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "Pyroteam unboxing part 2 (2026-12-02)",
+      "triggers": [
+        "scene_open"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": "skin:part_recap"
+    },
+    {
+      "id": "cre_window_card",
+      "group": "creator",
+      "name": "Recording in a window on the black grid",
+      "look": "a recording sits small in a rounded window on the dark grid ground with rising sparks; logo and address above, title below; the window grows away at the end",
+      "variants": [],
+      "origin": "extension_seed",
+      "source": "Pyroteam unboxing part 2 (2026-12-02)",
+      "triggers": [
+        "scene_open"
+      ],
+      "required_capabilities": [
+        "text_anim"
+      ],
+      "implementation_tier": "L1",
+      "style_risk": "low",
+      "compliance_flags": [],
+      "implemented": "skin:window_card"
     }
   ]
 }

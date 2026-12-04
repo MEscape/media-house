@@ -55,6 +55,13 @@ def test_a_gap_between_main_shots_is_found_with_its_frames() -> None:
     assert set(issue.affected_clips) == {PA, PB}
 
 
+def test_a_zoom_baked_by_the_vfx_stage_on_the_main_track_is_not_a_gap() -> None:
+    # the VFX stage replaces the footage it treats with a derived clip on the main track
+    facts = with_clip(clean(), PB, kind="vfx")
+
+    assert "structure.gap" not in codes(structure(facts))
+
+
 def test_two_clips_on_one_track_at_once_overlap() -> None:
     issue = one(structure(with_clip(clean(), PB, start_frame=90)), "structure.overlap")
 

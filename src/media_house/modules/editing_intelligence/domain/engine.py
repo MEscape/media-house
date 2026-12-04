@@ -91,6 +91,8 @@ from media_house.modules.editing_intelligence.domain.semantic import (
     KEEP_CLASSIFICATIONS,
     GapVerdict,
     SpeechEdit,
+    coordinated_ellipsis,
+    span_cuts,
     validate_speech_edits,
 )
 from media_house.modules.editing_intelligence.domain.speech import AudioIndex, is_greeting
@@ -103,6 +105,7 @@ from media_house.modules.editing_intelligence.domain.units import (
     place_inserts,
     protections,
     replace_passages,
+    says_phrase,
 )
 from media_house.modules.editing_intelligence.domain.validation import validate
 from media_house.modules.editing_intelligence.domain.values import (
@@ -231,7 +234,36 @@ def plan_edit(
         )
         for a, e in evidence.items()
     }
+    if profile.semantic_analysis:  # speech repairs that need no model: one verb for both halves
+        speech_edits = {
+            a: (
+                *(speech_edits or {}).get(a, ()),
+                *coordinated_ellipsis(e.audio.words),
+                *span_cuts(
+                    e.audio.words,
+                    [(s, t, why) for who, s, t, why in config.speech_cuts if who == a],
+                ),
+            )
+            if e.audio is not None
+            else (speech_edits or {}).get(a, ())
+            for a, e in evidence.items()
+        }
+        contexts = {
+            a: CutContext(
+                e.source,
+                indexes.get(a),
+                e.video,
+                profile,
+                pacing,
+                speech_edits.get(a, ()),
+                (gap_verdicts or {}).get(a),
+            )
+            for a, e in evidence.items()
+        }
     units = collect_units(story, evidence, indexes)
+    # a clip that plays whole as an interlude is no recording to edit, whatever it says
+    whole = {asset for asset, _phrase in config.interludes}
+    units = [u for u in units if u.asset_id not in whole]
     if config.replaces:
         units = replace_passages(units, config.replaces)
     if config.inserts:
@@ -356,11 +388,18 @@ def plan_edit(
             room = max(Fraction(str(config.excerpt[1])) - played, Fraction(0))
             asm.pieces[0] = hook_lead_in(head, evidence[head.asset_id].audio, room)
         pieces = ([opening] if opening is not None else []) + asm.pieces
+        pieces = _interludes(pieces, config, {**(cover_evidence or {}), **evidence})
         pieces = _bookends(pieces, config, {**(cover_evidence or {}), **evidence})
         return _Built(
             asm,
             pieces,
-            build_timeline(pieces, {**(cover_evidence or {}), **evidence}, rate, profile),
+            build_timeline(
+                pieces,
+                {**(cover_evidence or {}), **evidence},
+                rate,
+                profile,
+                config.voice_overlap,
+            ),
         )
 
     proposals: list[StructuralProposal] = []
@@ -812,15 +851,78 @@ def _bookends(
         )
 
     out = list(pieces)
-    if config.excerpt is None and (intro := whole(config.intro_asset_id, "intro")) is not None:
-        at = next(
-            (i for i, p in enumerate(out) if p.units and is_greeting(p.units[0].unit.text)),
-            min(2, len(out)),
+    if (intro := whole(config.intro_asset_id, "intro")) is not None:
+        # a Short (an excerpt) opens on the brand, with the mosaic; a long video before the greeting
+        at = (
+            0
+            if config.excerpt is not None or config.intro_first
+            else next(
+                (i for i, p in enumerate(out) if p.units and is_greeting(p.units[0].unit.text)),
+                min(2, len(out)),
+            )
         )
         out.insert(at, intro)
-    if config.excerpt is None and (outro := whole(config.outro_asset_id, "outro")) is not None:
+    if (outro := whole(config.outro_asset_id, "outro")) is not None:
         out.append(outro)
     return out
+
+
+def _interludes(
+    pieces: list[Piece], config: EditConfig, evidence: Mapping[str, AssetEvidence]
+) -> list[Piece]:
+    """Each interlude plays whole right after the sentence that says its phrase (the first
+    mention; a phrase never said leaves the clip out). A stretch that goes on after that sentence
+    is split in the pause behind it: nothing is removed, the clip plays between the halves."""
+    out = list(pieces)
+    # last first: several clips after one sentence then play in the order they are given
+    for n, (asset_id, phrase) in reversed(list(enumerate(config.interludes))):
+        facts = evidence.get(asset_id)
+        if facts is None or facts.source.duration is None:
+            continue
+        spot = next(
+            (
+                (i, k)
+                for i, p in enumerate(out)
+                if p.decision_id is None
+                for k, u in enumerate(p.units)
+                if says_phrase(u.unit.text, phrase)
+            ),
+            None,
+        )
+        if spot is None:
+            continue
+        i, k = spot
+        piece = out[i]
+        whole = Piece(
+            asset_id=facts.source.asset_id,
+            start=Fraction(0),
+            end=exact(facts.source.duration),
+            start_precision=Precision.FRAME_EXACT,
+            end_precision=Precision.FRAME_EXACT,
+            cut_in=None,
+            cut_out=None,
+            units=(),
+            decision_id=f"bookend:interlude{n}",
+        )
+        if k + 1 >= len(piece.units):
+            out.insert(i + 1, whole)
+            continue
+        here, after = piece.units[k], piece.units[k + 1]
+        if here.extent is None or after.extent is None:
+            out.insert(i + 1, whole)
+            continue
+        cut = (here.extent.end + after.extent.start) / 2
+        if not piece.start < cut < piece.end:
+            out.insert(i + 1, whole)
+            continue
+        first = replace(piece, end=cut, cut_out=None, units=piece.units[: k + 1])
+        second = replace(piece, start=cut, cut_in=None, units=piece.units[k + 1 :])
+        out[i : i + 1] = [first, whole, second]
+    return out
+
+
+#: The longest a cold open may be (s): a hook, not a section played twice.
+_MAX_COLD_OPEN = Fraction(10)
 
 
 def _cold_open(
@@ -848,6 +950,8 @@ def _cold_open(
         return None
     ctx = contexts[members[0].asset_id]
     start, end = cut_in(ctx, members[0].extent), cut_out(ctx, members[-1].extent)
+    if exact(end.time.value) - exact(start.time.value) > _MAX_COLD_OPEN:
+        return None  # a "cold open" that is half the take (49 s of a 100 s one) is no hook: play on
     return Piece(
         asset_id=members[0].asset_id,
         start=exact(start.time.value),

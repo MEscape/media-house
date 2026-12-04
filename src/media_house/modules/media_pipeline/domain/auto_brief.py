@@ -193,6 +193,12 @@ FORMAT_DEFAULTS: Final = MappingProxyType(
             why="brochure review: card screens, focus blur 3, camera moves replace punch-ins",
         ),
         "unboxing": FormatDefaults(focus_blur=3.0, why="unboxing: full-frame screens, blur 3"),
+        # a Short has no dead air: a confirmed silence is removed without waiting for a person
+        # (each trim stays a proposal accepted by policy, revertible in the review)
+        "shorts_haul": FormatDefaults(
+            accept_review_trims=True,
+            why="haul Short: dead air goes automatically, every trim still revertible",
+        ),
     }
 )
 

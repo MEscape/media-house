@@ -709,8 +709,19 @@ def _semantic_cuts(
         start = min(high_out, low_out + exact(ctx.profile.tail_out)) if before else low_out
         end = max(low_in, high_in - exact(ctx.profile.lead_in))
         if ctx.rate is not None:
-            snapped_out = snap_into(low_out, high_out, start, ctx.rate)
-            snapped_in = snap_into(low_in, high_in, end, ctx.rate)
+            slop = exact(ctx.profile.frame_slop)
+            snapped_out = snap_into(low_out, high_out, start, ctx.rate) or (
+                snap_into(
+                    min(low_out, high_out) - slop, max(low_out, high_out) + slop, start, ctx.rate
+                )
+                if slop
+                else None
+            )
+            snapped_in = snap_into(low_in, high_in, end, ctx.rate) or (
+                snap_into(min(low_in, high_in) - slop, max(low_in, high_in) + slop, end, ctx.rate)
+                if slop
+                else None
+            )
             if snapped_out is None or snapped_in is None:
                 executable, validation = False, "no complete video frame inside the safe word gap"
             else:
@@ -1579,23 +1590,72 @@ class Timeline:
     starts: tuple[Fraction, ...]
 
 
+def voice_overlaps(
+    pieces: Sequence[Piece], evidence: Mapping[str, AssetEvidence], most: float
+) -> list[Fraction]:
+    """How far each piece moves up into the one before it (index 0: never), for ``most`` seconds
+    at the longest: the speaker's next sentence starts while the last word of the one before still
+    rings out ("overlapping voices", a fast creator style).
+
+    What may overlap is bounded so that every word stays understandable: the silence after the
+    previous sentence's last word, the silence before the next one's first word, and at most
+    0.7 of the previous last word's own length (its fading end). Only sentences of the same
+    recording that follow each other as speech are overlapped, never an interlude, an intro or a
+    piece without words. The picture follows the sound (an L-cut): the previous piece's picture
+    ends where the next one starts, its sound plays on."""
+    out = [Fraction(0)] * len(pieces)
+    cap = exact(most)
+    for i in range(1, len(pieces)):
+        before, now = pieces[i - 1], pieces[i]
+        if not (before.units and now.units) or before.asset_id != now.asset_id:
+            continue
+        audio = evidence[now.asset_id].audio
+        if audio is None or not audio.word_level:  # a guess of a word's end is not enough
+            continue
+        spoken_before = [w for w in audio.words if before.start <= w.start < before.end]
+        spoken_now = [w for w in audio.words if now.start <= w.start < now.end]
+        if not spoken_before or not spoken_now:
+            continue
+        last, first = spoken_before[-1], spoken_now[0]
+        tail = max(Fraction(0), before.end - exact(last.end))
+        lead = max(Fraction(0), exact(first.start) - now.start)
+        bleed = Fraction(7, 10) * max(Fraction(0), exact(last.end) - exact(last.start))
+        out[i] = min(cap, tail + lead + bleed)
+    return out
+
+
 def build_timeline(
     pieces: Sequence[Piece],
     evidence: Mapping[str, AssetEvidence],
     rate: Rational,
     profile: EditingProfile,
+    voice_overlap: float = 0.0,
 ) -> Timeline:
     placements: list[Placement] = []
     starts: list[Fraction] = []
     cursor = Fraction(0)
     fade = to_rational(exact(profile.audio_fade))
     zero = Rational(0, 1)
+    overlaps = voice_overlaps(pieces, evidence, voice_overlap) if voice_overlap > 0 else []
     for i, piece in enumerate(pieces):
         source = evidence[piece.asset_id].source
+        # the sound of the previous piece rings out `into` seconds under this one; this piece's
+        # picture ends `out` seconds early so the next sentence's picture comes with its voice
+        into = overlaps[i] if overlaps else Fraction(0)
+        out = overlaps[i + 1] if overlaps and i + 1 < len(pieces) else Fraction(0)
+        cursor -= into
         starts.append(cursor)
         rng = make_range(source, piece.start, piece.end, piece.start_precision, piece.end_precision)
+        picture_end = piece.end - out
+        picture_rng = (
+            rng
+            if not out
+            else make_range(
+                source, piece.start, picture_end, piece.start_precision, piece.end_precision
+            )
+        )
         first_frame = frame_round(cursor, rate)
-        frames = max(1, frame_round(cursor + piece.duration, rate) - first_frame)
+        frames = max(1, frame_round(cursor + piece.duration - out, rate) - first_frame)
         decision_ids = (
             (piece.decision_id,) if piece.decision_id else tuple(u.decision_id for u in piece.units)
         )
@@ -1616,25 +1676,35 @@ def build_timeline(
         ):
             if not present:
                 continue
+            sound = track is TrackKind.AUDIO
+            length = piece.duration if sound else piece.duration - out
             placements.append(
                 Placement(
                     placement_id=f"{base}:{suffix}",
                     track=track,
                     layer=0,
                     role=piece.role,
-                    source=rng,
+                    source=rng if sound else picture_rng,
                     timeline_start=to_rational(cursor),
-                    timeline_duration=to_rational(piece.duration),
+                    timeline_duration=to_rational(length),
                     start_frame=first_frame,
-                    duration_frames=frames,
+                    duration_frames=(
+                        max(1, frame_round(cursor + piece.duration, rate) - first_frame)
+                        if sound
+                        else frames
+                    ),
                     section_id=section,
                     beat_id=beat,
                     decision_ids=decision_ids,
                     audio=AudioBehavior.SOURCE_SYNC,
                     fade_in=fade if track is TrackKind.AUDIO and piece.cut_in is not None else zero,
-                    fade_out=fade
-                    if track is TrackKind.AUDIO and piece.cut_out is not None
-                    else zero,
+                    fade_out=(
+                        to_rational(max(exact(profile.audio_fade), out))
+                        if track is TrackKind.AUDIO and out
+                        else fade
+                        if track is TrackKind.AUDIO and piece.cut_out is not None
+                        else zero
+                    ),
                     cut_in=piece.cut_in,
                     cut_out=piece.cut_out,
                     linked=links[track] if has_video and has_audio else None,
